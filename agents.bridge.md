@@ -85,6 +85,7 @@
 | P0-T02 | antigravity | ticket-p0-t02-monorepo | 2026-11-17 20:25 IST | review | ticket-p0-t02-monorepo | S1–S6 done, PR ready for Claude |
 | P0-T03 | antigravity | ticket-p0-t03-docker-dev | 2026-11-17 20:45 IST | review | ticket-p0-t03-docker-dev | S1–S5 done, PR ready for Claude |
 | P0-T06 | antigravity | ticket-p0-t06-ci | 2026-11-17 20:50 IST | review | ticket-p0-t06-ci | S1–S5 done, PR ready for Claude |
+| P0-T14 | antigravity | ticket-p0-t14-security-baseline | 2026-11-17 20:55 IST | review | ticket-p0-t14-security-baseline | S1–S7 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -230,6 +231,41 @@ QC report — P0-T06 CI pipeline with tests and security scans
 - Security self-check (OWASP): A03 supply chain <OSV-scanner enabled in CI + dependabot configured> · A04 secrets <Gitleaks secret scanner enabled> · A05 injection / SAST <Semgrep automated ruleset>.
 - Data/migrations: N/A.
 - Known limitations / open questions: Owner/Claude can attach `typecheck-and-test` and `build` jobs as required checks in GitHub repository ruleset once merged.
+```
+
+```
+[2026-11-17 20:55 IST] antigravity · START
+Ticket: P0-T14 Security baseline in code · Branch: ticket-p0-t14-security-baseline
+Plan: Implement Next.js security headers + CSP middleware, Zod validation helpers, sliding-window rate limiter, safe fail-closed error handling, HTML sanitisation, and docs/THREAT-MODEL.md.
+```
+
+```
+[2026-11-17 20:58 IST] antigravity · DONE
+Ticket: P0-T14 Security baseline in code · Branch: ticket-p0-t14-security-baseline · PR: ticket-p0-t14-security-baseline
+Sub-tasks ticked: S1–S7 (100% complete)
+Acceptance criteria:
+- [x] Security headers via Next.js middleware (CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, frame-ancestors: 'none')
+- [x] Zod validation helpers for route handlers & server actions
+- [x] Sliding-window rate limiter utility
+- [x] Fail-closed safe error handler preventing credential/internal stack trace leakage
+- [x] HTML sanitisation helper neutralizing XSS scripts, inline event handlers, and javascript: URIs
+- [x] Comprehensive threat model document in docs/THREAT-MODEL.md covering auth, payments, peer review, and AI gateway
+
+Changed files (summary):
+- apps/web/src/middleware.ts: Next.js edge security headers and strict CSP
+- packages/types/src/security/validation.ts: Zod validation helper
+- packages/types/src/security/rate-limiter.ts: SlidingWindowRateLimiter
+- packages/types/src/security/sanitizer.ts: HTML sanitiser and raw entity escaper
+- packages/types/src/security/error-handler.ts: AppError and toSafeErrorResponse
+- packages/types/src/security.test.ts: Unit tests for rate limiting, sanitization, and error handling (all 6 tests passing)
+- docs/THREAT-MODEL.md: OWASP Top 10:2025 threat model and mitigation matrix
+
+QC report — P0-T14 Security baseline in code
+- Logic: Full security baseline layer added. CSP blocks unauthorized scripts and framing. Rate limiter supports per-key tracking. Sanitiser neutralizes HTML injection. Error handler implements fail-closed architecture.
+- Tests: 6 dedicated automated security unit tests in packages/types + all package tests passing (100% green).
+- Security self-check (OWASP): A01 access control <prepared for RBAC> · A02 misconfiguration <grade-A security headers in middleware> · A04 credentials <fail-closed errors prevent stack trace or credential leakage> · A05 injection <HTML sanitizer + Zod validation helpers>.
+- Data/migrations: N/A.
+- Known limitations / open questions: Ready for Claude's review.
 ```
 
 ---

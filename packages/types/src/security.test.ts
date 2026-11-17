@@ -1,0 +1,77 @@
+import { describe, it, expect } from 'vitest';
+import {
+  SlidingWindowRateLimiter,
+  sanitizeHtml,
+  escapeHtml,
+  validateInput,
+  AppError,
+  toSafeErrorResponse
+} from './index';
+import { z } from 'zod';
+
+describe('Security Baseline Suite (OWASP Top 10)', () => {
+  describe('SlidingWindowRateLimiter', () => {
+    it('enforces maximum request limits within time window', () => {
+      const limiter = new SlidingWindowRateLimiter({ windowMs: 1000, maxRequests: 2 });
+      const now = 100000;
+
+      const req1 = limiter.check('user-1', now);
+      expect(req1.allowed).toBe(true);
+      expect(req1.remaining).toBe(1);
+
+      const req2 = limiter.check('user-1', now + 100);
+      expect(req2.allowed).toBe(true);
+      expect(req2.remaining).toBe(0);
+
+      const req3 = limiter.check('user-1', now + 200);
+      expect(req3.allowed).toBe(false);
+
+      // After window passes
+      const req4 = limiter.check('user-1', now + 1100);
+      expect(req4.allowed).toBe(true);
+    });
+  });
+
+  describe('HTML Sanitizer & Injection Prevention', () => {
+    it('neutralizes malicious scripts and inline handlers', () => {
+      const dirty = '<p>Normal text</p><script>alert("XSS")</script><img src="x" onerror="stealCookie()">';
+      const clean = sanitizeHtml(dirty);
+      expect(clean).not.toContain('<script>');
+      expect(clean).not.toContain('onerror');
+      expect(clean).toContain('<p>Normal text</p>');
+    });
+
+    it('escapes raw HTML entities', () => {
+      const raw = '<h1>Title & "Quotes"</h1>';
+      const escaped = escapeHtml(raw);
+      expect(escaped).toBe('&lt;h1&gt;Title &amp; &quot;Quotes&quot;&lt;/h1&gt;');
+    });
+  });
+
+  describe('Validation & Fail-Closed Error Handler', () => {
+    it('validates schema input safely', () => {
+      const schema = z.object({ age: z.number().min(18) });
+      const invalid = validateInput(schema, { age: 12 });
+      expect(invalid.success).toBe(false);
+      if (!invalid.success) {
+        expect(invalid.errors.age).toBeDefined();
+      }
+    });
+
+    it('prevents internal stack traces leaking to clients', () => {
+      const internalErr = new Error('Database password failed: connection timeout');
+      const safe = toSafeErrorResponse(internalErr);
+      expect(safe.status).toBe(500);
+      expect(safe.body.error.code).toBe('INTERNAL_SERVER_ERROR');
+      expect(safe.body.error.message).not.toContain('Database password');
+    });
+
+    it('passes operational AppError with intended status code', () => {
+      const notFound = new AppError('Book manuscript not found', 404, 'NOT_FOUND');
+      const safe = toSafeErrorResponse(notFound);
+      expect(safe.status).toBe(404);
+      expect(safe.body.error.code).toBe('NOT_FOUND');
+      expect(safe.body.error.message).toBe('Book manuscript not found');
+    });
+  });
+});
