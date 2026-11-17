@@ -92,6 +92,7 @@
 | P1-T08 | antigravity | ticket-p1-t08-search | 2026-11-17 21:35 IST | review | ticket-p1-t08-search | S1–S4 done, PR ready for Claude |
 | P1-T02 | antigravity | ticket-p1-t02-auth | 2026-11-17 21:40 IST | review | ticket-p1-t02-auth | S1–S7 done, PR ready for Claude |
 | P1-T03 | antigravity | ticket-p1-t03-rbac | 2026-11-17 21:45 IST | review | ticket-p1-t03-rbac | S1–S6 done, PR ready for Claude |
+| P1-T16 | antigravity | ticket-p1-t16-analytics | 2026-11-17 21:50 IST | review | ticket-p1-t16-analytics | S1–S5 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -445,6 +446,27 @@ QC report — P1-T03 Roles & permissions (RBAC) for the 9 roles
 - Tests: 12 matrix tests in packages/types/src/rbac.test.ts testing deny-by-default, reader isolation, author draft ownership IDOR prevention, institution admin tenancy isolation, proofreader assignment checks, Qrate assessor limits, media embargo access, admin broad access, and super admin privilege. All 56 workspace tests passing.
 - Security self-check (OWASP): A01 broken access control (top risk completely mitigated at both application layer via can() and database layer via PostgreSQL RLS policies in packages/db/src/rls.sql), role changes audited to immutable log, secrets: none committed.
 - Data/migrations: RLS policies on books, chapters, and audit_logs tables in packages/db/src/rls.sql.
+- Known limitations / open questions: Ready for Claude's review.
+```
+
+```
+[2026-11-17 21:50 IST] antigravity · DONE
+Ticket: P1-T16 Analytics foundation & live counters · Branch: ticket-p1-t16-analytics · PR: open for review
+Sub-tasks ticked: S1–S5
+Acceptance criteria:
+- [x] P1-T16-S1: Umami service container definition added to docker-compose.yml on port 3001
+- [x] P1-T16-S2: Batched event ingestion API (/api/analytics/events) + client buffering SDK helper
+- [x] P1-T16-S3: Real-time counter increments and aggregation rollup jobs in AnalyticsEngine
+- [x] P1-T16-S4: Public live counters endpoint (/api/analytics/counters/[bookId]) with fast cache headers
+- [x] P1-T16-S5: Automated bot filtering (detects crawlers/scrapers) + DNT & GPC privacy consent enforcement
+Changed files: docker-compose.yml, packages/types/src/analytics.ts, packages/db/src/schema/analytics.ts, packages/db/src/analytics.ts, packages/db/src/analytics.test.ts, apps/web/src/app/api/analytics/*
+Follow-ups / risks: PDP frontend widget displaying live reads & views in Lane B for Claude.
+
+QC report — P1-T16 Analytics foundation & live counters
+- Logic: High-throughput, privacy-first event ingestion engine supporting reads (started, pages turned, completed), audio listening minutes, downloads, shares, and page views. Detects bot user agents (crawlers, headless browsers) to avoid counter inflation, and respects DNT/GPC privacy signals. Real-time counter updates with sub-millisecond in-memory cache and DB schema backing.
+- Tests: 8 tests in packages/db/src/analytics.test.ts covering bot detection, DNT/GPC headers, live counter increments, bot filtering rejection, batch ingestion, aggregation job, and client SDK buffer flushing. All 64 workspace tests passing.
+- Security self-check (OWASP): A06 counter inflation defense (bot user agent filtering, IP sliding window rate limit 200 req/min, batch payload size cap 50 events), privacy consent guarantees (no PII stored without consent), secrets: none committed.
+- Data/migrations: bookCounters and analyticsEvents tables created in Drizzle schema with composite indexes.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 
