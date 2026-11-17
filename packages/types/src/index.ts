@@ -110,6 +110,8 @@ export * from './pagination';
 // Self-Hosted Scheduling & Bookings (P5-T03)
 export * from './scheduling';
 
+// Public REST API (OpenAPI) & API Keys (P7-T04)
+export * from './public-api';
 
 
 
