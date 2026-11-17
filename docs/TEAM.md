@@ -12,7 +12,7 @@ The owner (Vaibhav) approves and merges pull requests into `main`.
 
 ## 1. Who owns which folders
 
-Stay inside your own folders. If you must touch someone else's, say so in `agents.bridge.md` first.
+Stay inside your own folders. If you must touch someone else's, say so in `.status/agents.bridge.md` first.
 
 | Area | Vaibhav · Claude | Vaibhav · Antigravity | Prisha · Antigravity |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Stay inside your own folders. If you must touch someone else's, say so in `agent
 | Domain modules (`packages/db/src/`) | – | `auth`, `media`, `importers`, `provenance`, `translation`, `commerce`, `payments`, `editorial/`, `qrate/`, `placement/`, `versions/`, `audio/`, `membership/`, `rag/` | `institutions/`, `teams/`, `events/`, `nominations/`, `ticketing/`, `certificates/`, `scheduling/`, `services/`, `deals/`, `broadcasts/`, `api-keys/`, `webhooks/` |
 | Worker (`apps/worker/src/`) | – | `ai/`, `routes/ai, tts, importer, similarity, translation, grammar`, new `render/`, `audio/`, `rag/` | new `routes/broadcasts.py`, `routes/linkedin.py`, `certificates/` |
 | Infra | – | `docker-compose.yml`, `.github/workflows/`, `deploy/`, `.devcontainer/` | – |
-| Docs & roadmap | `docs/`, `roadmap/`, `README.md`, `agents.bridge.md` §4 | own ticket docs only | own ticket docs only |
+| Docs & roadmap | `docs/`, `roadmap/`, `README.md`, `.status/agents.bridge.md` §4 | own ticket docs only | own ticket docs only |
 
 **Shared files** (everyone touches them, so keep changes small and rebase before your PR):
 `packages/db/src/schema/*.ts`, `packages/db/src/index.ts`, `packages/types/src/index.ts`, `apps/worker/src/main.py` (router list), `package.json` files, `pnpm-lock.yaml`, `.env.example`.
@@ -94,7 +94,7 @@ git push -u origin HEAD
 - Branch `ticket-<id>-<slug>` from `main`; commits start with the ticket ID; trailer `Agent: <claude|antigravity|prisha>`.
 - `pnpm typecheck`, `pnpm test`, `pnpm build` and `cd apps/worker && python -m pytest -q` all pass.
 - The PR template's QC report and OWASP checklist are filled in.
-- Sub-tasks ticked with your key: `node roadmap/tick.mjs P4-T02-S1 --by prisha`, and the changed `roadmap/progress/<TICKET>.json` committed with your work (that is how everyone's roadmap shows the same %).
+- Sub-tasks ticked with your key: `node roadmap/tick.mjs P4-T02-S1 --by prisha` (syncs to everyone automatically through the `status` branch).
 - No secrets, `.env` files, `roadmap/state/` or personal data in the diff.
 - AI features fail with a clear error when a model is unavailable; they never invent results (scores, grades, reviews).
-- DONE message posted in `agents.bridge.md` §5.
+- DONE message posted in `.status/agents.bridge.md` §5 (synced automatically).

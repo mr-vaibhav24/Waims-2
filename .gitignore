@@ -177,3 +177,6 @@ venv/
 Thumbs.db
 .idea/
 *.tmp
+
+# Shared team status worktree (status branch, auto-synced by roadmap/status-sync.mjs)
+.status/

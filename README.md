@@ -71,12 +71,12 @@ node roadmap/server.mjs
 - Roadmap: http://localhost:4321/admin/dev/roadmap/
 - Design system: http://localhost:4321/admin/dev/design/
 
-The server listens on `127.0.0.1` only, auto-refreshes on file changes and saves progress to `roadmap/progress/` (one file per ticket, committed to git so every machine shows the same status after `git pull`).
+The server listens on `127.0.0.1` only, auto-refreshes on file changes and keeps team status in `.status/` (the `status` branch: `agents.bridge.md` + roadmap progress), synced with every computer each minute.
 
 ## Working on a ticket
 
 1. `git switch main && git pull` — always start from the latest `main`.
-2. Check your queue in [docs/TEAM.md](docs/TEAM.md), then claim the ticket in [`agents.bridge.md`](agents.bridge.md) §3.
+2. Check your queue in [docs/TEAM.md](docs/TEAM.md), then claim the ticket in `.status/agents.bridge.md` §3 (see [agents.bridge.md](agents.bridge.md)).
 3. Create the branch named on the ticket from `main`: `git switch -c ticket-p2-t13-editorial-workflow`.
 4. Commit with the ticket prefix and an agent trailer, e.g. `P2-T13 feat(editorial): ...` + `Agent: antigravity`.
 5. Tick finished sub-tasks with your name: `node roadmap/tick.mjs P2-T13-S1 --by prisha`.

@@ -5,10 +5,11 @@
 //   node roadmap/tick.mjs --verify P0-T02                           Claude QC passed for a ticket (merged + verified)
 //   node roadmap/tick.mjs --unverify P0-T02                         remove QC pass
 //   node roadmap/tick.mjs --list P0-T01                             show sub-task status of a ticket
-// Agent default: env WAIMS_AGENT, else "unknown". Writes roadmap/progress/<TICKET>.json (tracked in git, so commit it
-// with your work and every machine sees the same progress after `git pull`). Records look like { "P0-T02-S1": { "at": "...", "by": "antigravity" }, "P0-T02:qc": { ... } }.
+// Agent default: env WAIMS_AGENT, else "unknown". Writes .status/roadmap/progress/<TICKET>.json on the `status` branch
+// and syncs it right away, so every machine sees the same progress (no commit on your code branch needed). Records look like { "P0-T02-S1": { "at": "...", "by": "antigravity" }, "P0-T02:qc": { ... } }.
 import { readFile, readdir } from 'node:fs/promises';
 import { readAll, apply, migrateLegacy } from './progress-store.mjs';
+import { ensureWorktree, syncOnce } from './status-sync.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -21,6 +22,7 @@ const args = process.argv.slice(2);
 const flag = f => args.includes(f);
 const opt = f => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : undefined; };
 
+await ensureWorktree();
 const read = readAll;
 const moved = await migrateLegacy();
 if (moved) console.log(`Moved ${moved} old local progress records into roadmap/progress/ (commit them).`);
@@ -60,6 +62,7 @@ if (flag('--verify') || flag('--unverify')) {
   if (bad.length) { console.error(`Unknown ticket id(s): ${bad.join(', ')}`); process.exit(1); }
   await apply(Object.fromEntries(list.map(t => [t + ':qc', flag('--unverify') ? null : { at: new Date().toISOString(), by: by === 'unknown' ? 'claude' : by }])));
   console.log(`${flag('--unverify') ? 'QC removed' : 'QC passed'}: ${list.join(', ')}`);
+  console.log(`status sync: ${await syncOnce()}`);
   process.exit(0);
 }
 
@@ -70,4 +73,5 @@ const unknown = ids.filter(id => !subs.has(id));
 if (unknown.length) { console.error(`Unknown sub-task id(s): ${unknown.join(', ')}. Check the ticket on the roadmap.`); process.exit(1); }
 
 await apply(Object.fromEntries(ids.map(id => [id, flag('--undo') ? null : { at: new Date().toISOString(), by }])));
-console.log(`${flag('--undo') ? 'Unmarked' : `Marked done by ${by}`}: ${ids.join(', ')}. Commit roadmap/progress/ with your work so the team sees it.`);
+console.log(`${flag('--undo') ? 'Unmarked' : `Marked done by ${by}`}: ${ids.join(', ')}.`);
+console.log(`status sync: ${await syncOnce()} (shared with the team through the status branch)`);

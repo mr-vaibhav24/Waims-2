@@ -3,6 +3,7 @@
 // Saves progress + suggestions into ./state/*.json so Claude and the team can read them.
 import http from 'node:http';
 import { readAll, apply, migrateLegacy } from './progress-store.mjs';
+import { ensureWorktree, syncOnce, STATUS_DIR } from './status-sync.mjs';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { existsSync, watch } from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DESIGN_ROOT = path.resolve(ROOT, '..', 'design-system');
 const STATE_DIR = path.join(ROOT, 'state');
+await ensureWorktree();
 const movedOnStart = await migrateLegacy();
 if (movedOnStart) console.log(`Moved ${movedOnStart} old local progress records into roadmap/progress/ (commit them).`);
 const SUGGESTIONS = path.join(STATE_DIR, 'suggestions.json');
@@ -62,7 +64,7 @@ function watchDir(dir, label) {
       if (!name) return;
       const f = String(name).replace(/\\/g, '/');
       if (/(^|\/)(node_modules|\.git)\//.test(f) || f.endsWith('.tmp') || f.endsWith('~')) return;
-      const kind = (f === 'state' || f.startsWith('state/') || f === 'progress' || f.startsWith('progress/') || f.startsWith('progress\\')) ? 'state' : f.endsWith('.css') ? 'css' : 'reload';
+      const kind = (f === 'state' || f.startsWith('state/') || /(^|\/)progress(\/|$)/.test(f) || f === 'agents.bridge.md') ? 'state' : f.endsWith('.css') ? 'css' : 'reload';
       queue(kind, `${label}/${f}`);
     });
   } catch (e) { console.warn(`live reload: cannot watch ${dir}: ${e.message}`); }
@@ -70,6 +72,7 @@ function watchDir(dir, label) {
 watchDir(ROOT, 'roadmap');
 watchDir(DESIGN_ROOT, 'design-system');
 watchDir(DOCS_ROOT, 'docs');
+watchDir(STATUS_DIR, 'status');
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25_000).unref();
 
 const server = http.createServer(async (req, res) => {
@@ -137,7 +140,15 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Shared status (bridge + progress) syncs with the team every minute while this server runs.
+if (process.env.NO_STATUS_SYNC !== '1') {
+  const every = Math.max(20, Number(process.env.STATUS_SYNC_SECONDS) || 60) * 1000;
+  syncOnce().catch(() => {});
+  setInterval(() => syncOnce().catch(e => console.warn('status sync:', e.message)), every);
+}
+
 server.listen(PORT, HOST, () => {
   console.log(`WAIMS roadmap:       http://localhost:${PORT}/admin/dev/roadmap/`);
+  console.log(`Team status:         .status/agents.bridge.md (auto-synced every minute)`);
   console.log(`WAIMS design system: http://localhost:${PORT}/admin/dev/design/`);
 });
