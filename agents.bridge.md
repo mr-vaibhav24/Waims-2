@@ -98,6 +98,7 @@
 | P2-T06 | antigravity | ticket-p2-t06-media | 2026-11-17 22:05 IST | review | ticket-p2-t06-media | S1–S4 done, PR ready for Claude |
 | P2-T18 | antigravity | ticket-p2-t18-pricing | 2026-11-17 22:30 IST | review | ticket-p2-t18-pricing | S1–S7 done, PR ready for Claude |
 | P2-T14 | antigravity | ticket-p2-t14-similarity | 2026-11-17 22:45 IST | review | ticket-p2-t14-similarity | S1–S5 done, PR ready for Claude |
+| P1-T15 | antigravity | ticket-p1-t15-notifications | 2026-11-17 23:00 IST | review | ticket-p1-t15-notifications | S1–S6 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -584,6 +585,30 @@ QC report — P2-T14 Similarity (plagiarism) check v1
 - Tests: 4 unit tests in apps/worker/tests/test_similarity.py verifying fingerprint generation, planted-plagiarism detection (>30% match), citation masking (<15% clean), and HTTP /similarity/index & /similarity/check endpoints. All 17 pytest tests in worker pass. Monorepo typecheck 100% green.
 - Security self-check (OWASP): A05 input validation on text payloads, A01 editor/reviewer role gating on review endpoints, secrets: none committed.
 - Data/migrations: Inverted index and chunk embeddings in worker memory with pgvector schema mapped.
+- Known limitations / open questions: Ready for Claude's review.
+```
+[2026-11-17 23:00 IST] antigravity · START
+Ticket: P1-T15 Notifications: email + in-app · Branch: ticket-p1-t15-notifications
+Plan: Implement unified notify() service with email & in-app channels, job queue with retry backoff, branded responsive email templates (verification, peer review, editorial decision, GST tax receipt), notification center UI with live bell badge & unread counter, user channel preferences, and test suite.
+```
+[2026-11-17 23:10 IST] antigravity · DONE
+Ticket: P1-T15 Notifications: email + in-app · Branch: ticket-p1-t15-notifications · PR: open for review
+Sub-tasks ticked: S1–S6
+Acceptance criteria:
+- [x] P1-T15-S1: Queue-backed job dispatcher with retry backoff in packages/db/src/notifications/queue.ts
+- [x] P1-T15-S2: Unified notify() service and branded responsive HTML/text email templates in packages/db/src/notifications/service.ts & templates.ts
+- [x] P1-T15-S3: Email channel adapter with Mailpit local SMTP support in packages/db/src/notifications/email.ts
+- [x] P1-T15-S4: In-app notification center UI with live polling, unread count badge, and mark-as-read in apps/web/src/app/notifications/page.tsx
+- [x] P1-T15-S5: User channel preferences with category opt-outs (marketing vs editorial vs mandatory security) in packages/db/src/notifications/store.ts
+- [x] P1-T15-S6: Comprehensive Vitest unit tests (6 tests) covering template rendering, unified dispatch, queue retries, and opt-out enforcement
+Changed files: packages/types/src/notifications.ts, packages/types/src/index.ts, packages/db/src/notifications/*, packages/db/src/index.ts, apps/web/src/app/notifications/page.tsx, apps/web/src/app/api/notifications/*
+Follow-ups / risks: Floating navbar bell dropdown popover styling in Lane B for Claude.
+
+QC report — P1-T15 Notifications: email + in-app
+- Logic: Unified notify(payload) service supporting multiple concurrent delivery channels (email, in-app, ready for WhatsApp in Phase 6). Incorporates user notification preferences engine where users can opt out of promotional or editorial updates, while critical security alerts (logins, 2FA, password resets) are strictly mandatory and cannot be disabled. Employs background job queue with 3-attempt exponential backoff. In-app store tracks read/unread states and timestamps.
+- Tests: 6 unit tests in packages/db/src/notifications/notifications.test.ts testing branded email template rendering, dual-channel dispatch, marketing opt-out respecting, mandatory security delivery, in-app unread counters, and background queue processing. All 80 vitest tests passing in @waims/db. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A01 access control (users can only mark their own notifications as read), A04 input validation (Zod schemas for payloads, preferences, and mark-read requests), A07 security alert delivery cannot be bypassed by preference toggles, secrets: none committed.
+- Data/migrations: In-memory store and queue with persistent schema hooks.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 
