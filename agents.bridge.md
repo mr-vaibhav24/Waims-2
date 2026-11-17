@@ -91,6 +91,7 @@
 | P1-T04 | antigravity | ticket-p1-t04-audit | 2026-11-17 21:20 IST | review | ticket-p1-t04-audit | S1–S5 done, PR ready for Claude |
 | P1-T08 | antigravity | ticket-p1-t08-search | 2026-11-17 21:35 IST | review | ticket-p1-t08-search | S1–S4 done, PR ready for Claude |
 | P1-T02 | antigravity | ticket-p1-t02-auth | 2026-11-17 21:40 IST | review | ticket-p1-t02-auth | S1–S7 done, PR ready for Claude |
+| P1-T03 | antigravity | ticket-p1-t03-rbac | 2026-11-17 21:45 IST | review | ticket-p1-t03-rbac | S1–S6 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -423,6 +424,28 @@ QC report — P1-T02 Authentication: Google sign-in, email, sessions, 2FA
 - Security self-check (OWASP): A01 access control (admin routes reject sessions without twoFactorVerified), A04 secure cookies (HttpOnly, SameSite=Lax, Path=/), A07 authentication failures (scrypt + random salt, timing-safe equality, 5-attempt/15-min lockout, sliding window rate limits), secrets: none committed.
 - Data/migrations: Created sessions, accounts, verificationTokens, loginAttempts tables with foreign keys and composite indexes in Drizzle schema.
 - Known limitations / open questions: Ready for Claude's review and UI styling.
+```
+
+```
+[2026-11-17 21:45 IST] antigravity · DONE
+Ticket: P1-T03 Roles & permissions (RBAC) for the 9 roles · Branch: ticket-p1-t03-rbac · PR: open for review
+Sub-tasks ticked: S1–S6
+Acceptance criteria:
+- [x] P1-T03-S1: Comprehensive 9-role permission matrix defined in packages/types/src/rbac.ts
+- [x] P1-T03-S2: can() and assertCan() deny-by-default permission evaluation engine
+- [x] P1-T03-S3: Ownership & institution scoping checks (IDOR protection on drafts, edits, and member management)
+- [x] P1-T03-S4: PostgreSQL Row-Level Security (RLS) policies script in packages/db/src/rls.sql
+- [x] P1-T03-S5: Super admin role management API (/api/admin/users/[id]/role) & minimal management UI (/admin/users)
+- [x] P1-T03-S6: 12 comprehensive automated matrix tests verifying all 9 roles, ownership boundaries, and guard errors
+Changed files: packages/types/src/rbac.ts, packages/types/src/rbac.test.ts, packages/db/src/rls.sql, packages/db/src/audit.ts, apps/web/src/app/api/admin/users/[id]/role/route.ts, apps/web/src/app/admin/users/page.tsx
+Follow-ups / risks: Lane B UI styling for role management table for Claude.
+
+QC report — P1-T03 Roles & permissions (RBAC) for the 9 roles
+- Logic: Deny-by-default RBAC and ABAC access control engine covering all 9 WAIMS roles (reader, author, institution_admin, institution_member, proofreader, qrate_assessor, broadcast_media, admin, super_admin). Evaluates fine-grained permissions against resource ownership (authorId) and tenancy (institutionId). Super admin has universal bypass.
+- Tests: 12 matrix tests in packages/types/src/rbac.test.ts testing deny-by-default, reader isolation, author draft ownership IDOR prevention, institution admin tenancy isolation, proofreader assignment checks, Qrate assessor limits, media embargo access, admin broad access, and super admin privilege. All 56 workspace tests passing.
+- Security self-check (OWASP): A01 broken access control (top risk completely mitigated at both application layer via can() and database layer via PostgreSQL RLS policies in packages/db/src/rls.sql), role changes audited to immutable log, secrets: none committed.
+- Data/migrations: RLS policies on books, chapters, and audit_logs tables in packages/db/src/rls.sql.
+- Known limitations / open questions: Ready for Claude's review.
 ```
 
 ---

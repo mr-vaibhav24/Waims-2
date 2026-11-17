@@ -55,3 +55,23 @@ export class InMemoryAuditStore {
     return this.logs.length;
   }
 }
+
+export const defaultAuditStore = new InMemoryAuditStore();
+
+export async function logAuditEvent(payload: {
+  userId?: string;
+  action: AuditActionType;
+  resourceType: string;
+  resourceId: string;
+  details?: Record<string, unknown>;
+  ipAddress?: string;
+}) {
+  return defaultAuditStore.append({
+    actorId: payload.userId,
+    action: payload.action,
+    entityType: payload.resourceType,
+    entityId: payload.resourceId,
+    metadata: payload.details,
+    ipAddress: payload.ipAddress
+  });
+}

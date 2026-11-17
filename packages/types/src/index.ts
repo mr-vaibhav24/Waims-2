@@ -68,5 +68,8 @@ export * from './search';
 // Auth
 export * from './auth';
 
+// RBAC
+export * from './rbac';
+
 
 
