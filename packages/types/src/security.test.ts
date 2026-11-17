@@ -8,6 +8,7 @@ import {
   toSafeErrorResponse
 } from './index';
 import { z } from 'zod';
+import { checkRateLimit, clientIp } from './security/rate-limiter';
 
 describe('Security Baseline Suite (OWASP Top 10)', () => {
   describe('SlidingWindowRateLimiter', () => {
@@ -97,6 +98,25 @@ describe('Security Baseline Suite (OWASP Top 10)', () => {
       expect(safe.status).toBe(404);
       expect(safe.body.error.code).toBe('NOT_FOUND');
       expect(safe.body.error.message).toBe('Book manuscript not found');
+    });
+  });
+
+  describe('checkRateLimit (QC regression)', () => {
+    const req = (ip: string, xff?: string) => ({
+      url: 'http://localhost/api/auth/login',
+      headers: { get: (n: string) => (n === 'x-real-ip' ? ip : n === 'x-forwarded-for' ? xff ?? null : null) }
+    });
+
+    it('actually blocks after the limit when options are passed', () => {
+      const opts = { limit: 3, windowMs: 60000, bucket: 'test-login' };
+      const r = [1, 2, 3, 4].map(() => checkRateLimit(req('10.0.0.1'), opts));
+      expect(r.map((x) => x.allowed)).toEqual([true, true, true, false]);
+    });
+
+    it('ignores a spoofed left-most X-Forwarded-For entry', () => {
+      const h = (xff: string) => ({ get: (n: string) => (n === 'x-forwarded-for' ? xff : null) });
+      expect(clientIp({ headers: h('1.2.3.4, 203.0.113.9') })).toBe('203.0.113.9');
+      expect(clientIp({ headers: h('5.6.7.8, 203.0.113.9') })).toBe('203.0.113.9');
     });
   });
 });

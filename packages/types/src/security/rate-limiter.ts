@@ -64,25 +64,60 @@ export class SlidingWindowRateLimiter {
   }
 }
 
-const defaultLimiter = new SlidingWindowRateLimiter({ windowMs: 60000, maxRequests: 100 });
+/**
+ * Client IP for rate limiting (QC fix, P1-T08).
+ * The left-most X-Forwarded-For entry is set by the client and can be spoofed to dodge
+ * limits. Behind our reverse proxy (Caddy/Traefik) we trust `x-real-ip`, else the
+ * right-most X-Forwarded-For hop (added by the proxy itself).
+ */
+export function clientIp(req: { headers: { get: (name: string) => string | null } }): string {
+  const real = req.headers.get('x-real-ip')?.trim();
+  if (real) return real;
+  const hops = (req.headers.get('x-forwarded-for') || '').split(',').map((h) => h.trim()).filter(Boolean);
+  return hops[hops.length - 1] || 'unknown';
+}
 
+/** One limiter per (bucket, limit, window), kept for the life of the process. */
+const limiters = new Map<string, SlidingWindowRateLimiter>();
+
+function limiterFor(limit: number, windowMs: number): SlidingWindowRateLimiter {
+  const id = `${limit}:${windowMs}`;
+  let l = limiters.get(id);
+  if (!l) {
+    l = new SlidingWindowRateLimiter({ windowMs, maxRequests: limit });
+    limiters.set(id, l);
+  }
+  return l;
+}
+
+/**
+ * Rate-limit a request. QC fix: the previous version created a NEW limiter on every call
+ * when options were passed, so no route was ever limited (login, 2FA, register included).
+ * Keys are scoped per route path so one endpoint cannot exhaust another's budget.
+ * Note: in-memory and per-process; move to Postgres/Redis before running >1 web instance.
+ */
 export function checkRateLimit(
-  keyOrReq: string | { headers: { get: (name: string) => string | null } },
-  options?: { limit?: number; windowMs?: number }
+  keyOrReq: string | { url?: string; headers: { get: (name: string) => string | null } },
+  options?: { limit?: number; windowMs?: number; bucket?: string }
 ): { allowed: boolean; remaining: number; resetInSeconds: number; limit: number } {
-  const ip = typeof keyOrReq === 'string'
-    ? keyOrReq
-    : keyOrReq.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
+  const limit = options?.limit ?? 100;
+  const windowMs = options?.windowMs ?? 60000;
+  let key: string;
+  if (typeof keyOrReq === 'string') {
+    key = keyOrReq;
+  } else {
+    let path = options?.bucket ?? '';
+    if (!path && keyOrReq.url) {
+      try { path = new URL(keyOrReq.url).pathname; } catch { path = ''; }
+    }
+    key = `${path}|${clientIp(keyOrReq)}`;
+  }
 
-  const limiter = options
-    ? new SlidingWindowRateLimiter({ windowMs: options.windowMs || 60000, maxRequests: options.limit || 100 })
-    : defaultLimiter;
-
-  const res = limiter.check(ip);
+  const res = limiterFor(limit, windowMs).check(key);
   return {
     allowed: res.allowed,
     remaining: res.remaining,
     resetInSeconds: Math.ceil(res.resetMs / 1000),
-    limit: options?.limit || 100
+    limit
   };
 }
