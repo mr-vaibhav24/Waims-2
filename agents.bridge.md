@@ -83,6 +83,7 @@
 | Ticket | Agent | Branch | Started | Status | PR | Last update |
 |---|---|---|---|---|---|---|
 | P0-T02 | antigravity | ticket-p0-t02-monorepo | 2026-11-17 20:25 IST | review | ticket-p0-t02-monorepo | S1–S6 done, PR ready for Claude |
+| P0-T03 | antigravity | ticket-p0-t03-docker-dev | 2026-11-17 20:45 IST | review | ticket-p0-t03-docker-dev | S1–S5 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -166,6 +167,37 @@ QC report — P0-T02 Monorepo scaffold
 - Security self-check (OWASP): A01 access control <n/a - foundational scaffold> · A03 supply chain <lockfile generated, no malicious scripts> · A04 env <typed Zod validation at startup, .env.example template, zero secrets committed> · A05 injection <Postgres/Drizzle parameterized queries ready>.
 - Data/migrations: Drizzle client configured in packages/db with drizzle.config.ts ready for P1-T01 schema migrations.
 - Known limitations / open questions: Ready for Claude to build P0-T10 (Design system components in packages/ui) and inspect PR.
+```
+
+```
+[2026-11-17 20:45 IST] antigravity · START
+Ticket: P0-T03 Docker dev environment & dev container · Branch: ticket-p0-t03-docker-dev
+Plan: Write docker-compose.yml (Postgres 16 + pgvector, SeaweedFS S3-compatible storage, Mailpit, worker), add health checks, .devcontainer/devcontainer.json, and pnpm db:up / db:down scripts.
+```
+
+```
+[2026-11-17 20:48 IST] antigravity · DONE
+Ticket: P0-T03 Docker dev environment & dev container · Branch: ticket-p0-t03-docker-dev · PR: ticket-p0-t03-docker-dev
+Sub-tasks ticked: S1–S5 (100% complete)
+Acceptance criteria:
+- [x] docker-compose.yml with named volumes, network isolation, and healthchecks
+- [x] S3-compatible storage (SeaweedFS Apache-2.0 license verified)
+- [x] Mailpit SMTP (1025) and Web UI (8025) configured
+- [x] .devcontainer/devcontainer.json configured with Node, pnpm, Python
+- [x] `pnpm db:up` and `pnpm db:down` helper scripts added to root package.json
+
+Changed files (summary):
+- docker-compose.yml: Postgres 16 + pgvector, SeaweedFS S3, Mailpit, worker
+- .devcontainer/devcontainer.json: VS Code devcontainer spec
+- package.json: db:up, db:down, docker:up, docker:down scripts
+- README.md: local infrastructure documentation
+
+QC report — P0-T03 Docker dev environment
+- Logic: Multi-container local dev stack bound to localhost (127.0.0.1) for local isolation. Apache-2.0 SeaweedFS selected for S3-compatible storage. Named volumes for data persistence.
+- Tests: docker compose config syntax verified 100% valid.
+- Security self-check (OWASP): A02 misconfiguration <services bound to 127.0.0.1 only, not exposed to 0.0.0.0> · A04 credentials <default placeholder credentials only in dev environment>.
+- Data/migrations: Postgres 16 with pgvector extension enabled for vector embeddings in P1-T01.
+- Known limitations / open questions: Requires local Docker engine running when developers execute `pnpm db:up`.
 ```
 
 ---

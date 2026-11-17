@@ -44,7 +44,18 @@ cp apps/web/.env.example apps/web/.env.local
 cp apps/worker/.env.example apps/worker/.env
 ```
 
-### 3. Development Mode
+### 3. Local Infrastructure (Docker Compose)
+Start PostgreSQL 16 (with pgvector), S3-compatible storage, and Mailpit:
+```bash
+pnpm db:up         # Start Postgres, Storage, and Mailpit in background
+pnpm db:down       # Stop all services
+pnpm docker:up     # Start all services including Python worker container
+```
+- PostgreSQL: `localhost:5432` (`waims` / `waims` on `waims_dev`)
+- Mailpit Web UI: [http://localhost:8025](http://localhost:8025) (SMTP on `1025`)
+- SeaweedFS S3 API: [http://localhost:9000](http://localhost:9000)
+
+### 4. Development Mode
 Run all apps and packages in parallel via Turborepo:
 ```bash
 pnpm dev
