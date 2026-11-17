@@ -18,6 +18,7 @@ export * from './provenance/index';
 export * from './grammar/index';
 export * from './pagination/index';
 export * from './qrate/index';
+export * from './public-api/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

@@ -64,3 +64,30 @@ CREATE POLICY audit_logs_append_only
 
 -- Disallow UPDATE and DELETE on audit logs completely
 REVOKE UPDATE, DELETE ON audit_logs FROM PUBLIC;
+
+-- 5. API Keys Table Policies (P7-T04-S2: Owners see own keys; Admins see all)
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY api_keys_owner_or_admin_select
+  ON api_keys
+  FOR SELECT
+  USING (
+    owner_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid
+    OR current_setting('app.current_user_role', true) IN ('admin', 'super_admin')
+  );
+
+CREATE POLICY api_keys_owner_insert
+  ON api_keys
+  FOR INSERT
+  WITH CHECK (
+    owner_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid
+    OR current_setting('app.current_user_role', true) IN ('admin', 'super_admin')
+  );
+
+CREATE POLICY api_keys_owner_or_admin_update
+  ON api_keys
+  FOR UPDATE
+  USING (
+    owner_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid
+    OR current_setting('app.current_user_role', true) IN ('admin', 'super_admin')
+  );

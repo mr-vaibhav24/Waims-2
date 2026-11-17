@@ -113,6 +113,8 @@ export * from './scheduling';
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
 
+// Public REST API (OpenAPI) & API Keys (P7-T04)
+export * from './public-api';
 
 
 
