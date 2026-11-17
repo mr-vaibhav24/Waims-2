@@ -2,6 +2,7 @@
 // Run:  node server.mjs   →  http://localhost:4321/admin/dev/roadmap
 // Saves progress + suggestions into ./state/*.json so Claude and the team can read them.
 import http from 'node:http';
+import { readAll, apply, migrateLegacy } from './progress-store.mjs';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { existsSync, watch } from 'node:fs';
 import path from 'node:path';
@@ -10,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DESIGN_ROOT = path.resolve(ROOT, '..', 'design-system');
 const STATE_DIR = path.join(ROOT, 'state');
-const PROGRESS = path.join(STATE_DIR, 'progress.json');
+const movedOnStart = await migrateLegacy();
+if (movedOnStart) console.log(`Moved ${movedOnStart} old local progress records into roadmap/progress/ (commit them).`);
 const SUGGESTIONS = path.join(STATE_DIR, 'suggestions.json');
 const PORT = Number(process.env.PORT) || 4321;
 const HOST = '127.0.0.1'; // local only, never exposed to the network
@@ -60,7 +62,7 @@ function watchDir(dir, label) {
       if (!name) return;
       const f = String(name).replace(/\\/g, '/');
       if (/(^|\/)(node_modules|\.git)\//.test(f) || f.endsWith('.tmp') || f.endsWith('~')) return;
-      const kind = (f === 'state' || f.startsWith('state/')) ? 'state' : f.endsWith('.css') ? 'css' : 'reload';
+      const kind = (f === 'state' || f.startsWith('state/') || f === 'progress' || f.startsWith('progress/') || f.startsWith('progress\\')) ? 'state' : f.endsWith('.css') ? 'css' : 'reload';
       queue(kind, `${label}/${f}`);
     });
   } catch (e) { console.warn(`live reload: cannot watch ${dir}: ${e.message}`); }
@@ -85,27 +87,25 @@ const server = http.createServer(async (req, res) => {
 
     // ---- API ----
     if (p === '/api/state' && req.method === 'GET') {
-      return send(res, 200, { done: await readJson(PROGRESS, {}), suggestions: await readJson(SUGGESTIONS, []) });
+      return send(res, 200, { done: await readAll(), suggestions: await readJson(SUGGESTIONS, []) });
     }
     if (p === '/api/progress' && req.method === 'POST') {
       const { id, done, by } = await readBody(req);
       if (typeof id !== 'string' || !ID_RE.test(id)) return send(res, 400, { error: 'invalid id' });
       const who = typeof by === 'string' && AGENT_RE.test(by) ? by : 'owner';
-      const state = await readJson(PROGRESS, {});
-      if (done) state[id] = { at: new Date().toISOString(), by: who }; else delete state[id];
-      await writeJson(PROGRESS, state);
+      await apply({ [id]: done ? { at: new Date().toISOString(), by: who } : null });
       return send(res, 200, { ok: true });
     }
     if (p === '/api/progress/import' && req.method === 'POST') {
       const body = await readBody(req, 500_000);
       const incoming = body && typeof body.done === 'object' ? body.done : {};
-      const state = await readJson(PROGRESS, {});
+      const changes = {};
       for (const [k, v] of Object.entries(incoming)) {
         if (!ID_RE.test(k)) continue;
-        if (typeof v === 'string') state[k] = { at: v, by: 'unknown' };
-        else if (v && typeof v.at === 'string') state[k] = { at: v.at.slice(0, 40), by: AGENT_RE.test(String(v.by)) ? v.by : 'unknown' };
+        if (typeof v === 'string') changes[k] = { at: v, by: 'unknown' };
+        else if (v && typeof v.at === 'string') changes[k] = { at: v.at.slice(0, 40), by: AGENT_RE.test(String(v.by)) ? v.by : 'unknown' };
       }
-      await writeJson(PROGRESS, state);
+      await apply(changes);
       return send(res, 200, { ok: true });
     }
     if (p === '/api/suggestions' && req.method === 'POST') {

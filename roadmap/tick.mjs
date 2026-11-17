@@ -5,15 +5,15 @@
 //   node roadmap/tick.mjs --verify P0-T02                           Claude QC passed for a ticket (merged + verified)
 //   node roadmap/tick.mjs --unverify P0-T02                         remove QC pass
 //   node roadmap/tick.mjs --list P0-T01                             show sub-task status of a ticket
-// Agent default: env WAIMS_AGENT, else "unknown". Writes roadmap/state/progress.json (gitignored), the same file
-// the localhost roadmap page uses. Records look like { "P0-T02-S1": { "at": "...", "by": "antigravity" }, "P0-T02:qc": { ... } }.
-import { readFile, writeFile, mkdir, rename, readdir } from 'node:fs/promises';
+// Agent default: env WAIMS_AGENT, else "unknown". Writes roadmap/progress/<TICKET>.json (tracked in git, so commit it
+// with your work and every machine sees the same progress after `git pull`). Records look like { "P0-T02-S1": { "at": "...", "by": "antigravity" }, "P0-T02:qc": { ... } }.
+import { readFile, readdir } from 'node:fs/promises';
+import { readAll, apply, migrateLegacy } from './progress-store.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const FILE = path.join(ROOT, 'state', 'progress.json');
 const SUB_RE = /^P\d+-T\d+(-S\d+|-all)$/;
 const TICKET_RE = /^P\d+-T\d+$/;
 const AGENT_RE = /^[a-z][a-z0-9-]{1,30}$/;
@@ -21,12 +21,9 @@ const args = process.argv.slice(2);
 const flag = f => args.includes(f);
 const opt = f => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : undefined; };
 
-const read = async () => { try { return JSON.parse(await readFile(FILE, 'utf8')); } catch { return {}; } };
-const save = async state => {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE + '.tmp', JSON.stringify(state, null, 2));
-  await rename(FILE + '.tmp', FILE);
-};
+const read = readAll;
+const moved = await migrateLegacy();
+if (moved) console.log(`Moved ${moved} old local progress records into roadmap/progress/ (commit them).`);
 const rec = v => (typeof v === 'string' ? { at: v, by: 'unknown' } : v || {});
 
 // Load roadmap data (meta first, then phase files in numeric order) to validate ids
@@ -56,14 +53,12 @@ if (flag('--list')) {
 }
 
 const { subs, tickets } = await loadRoadmap();
-const state = await read();
 
 if (flag('--verify') || flag('--unverify')) {
   const list = ids.length ? ids : [opt('--verify') || opt('--unverify')];
   const bad = list.filter(t => !TICKET_RE.test(t) || !tickets.has(t));
   if (bad.length) { console.error(`Unknown ticket id(s): ${bad.join(', ')}`); process.exit(1); }
-  for (const t of list) { if (flag('--unverify')) delete state[t + ':qc']; else state[t + ':qc'] = { at: new Date().toISOString(), by: by === 'unknown' ? 'claude' : by }; }
-  await save(state);
+  await apply(Object.fromEntries(list.map(t => [t + ':qc', flag('--unverify') ? null : { at: new Date().toISOString(), by: by === 'unknown' ? 'claude' : by }])));
   console.log(`${flag('--unverify') ? 'QC removed' : 'QC passed'}: ${list.join(', ')}`);
   process.exit(0);
 }
@@ -74,6 +69,5 @@ if (bad.length) { console.error(`Invalid id(s): ${bad.join(', ')}  (expected lik
 const unknown = ids.filter(id => !subs.has(id));
 if (unknown.length) { console.error(`Unknown sub-task id(s): ${unknown.join(', ')}. Check the ticket on the roadmap.`); process.exit(1); }
 
-for (const id of ids) { if (flag('--undo')) delete state[id]; else state[id] = { at: new Date().toISOString(), by }; }
-await save(state);
-console.log(`${flag('--undo') ? 'Unmarked' : `Marked done by ${by}`}: ${ids.join(', ')}. The roadmap page updates automatically.`);
+await apply(Object.fromEntries(ids.map(id => [id, flag('--undo') ? null : { at: new Date().toISOString(), by }])));
+console.log(`${flag('--undo') ? 'Unmarked' : `Marked done by ${by}`}: ${ids.join(', ')}. Commit roadmap/progress/ with your work so the team sees it.`);

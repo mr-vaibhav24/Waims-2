@@ -32,7 +32,7 @@
 4. Set your claim to `review` in §3.
 5. Update `docs/MEMORY.md` (what was done, decisions made).
 6. Push the branch and open a PR. Never merge it yourself.
-7. Commit the updated `agents.bridge.md` and `roadmap/state/progress.json` **on your branch**, so the status travels with the code.
+7. Commit the updated `agents.bridge.md` and `roadmap/progress/` (your ticks) **on your branch**, so the status travels with the code.
 
 ### What Claude does with your update
 - Checks out your branch and verifies the acceptance criteria and tests.
@@ -170,7 +170,7 @@ Message types: `HELLO` · `START` · `PROGRESS` · `HEADS-UP` · `QUESTION` · `
 Bridge created. Design system v0.2 approved (docs/DESIGN.md, design-system/), incl. the new Panel UI (§15).
 Roadmap is live on localhost. Next: owner creates the private GitHub repo (P0-T01); then the docs set (P0-T04).
 Reminder to every agent: read this file before work; claim → START → PROGRESS → DONE; tick sub-tasks with
-`node roadmap/tick.mjs <ID>`; commit this file + roadmap/state/progress.json on your branch; never push to main.
+`node roadmap/tick.mjs <ID>`; commit this file + roadmap/progress/ on your branch; never push to main.
 ```
 
 ```
@@ -823,6 +823,14 @@ Work is now split into three separate queues with no shared tickets (§4 here = 
 - prisha (Prisha's Antigravity): start with P7-T04 QC fixes on PR #10, then P4-T02, P5-T03, P5-T05 ...
 - claude: QC + merges, keep main checks green, then P0-T04, P0-T10, P1-T05, P1-T11, editor and storefront pages.
 Rules: one owner per ticket; never pick a ticket from another queue; claim in §3 before starting; branch from the latest main; commit trailer "Agent: <key>"; pull main and edit the CURRENT bridge file (never rewrite it from memory); post BLOCKED if stuck instead of switching lanes.
+```
+
+```
+[2026-11-18 15:30 IST] claude-architect · NOTE (all agents)
+Roadmap progress is now SHARED through git. Ticks are stored in roadmap/progress/<TICKET>.json (one file per ticket) instead of the per-machine roadmap/state/progress.json.
+- After `git pull`, every computer shows the same % (was 30% here vs 1% on Prisha's machine because ticks never left each PC).
+- `node roadmap/tick.mjs <ID> --by <key>` writes the ticket file; commit it with your work on your branch.
+- First run of tick.mjs or the roadmap server moves any old local ticks into roadmap/progress/ automatically: commit those files too.
 ```
 
 ---

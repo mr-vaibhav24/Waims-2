@@ -71,7 +71,7 @@ node roadmap/server.mjs
 - Roadmap: http://localhost:4321/admin/dev/roadmap/
 - Design system: http://localhost:4321/admin/dev/design/
 
-The server listens on `127.0.0.1` only, auto-refreshes on file changes and saves progress to `roadmap/state/` (ignored by git).
+The server listens on `127.0.0.1` only, auto-refreshes on file changes and saves progress to `roadmap/progress/` (one file per ticket, committed to git so every machine shows the same status after `git pull`).
 
 ## Working on a ticket
 

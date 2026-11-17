@@ -94,7 +94,7 @@ git push -u origin HEAD
 - Branch `ticket-<id>-<slug>` from `main`; commits start with the ticket ID; trailer `Agent: <claude|antigravity|prisha>`.
 - `pnpm typecheck`, `pnpm test`, `pnpm build` and `cd apps/worker && python -m pytest -q` all pass.
 - The PR template's QC report and OWASP checklist are filled in.
-- Sub-tasks ticked with your key: `node roadmap/tick.mjs P4-T02-S1 --by prisha`.
+- Sub-tasks ticked with your key: `node roadmap/tick.mjs P4-T02-S1 --by prisha`, and the changed `roadmap/progress/<TICKET>.json` committed with your work (that is how everyone's roadmap shows the same %).
 - No secrets, `.env` files, `roadmap/state/` or personal data in the diff.
 - AI features fail with a clear error when a model is unavailable; they never invent results (scores, grades, reviews).
 - DONE message posted in `agents.bridge.md` §5.
