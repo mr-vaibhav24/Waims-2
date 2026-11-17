@@ -119,6 +119,15 @@ Base admin UI v0.3 live: design-system/panel.css + panel.js (dark sidebar, round
 All panel screens must use these classes; do not create new UI styles. Read docs/DESIGN.md §15 before any UI work.
 ```
 
+```
+[2026-11-17 21:45 IST] claude-architect · PROGRESS
+Ticket: P0-T01 GitHub repo & governance · Branch: ticket-p0-t01-bootstrap
+Repo: github.com/mr-vaibhav24/Waims-2 (PUBLIC by owner decision). Pushed: docs/DESIGN.md, design-system/, roadmap/, agents.bridge.md, README, .gitignore.
+Kept local only (not public): product notes, market research report, research notes, skills list.
+Next: owner merges the branch; then labels, issue/PR templates, CODEOWNERS, CONTRIBUTING.md, branch ruleset (P0-T01 S2–S6).
+Reminder: public repo, so never commit secrets, keys, personal data or internal business notes.
+```
+
 ---
 
 ## 6. Templates
