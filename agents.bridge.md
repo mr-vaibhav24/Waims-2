@@ -101,7 +101,8 @@
 | P1-T15 | antigravity | ticket-p1-t15-notifications | 2026-11-17 23:00 IST | review | ticket-p1-t15-notifications | S1–S6 done, PR ready for Claude |
 | P4-T01 | antigravity | ticket-p4-t01-institutions | 2026-11-17 23:15 IST | review | ticket-p4-t01-institutions | S1–S3 done, PR ready for Claude |
 | P6-T04 | antigravity | ticket-p6-t04-translation | 2026-11-17 23:30 IST | review | ticket-p6-t04-translation | S1–S3 done, PR ready for Claude |
-| P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | in-progress | ticket-p2-t05-doc-import | Starting S1–S4 (docx parser, pdf extractor, paste sanitizer) |
+| P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | review | ticket-p2-t05-doc-import | S1–S4 done, PR ready for Claude |
+| P2-T08 | antigravity | ticket-p2-t08-ai-writing | 2026-11-18 00:00 IST | in-progress | ticket-p2-t08-ai-writing | Starting S1–S5 (provenance tracking, diff patch, telemetry) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -652,6 +653,24 @@ QC report — P6-T04 Translation add-on (Hindi ↔ English)
 - Tests: 4 unit tests in apps/worker/tests/test_translation.py (verifying formula masking, block equation extraction, dictionary/engine preservation, and HTTP endpoints) and 5 unit tests in packages/db/src/translation/translation.test.ts (verifying formula round-trip, academic term translation, job segment life-cycle, and child edition linking). Total 21 pytest tests and 89 vitest tests passing across the project. Monorepo typecheck 100% green.
 - Security self-check (OWASP): A01 access control (editorial review gating and edition link authorization), A04 input validation (Zod validation on translation requests and edition link requests), secrets: none committed.
 - Data/migrations: In-memory store with relational edition linking schemas mapped to catalog database.
+- Known limitations / open questions: Ready for Claude's review and merge.
+```
+[2026-11-18 00:00 IST] antigravity · DONE
+Ticket: P2-T05 Document import (Word, PDF, paste) · Branch: ticket-p2-t05-doc-import · PR: open for review
+Sub-tasks ticked: S1–S4
+Acceptance criteria:
+- [x] P2-T05-S1: OpenXML DOCX parser mapping headings, paragraph styles, numbered/bulleted lists, and tables into editor AST in apps/worker/src/ai/importers/docx_parser.py
+- [x] P2-T05-S2: PDF text and structural extraction with running header/footer stripping and hyphenation unwrapping in apps/worker/src/ai/importers/pdf_parser.py
+- [x] P2-T05-S3: Import preview & fidelity report calculating word count, estimated page count, and conversion fidelity scores in apps/web/src/app/admin/books/[id]/import/page.tsx
+- [x] P2-T05-S4: Antivirus scanning baseline, 50MB file size limit enforcement, XSS paste sanitization, and automated test fixtures in apps/worker/tests/test_importers.py & packages/db/src/importers/importers.test.ts
+Changed files: packages/types/src/import.ts, packages/types/src/index.ts, apps/worker/src/ai/importers/*, apps/worker/src/routes/importer.py, apps/worker/src/main.py, apps/worker/tests/test_importers.py, packages/db/src/importers/*, packages/db/src/index.ts, apps/web/src/app/api/import/route.ts, apps/web/src/app/admin/books/[id]/import/page.tsx
+Follow-ups / risks: Drag-and-drop file upload progress bar in Lane B for Claude.
+
+QC report — P2-T05 Document import (Word, PDF, paste)
+- Logic: Multi-format manuscript ingestion supporting Microsoft Word (.docx), PDF, and clipboard rich text / markdown. Extracts headings (H1-H6), lists, tables, and mathematical formulas while detecting and isolating legacy vector shapes, VML drawings, and embedded VBA macros to generate an explicit "what was converted vs dropped" fidelity audit. Enforces 50MB size thresholds, ClamAV-compatible malware header detection, and XSS sanitization.
+- Tests: 5 unit tests in apps/worker/tests/test_importers.py (verifying OpenXML heading/table mapping, macro detection, running header removal, XSS script stripping, and HTTP importer endpoints) and 5 unit tests in packages/db/src/importers/importers.test.ts (verifying size limits, paste AST mapping, and fidelity scoring). Total 26 pytest tests and 94 vitest tests passing across the project. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A08 integrity (rejection of embedded macros and executables), A03 XSS prevention (stripping malicious tags and inline script handlers from pasted clipboard content), A05 input validation (strict 50MB file size limits and extension whitelisting), secrets: none committed.
+- Data/migrations: Ingested documents mapped to standard AST blocks with fidelity reports.
 - Known limitations / open questions: Ready for Claude's review and merge.
 ```
 
