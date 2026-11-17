@@ -7,4 +7,11 @@ allowBuilds:
 onlyBuiltDependencies:
   - esbuild
 
-
+# Supply-chain hardening (Semgrep QC)
+blockExoticSubdeps: true
+minimumReleaseAge: 1440   # minutes: only install package versions published at least 1 day ago (raise to 10080 once the lockfile ages)
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Types-only package pulled in by @types/node 22; flagged for missing provenance on this version.
+  # Re-check when @types/node is upgraded, then remove this exception.
+  - 'undici-types@6.21.0'

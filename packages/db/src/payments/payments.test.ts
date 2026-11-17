@@ -33,7 +33,7 @@ describe('P2-T17 Payment Adapter Engine', () => {
 
     it('verifies valid HMAC-SHA256 signature and rejects forged signatures', () => {
       const payload = JSON.stringify({ event: 'order.paid', order_id: 'ord_gk_001', amount: 499 });
-      const validSig = crypto.createHmac('sha256', secretKey).update(payload).digest('hex');
+      const validSig = crypto.createHmac('sha256', secretKey).update(payload).digest('hex'); // nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- test-only key
 
       expect(adapter.verifyWebhookSignature(payload, validSig, secretKey)).toBe(true);
       expect(adapter.verifyWebhookSignature(payload, 'forged_fake_signature', secretKey)).toBe(false);
@@ -117,7 +117,7 @@ describe('P2-T17 Payment Adapter Engine', () => {
 
     it('verifies Razorpay HMAC-SHA256 signature', () => {
       const payload = JSON.stringify({ event: 'payment.captured', order_id: 'ord_rzp_003' });
-      const validSig = crypto.createHmac('sha256', secretKey).update(payload).digest('hex');
+      const validSig = crypto.createHmac('sha256', secretKey).update(payload).digest('hex'); // nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- test-only key
 
       expect(adapter.verifyWebhookSignature(payload, validSig, secretKey)).toBe(true);
       expect(adapter.verifyWebhookSignature(payload, 'bad_sig', secretKey)).toBe(false);
@@ -171,7 +171,7 @@ describe('P2-T17 Payment Adapter Engine', () => {
         payment_id: 'pay_tx_555'
       });
 
-      const signature = crypto.createHmac('sha256', secretKey).update(webhookPayload).digest('hex');
+      const signature = crypto.createHmac('sha256', secretKey).update(webhookPayload).digest('hex'); // nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- test-only key
 
       // First webhook delivery
       const res1 = await engine.handleWebhook('gokwik', webhookPayload, signature, secretKey);
