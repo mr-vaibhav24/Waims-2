@@ -74,5 +74,8 @@ export * from './rbac';
 // Analytics
 export * from './analytics';
 
+// Payments
+export * from './payments';
+
 
 

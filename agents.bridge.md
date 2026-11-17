@@ -93,6 +93,7 @@
 | P1-T02 | antigravity | ticket-p1-t02-auth | 2026-11-17 21:40 IST | review | ticket-p1-t02-auth | S1–S7 done, PR ready for Claude |
 | P1-T03 | antigravity | ticket-p1-t03-rbac | 2026-11-17 21:45 IST | review | ticket-p1-t03-rbac | S1–S6 done, PR ready for Claude |
 | P1-T16 | antigravity | ticket-p1-t16-analytics | 2026-11-17 21:50 IST | review | ticket-p1-t16-analytics | S1–S5 done, PR ready for Claude |
+| P2-T17 | antigravity | ticket-p2-t17-payments | 2026-11-17 21:55 IST | review | ticket-p2-t17-payments | S1–S8 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -467,6 +468,30 @@ QC report — P1-T16 Analytics foundation & live counters
 - Tests: 8 tests in packages/db/src/analytics.test.ts covering bot detection, DNT/GPC headers, live counter increments, bot filtering rejection, batch ingestion, aggregation job, and client SDK buffer flushing. All 64 workspace tests passing.
 - Security self-check (OWASP): A06 counter inflation defense (bot user agent filtering, IP sliding window rate limit 200 req/min, batch payload size cap 50 events), privacy consent guarantees (no PII stored without consent), secrets: none committed.
 - Data/migrations: bookCounters and analyticsEvents tables created in Drizzle schema with composite indexes.
+- Known limitations / open questions: Ready for Claude's review.
+```
+
+```
+[2026-11-17 21:55 IST] antigravity · DONE
+Ticket: P2-T17 Payment adapter: GoKwik + PayPal (+ Razorpay fallback) · Branch: ticket-p2-t17-payments · PR: open for review
+Sub-tasks ticked: S1–S8
+Acceptance criteria:
+- [x] P2-T17-S1: Payment gateway capability assessment in docs/PAYMENTS-EVALUATION.md (GoKwik vs PayPal vs Razorpay)
+- [x] P2-T17-S2: Generic PaymentAdapter interface & Zod schemas defined in packages/types/src/payments.ts
+- [x] P2-T17-S3: GoKwik payment module with UPI, 1-click checkout, and HMAC-SHA256 signature verification
+- [x] P2-T17-S4: PayPal REST v2 payment module with international currency (USD/EUR/GBP) handling
+- [x] P2-T17-S5: Razorpay fallback payment module for domestic subscriptions and payments
+- [x] P2-T17-S6: Unified webhook handler (/api/payments/webhook/[provider]) with signature checks & event idempotency
+- [x] P2-T17-S7: Stalled order reconciliation engine expiring abandoned pending checkouts after 30 minutes
+- [x] P2-T17-S8: 12 comprehensive sandbox and integration tests passing covering checkout, routing, webhooks, and replay prevention
+Changed files: docs/PAYMENTS-EVALUATION.md, packages/types/src/payments.ts, packages/db/src/payments/*, apps/web/src/app/api/payments/*
+Follow-ups / risks: Production gateway API keys and webhook secrets to be configured by project owner in production environment.
+
+QC report — P2-T17 Payment adapter: GoKwik + PayPal (+ Razorpay fallback)
+- Logic: Multi-gateway payment router dynamically directing INR domestic transactions to GoKwik (and Razorpay for recurring subscriptions) and international multi-currency transactions to PayPal REST v2. Unified webhook processor verifies cryptographic HMAC signatures, enforces event idempotency to prevent duplicate credit, and drives a fail-closed order state machine (pending -> paid / failed / expired).
+- Tests: 12 tests in packages/db/src/payments/payments.test.ts covering GoKwik checkout session creation and HMAC signature verification, PayPal USD checkout and capture webhook parsing, Razorpay order creation in paise, currency routing strategy, webhook idempotency duplicate prevention, and stalled order reconciliation. All 76 workspace tests passing.
+- Security self-check (OWASP): A08 webhook integrity (strict HMAC-SHA256 verification, forged payloads return 401 Unauthorized), A10 fail-closed state machine (unknown payloads never mark order paid), A06 rate limiting (60 req/min on checkout API), secrets: none committed.
+- Data/migrations: Integrates with orders and transactions in packages/db/src/schema/commerce.ts.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 
