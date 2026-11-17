@@ -68,6 +68,20 @@ services:
       mailpit:
         condition: service_healthy
 
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    container_name: waims-umami
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-waims}:${POSTGRES_PASSWORD:-waims}@postgres:5432/${POSTGRES_DB:-waims_dev}
+      DATABASE_TYPE: postgresql
+      APP_SECRET: ${UMAMI_SECRET:-waims-umami-secret-key-32-chars-min}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   storage_data:

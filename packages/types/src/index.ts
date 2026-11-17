@@ -71,5 +71,8 @@ export * from './auth';
 // RBAC
 export * from './rbac';
 
+// Analytics
+export * from './analytics';
+
 
 
