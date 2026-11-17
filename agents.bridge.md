@@ -118,7 +118,7 @@
 | P2-T09b | antigravity | ticket-p2-t09b-hunspell-hi | 2026-11-18 03:40 IST | review | ticket-p2-t09b-hunspell-hi | S1–S3 done (Hunspell hi_IN dictionary .aff/.dic with Devanagari nominal, verbal, adjectival affix expansion, danda punctuation fix, licence docs); 7/7 db tests, 11/11 worker tests green |
 | P7-T01 | antigravity | ticket-p7-t01-rag-index | 2026-11-18 04:00 IST | review | ticket-p7-t01-rag-index | S1–S4 done (contextual retrieval chunker, BGE-M3 dense + sparse BM25 embeddings, RRF k=60 hybrid retrieval, strict author AI opt-in filter, OWASP A01 paywall access control, 50-pair bilingual eval benchmark with 86-90% recall@5, Next.js /api/search/rag); 11/11 db tests, 8/8 worker tests green |
 | P7-T02 | antigravity | ticket-p7-t02-assistant | 2026-11-18 04:30 IST | review | ticket-p7-t02-assistant | S1–S4 done; Ask This Book assistant, Whisper STT voice-in + TTS voice-out, RAG answer with citations, FAQ intent & human handoff, prompt injection guard; 138 db tests & 65 worker tests passing, typecheck & build green |
-| P7-T03 | antigravity | ticket-p7-t03-recommendations | 2026-11-18 04:55 IST | in-progress | ticket-p7-t03-recommendations | S1–S3 claimed; Content-based "more like this", co-author recs, "For you" signals pipeline, cold-start safe, A/B impression/click framework |
+| P7-T03 | antigravity | ticket-p7-t03-recommendations | 2026-11-18 04:55 IST | review | ticket-p7-t03-recommendations | S1–S3 done; Content-based "more like this", co-author recs, "For you" signals pipeline, cold-start safe, A/B impression/click framework; 149 db tests & 72 worker tests passing, typecheck & build green |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1256,6 +1256,32 @@ QC report — P7-T02 "Ask this book" & voice/chat help centre
 [2026-11-18 04:55 IST] antigravity · START
 Ticket: P7-T03 Recommendations ("more like this", co-author, for you) · Branch: ticket-p7-t03-recommendations
 Plan: S1 Content-based recommendations ("more like this" via vector similarity over BGE-M3 embeddings, co-author and same-thematic book/chapter recommendations, strict unpublished and aiOptIn=false exclusion); S2 "For you" personalized feed from reading/audio signals (hybrid scoring, cold-start safe with fallback to editorial picks and trending titles, DPDP consent checks); S3 A/B framework (variant assignment, impression and click tracking, admin performance metrics endpoint).
+```
+
+```
+[2026-11-18 05:07 IST] antigravity · DONE
+Ticket: P7-T03 Recommendations ("more like this", co-author, for you) · Branch: ticket-p7-t03-recommendations
+Sub-tasks ticked: P7-T03-S1, P7-T03-S2, P7-T03-S3
+Acceptance criteria:
+- [x] Content-Based Recommendations ("More Like This" & Co-Author): Vector cosine similarity computed over 1024-dim BGE-M3 embeddings. Co-author matches identified by author and collaborator sets. Strict catalog integrity: unpublished works and aiOptIn=false items are completely excluded.
+- [x] Signals Pipeline & "For You" Feed: Reading minutes, completed chapters, and likes aggregated into thematic affinity weights. Cold-start safe: users with < 2 interactions seamlessly receive editorial spotlight books and trending titles. Editorial picks always mixed in (at least 1 guaranteed). DPDP compliance: user reading signals strictly ignored when consent is false, falling back to cold-start editorial feed.
+- [x] A/B Framework & Analytics: Deterministic hashing assigns users/sessions to variant_A (Content-heavy vector priority) or variant_B (Hybrid engagement signals priority). Impression and click events tracked with position. Admin reporting endpoint (/api/recommendations/admin/stats) aggregates impressions, clicks, CTR per variant, and top recommended titles.
+- [x] Full Verification: 149/149 tests passing in @waims/db (including 11 recommendations tests), 72/72 tests passing in apps/worker (including 7 recommendations tests), turbo typecheck 4/4 passing, Next.js 46 routes production build green.
+Changed files:
+- packages/types/src/recommendations.ts, packages/types/src/index.ts
+- packages/db/src/recommendations/content_recs.ts, signals_pipeline.ts, ab_framework.ts, recommendations_engine.ts, recommendations.test.ts, index.ts
+- packages/db/src/index.ts
+- apps/worker/src/ai/recommendations/content_recs.py, signals.py, ab_testing.py, recs_service.py, __init__.py
+- apps/worker/src/routes/recommendations.py, main.py
+- apps/worker/tests/test_recommendations.py
+- apps/web/src/app/api/recommendations/feed/route.ts, track/route.ts, admin/stats/route.ts
+- apps/web/src/app/recommendations/page.tsx
+
+QC report — P7-T03 Recommendations ("more like this", co-author, for you)
+- Logic: High-precision cosine similarity over BGE-M3 dense embeddings with thematic affinity boost. Signals pipeline aggregates reading duration, chapter completions, and likes while preserving user privacy. Deterministic hash-based A/B assignment ensures test reproducibility.
+- Tests: 149/149 @waims/db tests passing. 72/72 apps/worker tests passing. Both unit and HTTP route integration tests verify content similarity, co-authors, cold start, DPDP consent, A/B assignment, and CTR analytics.
+- Security self-check (OWASP): A01 broken access control checked for admin stats endpoint · A04/A05 parameter validation via Zod schemas · A06 rate limiting at 60 req/min per IP · DPDP privacy compliance verified with fallback on missing consent · secrets: none committed.
+- Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, and P7-T03 complete and verified. Moving immediately to next in queue: P7-T07 (Crossref DOI registration).
 ```
 
 ---
