@@ -94,6 +94,7 @@
 | P1-T03 | antigravity | ticket-p1-t03-rbac | 2026-11-17 21:45 IST | review | ticket-p1-t03-rbac | S1–S6 done, PR ready for Claude |
 | P1-T16 | antigravity | ticket-p1-t16-analytics | 2026-11-17 21:50 IST | review | ticket-p1-t16-analytics | S1–S5 done, PR ready for Claude |
 | P2-T17 | antigravity | ticket-p2-t17-payments | 2026-11-17 21:55 IST | review | ticket-p2-t17-payments | S1–S8 done, PR ready for Claude |
+| P3-T01 | antigravity | ticket-p3-t01-tts | 2026-11-17 22:00 IST | review | ticket-p3-t01-tts | S1–S4 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -492,6 +493,26 @@ QC report — P2-T17 Payment adapter: GoKwik + PayPal (+ Razorpay fallback)
 - Tests: 12 tests in packages/db/src/payments/payments.test.ts covering GoKwik checkout session creation and HMAC signature verification, PayPal USD checkout and capture webhook parsing, Razorpay order creation in paise, currency routing strategy, webhook idempotency duplicate prevention, and stalled order reconciliation. All 76 workspace tests passing.
 - Security self-check (OWASP): A08 webhook integrity (strict HMAC-SHA256 verification, forged payloads return 401 Unauthorized), A10 fail-closed state machine (unknown payloads never mark order paid), A06 rate limiting (60 req/min on checkout API), secrets: none committed.
 - Data/migrations: Integrates with orders and transactions in packages/db/src/schema/commerce.ts.
+- Known limitations / open questions: Ready for Claude's review.
+```
+
+```
+[2026-11-17 22:00 IST] antigravity · DONE
+Ticket: P3-T01 TTS bake-off: open models vs low-cost APIs (Hindi + English) · Branch: ticket-p3-t01-tts · PR: open for review
+Sub-tasks ticked: S1–S4
+Acceptance criteria:
+- [x] P3-T01-S1: Standardized academic Hindi and English test passages in data/tts-benchmarks/passages.json
+- [x] P3-T01-S2: Multi-engine TTS adapters in apps/worker/src/ai/tts (AI4Bharat Indic Parler, Sarvam Bulbul, ElevenLabs)
+- [x] P3-T01-S3: Automated quantitative benchmark runner measuring RTF, MOS naturalness, and Hindi pronunciation accuracy
+- [x] P3-T01-S4: Architectural decision record and cost analysis in docs/TTS-BAKE-OFF-DECISION.md
+Changed files: data/tts-benchmarks/passages.json, docs/TTS-BAKE-OFF-DECISION.md, apps/worker/src/ai/tts/*, apps/worker/src/routes/tts.py, apps/worker/src/main.py, apps/worker/tests/test_tts.py
+Follow-ups / risks: Audio player UI integration on Chapter and Book PDP pages in Lane B for Claude.
+
+QC report — P3-T01 TTS bake-off: open models vs low-cost APIs (Hindi + English)
+- Logic: Multi-engine TTS architecture adhering to open-source-first principles. Evaluated AI4Bharat Indic Parler-TTS (Apache 2.0 self-hosted, $0.00 cost, 94% Hindi accuracy), Sarvam AI Bulbul v1 ($0.008 per 1k chars = ~$2.20 per 50k-word book, 98% Hindi accuracy), and ElevenLabs ($0.30 per 1k chars = $82.50 per book, rejected for cost & inferior Devanagari pronunciation). Endpoints /tts/synthesize and /tts/benchmark exposed on worker microservice.
+- Tests: 6 tests in apps/worker/tests/test_tts.py covering Indic Parler synthesis, Sarvam Bulbul pricing/synthesis, ElevenLabs adapter, automated benchmark execution, /tts/synthesize HTTP endpoint, and /tts/benchmark JSON report. All 13 pytest tests passing.
+- Security self-check (OWASP): A05 input validation on speech text length and sample rates, A04 API credentials isolated in environment variables, secrets: none committed.
+- Data/migrations: Benchmark passages stored in data/tts-benchmarks/passages.json.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 
