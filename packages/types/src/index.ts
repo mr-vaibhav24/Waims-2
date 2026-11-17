@@ -92,5 +92,8 @@ export * from './notifications';
 // Institutions & Universities
 export * from './institutions';
 
+// Translation & Multi-language Editions
+export * from './translation';
+
 
 
