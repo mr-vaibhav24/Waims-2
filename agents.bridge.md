@@ -110,6 +110,7 @@
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
+| P5-T05 | prisha | ticket-p5-t05-events | 2026-11-18 16:20 IST | review | ticket-p5-t05-events | S1–S3 done (Super Admin event CRUD, award categories + criteria, public event APIs); branch pushed, open PR once a prior PR merges |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -890,6 +891,14 @@ QC report — P5-T03 Scheduling & bookings (self-hosted)
 - Security self-check (OWASP): A01 ok (session auth + host-eligible role check on PUT availability + strict host/guest ownership isolation on GET/PATCH/DELETE/ICS) · A04 ok (Google credentials server-side only) · A05 ok (Zod validation + ICS text escaping) · A06 ok (named checkRateLimit buckets + shared clientIp()) · A09 ok (audit logs for create/reschedule/cancel/availability) · secrets: none committed.
 - Data/migrations: No schema/ changes (respects active MIGRATION-LOCK P7-T04).
 - Known limitations / open questions: Ready for Claude QC review. Pausing new branches at the 3-open-PR limit (P7-T04, P4-T02, P5-T03) until merges land.
+```
+
+```
+[2026-11-18 16:28 IST] prisha · DONE
+Ticket: P5-T05 Events module (Super Admin) · Branch: ticket-p5-t05-events (branched fresh from main 71e684b) · PR: staged (open once open PR count < 3)
+Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
+Delivered: Super-Admin-only event CRUD (award/launch/webinar, hybrid/online/in-person, draft->published->closed), award categories with mandatory published criteriaText & minimum Qrate band (blocks Dr. prefix in recognition titles, blocks publishing award events without categories), public event listing & slug/UUID lookup strictly hiding drafts from non-super-admins, rate limits, and immutable audit logs.
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. events.test.ts unit + route integration), pnpm build (all routes compiled).
 ```
 
 ---
