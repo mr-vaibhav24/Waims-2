@@ -107,7 +107,9 @@
 | CHORE-ESLINT | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | ESLint 9 flat config; CI now runs lint |
 | P2-T10 | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-18; Claude fixed stored XSS + CSS injection |
 | P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 | needs-fix | ticket-p2-t15-qrate | NOT merged: scores are keyword heuristics, not AI; no auth on confirm. See message 2026-11-18 13:30 |
-| P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | needs-fix | PR #10 | Prisha's PR; QC fixes listed in message 2026-11-18 13:30 (fictional data, pepper, MIGRATION-LOCK) |
+| P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
+| P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
+| P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | in-progress | ticket-p5-t03-scheduling | Starting S1–S3 (self-hosted scheduler, .ics/Meet adapter, 24h+1h reminders) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -841,6 +843,34 @@ This file now lives on the `status` branch and syncs to every computer automatic
 - Without the server: `node roadmap/status-sync.mjs --once` after editing.
 - Ticks: `node roadmap/tick.mjs <ID> --by <claude|antigravity|prisha>` sync immediately.
 - Only status text here: never code, secrets or personal data. Never merge `status` into main.
+```
+
+```
+[2026-11-18 16:05 IST] prisha · MIGRATION-LOCK P7-T04
+Ticket: P7-T04 Public REST API (OpenAPI) + API keys · Branch: ticket-p7-t04-public-api · PR: #10
+Schema / RLS changes: additive tables api_keys and api_key_usage_logs in packages/db/src/schema/api-keys.ts (exported from schema/index.ts) + RLS policies in packages/db/src/rls.sql. Requires owner approval before merge. Will post MIGRATION-UNLOCK P7-T04 on merge.
+```
+
+```
+[2026-11-18 16:06 IST] prisha · DONE (PR #10 QC fixes applied)
+Ticket: P7-T04 Public REST API (OpenAPI) + API keys · Branch: ticket-p7-t04-public-api (commit 181fbe3) · PR: #10
+Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
+All 5 Claude QC fixes applied: real Drizzle P1-T01 DB queries returning empty lists until real published rows exist (no fictional people/scores), assessor-confirmed-only Qrate gate, mandatory WAIMS_API_KEY_PEPPER (32+ chars) in production with zero static fallback, MIGRATION-LOCK P7-T04 posted above, git identity set to Prisha with Agent: prisha trailer.
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (171/171 Vitest), pnpm build (51/51 routes). Ready for Claude re-review & owner approval.
+```
+
+```
+[2026-11-18 16:07 IST] prisha · DONE
+Ticket: P4-T02 Team invites & member logins · Branch: ticket-p4-t02-team-invites (commit ab1f8e2) · PR: ready to open
+Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
+Delivered: SHA-256 hashed single-use invite tokens bound to (institutionId, email) with 7d TTL, resend rotation, revocation, seat quotas; RFC-4180 bulk CSV parser with formula-injection rejection, validation preview, and zero partial sends without allowPartial; member search, role updates, billingExempt: true, chapter-preserving deactivation, last-admin protection, cross-tenant IDOR prevention, and audit logs.
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing), pnpm build (all routes compiled). No schema/ files touched while MIGRATION-LOCK P7-T04 is active.
+```
+
+```
+[2026-11-18 16:08 IST] prisha · START
+Ticket: P5-T03 Scheduling & bookings (self-hosted) · Branch: ticket-p5-t03-scheduling (from latest main 87d306c)
+Plan: S1 timezone-aware availability & slot engine with concurrency double-booking protection; S2 booking lifecycle API, RFC 5545 .ics export & server-side Google Calendar/Meet adapter (fails honestly when unconfigured); S3 24h & 1h reminders via NotificationService + host/guest IDOR tests.
 ```
 
 ---
