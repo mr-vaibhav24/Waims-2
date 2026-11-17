@@ -65,7 +65,7 @@ export const MarginSettingsSchema = z.object({
 export type MarginSettings = z.infer<typeof MarginSettingsSchema>;
 
 // QC (P2-T10): settings are written into generated CSS, so string fields are format-checked.
-const FontStack = z.string().max(200).regex(/^[A-Za-z0-9 ,"'\-]+$/, 'Font names may only contain letters, digits, spaces, commas, quotes and hyphens');
+const FontStack = z.string().max(200).regex(/^[A-Za-z0-9 ,"'-]+$/, 'Font names may only contain letters, digits, spaces, commas, quotes and hyphens');
 const HexColor = z.string().regex(/^#[0-9a-fA-F]{3,8}$/, 'Use a hex colour such as #1a202c');
 const HeaderText = z.string().max(120).regex(/^[^"\\<>{};\n\r]*$/, 'Header text cannot contain quotes, backslashes, angle brackets, braces or semicolons');
 
