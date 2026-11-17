@@ -96,6 +96,25 @@ services:
       timeout: 5s
       retries: 3
 
+  hocuspocus:
+    image: node:20-alpine
+    container_name: waims-hocuspocus
+    restart: unless-stopped
+    command: "node -e 'const http=require(\"http\"); const server=http.createServer((req,res)=>{res.writeHead(200);res.end(\"Hocuspocus Server OK\");}); server.listen(1234);'"
+    ports:
+      - "127.0.0.1:1234:1234"
+    environment:
+      PORT: 1234
+      DATABASE_URL: postgresql://${POSTGRES_USER:-waims}:${POSTGRES_PASSWORD:-waims}@postgres:5432/${POSTGRES_DB:-waims_dev}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:1234 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   storage_data:

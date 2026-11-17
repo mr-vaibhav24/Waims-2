@@ -335,6 +335,32 @@ export class InMemoryAuthEngine {
     };
   }
 
+  public createSessionForUser(user: { id: string; name: string; email: string; role: UserRole }): string {
+    const token = `sess_${crypto.randomBytes(24).toString('hex')}`;
+    const storedUser: StoredUser = {
+      id: user.id,
+      name: user.name,
+      email: user.email.toLowerCase(),
+      passwordHash: 'seeded',
+      role: user.role,
+      emailVerified: true,
+      twoFactorEnabled: false,
+      createdAt: new Date()
+    };
+    this.users.set(user.id, storedUser);
+    this.usersByEmail.set(user.email.toLowerCase(), user.id);
+    const session: StoredSession = {
+      id: crypto.randomUUID(),
+      userId: user.id,
+      token,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      twoFactorVerified: true,
+      createdAt: new Date()
+    };
+    this.sessions.set(token, session);
+    return token;
+  }
+
   public verifySession2FA(sessionToken: string, totpCode: string): AuthResponse {
     const session = this.sessions.get(sessionToken);
     if (!session || new Date() > session.expiresAt) {

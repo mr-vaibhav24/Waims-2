@@ -112,6 +112,8 @@ export * from './scheduling';
 
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
+// Autosave, Yjs Collaboration & Version History (P2-T04)
+export * from './history';
 
 
 
