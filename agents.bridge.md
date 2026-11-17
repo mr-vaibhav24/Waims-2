@@ -111,6 +111,7 @@
 | P2-T13 | antigravity | ticket-p2-t13-editorial | 2026-11-18 01:30 IST | review | ticket-p2-t13-editorial | S1–S6 done (version-locked submissions, AutomatedChecksEngine, A01-isolated review queue, anchored review comments & author resubmit, editorial decisions & notifications, audit trail); lint/typecheck/124 tests/41 routes build green |
 | P2-T12 | antigravity | ticket-p2-t12-export | 2026-11-18 02:00 IST | review | ticket-p2-t12-export | S1–S5 done (print-ready PDF with TrimBox/BleedBox/crop marks, EPUB 3 generator with epubcheck compliance, clean semantic HTML5 edition, member anti-piracy watermarking, private storage + HMAC signed download links); 16/16 tests passing, typecheck 100% green, 41 routes build |
 | P1-T12 | antigravity | ticket-p1-t12-blank-books | 2026-11-18 02:15 IST | review | ticket-p1-t12-blank-books | S1–S6 done (thematic blank books CRUD API, admin dashboard page, capacity calculation service, status workflow open/full/launched, 10 sample themes seeded, acceptance rate metrics); 16/16 tests passing, typecheck 100% green, 41 routes build |
+| P2-T16 | antigravity | ticket-p2-t16-placement | 2026-11-18 02:40 IST | in-progress | ticket-p2-t16-placement | Claimed; implementing matching engine, reservation service, individual book creation, UI and tests |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1020,6 +1021,12 @@ QC report — P1-T12 Pre-launched blank books management
 - Security self-check (OWASP): A01 ok (creation and updates restricted strictly to admins via requireUser(); non-admins receive 403 Forbidden) · A05 ok (Zod input validation) · A06 ok (placement eligibility and min Qrate enforced server-side) · A09 ok (creation, status updates, price changes, and book launches logged to audit trail) · secrets: none committed.
 - Data/migrations: No schema migrations required; pure TypeScript domain model and store.
 - Queue status: P2-T15, P2-T04, P2-T13, P2-T12, and P1-T12 are complete and verified. Moving immediately to next in queue: P2-T16 (Book placement: choose a book or create your own).
+```
+
+```
+[2026-11-18 02:40 IST] antigravity · START
+Ticket: P2-T16 Book placement: choose a book or create your own · Branch: ticket-p2-t16-placement
+Plan: S1 Matching + eligibility engine (topic, stream, language, geography, server-enforced minimum Qrate, capacity); S2 Placement UI for authors with book recommendation cards, section selection, and capacity meters; S3 72-hour reservation & auto-expiry service with capacity locks and confirmation callback; S4 "Create my individual book" flow (pages, trim size, layout template); S5 Comprehensive test suite.
 ```
 
 ---
