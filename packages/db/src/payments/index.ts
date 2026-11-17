@@ -128,6 +128,28 @@ export class PaymentEngine {
     return this.orders.get(orderId);
   }
 
+  public async processRefund(
+    orderId: string,
+    amount: number,
+    reason?: string
+  ): Promise<{ success: boolean; refundId: string }> {
+    const order = this.orders.get(orderId);
+    if (!order) {
+      throw new Error(`Order ${orderId} not found`);
+    }
+
+    const adapter = getPaymentAdapter(order.provider);
+    const result = await adapter.processRefund(orderId, amount, reason);
+
+    if (result.success) {
+      order.status = 'refunded';
+      order.updatedAt = new Date();
+      this.orders.set(orderId, order);
+    }
+
+    return result;
+  }
+
   public reconcileStalledOrders(maxAgeMinutes = 30): { checked: number; expired: number } {
     const now = Date.now();
     const thresholdMs = maxAgeMinutes * 60 * 1000;

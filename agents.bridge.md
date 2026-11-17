@@ -96,6 +96,7 @@
 | P2-T17 | antigravity | ticket-p2-t17-payments | 2026-11-17 21:55 IST | review | ticket-p2-t17-payments | S1–S8 done, PR ready for Claude |
 | P3-T01 | antigravity | ticket-p3-t01-tts | 2026-11-17 22:00 IST | review | ticket-p3-t01-tts | S1–S4 done, PR ready for Claude |
 | P2-T06 | antigravity | ticket-p2-t06-media | 2026-11-17 22:05 IST | review | ticket-p2-t06-media | S1–S4 done, PR ready for Claude |
+| P2-T18 | antigravity | ticket-p2-t18-pricing | 2026-11-17 22:30 IST | review | ticket-p2-t18-pricing | S1–S7 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -534,6 +535,31 @@ QC report — P2-T06 Media uploads: images & files (scan, resize, store)
 - Tests: 9 tests in packages/db/src/media.test.ts testing magic byte sniffing (JPEG, PNG, WebP, PDF, ZIP), malware detection (EICAR string, PE executable headers), bucket routing, signed upload token generation, public vs private download authorization, and image variant paths. All 98 automated tests passing across the workspace.
 - Security self-check (OWASP): A01 broken access control (private files require valid session and can(draft) permission; unauthorized readers rejected with 403 Forbidden), A08 integrity / malware upload prevention (sniffs true MIME bytes, rejects executable headers and EICAR malware), A06 rate limiting (60 uploads/min per user), secrets: none committed.
 - Data/migrations: Media keys structured hierarchically under bucket/category/scopeId.
+- Known limitations / open questions: Ready for Claude's review.
+```
+[2026-11-17 22:30 IST] antigravity · START
+Ticket: P2-T18 Pricing plans, checkout & GST invoices · Branch: ticket-p2-t18-pricing
+Plan: Implement pricing plan catalog (Individual, Student, Academic, Enterprise), add-on catalog, Indian GST calculation engine (18% SAC 998431 with CGST/SGST/IGST and export zero-rating), sequential GST tax invoice generator, subscription quotas, coupon engine, refund management, pricing page, checkout UI and Vitest unit tests.
+```
+[2026-11-17 22:35 IST] antigravity · DONE
+Ticket: P2-T18 Pricing plans, checkout & GST invoices · Branch: ticket-p2-t18-pricing · PR: open for review
+Sub-tasks ticked: S1–S7
+Acceptance criteria:
+- [x] P2-T18-S1: Pricing plans and add-on catalog with quotas and SAC codes in packages/types/src/commerce.ts & packages/db/src/commerce/plans.ts
+- [x] P2-T18-S2: Public pricing page with currency switch (INR/USD) in apps/web/src/app/pricing/page.tsx
+- [x] P2-T18-S3: Interactive checkout UI with live GST calculation and coupon engine in apps/web/src/app/checkout/page.tsx
+- [x] P2-T18-S4: Indian GST tax invoice generator with consecutive series (WAIMS/2026-27/0001), rule 46 compliance, and SHA-256 digital seal
+- [x] P2-T18-S5: Subscription lifecycle & quota engine (project & AI check limits) in packages/db/src/commerce/subscriptions.ts
+- [x] P2-T18-S6: Coupon engine (fixed & percentage discounts, caps, min purchases) & refund processing
+- [x] P2-T18-S7: Comprehensive Vitest unit tests (12 tests) covering GST splits (intra, inter, export), invoice numbers, and quotas
+Changed files: packages/types/src/commerce.ts, packages/types/src/index.ts, packages/db/src/commerce/*, packages/db/src/payments/index.ts, apps/web/src/app/pricing/page.tsx, apps/web/src/app/checkout/page.tsx, apps/web/src/app/api/commerce/*
+Follow-ups / risks: UI styling polish and Shopify-admin style refinements in Lane B for Claude.
+
+QC report — P2-T18 Pricing plans, checkout & GST invoices
+- Logic: Robust Indian GST engine enforcing 18% standard rate under SAC 998431 (Online publishing & text content services). Correctly computes intra-state 9% CGST + 9% SGST for Delhi buyers, 18% IGST for other Indian states, and 0% export of services for international buyers. Invoices are sequentially numbered per Indian financial year (April-March) with cryptographic digital seals. Quota system enforces limits on active projects and AI checks.
+- Tests: 12 unit tests in packages/db/src/commerce/commerce.test.ts testing intra-state split, inter-state IGST, zero-rated exports, GSTIN regex validation, state code resolution, invoice HTML formatting, subscription quotas, and coupon discounts. All 74 tests passing in @waims/db. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A01 access control (subscription quotas prevent resource exhaustion), A04 input validation (Zod schemas for checkout, coupons, tax calculation), A08 integrity (SHA-256 digital seals on all generated tax invoices), secrets: none committed.
+- Data/migrations: In-memory store for commerce engine with schemas defined for persistence.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 

@@ -1,0 +1,193 @@
+import type { PricingPlan, AddonItem } from '@waims/types';
+
+export const DEFAULT_PRICING_PLANS: PricingPlan[] = [
+  {
+    id: 'free_reader',
+    name: 'Free Reader',
+    badge: 'Open Access',
+    description: 'Explore open-access monographs, sample preview chapters, and join the academic community.',
+    interval: 'one_time',
+    priceInr: 0,
+    priceUsd: 0,
+    features: [
+      'Read all open-access monographs in the flip-book',
+      'Preview first chapter of any paid monograph',
+      'Community discussion forums and citation tools',
+      'Personal reading library & bookmarking',
+      'Standard search across English and Hindi titles',
+    ],
+    quotas: {
+      bookProjects: 0,
+      aiChecks: 0,
+      storageMb: 100,
+      teamMembers: 1,
+    },
+    sacCode: '998431',
+    isPopular: false,
+    isActive: true,
+  },
+  {
+    id: 'student_author',
+    name: 'Student Scholar',
+    badge: 'Undergraduate & Masters',
+    description: 'Designed for students publishing theses, dissertations, and research papers as recognized academic volumes.',
+    interval: 'one_time',
+    priceInr: 999,
+    priceUsd: 19,
+    features: [
+      '1 Published book project with registered ISBN',
+      'Double-blind peer review submission',
+      'Basic formatting inspection & plagiarism score',
+      'Author profile with ORCID integration',
+      'Digital certificate of publication',
+    ],
+    quotas: {
+      bookProjects: 1,
+      aiChecks: 3,
+      storageMb: 500,
+      teamMembers: 1,
+    },
+    sacCode: '998431',
+    isPopular: false,
+    isActive: true,
+  },
+  {
+    id: 'individual_author',
+    name: 'Individual Author Pro',
+    badge: 'Most Popular',
+    description: 'Full publishing suite for independent professors, researchers, and academic authors.',
+    interval: 'one_time',
+    priceInr: 4999,
+    priceUsd: 69,
+    features: [
+      '1 Book project with registered ISBN & DOI (Crossref)',
+      'AI-assisted copyediting & Qrate formatting audit',
+      '2 Free rounds of editorial revisions',
+      'Public flip-book with AI audio summary in Hindi & English',
+      'High-resolution PDF & EPUB generation',
+      'Global royalty distribution & author dashboard',
+    ],
+    quotas: {
+      bookProjects: 1,
+      aiChecks: 10,
+      storageMb: 2000,
+      teamMembers: 3,
+    },
+    sacCode: '998431',
+    isPopular: true,
+    isActive: true,
+  },
+  {
+    id: 'academic_institution',
+    name: 'Academic Institution',
+    badge: 'University & Faculty',
+    description: 'Yearly subscription for universities, research departments, and academic societies publishing multiple conference volumes and journals.',
+    interval: 'yearly',
+    priceInr: 49999,
+    priceUsd: 599,
+    features: [
+      '25 Book projects per year with institutional imprint',
+      'Institutional reviewer & editor management portal',
+      'Uncapped similarity & plagiarism checks across manuscripts',
+      'Custom university landing page and repository sync',
+      'Bulk author certificate generator',
+      'Priority editorial desk support',
+    ],
+    quotas: {
+      bookProjects: 25,
+      aiChecks: 150,
+      storageMb: 25000,
+      teamMembers: 20,
+    },
+    sacCode: '998431',
+    isPopular: false,
+    isActive: true,
+  },
+  {
+    id: 'enterprise_publisher',
+    name: 'Enterprise Publisher',
+    badge: 'Press & Consortia',
+    description: 'Custom turnkey publishing infrastructure for large university presses and global research consortia.',
+    interval: 'yearly',
+    priceInr: 149999,
+    priceUsd: 1799,
+    features: [
+      'Unlimited book projects with dedicated ISBN allocation pool',
+      'White-label portal with custom domain & custom styling',
+      'Full audiobook production for all approved books',
+      'Multi-lingual translation add-on included',
+      'Dedicated account manager & 99.9% uptime SLA',
+      'Direct ERP & library automated feed (OAI-PMH)',
+    ],
+    quotas: {
+      bookProjects: -1, // Unlimited
+      aiChecks: -1,     // Unlimited
+      storageMb: 100000,
+      teamMembers: 100,
+    },
+    sacCode: '998431',
+    isPopular: false,
+    isActive: true,
+  },
+];
+
+export const DEFAULT_ADDONS: AddonItem[] = [
+  {
+    id: 'audiobook_narration',
+    name: 'Full Neural Audiobook Narration',
+    category: 'audio',
+    description: 'Generate studio-grade neural audio narration for all chapters in Hindi or English, published directly to the flip-book player.',
+    priceInr: 2499,
+    priceUsd: 35,
+    sacCode: '998431',
+    isActive: true,
+  },
+  {
+    id: 'hindi_translation',
+    name: 'Academic Hindi ↔ English Translation',
+    category: 'editorial',
+    description: 'Full manuscript translation using fine-tuned IndicTrans models with human verification checkpoints.',
+    priceInr: 1999,
+    priceUsd: 29,
+    sacCode: '998431',
+    isActive: true,
+  },
+  {
+    id: 'press_release',
+    name: 'Global Academic Newsroom & Press Release',
+    category: 'marketing',
+    description: 'Curated press release drafted by scholarly communications specialists and distributed to 200+ academic aggregators.',
+    priceInr: 3499,
+    priceUsd: 49,
+    sacCode: '998431',
+    isActive: true,
+  },
+  {
+    id: 'copyright_registration',
+    name: 'Official Copyright Office Legal Filing',
+    category: 'legal',
+    description: 'Formal submission and tracking of literary copyright registration with the Copyright Office (India) including Diary Number tracking.',
+    priceInr: 4999,
+    priceUsd: 69,
+    sacCode: '998431',
+    isActive: true,
+  },
+  {
+    id: 'hardcover_print_pack',
+    name: 'Hardcover Presentation Pack (10 Copies)',
+    category: 'print',
+    description: 'Deluxe case-bound hardcovers with gold foil embossing delivered to your institution or home address.',
+    priceInr: 7999,
+    priceUsd: 99,
+    sacCode: '998431',
+    isActive: true,
+  },
+];
+
+export function getPricingPlan(planId: string): PricingPlan | undefined {
+  return DEFAULT_PRICING_PLANS.find((p) => p.id === planId && p.isActive);
+}
+
+export function getAddon(addonId: string): AddonItem | undefined {
+  return DEFAULT_ADDONS.find((a) => a.id === addonId && a.isActive);
+}
