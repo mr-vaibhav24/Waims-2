@@ -3,6 +3,7 @@ import postgres from 'postgres';
 import * as schema from './schema/index';
 
 export * from './schema/index';
+export * from './audit';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

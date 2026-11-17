@@ -1,0 +1,57 @@
+export type AuditActionType =
+  | 'role_change'
+  | 'editorial_decision'
+  | 'qrate_override'
+  | 'payment_completed'
+  | 'payment_refunded'
+  | 'chapter_admin_edit'
+  | 'roadmap_write_action';
+
+export interface AuditPayload {
+  actorId?: string;
+  action: AuditActionType;
+  entityType: string;
+  entityId: string;
+  metadata?: Record<string, unknown>;
+  ipAddress?: string;
+  userAgent?: string;
+}
+
+export function createAuditRecord(payload: AuditPayload) {
+  return {
+    actorId: payload.actorId,
+    action: payload.action,
+    entityType: payload.entityType,
+    entityId: payload.entityId,
+    metadataJson: payload.metadata ? JSON.stringify(payload.metadata) : null,
+    ipAddress: payload.ipAddress,
+    userAgent: payload.userAgent,
+    createdAt: new Date()
+  };
+}
+
+export class InMemoryAuditStore {
+  private logs: Array<ReturnType<typeof createAuditRecord> & { id: string }> = [];
+
+  public append(payload: AuditPayload) {
+    const record = {
+      id: `audit-${this.logs.length + 1}`,
+      ...createAuditRecord(payload)
+    };
+    this.logs.push(record);
+    return record;
+  }
+
+  public query(filter?: { entityType?: string; entityId?: string; action?: AuditActionType }) {
+    return this.logs.filter(log => {
+      if (filter?.entityType && log.entityType !== filter.entityType) return false;
+      if (filter?.entityId && log.entityId !== filter.entityId) return false;
+      if (filter?.action && log.action !== filter.action) return false;
+      return true;
+    });
+  }
+
+  public count() {
+    return this.logs.length;
+  }
+}
