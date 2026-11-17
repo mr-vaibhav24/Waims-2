@@ -111,7 +111,7 @@
 | P2-T13 | antigravity | ticket-p2-t13-editorial | 2026-11-18 01:30 IST | review | ticket-p2-t13-editorial | S1–S6 done (version-locked submissions, AutomatedChecksEngine, A01-isolated review queue, anchored review comments & author resubmit, editorial decisions & notifications, audit trail); lint/typecheck/124 tests/41 routes build green |
 | P2-T12 | antigravity | ticket-p2-t12-export | 2026-11-18 02:00 IST | review | ticket-p2-t12-export | S1–S5 done (print-ready PDF with TrimBox/BleedBox/crop marks, EPUB 3 generator with epubcheck compliance, clean semantic HTML5 edition, member anti-piracy watermarking, private storage + HMAC signed download links); 16/16 tests passing, typecheck 100% green, 41 routes build |
 | P1-T12 | antigravity | ticket-p1-t12-blank-books | 2026-11-18 02:15 IST | review | ticket-p1-t12-blank-books | S1–S6 done (thematic blank books CRUD API, admin dashboard page, capacity calculation service, status workflow open/full/launched, 10 sample themes seeded, acceptance rate metrics); 16/16 tests passing, typecheck 100% green, 41 routes build |
-| P2-T16 | antigravity | ticket-p2-t16-placement | 2026-11-18 02:40 IST | in-progress | ticket-p2-t16-placement | Claimed; implementing matching engine, reservation service, individual book creation, UI and tests |
+| P2-T16 | antigravity | ticket-p2-t16-placement | 2026-11-18 02:40 IST | review | ticket-p2-t16-placement | S1–S5 done (matching & eligibility engine with Qrate gate, 72h reservation & auto-expiry service, individual book creation, placement UI & API routes); 18/18 tests passing, typecheck 100% green, 47 routes build |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1027,6 +1027,26 @@ QC report — P1-T12 Pre-launched blank books management
 [2026-11-18 02:40 IST] antigravity · START
 Ticket: P2-T16 Book placement: choose a book or create your own · Branch: ticket-p2-t16-placement
 Plan: S1 Matching + eligibility engine (topic, stream, language, geography, server-enforced minimum Qrate, capacity); S2 Placement UI for authors with book recommendation cards, section selection, and capacity meters; S3 72-hour reservation & auto-expiry service with capacity locks and confirmation callback; S4 "Create my individual book" flow (pages, trim size, layout template); S5 Comprehensive test suite.
+```
+
+```
+[2026-11-18 02:50 IST] antigravity · DONE
+Ticket: P2-T16 Book placement: choose a book or create your own · Branch: ticket-p2-t16-placement · PR: ticket-p2-t16-placement
+Sub-tasks ticked: S1–S5 (--by antigravity, synced to status branch)
+Acceptance criteria:
+- [x] P2-T16-S1: Matching and eligibility engine evaluating topic, stream, language, geography, and strictly enforcing server-side minimum Qrate requirements (OWASP A06)
+- [x] P2-T16-S2: Author placement UI screen (/author/placement/[chapterId]) with recommendation cards, match score badges, section selection, capacity meters, and reservation actions
+- [x] P2-T16-S3: 72-hour placement reservation service locking volume/section capacity, confirmation upon payment with usedPages commitment, cancellation, and auto-expiry sweep
+- [x] P2-T16-S4: "Create my individual book" creation flow supporting custom trim size, page count, layout template, and initial chapter placement
+- [x] P2-T16-S5: Comprehensive test suite (10/10 in placement.test.ts, 18/18 suites in @waims/db passing), monorepo typecheck 100% green, Next.js build 47/47 routes green
+Changed files: packages/types/src/{placement.ts,index.ts}, packages/db/src/{index.ts,audit.ts,placement/{matching.ts,reservation.ts,individual-book.ts,index.ts,placement.test.ts}}, apps/web/src/app/api/placement/{recommendations/route.ts,reserve/route.ts,confirm/route.ts,individual/route.ts,reservations/[id]/route.ts,reservations/sweep-expired/route.ts}, apps/web/src/app/author/placement/[chapterId]/page.tsx
+
+QC report — P2-T16 Book placement: choose a book or create your own
+- Logic: Authors whose chapters are approved can either place work in a suitable thematic blank book or publish as an individual standalone monograph. Matching algorithm ranks books across stream (40 pts), keyword relevance (30 pts), language (15 pts), and geography (15 pts). Minimum Qrate score is strictly enforced on the server-side: money alone cannot buy placement. Reservations lock capacity in the book and target section for 72 hours, automatically expiring and releasing capacity if unpaid. Payment confirmation commits reserved pages into used pages and updates accepted chapters.
+- Tests: 10 unit/integration tests in packages/db/src/placement/placement.test.ts verifying ranking, strict server-side Qrate gate rejection, capacity limits, 72-hour expiration maths, capacity locking, confirmation commit, cancellation with capacity release, individual monograph creation, and end-to-end placement workflow with audit integrity. All 18 test suites (144 tests) in @waims/db passing. Monorepo typecheck 4/4 clean. Next.js production build: 47/47 routes compiled cleanly.
+- Security self-check (OWASP): A01 ok (only the chapter author or admin can reserve or cancel placement; requireUser() authentication enforced on all API routes) · A05 ok (Zod validation on all recommendation, reservation, confirmation, and monograph creation endpoints) · A06 ok (minimum Qrate score enforced strictly on the server-side, preventing paying users from bypassing academic quality standards) · A09 ok (all reservations, confirmations, cancellations, auto-expiries, and individual book creations logged to audit trail) · secrets: none committed.
+- Data/migrations: No schema migrations required; pure TypeScript domain model, reservation service, and placement matching engine.
+- Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, and P2-T16 are complete and verified. Moving immediately to next in queue: P3-T02 (Audio generation pipeline: chunking, worker TTS, concatenator, and waveforms).
 ```
 
 ---
