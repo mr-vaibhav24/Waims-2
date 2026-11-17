@@ -1,0 +1,20 @@
+name: Suggestion
+description: An idea or change request for the roadmap
+title: "Suggestion: "
+labels: ["suggestion"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Related phase or ticket
+      placeholder: "P2-T02 or general"
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggestion
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
