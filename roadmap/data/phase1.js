@@ -82,6 +82,7 @@ window.ROADMAP.phases.push({
       steps: ['Build layouts (public, dashboard, admin)', 'Build header/mega menu/footer/side panels', 'Set up i18n + language switcher', 'Add PWA manifest', 'Accessibility pass'],
       acceptance: ['All layouts render on mobile/tablet/desktop without horizontal scroll', 'Language switch keeps the current page', 'Keyboard navigation works in the mega menu', 'Lighthouse PWA installable'],
       testing: ['Playwright visual snapshots at 3 widths', 'axe-core scan'],
+      security: ['A05: language switch and URLs validated (no open redirects)', 'CSP-compatible: no inline scripts in layouts'],
       refs: ['Notes: Comment 20, F18, F19'],
       subtickets: RM_sub('P1-T05', ['Public/dashboard/admin layouts', 'Announcement bar + header + mega menu', 'Side panels (navy gradient)', 'Footer (navy) + trust badges', 'i18n en/hi + switcher', 'PWA manifest', 'A11y + responsive pass'])
     },
@@ -94,6 +95,7 @@ window.ROADMAP.phases.push({
       steps: ['Wireframe sections and get owner approval', 'Build hero animation with reduced-motion fallback', 'Build sections with live data from seed', 'Performance pass (LCP < 2.5s on 4G)'],
       acceptance: ['Owner approves design', 'Lighthouse performance ≥ 85, accessibility ≥ 95 on mobile', 'Animation off under reduced motion', 'All CTAs route correctly'],
       testing: ['Lighthouse CI', 'Playwright smoke + visual snapshot'],
+      security: ['A05: no user HTML on the home page; content from trusted CMS fields only', 'Animations respect reduced motion (no seizure-risk flashing)'],
       refs: ['Notes: Comment 5, 20, 13.4'],
       subtickets: RM_sub('P1-T06', ['Wireframe + owner approval', 'Hero scroll animation (+ reduced motion)', 'WAIMS promo / how it works', 'Bento content sections', 'Trust strip', 'Performance + a11y pass'])
     },
@@ -106,6 +108,7 @@ window.ROADMAP.phases.push({
       steps: ['Build filter panel + URL state', 'Build product card variants', 'Wire to search API', 'Empty/loading/error states'],
       acceptance: ['Filters combine correctly and survive reload/share', 'Cards show correct badges', 'Works in Hindi UI'],
       testing: ['Playwright filter combinations', 'Unit tests for URL state'],
+      security: ['A05: filter params validated with Zod before reaching search', 'A01: unpublished items never listed'],
       refs: ['Notes: Comment 5, 6.1, 15.4'],
       subtickets: RM_sub('P1-T07', ['Filter panel + URL state', 'Product cards + badges', 'Sort + pagination', 'Empty/loading/error states', 'Tests'])
     },
@@ -131,6 +134,7 @@ window.ROADMAP.phases.push({
       steps: ['Design variants per type', 'Build components', 'Wire data', 'Add Cite this generator'],
       acceptance: ['All 4 types render correctly', 'Contributor links work both ways', 'Capacity bar matches DB', 'Cite this output validated against examples'],
       testing: ['Playwright per type', 'Unit tests for citation formats'],
+      security: ['A01: draft/unpublished publications return 404 to the public', 'A05: descriptions sanitised before rendering'],
       refs: ['Notes: Comment 15.2, 13.4, 6.9'],
       subtickets: RM_sub('P1-T09', ['Layout per publication type', 'Cast & crew section', 'Capacity bar + request to contribute', 'Availability + Qrate badges', 'Cite this', 'Tests'])
     },
@@ -169,6 +173,7 @@ window.ROADMAP.phases.push({
       steps: ['CRUD API + validation', 'Admin forms', 'Capacity calculation service', 'Seed 10 sample themes'],
       acceptance: ['Admin can create a book that shows on the home page and catalog with a correct capacity bar', 'Status changes are audited'],
       testing: ['Unit tests for capacity maths', 'E2E create → publicly visible'],
+      security: ['A01: only WAIMS admins create/edit blank books', 'A09: status and price changes audited'],
       refs: ['Notes: Comment 4, 13.3–13.4, B9, H7'],
       subtickets: RM_sub('P1-T12', ['CRUD API + validation', 'Admin forms', 'Capacity service', 'Status workflow + acceptance rate', 'Seed sample themes', 'Tests'])
     },
@@ -181,6 +186,7 @@ window.ROADMAP.phases.push({
       steps: ['Owner provides facts (board names, registration numbers); Claude drafts text', 'Build MDX pages + footer links', 'Owner approves wording'],
       acceptance: ['All pages live in English (Hindi where translated) and linked in the footer', 'No page uses the words "impact factor" or offers degrees'],
       testing: ['Link checker in CI'],
+      security: ['Policy pages are static MDX; no user input', 'Legal facts (registration numbers) checked by the owner before publishing'],
       refs: ['Notes: section H, G5, Comment 28, research report trust section'],
       subtickets: RM_sub('P1-T13', ['Collect facts from owner', 'Draft all policy texts', 'Build MDX pages', 'Other services page', 'Owner approval', 'Link check'])
     },
@@ -193,6 +199,7 @@ window.ROADMAP.phases.push({
       steps: ['Implement metadata helpers', 'Add JSON-LD per type', 'Add Scholar tags', 'Sitemaps/robots/llms.txt', 'Validate with Rich Results Test'],
       acceptance: ['Rich Results Test passes for Book and Article pages', 'Sitemaps list all public pages', 'Scholar tags present and correct'],
       testing: ['Automated JSON-LD schema tests'],
+      security: ['Structured data never includes private fields (emails, phone numbers)', 'Sitemaps list public pages only'],
       refs: ['Notes: Comment 23', 'https://scholar.google.com/intl/en/scholar/inclusion.html'],
       subtickets: RM_sub('P1-T14', ['Metadata + canonical + hreflang', 'JSON-LD per type', 'Scholar Highwire tags', 'Sitemaps + robots + llms.txt', 'OG images', 'Validation'])
     },
@@ -205,6 +212,7 @@ window.ROADMAP.phases.push({
       steps: ['Set up pg-boss queue', 'Build service + templates', 'Build notification centre UI', 'Preferences page'],
       acceptance: ['Welcome and verification emails send via the queue', 'In-app bell updates without reload (polling or SSE)', 'Opt-outs respected'],
       testing: ['Integration tests with Mailpit'],
+      security: ['A04: SMTP credentials in env only', 'A05: email templates escape user-provided values', 'A06: per-user notification rate limits'],
       refs: ['Notes: Comment 12.2, should-have WhatsApp'],
       subtickets: RM_sub('P1-T15', ['pg-boss queue', 'notify() service + templates', 'Email channel', 'In-app centre UI', 'Preferences', 'Tests'])
     },
@@ -230,6 +238,7 @@ window.ROADMAP.phases.push({
       steps: ['Build banner + storage', 'Build export/delete flows (admin approval for delete)', 'Link notices'],
       acceptance: ['Non-essential tracking off until consent', 'User can download their data', 'Deletion request reaches admin queue and is audited'],
       testing: ['E2E consent + export flow'],
+      security: ['DPDP: consent recorded with timestamp and purpose', 'A01: data export only for the signed-in owner of the data', 'A09: deletion requests audited'],
       refs: ['Research report: DPDP Rules timeline'],
       subtickets: RM_sub('P1-T17', ['Consent banner + records', 'Data export', 'Deletion request flow', 'Notice links'])
     },
@@ -242,6 +251,7 @@ window.ROADMAP.phases.push({
       steps: ['Run full suites', 'Fix or ticket findings', 'Tag v0.1', 'Owner demo + sign-off'],
       acceptance: ['All Phase 1 acceptance criteria verified', 'No high-severity security or a11y findings open', 'Owner sign-off recorded'],
       testing: ['Full regression on staging'],
+      security: ['ZAP scan + IDOR tests on staging before tagging v0.1', 'No high-severity findings open at sign-off'],
       refs: ['Notes: Comment 19'],
       subtickets: RM_sub('P1-T18', ['E2E regression', 'UX + visual audits', 'Security + performance scans', 'Tag v0.1 + MEMORY.md', 'Owner sign-off'])
     }

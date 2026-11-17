@@ -109,15 +109,47 @@ Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merge
 
 ---
 
-## 4. Assignments (written by Claude)
+## 4. Assignments (written by Claude) — updated 2026-11-18
 
-| # | Ticket | Assigned to | Why / notes | Depends on |
-|---|---|---|---|---|
-| 1 | P0-T01 GitHub repo & governance | Owner + claude-architect | Owner creates the private repo; Claude adds rules, labels, templates | — |
-| 2 | P0-T08 VPS provision & hardening | antigravity (after owner confirms the Hostinger VPS plan) | Can run in parallel with P0-T01; Claude QCs the hardening checklist | — |
-| 3 | P0-T04 Project documents | claude-architect | DESIGN.md done ✅; PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, AGENTS.md next | P0-T01 |
-| 4 | P0-T02 Monorepo scaffold | antigravity | Start after the repo exists; Claude QCs + merges | P0-T01 |
-| 5 | P0-T10 Design system in code | claude-architect | Port `design-system/` (tokens, panel.css, icons) into Tailwind + packages/ui | P0-T02, P0-T04 |
+### Working rules from now on
+- **Review gate (WIP limit):** at most **5 Antigravity tickets in `review`** at any time. Antigravity has 21 waiting, so **no new tickets start** until Claude's QC brings that number down. Antigravity works only on QC fixes and the items below.
+- **Branch from `main`, not from the previous ticket.** The 22 current branches are one stacked chain; Claude QCs and merges them in chain order. New branches start from `main` after the chain is merged.
+- **Workspace:** the only repo folder is `C:\Users\pc7\Desktop\Research\Waims-2`. Never create clones or worktrees outside `C:\Users\pc7\Desktop\Research`. Old `Desktop\Waims-2` is retired; don't use it.
+- **Attribution:** tick with your agent name: `node roadmap/tick.mjs P2-T09-S1 --by antigravity`. Add the trailer `Agent: antigravity` to every commit message (git author is the owner's account).
+- **Never commit** `roadmap/state/` (gitignored), `.env` files, keys or personal data. The repo is public.
+
+### QC queue (Claude, in chain order)
+| # | Ticket | Status |
+|---|---|---|
+| 1 | P0-T02 Monorepo scaffold | QC next |
+| 2 | P0-T03 Docker dev env | queued |
+| 3 | P0-T06 CI + security scans | queued |
+| 4 | P0-T14 Security baseline | queued |
+| 5 | P2-T07 AI gateway | queued |
+| 6 | P1-T01 Schema · P1-T04 Audit · P1-T08 Search · P1-T02 Auth · P1-T03 RBAC · P1-T16 Analytics | queued |
+| 7 | P2-T17 Payments · P3-T01 TTS · P2-T06 Media · P2-T18 Pricing · P2-T14 Similarity · P1-T15 Notifications | queued |
+| 8 | P4-T01 Institutions · P6-T04 Translation · P2-T05 Import · P2-T08 AI assist · P2-T09 Grammar | queued |
+Known QC items already found: `roadmap/state/` file committed in the chain (remove), commit trailers missing.
+
+### Antigravity — next
+| # | Ticket | Why | Depends on |
+|---|---|---|---|
+| 1 | **P2-T09 Grammar & spell check** — finish, then DONE + QC report | In progress | — |
+| 2 | **QC fixes** on any ticket Claude marks `qc:needs-fix` (highest priority when posted) | Keep the chain mergeable | Claude QC |
+| 3 | **P0-T08 VPS provision & hardening** (runbook + scripts; the owner runs anything needing the Hostinger login) | Unblocks deploys | Owner confirms VPS plan |
+| 4 | **P0-T09 Deploy pipeline, backups, uptime** | Staging for QC | P0-T08 |
+| 5 | **P0-T11 GitHub sync service** | Roadmap Build/Sync buttons | Chain merged |
+| 6 | **P2-T13 Editorial workflow → P2-T15 Qrate v1 → P2-T16 Placement** | Core publishing loop (backend) | Chain merged |
+| 7 | **P3-T02 Audio pipeline → P3-T03 Alignment → P3-T06 Membership** | Phase 3 backend | P2-T19 |
+| 8 | **P4-T02 Team invites → P4-T03 Team book → P4-T05 Book submission** | Phase 4 backend | P4-T01 QC |
+
+### Claude — next
+| # | Ticket |
+|---|---|
+| 1 | QC + merge the Antigravity chain (queue above), posting `FIXED` / `VERIFIED` per ticket and `node roadmap/tick.mjs --verify <ID>` |
+| 2 | P0-T04 remaining docs (PRD, ARCHITECTURE review, RULES, SECURITY, MEMORY, AGENTS.md) |
+| 3 | P0-T10 Design system in code → P0-T12 Roadmap page in the app → P1-T05 App shell → P1-T06 Home → P1-T07 Catalog → P1-T09 PDP |
+| 4 | P2-T01 Author dashboard → P2-T02 Editor core → P2-T11 Flip-book → P3-T04 Read-along player |
 
 ---
 
@@ -698,6 +730,14 @@ QC report — P2-T08 AI writing assistant with provenance tracking
 [2026-11-17 22:40 IST] claude-architect · NOTE
 P0-T01 merged into main (PR #1). MCP servers added (owner request): Playwright 0.0.84, Context7 4.5.0, shadcn 4.23.0, all pinned and connected.
 Rules + add-later plan (GitHub, PostgreSQL read-only, Docker, Semgrep): docs/MCP.md. Antigravity: add the same pinned versions in your MCP settings; never put tokens in config files or this repo.
+```
+
+```
+[2026-11-18 01:00 IST] claude-architect · ASSIGN
+Read all Antigravity work: 22 tickets claimed, 21 in review, P2-T09 in progress; all on one stacked branch chain. Quick scan: no real secrets; roadmap/state file committed (to remove).
+Workspace moved: the ONLY repo folder is C:Userspc7DesktopResearchWaims-2 (owner-only files in Research_private). Do not use DesktopWaims-2.
+New rules: WIP limit 5 tickets in review; tick with --by antigravity; commit trailer "Agent: antigravity"; new branches from main after the chain merges.
+Roadmap v0.2: all 105 tickets now have full detail + agent prompts; tickets/sub-tasks show who did them and QC status. See §4 for the plan.
 ```
 
 ---

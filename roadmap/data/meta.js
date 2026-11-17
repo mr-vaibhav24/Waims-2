@@ -1,9 +1,9 @@
 /* WAIMS 2.0 roadmap: meta, agent lanes and guide.
    Each phase file pushes into window.ROADMAP.phases. Edit tickets there. */
 Object.assign(window.ROADMAP.meta, {
-  version: '0.1 (initial plan)',
+  version: '0.2 (all phases detailed)',
   updated: '2026-11-17',
-  subtitle: 'Phase-wise implementation plan for the WAIMS 2.0 publishing portal. Phases 0–2 in full detail, Phases 3–8 in outline.',
+  subtitle: 'Phase-wise implementation plan for the WAIMS 2.0 publishing portal. All 9 phases in full detail, with agent attribution (Claude / Antigravity) and QC status.',
   announce: 'WAIMS 2.0 · Implementation Roadmap v0.1 · Open source first · OWASP Top 10:2025 baseline',
   guideHTML: `
   <h2 style="margin-top:0;color:var(--navy-900)">How to use this roadmap</h2>

@@ -16,7 +16,8 @@ const PORT = Number(process.env.PORT) || 4321;
 const HOST = '127.0.0.1'; // local only, never exposed to the network
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
-const ID_RE = /^P\d+-T\d+(-S\d+|-all)$/;
+const ID_RE = /^P\d+-T\d+(-S\d+|-all|:qc)$/;
+const AGENT_RE = /^[a-z][a-z0-9-]{1,30}$/;
 
 async function readJson(file, fallback) {
   try { return JSON.parse(await readFile(file, 'utf8')); } catch { return fallback; }
@@ -87,10 +88,11 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { done: await readJson(PROGRESS, {}), suggestions: await readJson(SUGGESTIONS, []) });
     }
     if (p === '/api/progress' && req.method === 'POST') {
-      const { id, done } = await readBody(req);
+      const { id, done, by } = await readBody(req);
       if (typeof id !== 'string' || !ID_RE.test(id)) return send(res, 400, { error: 'invalid id' });
+      const who = typeof by === 'string' && AGENT_RE.test(by) ? by : 'owner';
       const state = await readJson(PROGRESS, {});
-      if (done) state[id] = new Date().toISOString(); else delete state[id];
+      if (done) state[id] = { at: new Date().toISOString(), by: who }; else delete state[id];
       await writeJson(PROGRESS, state);
       return send(res, 200, { ok: true });
     }
@@ -98,7 +100,11 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req, 500_000);
       const incoming = body && typeof body.done === 'object' ? body.done : {};
       const state = await readJson(PROGRESS, {});
-      for (const [k, v] of Object.entries(incoming)) if (ID_RE.test(k) && typeof v === 'string') state[k] = v;
+      for (const [k, v] of Object.entries(incoming)) {
+        if (!ID_RE.test(k)) continue;
+        if (typeof v === 'string') state[k] = { at: v, by: 'unknown' };
+        else if (v && typeof v.at === 'string') state[k] = { at: v.at.slice(0, 40), by: AGENT_RE.test(String(v.by)) ? v.by : 'unknown' };
+      }
       await writeJson(PROGRESS, state);
       return send(res, 200, { ok: true });
     }

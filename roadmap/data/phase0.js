@@ -133,6 +133,7 @@ window.ROADMAP.phases.push({
         'Owner approves PRD and DESIGN.md'
       ],
       testing: ['Ask a fresh AI agent session to summarise the product from AGENTS.md only; it must match the PRD', 'Contrast check tool on the token table'],
+      security: ['Docs must never contain secrets, real customer data or internal business notes (public repo)', 'SECURITY.md defines private vulnerability reporting'],
       refs: ['book-launch-portal-notes.md', 'reports/WAIMS 2 market and tech research.md', 'waims-skills-list.md', 'https://agents.md'],
       subtickets: RM_sub('P0-T04', ['PRD.md', 'ARCHITECTURE.md (+ diagrams, folder structure)', 'DESIGN.md (tokens, effects, typography, motion)', 'RULES.md', 'SECURITY.md', 'MEMORY.md (+ MOM template)', 'ROADMAP.md', 'AGENTS.md + CLAUDE.md', 'Owner review & approval', 'agents.bridge.md + tick CLI'])
     },
@@ -264,6 +265,7 @@ window.ROADMAP.phases.push({
       steps: ['Encode tokens in packages/config tailwind preset', 'Build effect utilities and test performance (GPU-friendly, no layout thrash)', 'Build base components with accessible defaults', 'Create /design showcase', 'Run accessibility + contrast checks'],
       acceptance: ['All components keyboard-accessible with visible focus', 'Contrast AA on glass and gradient surfaces', 'Animations disabled under reduced motion', 'Lighthouse accessibility ≥ 95 on /design'],
       testing: ['axe-core automated scan in Playwright', 'Manual keyboard pass', 'Reduced-motion emulation check'],
+      security: ['A05: components escape content by default; no dangerouslySetInnerHTML without sanitising', 'A03: UI dependencies pinned and scanned'],
       refs: ['Notes: Comment 20, 32.3 (design tension rule)', 'docs/DESIGN.md'],
       subtickets: RM_sub('P0-T10', ['Tailwind tokens preset', 'Fonts incl. Devanagari', 'Spotlight gradient + glass + hover effects', 'Navy gradient zones (footer/sides/announce)', 'Base components set', '/design showcase page', 'Accessibility + contrast audit'])
     },
@@ -317,6 +319,7 @@ window.ROADMAP.phases.push({
       steps: ['Write scripts/import-roadmap.ts', 'Dry-run mode printing the plan', 'Run against the repo', 'Spot-check 10 issues'],
       acceptance: ['Every ticket exists once as an issue with correct fields', 'Sub-tasks appear as task-list checkboxes', 'Re-running makes no duplicates'],
       testing: ['Run twice; compare issue counts'],
+      security: ['A04: GitHub token used only from a local env var, never committed', 'A01: script creates issues only in mr-vaibhav24/Waims-2'],
       refs: ['roadmap/data/'],
       subtickets: RM_sub('P0-T13', ['Import script with dry-run', 'Run import', 'Verify fields + idempotency'])
     },
@@ -349,6 +352,7 @@ window.ROADMAP.phases.push({
       steps: ['Run the full CI on main', 'Walk through each ticket\'s acceptance list', 'Record results in MEMORY.md', 'Owner demo + sign-off'],
       acceptance: ['All Phase 0 tickets Done with evidence', 'Owner signs off in MEMORY.md'],
       testing: ['Full CI + ZAP scan on staging'],
+      security: ['Full CI + ZAP baseline must be green before sign-off', 'Verify no secrets in the merged history (gitleaks)'],
       refs: ['Notes: Comment 19'],
       subtickets: RM_sub('P0-T15', ['Integration check on staging', 'Acceptance walkthrough', 'MEMORY.md status + MOM', 'Owner sign-off'])
     }

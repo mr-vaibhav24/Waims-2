@@ -1,0 +1,157 @@
+/* Phase 3: Reading experience, AI audio, membership & reviews (FULL DETAIL) */
+window.ROADMAP.phases.push({
+  id: 'P3',
+  name: 'Phase 3 · Reading experience, AI audio, membership & reviews',
+  detail: 'full',
+  goal: 'Readers can read, listen with read-along, review and subscribe; authors can order AI audiobooks and summaries; authors see their analytics.',
+  exit: 'Free and paid books work with WAIMS membership; AI audio + read-along live in Hindi and English with spoken AI disclosure; reviews and live counters on every PDP; author analytics dashboard live.',
+  tickets: [
+    {
+      id: 'P3-T01', title: 'TTS bake-off: open models vs low-cost APIs (Hindi + English)', priority: 'P0', lane: 'C', assignee: 'antigravity', estimateHours: 10,
+      dependsOn: ['P2-T07'], branch: 'ticket-p3-t01-tts', skills: [],
+      goal: 'Pick the default text-to-speech engine for WAIMS under the open-source-first rule, with evidence: quality in Hindi and English, cost per book, timing support and licensing.',
+      scope: [
+        'Candidates: AI4Bharat Indic Parler-TTS (open, Apache-2.0), Sarvam Bulbul v3 (low-cost API), ElevenLabs v3 (premium API), Azure Neural (budget API with word timings)',
+        'Test set: 10 passages (5 Hindi, 5 English) incl. numbers, names, Hindi-English mixing, long sentences',
+        'Blind listening panel (owner + 2 others) scoring naturalness, pronunciation, emotion (1–5)',
+        'Cost model per 50k-word book; GPU-hour cost for the open model (rented only while generating)',
+        'Licence check for commercial use and AI-voice disclosure requirements (India IT Rules 2026)'
+      ],
+      outOfScope: ['Building the production pipeline (P3-T02)'],
+      tech: ['Python worker', 'AI4Bharat Indic Parler-TTS (Hugging Face)', 'Sarvam / ElevenLabs / Azure APIs (sandbox keys from owner, server-side only)', 'Simple blind-test web form'],
+      steps: ['Prepare passages and a scoring sheet', 'Generate samples per engine with identical text', 'Run the blind panel (randomised labels)', 'Compute scores + costs', 'Write docs/TTS-BAKE-OFF-DECISION.md with the default engine and fallback'],
+      acceptance: ['Decision doc names a default engine + fallback with scores and cost per book', 'All samples and scores stored (no API keys committed)', 'Licence and disclosure notes recorded'],
+      testing: ['Re-run one passage per engine and confirm reproducible output', 'Panel results reviewed by Claude'],
+      security: ['A04: API keys only in local env, never committed', 'A03: model weights/packages pinned and from official sources'],
+      refs: ['Research report: AI audio section', 'Notes: Comment 9, 28.2', 'https://huggingface.co/ai4bharat'],
+      subtickets: RM_sub('P3-T01', ['Prepare Hindi/English test passages', 'Generate samples per engine', 'Blind listening panel', 'Decision + cost note'])
+    },
+    {
+      id: 'P3-T02', title: 'Audio generation pipeline (full audiobook + summary)', priority: 'P0', lane: 'C', assignee: 'antigravity', estimateHours: 20,
+      dependsOn: ['P3-T01', 'P2-T19'], branch: 'ticket-p3-t02-audio-pipeline', skills: [],
+      goal: 'Turn a published book or article into a full audiobook and/or a short audio summary, in Hindi or English, reliably and within cost limits.',
+      scope: [
+        'Text preparation: from the pagination manifest, split into chapters → paragraphs → TTS-sized chunks (respect engine limits, never split mid-sentence)',
+        'Summary mode: AI gateway writes a 3–5 minute spoken summary script (author approves before generation)',
+        'Engine adapter: default engine from P3-T01 + fallback; narrator (male/female), language, base speed',
+        'Job queue (pg-boss) with retries, progress %, cancel; GPU rented only for the job if the open model is used',
+        'Stitch chunks per chapter, normalise loudness (EBU R128), add page-turn sound + optional short narrator interjections as separate clips',
+        'Spoken AI disclosure clip at the start ("This audio was generated with AI…") in the chosen language',
+        'Cap: max 2 full generations per book per day; cost logged per job',
+        'Outputs: chapter MP3/OGG files + manifest (chapter → file → duration) stored privately with signed URLs'
+      ],
+      outOfScope: ['Read-along timings (P3-T03)', 'Player UI (P3-T04)'],
+      tech: ['Python worker + FastAPI', 'pg-boss jobs', 'ffmpeg (LGPL build) for stitching/normalising', 'S3-compatible storage', 'AI gateway (P2-T07)'],
+      steps: ['Chunker with sentence boundaries (en + hi)', 'Engine adapter interface + default/fallback', 'Job orchestration + progress + caps', 'Stitch/normalise/effects', 'Disclosure clip', 'Storage + manifest + signed URLs', 'Tests with a 20-page sample book'],
+      acceptance: ['A 20-page Hindi and an English sample generate end to end', 'Third generation in a day is refused with a clear message', 'Every output starts with the AI disclosure', 'Failed chunks retry and the job resumes, not restarts', 'Cost per job is logged'],
+      testing: ['Unit tests: chunker (Hindi danda, abbreviations), cap logic', 'Integration: full job on sample books', 'Listen check of joins (no clicks/gaps)'],
+      security: ['A01: only the owner/author of a book can start or cancel its jobs', 'A06: caps enforced server-side', 'A04: provider keys server-side only'],
+      refs: ['Notes: Comments 6.5, 9', 'docs/TTS-BAKE-OFF-DECISION.md', 'Research report: IT Rules 2026 disclosure'],
+      subtickets: RM_sub('P3-T02', ['Chunking + job queue', 'Engine adapter', 'Stitching + effects', 'Rate cap', 'AI disclosure clip', 'Storage + CDN'])
+    },
+    {
+      id: 'P3-T03', title: 'Forced alignment for read-along timings', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 10,
+      dependsOn: ['P3-T02'], branch: 'ticket-p3-t03-alignment', skills: [],
+      goal: 'Produce word- and sentence-level timings for every generated audio file so the reader can highlight text in sync, independent of the TTS vendor.',
+      scope: ['Align audio to source text with WhisperX (or aeneas fallback) per chapter', 'Output JSON: [{pageId, sentenceId, wordIndex, start, end}] keyed to editor node IDs', 'Quality score per chapter; flag chapters below threshold for re-alignment', 'Works for Hindi and English'],
+      tech: ['WhisperX (BSD) / aeneas (AGPL, used as a separate tool)', 'Python worker', 'pg-boss'],
+      steps: ['Map editor text nodes to plain text with stable IDs', 'Run alignment job after audio generation', 'Store timing JSON next to the audio manifest', 'Accuracy check on sample chapters'],
+      acceptance: ['Median word-start error < 120 ms on the sample set', 'Timings reference stable text IDs that survive re-pagination', 'Low-quality chapters are flagged, not silently shipped'],
+      testing: ['Golden tests on 3 sample chapters (hi + en)', 'Manual spot check in the player once P3-T04 exists'],
+      security: ['A01: timing files private like the audio (signed URLs)'],
+      refs: ['https://github.com/m-bain/whisperX', 'Research report: read-along section'],
+      subtickets: RM_sub('P3-T03', ['Alignment job', 'Timing format keyed to text IDs', 'Accuracy check + flags'])
+    },
+    {
+      id: 'P3-T04', title: 'Read-along player in the flip-book', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 14,
+      dependsOn: ['P3-T03', 'P2-T11'], branch: 'ticket-p3-t04-read-along', skills: ['frontend-design', 'emil-design-eng', 'web-design-guidelines'],
+      goal: 'Readers listen while the flip-book highlights the text being read, turning pages automatically, like lyrics following a song.',
+      scope: ['Player bar: play/pause, ±15s, chapter list, speed 0.5–2x (client-side), narrator and language switch', 'Sentence highlight + current-word underline synced to timings', 'Auto page-turn with sound when narration reaches the next page; manual page-turn re-syncs audio', 'Resume where you left off (per user)', 'Media Session API (lock-screen controls), keyboard shortcuts, screen-reader labels'],
+      tech: ['React', 'HTMLAudioElement / Media Session API', 'StPageFlip fork (P2-T11)'],
+      steps: ['Player component + state machine', 'Sync engine (timeupdate → highlight)', 'Auto page-turn + manual re-sync', 'Resume position API', 'Accessibility pass'],
+      acceptance: ['Highlight stays in sync within one word across a 10-page chapter', 'Speed changes keep sync', 'Works on mobile with lock-screen controls', 'Reduced motion: no page-turn animation, highlight only'],
+      testing: ['Playwright: play/seek/speed/page-turn flows', 'Manual on Android Chrome + iOS Safari'],
+      security: ['A01: paid books only stream for members (P3-T06)'],
+      refs: ['Notes: Comment 9.2, 15.1', 'docs/DESIGN.md §2 Focus zone'],
+      subtickets: RM_sub('P3-T04', ['Player UI', 'Highlight sync', 'Auto page-turn', 'Speed/narrator/language controls'])
+    },
+    {
+      id: 'P3-T05', title: 'Audio add-ons in the author dashboard', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 8,
+      dependsOn: ['P3-T02', 'P2-T18'], branch: 'ticket-p3-t05-audio-addons', skills: ['frontend-design'],
+      goal: 'Authors order an audiobook or audio summary for their published work, choose voice options, pay, and track progress.',
+      scope: ['Order flow: choose type (full audiobook / summary), language, narrator, base speed; price from the add-on catalogue', 'Summary script preview + approve before generation', 'Job status (queued / generating x% / ready / failed) and the 2-per-day cap shown', 'Checkpoint "Audio" on the project tracker updates when ready'],
+      tech: ['Next.js', 'Panel UI components', 'P2-T18 checkout'],
+      steps: ['Order form', 'Script preview/approve', 'Status card with live progress', 'Checkpoint integration'],
+      acceptance: ['Author can order, pay and receive audio without admin help', 'Cap and failures explained in plain words'],
+      testing: ['E2E: order → pay (sandbox) → ready'],
+      security: ['A01: only the author/owner can order for a book', 'A06: double-click cannot create two paid jobs (idempotency key)'],
+      refs: ['Notes: Comment 6.5, 6.6'],
+      subtickets: RM_sub('P3-T05', ['Order flow', 'Options UI', 'Status + checkpoint'])
+    },
+    {
+      id: 'P3-T06', title: 'Membership & paywall (free vs paid books)', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 14,
+      dependsOn: ['P2-T18', 'P2-T19'], branch: 'ticket-p3-t06-membership', skills: [],
+      goal: 'Some books are free; paid books show a preview chapter and unlock fully for WAIMS members, including a watermarked PDF download.',
+      scope: ['Membership plans (monthly/yearly, INR + USD) via the payment adapter; renewals, cancellation, grace period', 'Book access flag: free | paid; preview = first or most engaging chapter (chosen by WAIMS)', 'Server-side access check for pages, audio, PDF', 'Watermarked PDF per member (name/email hash + date on every page)', 'Membership page + account area (plan, renewal date, invoices)'],
+      tech: ['Payment adapter (P2-T17)', 'pg-boss renewals', 'PDF watermarking in the worker'],
+      steps: ['Plans + subscription lifecycle', 'Access policy module', 'Preview chapter selection', 'Watermarked downloads', 'Account UI hooks (UI by Claude)'],
+      acceptance: ['Non-members never receive paid page images, audio or PDFs (checked at the API, not just hidden in UI)', 'Every downloaded PDF is watermarked', 'Renewal failure leads to grace period then lock'],
+      testing: ['Access matrix tests (free/paid × member/non-member × page/audio/pdf)', 'Sandbox renewal + failure simulation'],
+      security: ['A01: deny-by-default access checks', 'A08: webhook-driven state only', 'A10: unknown payment states never unlock'],
+      refs: ['Notes: A1, Comment 14'],
+      subtickets: RM_sub('P3-T06', ['Membership plans', 'Paywall + preview chapter', 'Watermarked PDF downloads', 'Access checks'])
+    },
+    {
+      id: 'P3-T07', title: 'Public reviews & ratings', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 12,
+      dependsOn: ['P1-T09', 'P1-T02'], branch: 'ticket-p3-t07-reviews', skills: ['frontend-design', 'web-design-guidelines'],
+      goal: 'Readers rate and review books and articles; authors reply; spam and abuse are kept out; ratings feed SEO.',
+      scope: ['Signed-in reviews: 1–5 stars + text; one review per user per publication (editable)', 'Verified-reader badge when the user read ≥ 30% or listened ≥ 10 minutes', 'Author reply, helpful votes, report button', 'Moderation: AI spam/abuse pre-filter + admin queue; authors cannot review their own work', 'AggregateRating JSON-LD; ratings are separate from Qrate'],
+      tech: ['Next.js', 'AI gateway moderation prompt', 'Drizzle'],
+      steps: ['Review model + API (Antigravity may build the API part on request)', 'Review UI + sorting', 'Verified reader logic', 'Moderation queue', 'SEO markup'],
+      acceptance: ['Self-reviews blocked', 'Reported reviews hidden after threshold until moderated', 'Rating summary visible on PDP and in JSON-LD'],
+      testing: ['E2E: write/edit/reply/report', 'Unit: verified-reader rule'],
+      security: ['A05: review text sanitised', 'A06: rate limit reviews/votes per user', 'A01: only author replies on their own work'],
+      refs: ['Notes: Comment 27'],
+      subtickets: RM_sub('P3-T07', ['Review model + API', 'Review UI', 'Verified reader logic', 'Moderation queue', 'SEO markup'])
+    },
+    {
+      id: 'P3-T08', title: 'Audio panel & availability badges', priority: 'P2', lane: 'B', assignee: 'claude', estimateHours: 6,
+      dependsOn: ['P3-T02'], branch: 'ticket-p3-t08-audio-panel', skills: ['frontend-design'],
+      goal: 'Listeners find all audio content in one place and see at a glance which formats each item has.',
+      scope: ['Audio listing page (filters: language, length, stream)', 'Format icons on every catalog card: book / audiobook / summary / broadcast', 'Mini player to preview a summary from the list'],
+      tech: ['Next.js', 'Stroke icons'],
+      steps: ['Audio listing page', 'Badges on cards', 'Mini preview player'],
+      acceptance: ['Badges correct for every item type', 'Preview plays without leaving the list'],
+      testing: ['Playwright list + preview'],
+      security: ['A01: paid audio previews limited to the free sample'],
+      refs: ['Notes: Comment 15.4'],
+      subtickets: RM_sub('P3-T08', ['Audio listing page', 'Badges on cards'])
+    },
+    {
+      id: 'P3-T09', title: 'Author analytics dashboard', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 10,
+      dependsOn: ['P1-T16'], branch: 'ticket-p3-t09-author-analytics', skills: ['frontend-design', 'dataviz'],
+      goal: 'Authors see how their work performs: reads, listens, completion and where readers come from.',
+      scope: ['Bento dashboard: reads, listen minutes, completion %, followers, reviews', 'Trend charts (7/30/90 days), per-publication table, traffic sources', 'CSV export'],
+      tech: ['Next.js', 'Charts per dataviz rules (validated palette)', 'Analytics endpoints (P1-T16)'],
+      steps: ['Data endpoints (with Antigravity if new aggregates are needed)', 'Bento + charts', 'Table + export'],
+      acceptance: ['Numbers match the analytics tables', 'Charts have legends/labels and a table view', 'Loads under 1.5 s with 12 months of data'],
+      testing: ['Seeded data snapshot tests'],
+      security: ['A01: an author sees only their own data'],
+      refs: ['Notes: Comment 24'],
+      subtickets: RM_sub('P3-T09', ['Data endpoints', 'Charts + Bento layout', 'Export CSV'])
+    },
+    {
+      id: 'P3-T10', title: 'Phase 3 QA, merge verification & release v0.3', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 6,
+      dependsOn: ['P3-T04', 'P3-T06', 'P3-T07', 'P3-T09'], branch: 'ticket-p3-t10-release', skills: ['coderabbit-review', 'review-animations'],
+      goal: 'Verify reading, audio, membership and reviews work end to end and release v0.3.',
+      scope: ['Regression across Phases 1–3', 'Audio quality listening check (hi + en)', 'Paywall bypass attempts', 'Owner demo + sign-off'],
+      tech: ['Playwright', 'OWASP ZAP'],
+      steps: ['Run suites', 'Security tests on paywall and audio URLs', 'Fix or ticket findings', 'Tag v0.3'],
+      acceptance: ['No paid content reachable without membership', 'No open high-severity issues', 'Owner sign-off recorded'],
+      testing: ['Full regression on staging'],
+      security: ['A01 paywall tests', 'A06 caps tests'],
+      refs: ['Notes: Comment 19'],
+      subtickets: RM_sub('P3-T10', ['Regression', 'Security tests on paywall', 'Sign-off'])
+    }
+  ]
+});

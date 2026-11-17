@@ -42,6 +42,7 @@ window.ROADMAP.phases.push({
       steps: ['Pick an OFL handwriting font with Latin + Devanagari or a fallback', 'Build mode toggle and styles', 'Motion review'],
       acceptance: ['Mode toggle persists per user', 'Saved content identical in both modes', 'Animations off under reduced motion'],
       testing: ['Visual snapshot per mode'],
+      security: ['Paper mode is display-only; saved content identical (no extra fields stored)', 'Fonts self-hosted (no third-party requests)'],
       refs: ['Notes: Comment 8.3'],
       subtickets: RM_sub('P2-T03', ['Font selection (OFL)', 'Paper mode styles + toggle', 'Typing micro-animations', 'Motion review'])
     },
@@ -119,6 +120,7 @@ window.ROADMAP.phases.push({
       steps: ['Add LanguageTool container', 'Build checker service + decorations', 'Add Hindi spelling', 'Add optional AI Hindi grammar'],
       acceptance: ['English errors underlined within ~1s', 'Hindi misspellings detected', 'No document text sent to third parties'],
       testing: ['Fixture texts with known errors in both languages'],
+      security: ['Document text never sent to third-party grammar services (self-hosted LanguageTool)', 'A05: suggestions rendered as text, not HTML'],
       refs: ['Research report: LanguageTool lacks Hindi', 'Notes: H6'],
       subtickets: RM_sub('P2-T09', ['LanguageTool container', 'Checker service + underlines', 'Hindi Hunspell', 'Optional AI Hindi grammar', 'Tests'])
     },
@@ -131,6 +133,7 @@ window.ROADMAP.phases.push({
       steps: ['Create 2 starter templates (academic, general)', 'Build render job in worker', 'Generate manifest', 'Hindi test pages', 'Cache renders per content version'],
       acceptance: ['Same content produces identical page breaks in preview and print', 'Manifest maps every article to its start page', 'Hindi text renders correctly'],
       testing: ['Golden-file tests on sample books', 'Render time benchmark (100-page book)'],
+      security: ['A05: LiquidJS in strict mode with output escaping; templates are WAIMS-owned, never user-supplied', 'Headless browser sandboxed with no network access during rendering'],
       refs: ['Notes: Comment 8.7 (SDUI + Liquid)', 'Research report: typesetting section'],
       subtickets: RM_sub('P2-T10', ['LiquidJS template system + settings schema', 'Starter templates (2)', 'Pagination job (Paged.js)', 'Pagination manifest', 'Hindi rendering tests', 'Render caching'])
     },
@@ -143,6 +146,7 @@ window.ROADMAP.phases.push({
       steps: ['Fork + pin library', 'Build reader shell + controls', 'Deep link via manifest', 'Accessibility layer'],
       acceptance: ['Deep link opens the correct page', 'Smooth on mid-range Android', 'Text selectable/readable by screen readers'],
       testing: ['Playwright deep-link tests', 'Device performance check'],
+      security: ['A01: paid page images served via short-lived signed URLs', 'Deep-link params validated (page numbers only)'],
       refs: ['Notes: Comment 6.4, 15.1, 15.5'],
       subtickets: RM_sub('P2-T11', ['Library fork + pin', 'Reader shell + controls', 'TOC/index + thumbnails', 'Deep links', 'Mobile mode', 'Accessibility layer'])
     },
@@ -155,6 +159,7 @@ window.ROADMAP.phases.push({
       steps: ['PDF job', 'EPUB job + epubcheck', 'HTML export', 'Watermark option'],
       acceptance: ['PDF opens correctly and matches preview', 'EPUB passes epubcheck', 'Exports stored privately with signed download links'],
       testing: ['epubcheck in CI', 'Visual compare PDF vs preview'],
+      security: ['A01: exports stored privately with signed download links', 'Pandoc/Chromium run in a sandbox with no network; inputs sanitised'],
       refs: ['Research report: export tools'],
       subtickets: RM_sub('P2-T12', ['Print PDF job', 'EPUB job + epubcheck', 'HTML export', 'Watermarking', 'Private storage + signed links'])
     },
@@ -180,6 +185,7 @@ window.ROADMAP.phases.push({
       steps: ['Fingerprint index', 'Embedding index', 'Report generator', 'Thresholds calibrated on samples'],
       acceptance: ['Copied passages from existing WAIMS content are detected', 'Report renders in the review screen'],
       testing: ['Planted-plagiarism fixtures'],
+      security: ['A01: similarity reports visible only to editors and the author', 'Open-web checks send short excerpts only, never full manuscripts'],
       refs: ['Notes: Comment 28.2', 'Research report: plagiarism tools'],
       subtickets: RM_sub('P2-T14', ['Fingerprint index', 'Embedding index (BGE-M3)', 'Open-web spot check', 'Report UI', 'Calibration'])
     },
@@ -205,6 +211,7 @@ window.ROADMAP.phases.push({
       steps: ['Matching logic', 'Placement UI', 'Reservation + expiry', 'Individual book creation'],
       acceptance: ['Only eligible books are offered', 'Capacity updates after confirmation', 'Unpaid reservations expire automatically'],
       testing: ['Unit tests on eligibility', 'E2E approve → place → pay'],
+      security: ['A06: placement eligibility enforced server-side (minimum Qrate cannot be bypassed by paying)', 'A01: only the author places their own work'],
       refs: ['Notes: Comment 13.2–13.5, H7, B10'],
       subtickets: RM_sub('P2-T16', ['Matching + eligibility', 'Placement UI', 'Reservation + expiry', 'Create individual book', 'Tests'])
     },
@@ -230,6 +237,7 @@ window.ROADMAP.phases.push({
       steps: ['Plan/add-on models + admin editor', 'Pricing page', 'Checkout flow', 'GST invoice generator', 'Refund flow'],
       acceptance: ['Invoice totals and tax split correct for intra-state, inter-state and export', 'Prices identical on pricing page and checkout', 'Quotas enforced for subscriptions'],
       testing: ['Unit tests for GST calculations', 'E2E purchase each plan type'],
+      security: ['A10: unknown payment states never mark orders paid', 'A09: refunds and price changes audited', 'GST invoice numbers sequential and immutable'],
       refs: ['Notes: A2, A3, Comment 14, H7'],
       subtickets: RM_sub('P2-T18', ['Plans + add-ons model + admin', 'Pricing page', 'Checkout UI', 'GST invoice PDF', 'Subscriptions + quotas', 'Coupons + refunds', 'Tests'])
     },
@@ -242,6 +250,7 @@ window.ROADMAP.phases.push({
       steps: ['Publish job', 'PDP/profile updates', 'AI-use statement', 'Notifications'],
       acceptance: ['Published work visible in catalog, PDP, author profile and book within a minute', 'Deep link opens at the author\'s page', 'AI-use statement visible'],
       testing: ['Full E2E: new author → published'],
+      security: ['A01: publish job runs only for approved + paid placements', 'AI-use statement generated from stored provenance, not user-editable'],
       refs: ['Notes: Comment 15, B6, Research report AI disclosure'],
       subtickets: RM_sub('P2-T19', ['Publish job', 'Catalog/PDP/profile/search updates', 'ISBN/DOI fields', 'AI-use statement', 'Author notification + share card'])
     },
@@ -254,6 +263,7 @@ window.ROADMAP.phases.push({
       steps: ['Run all suites', 'Pilot', 'Fix/ticket findings', 'Release'],
       acceptance: ['Pilot authors complete the journey without help', 'No open high-severity issues', 'Owner sign-off recorded'],
       testing: ['Full regression + pilot'],
+      security: ['ZAP, IDOR, webhook-forgery and prompt-injection tests before release', 'No high-severity findings open at sign-off'],
       refs: ['Notes: Comment 19, 31'],
       subtickets: RM_sub('P2-T20', ['E2E journeys', 'Security test pass', 'UX/visual/motion audits', 'Real-author pilot', 'Release v0.2 + sign-off'])
     }

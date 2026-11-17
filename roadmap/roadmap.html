@@ -84,6 +84,15 @@ ul.legend b{color:var(--p-text);font-variant-numeric:tabular-nums;font-weight:60
 .t-h:hover{background:var(--p-surface-2)}
 .t-id{font:600 12px var(--font-panel);color:var(--p-accent);font-variant-numeric:tabular-nums}
 .t-title{font-weight:550}
+.agchip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 3px;border-radius:999px;font:550 12px var(--font-ui);background:var(--p-surface-2);border:1px solid var(--p-border);color:var(--p-text);white-space:nowrap}
+.agchip.plan{color:var(--p-text-2);border-style:dashed}
+.agchip.plan .wagent{opacity:.7}
+.t-qc{background:#FDF0FA;border-color:#F5C9E8!important;color:#9D1C6B}
+[data-theme="dark"] .t-qc{background:rgba(236,72,153,.14);border-color:rgba(236,72,153,.32)!important;color:#F9A8D4}
+.subs .who{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:500 11.5px var(--font-ui);color:var(--p-text-2);white-space:nowrap;padding-left:12px}
+.subs label{align-items:center}
+.ag-legend{display:inline-flex;align-items:center;gap:14px;font:500 12px var(--font-ui);color:var(--p-text-2)}
+.ag-legend span{display:inline-flex;align-items:center;gap:6px}
 .badges{align-items:center;gap:6px 8px}
 .tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 6px;border-radius:999px;font:550 12px var(--font-panel);border:1px solid transparent;white-space:nowrap;line-height:1}
 .tag .wi{flex:none}
@@ -214,6 +223,7 @@ code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2)
           <select class="p-select" id="fStatus"><option value="">All statuses</option><option value="pending">Pending</option><option value="progress">In progress</option><option value="done">Done</option></select>
           <select class="p-select" id="fPriority"><option value="">All priorities</option><option value="P0">P0 Critical</option><option value="P1">P1 High</option><option value="P2">P2 Normal</option></select>
           <select class="p-select" id="fLane"></select>
+          <select class="p-select" id="fAgent"><option value="">All agents</option><option value="antigravity">Antigravity</option><option value="claude">Claude</option><option value="qc">Awaiting Claude QC</option></select>
           <span style="flex:1"></span>
           <button class="p-btn plain" id="expandAll">Expand all</button>
           <button class="p-btn plain" id="collapseAll">Collapse all</button>
@@ -263,7 +273,12 @@ code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2)
 <script src="data/phase0.js"></script>
 <script src="data/phase1.js"></script>
 <script src="data/phase2.js"></script>
-<script src="data/phases-later.js"></script>
+<script src="data/phase3.js"></script>
+<script src="data/phase4.js"></script>
+<script src="data/phase5.js"></script>
+<script src="data/phase6.js"></script>
+<script src="data/phase7.js"></script>
+<script src="data/phase8.js"></script>
 <script>
 (async function(){
 const R=window.ROADMAP, KEY='waims-roadmap-state-v1', SKEY='waims-roadmap-suggestions-v1';
@@ -285,14 +300,19 @@ if(!SERVER){state=ls.get(KEY,{});suggestions=ls.get(SKEY,[])}
 $('#envBadge .lbl').textContent=SERVER?'Local':'Offline';$('#envBadge').title=SERVER?'Saving to files on localhost':'Offline: saving in this browser';
 $('#suggNote').innerHTML=SERVER?'Saved straight into <code>roadmap/state/suggestions.json</code>. Claude reads it and adds it to the plan. On the live app, suggestions become GitHub Issues.':'Offline: saved in this browser only. Run <code>npm start</code> in the roadmap folder so suggestions save to files.';
 async function persistToggle(id,done){
-  if(done)state[id]=new Date().toISOString();else delete state[id];
-  if(SERVER){try{const r=await fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,done})});if(!r.ok)throw 0}catch(e){toast('Could not save to server')}}else ls.set(KEY,state);
+  if(done)state[id]={at:new Date().toISOString(),by:'owner'};else delete state[id];
+  if(SERVER){try{const r=await fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,done,by:'owner'})});if(!r.ok)throw 0}catch(e){toast('Could not save to server')}}else ls.set(KEY,state);
 }
 
 const allTickets=[];R.phases.forEach(p=>(p.tickets||[]).forEach(t=>{t._phase=p;allTickets.push(t)}));
 const byId=Object.fromEntries(allTickets.map(t=>[t.id,t]));
 const subs=t=>t.subtickets&&t.subtickets.length?t.subtickets:[{id:t.id+'-all',title:'Complete this ticket'}];
 const isDone=id=>!!state[id];
+const rec=id=>{const v=state[id];return !v?null:typeof v==='string'?{at:v,by:'unknown'}:v};
+const plannedAgent=t=>t.assignee||({A:'antigravity',C:'antigravity',B:'claude',R:'claude'}[t.lane]||'unknown');
+function ticketAgent(t){const c={};subs(t).forEach(x=>{const r=rec(x.id);if(r)c[r.by]=(c[r.by]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return top?{key:top[0],did:true}:{key:plannedAgent(t),did:false}}
+const qcRec=t=>rec(t.id+':qc');
+function qcState(t){if(qcRec(t))return 'passed';const a=ticketAgent(t);return a.did&&a.key!=='claude'&&tStatus(t)==='done'?'awaiting':''}
 const tProg=t=>{const s=subs(t);const d=s.filter(x=>isDone(x.id)).length;return {d,n:s.length,pct:Math.round(d/s.length*100)}};
 const tStatus=t=>{const p=tProg(t);return p.d===0?'pending':p.d===p.n?'done':'progress'};
 const tReady=t=>(t.dependsOn||[]).every(id=>!byId[id]||tStatus(byId[id])==='done');
@@ -327,7 +347,7 @@ const hideTip=()=>tip.classList.remove('on');
 function renderUpNext(){
   const ready=allTickets.filter(t=>tStatus(t)!=='done'&&tReady(t));
   $('#upCnt').textContent=ready.length+' ready';
-  $('#upList').innerHTML=ready.slice(0,4).map(t=>'<button class="p-hl-item" data-goto="'+esc(t.id)+'">'+WIcon(t.lane==='B'?'sparkles':'circle-play',16)+'<span class="id">'+esc(t.id)+'</span><span>'+esc(t.title)+'</span><span class="go">'+esc(laneShort(t.lane))+'</span></button>').join('')||'<div class="p-muted" style="padding:10px">Nothing ready. Waiting on dependencies.</div>';
+  $('#upList').innerHTML=ready.slice(0,4).map(t=>'<button class="p-hl-item" data-goto="'+esc(t.id)+'">'+WAgent(plannedAgent(t),18)+'<span class="id">'+esc(t.id)+'</span><span>'+esc(t.title)+'</span><span class="go">'+esc(laneShort(t.lane))+'</span></button>').join('')||'<div class="p-muted" style="padding:10px">Nothing ready. Waiting on dependencies.</div>';
 }
 function renderCharts(c,T){
   renderUpNext();
@@ -348,7 +368,7 @@ const list=a=>a&&a.length?'<ul>'+a.map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>'
 const olist=a=>a&&a.length?'<ol>'+a.map(i=>`<li>${esc(i)}</li>`).join('')+'</ol>':'<p>—</p>';
 function agentPrompt(t){
   const L=(a,p='- ')=>(a||[]).map(s=>p+s).join('\n');
-  return `You are working on WAIMS 2.0. Read AGENTS.md and agents.bridge.md first, then docs/PRD.md, docs/ARCHITECTURE.md, docs/DESIGN.md, docs/RULES.md and docs/SECURITY.md.
+  return `Assigned agent: ${WAgentInfo(plannedAgent(t)).name}. You are working on WAIMS 2.0. Read AGENTS.md and agents.bridge.md first, then docs/PRD.md, docs/ARCHITECTURE.md, docs/DESIGN.md, docs/RULES.md and docs/SECURITY.md.
 Ticket: ${t.id} — ${t.title}
 Branch: ${branchOf(t)}  (create from main; open a PR when done; never push to main)
 Depends on: ${(t.dependsOn||[]).join(', ')||'none'}
@@ -376,17 +396,19 @@ ${L(t.testing)}
 ${t.security?'\nSECURITY (OWASP Top 10:2025)\n'+L(t.security)+'\n':''}
 WHEN FINISHED
 1. Run lint, type-check, tests and build.
-2. Tick each finished sub-task: node roadmap/tick.mjs ${t.id}-S1 (etc.)
+2. Tick each finished sub-task with your agent name: node roadmap/tick.mjs ${t.id}-S1 --by ${plannedAgent(t)}   (claude | antigravity)
 3. Post a DONE message in agents.bridge.md (what changed, branch, how each criterion was verified) and update the Claims board.
-4. Update docs/MEMORY.md, push your branch and open a PR titled "${t.id}: ${t.title}".`;
+4. Update docs/MEMORY.md, push your branch and open a PR titled "${t.id}: ${t.title}". Add the trailer "Agent: ${plannedAgent(t)}" to every commit message.`;
 }
+function agentChip(t){const a=ticketAgent(t),i=WAgentInfo(a.key);return '<span class="agchip '+(a.did?'did':'plan')+'" title="'+(a.did?'Done by ':'Assigned to ')+i.name+'">'+WAgent(a.key,16)+'<span>'+(a.did?'':'For ')+i.name+'</span></span>'}
+function qcTag(t){const q=qcState(t);if(q==='passed'){const r=qcRec(t);return '<span class="tag t-done" title="QC passed by '+esc(WAgentInfo(r.by).name)+' · '+esc(new Date(r.at).toLocaleString())+'">'+WIcon('shield',13)+'QC passed</span>'}if(q==='awaiting')return '<span class="tag t-qc">'+WIcon('hourglass',13)+'Awaiting Claude QC</span>';return ''}
 function ticketHTML(t){
   const x=tProg(t),s=tStatus(t),ready=tReady(t),detailed=!!t.goal;
   const deps=(t.dependsOn||[]).map(id=>`<code>${esc(id)}</code>`).join(' ')||'None';
   return `<div class="ticket" id="tk-${esc(t.id)}" data-id="${esc(t.id)}">
   <div class="t-h">
     <span class="t-id">${esc(t.id)}</span>
-    <div><div class="t-title">${esc(t.title)}</div><div class="badges">${statusBadge(s)}${readyBadge(s,ready)}${metaLine(t)}</div></div>
+    <div><div class="t-title">${esc(t.title)}</div><div class="badges">${statusBadge(s)}${readyBadge(s,ready)}${qcTag(t)}${agentChip(t)}${metaLine(t)}</div></div>
     <div class="t-prog"><div class="p-bar sm"><i style="width:${x.pct}%"></i></div><small>${x.d}/${x.n} · ${x.pct}%</small></div>
     <div style="text-align:right"><button class="p-btn" data-open="${esc(t.id)}" title="Open where this work can be seen">View${WIcon('arrow-up-right',14)}</button></div>
   </div>
@@ -394,17 +416,17 @@ function ticketHTML(t){
     <div class="kv"><div><b>Lane</b>${esc(laneName(t.lane))}</div><div><b>Depends on</b>${deps}</div><div><b>Branch</b><code>${esc(branchOf(t))}</code></div><div><b>Skills</b>${esc((t.skills||[]).join(', ')||'—')}</div></div>
     ${detailed?`<h4>Goal</h4><p>${esc(t.goal)}</p><h4>Scope</h4>${list(t.scope)}${t.outOfScope?'<h4>Out of scope</h4>'+list(t.outOfScope):''}<h4>Technology</h4>${list(t.tech)}<h4>Steps</h4>${olist(t.steps)}<h4>Acceptance criteria</h4>${list(t.acceptance)}<h4>How to test</h4>${list(t.testing)}${t.security?'<h4>Security (OWASP)</h4>'+list(t.security):''}<h4>References</h4>${list(t.refs)}`:`<h4>Summary</h4><p>${esc(t.summary||'Outline only. Full detail is written before this phase starts.')}</p>`}
     <h4>Sub-tasks</h4>
-    <div class="subs">${subs(t).map(st=>`<label class="${isDone(st.id)?'done':''}"><input type="checkbox" data-sub="${esc(st.id)}" ${isDone(st.id)?'checked':''}><span class="sid">${esc(st.id.replace(t.id+'-',''))}</span><span class="txt">${esc(st.title)}</span></label>`).join('')}</div>
+    <div class="subs">${subs(t).map(st=>`<label class="${isDone(st.id)?'done':''}"><input type="checkbox" data-sub="${esc(st.id)}" ${isDone(st.id)?'checked':''}><span class="sid">${esc(st.id.replace(t.id+'-',''))}</span><span class="txt">${esc(st.title)}</span>${(()=>{const r=rec(st.id);return r?'<span class="who" title="'+esc(WAgentInfo(r.by).name)+' · '+esc(new Date(r.at).toLocaleString())+'">'+WAgent(r.by,16)+'<span>'+esc(WAgentInfo(r.by).name)+'</span></span>':''})()}</label>`).join('')}</div>
     ${detailed?`<h4>Agent prompt</h4><div class="prompt">${esc(agentPrompt(t))}</div><div class="p-actions" style="margin-top:8px"><button class="p-btn" data-copy="${esc(t.id)}">Copy prompt</button></div>`:''}
   </div></div>`;
 }
 function renderPhases(){
-  const q=$('#q').value.toLowerCase().trim(),fs=$('#fStatus').value,fp=$('#fPriority').value,fl=$('#fLane').value,filt=q||fs||fp||fl;
+  const q=$('#q').value.toLowerCase().trim(),fs=$('#fStatus').value,fp=$('#fPriority').value,fl=$('#fLane').value,fa=$('#fAgent').value,filt=q||fs||fp||fl||fa;
   const open=new Set([...document.querySelectorAll('.phase.open')].map(e=>e.dataset.id));
   const openT=new Set([...document.querySelectorAll('.ticket.open')].map(e=>e.dataset.id));
   const html=R.phases.map(p=>{
     const pp=pProg(p);
-    const ts=(p.tickets||[]).filter(t=>(!q||(t.id+' '+t.title+' '+(t.goal||t.summary||'')).toLowerCase().includes(q))&&(!fs||tStatus(t)===fs)&&(!fp||t.priority===fp)&&(!fl||t.lane===fl));
+    const ts=(p.tickets||[]).filter(t=>(!q||(t.id+' '+t.title+' '+(t.goal||t.summary||'')).toLowerCase().includes(q))&&(!fs||tStatus(t)===fs)&&(!fp||t.priority===fp)&&(!fl||t.lane===fl)&&(!fa||(fa==='qc'?qcState(t)==='awaiting':ticketAgent(t).key===fa)));
     if(filt&&!ts.length)return '';
     return `<section class="p-card phase ${open.has(p.id)||filt?'open':''} ${pp.pct===100?'complete':pp.pct>0?'started':''}" data-id="${esc(p.id)}">
       <div class="phase-h"><span class="phase-id" style="--p:${pp.pct}" title="${pp.pct}% complete"><span>${pp.pct===100?WIcon('check',18):esc(p.id)+'<small>'+pp.pct+'%</small>'}</span></span>
@@ -455,7 +477,7 @@ function show(v){window.__currentView=v;document.querySelectorAll('.view').forEa
 document.addEventListener('click',e=>{
   const nv=e.target.closest('.p-side a[data-view]');if(nv){e.preventDefault();show(nv.dataset.view);return}
   if(e.target.closest('#menuBtn')){$('#nav').classList.toggle('open');return}
-  if(e.target.closest('#clearF')){['#q','#fStatus','#fPriority','#fLane'].forEach(s=>$(s).value='');renderPhases();return}
+  if(e.target.closest('#clearF')){['#q','#fStatus','#fPriority','#fLane','#fAgent'].forEach(s=>$(s).value='');renderPhases();return}
   const v=e.target.closest('[data-open]');if(v){const t=byId[v.dataset.open];if(t&&t.previewUrl)window.open(t.previewUrl,'_blank','noopener');else toast('No preview yet. It appears once this ticket has a PR or staging link.');return}
   const cp=e.target.closest('[data-copy]');if(cp){const t=byId[cp.dataset.copy];(navigator.clipboard?navigator.clipboard.writeText(agentPrompt(t)):Promise.reject()).then(()=>toast('Prompt copied'),()=>toast('Copy failed: select the text manually'));return}
   const g=e.target.closest('[data-goto]');if(g){show('phases');const el=document.getElementById('tk-'+g.dataset.goto);if(el){el.closest('.phase').classList.add('open');el.classList.add('open');setTimeout(()=>el.scrollIntoView({block:'start'}),0)}return}
@@ -464,7 +486,7 @@ document.addEventListener('click',e=>{
   const ph=e.target.closest('.phase-h');if(ph)ph.parentElement.classList.toggle('open');
 });
 document.addEventListener('change',async e=>{const c=e.target.closest('[data-sub]');if(!c)return;await persistToggle(c.dataset.sub,c.checked);renderAll();toast(c.checked?'Marked done':'Marked not done')});
-['#q','#fStatus','#fPriority','#fLane'].forEach(s=>$(s).addEventListener('input',()=>{show('phases');renderPhases()}));
+['#q','#fStatus','#fPriority','#fLane','#fAgent'].forEach(s=>$(s).addEventListener('input',()=>{show('phases');renderPhases()}));
 addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
 $('#expandAll').onclick=()=>document.querySelectorAll('.phase,.ticket').forEach(e=>e.classList.add('open'));
 $('#collapseAll').onclick=()=>document.querySelectorAll('.phase,.ticket').forEach(e=>e.classList.remove('open'));
