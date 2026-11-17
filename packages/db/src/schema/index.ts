@@ -6,3 +6,4 @@ export * from './commerce';
 export * from './engagement';
 export * from './system';
 export * from './embeddings';
+export * from './auth';

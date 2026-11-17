@@ -5,6 +5,7 @@ import * as schema from './schema/index';
 export * from './schema/index';
 export * from './audit';
 export * from './search';
+export * from './auth';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

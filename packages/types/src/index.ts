@@ -1,17 +1,8 @@
 import { z } from 'zod';
+import { UserRoleSchema, type UserRole } from './roles';
 
-export const UserRoleSchema = z.enum([
-  'reader',
-  'author',
-  'institution_admin',
-  'institution_member',
-  'proofreader',
-  'qrate_assessor',
-  'broadcast_media',
-  'admin',
-  'super_admin'
-]);
-export type UserRole = z.infer<typeof UserRoleSchema>;
+export { UserRoleSchema };
+export type { UserRole };
 
 export const UserProfileSchema = z.object({
   id: z.string().uuid(),
@@ -73,6 +64,9 @@ export * from './telemetry/alerts';
 
 // Search
 export * from './search';
+
+// Auth
+export * from './auth';
 
 
 
