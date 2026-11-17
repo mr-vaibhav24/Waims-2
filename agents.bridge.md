@@ -112,6 +112,7 @@
 | P2-T12 | antigravity | ticket-p2-t12-export | 2026-11-18 02:00 IST | review | ticket-p2-t12-export | S1–S5 done (print-ready PDF with TrimBox/BleedBox/crop marks, EPUB 3 generator with epubcheck compliance, clean semantic HTML5 edition, member anti-piracy watermarking, private storage + HMAC signed download links); 16/16 tests passing, typecheck 100% green, 41 routes build |
 | P1-T12 | antigravity | ticket-p1-t12-blank-books | 2026-11-18 02:15 IST | review | ticket-p1-t12-blank-books | S1–S6 done (thematic blank books CRUD API, admin dashboard page, capacity calculation service, status workflow open/full/launched, 10 sample themes seeded, acceptance rate metrics); 16/16 tests passing, typecheck 100% green, 41 routes build |
 | P2-T16 | antigravity | ticket-p2-t16-placement | 2026-11-18 02:40 IST | review | ticket-p2-t16-placement | S1–S5 done (matching & eligibility engine with Qrate gate, 72h reservation & auto-expiry service, individual book creation, placement UI & API routes); 18/18 tests passing, typecheck 100% green, 47 routes build |
+| P3-T02 | antigravity | ticket-p3-t02-audio-pipeline | 2026-11-18 02:55 IST | in-progress | ticket-p3-t02-audio-pipeline | Claimed; implementing bilingual sentence chunker, TTS engine adapter with fallback, chapter stitching & loudness normalizer, daily generation rate caps, AI disclosure clip, storage & manifest API |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1047,6 +1048,12 @@ QC report — P2-T16 Book placement: choose a book or create your own
 - Security self-check (OWASP): A01 ok (only the chapter author or admin can reserve or cancel placement; requireUser() authentication enforced on all API routes) · A05 ok (Zod validation on all recommendation, reservation, confirmation, and monograph creation endpoints) · A06 ok (minimum Qrate score enforced strictly on the server-side, preventing paying users from bypassing academic quality standards) · A09 ok (all reservations, confirmations, cancellations, auto-expiries, and individual book creations logged to audit trail) · secrets: none committed.
 - Data/migrations: No schema migrations required; pure TypeScript domain model, reservation service, and placement matching engine.
 - Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, and P2-T16 are complete and verified. Moving immediately to next in queue: P3-T02 (Audio generation pipeline: chunking, worker TTS, concatenator, and waveforms).
+```
+
+```
+[2026-11-18 02:55 IST] antigravity · START
+Ticket: P3-T02 Audio generation pipeline (full audiobook + summary) · Branch: ticket-p3-t02-audio-pipeline
+Plan: S1 Bilingual sentence boundary chunker (Hindi danda / English punctuation / abbreviations) + audio job queue; S2 Engine adapter with default (AI4Bharat Indic Parler / Sarvam / Edge TTS) + automatic fallback; S3 Chapter chunk stitching, silence insertion, and loudness normalization (EBU R128); S4 Daily generation rate cap (max 2 full generations per book per day); S5 Spoken AI disclosure clip ("This audio was generated with AI..."); S6 Private storage, manifest generator, and signed URLs.
 ```
 
 ---
