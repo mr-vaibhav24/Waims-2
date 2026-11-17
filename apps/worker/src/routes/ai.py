@@ -1,7 +1,12 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
 from src.ai.models import AICompletionRequest, AICompletionResponse, UsageRecord
+import logging
+
 from src.ai.gateway import AIGateway
+from src.ai.providers.base import ProviderUnavailable
+
+log = logging.getLogger("waims.ai")
 
 router = APIRouter(prefix="/ai", tags=["ai-gateway"])
 gateway = AIGateway()
@@ -11,10 +16,14 @@ gateway = AIGateway()
 async def generate_completion(req: AICompletionRequest) -> AICompletionResponse:
     try:
         return await gateway.execute(req)
+    except ProviderUnavailable as e:
+        log.warning("AI provider unavailable: %s", e)
+        raise HTTPException(status_code=503, detail="AI service is temporarily unavailable")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"AI Gateway error: {str(e)}")
+    except Exception:
+        log.exception("AI gateway failure")
+        raise HTTPException(status_code=500, detail="AI gateway error")
 
 
 @router.get("/usage", response_model=List[UsageRecord])

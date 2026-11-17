@@ -34,5 +34,6 @@ class InjectionGuard:
         """
         Wraps untrusted user content inside strong isolation XML tags.
         """
-        clean_content = content.replace(f"<{tag}>", "").replace(f"</{tag}>", "")
+        # Remove any variant of the wrapper tag (case, spaces, closing) so content cannot break out.
+        clean_content = re.sub(rf"<\s*/?\s*{re.escape(tag)}\b[^>]*>", "", content, flags=re.IGNORECASE)
         return f"<{tag}>\n{clean_content}\n</{tag}>"

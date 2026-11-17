@@ -1,3 +1,4 @@
+import os
 import time
 from typing import Dict, Any, Optional
 from src.ai.models import (
@@ -12,29 +13,41 @@ from src.ai.providers.cloud import CloudProvider
 from src.ai.providers.base import BaseLLMProvider
 
 
+def allowed_providers() -> set:
+    """Providers a caller may pick. Default: self-hosted only, so requests cannot run up paid usage."""
+    raw = os.getenv("AI_ALLOWED_PROVIDERS", "ollama,vllm")
+    return {p.strip().lower() for p in raw.split(",") if p.strip()}
+
+
+class ProviderNotAllowed(ValueError):
+    pass
+
+
 class AIGateway:
     def __init__(self):
         self.usage_tracker = UsageTracker()
         self.providers: Dict[AIProviderType, BaseLLMProvider] = {
-            AIProviderType.OLLAMA: OllamaProvider(model_name="llama3.3:8b"),
-            AIProviderType.VLLM: OllamaProvider(model_name="mistral:7b"),
-            AIProviderType.GEMINI: CloudProvider(provider_name="gemini", model_name="gemini-2.0-flash"),
-            AIProviderType.CLAUDE: CloudProvider(provider_name="claude", model_name="claude-3-5-sonnet-20241022"),
-            AIProviderType.OPENAI: CloudProvider(provider_name="openai", model_name="gpt-4o-mini")
+            AIProviderType.OLLAMA: OllamaProvider(model_name=os.getenv("AI_MODEL_OLLAMA", "llama3.1:8b")),
+            AIProviderType.VLLM: OllamaProvider(model_name=os.getenv("AI_MODEL_VLLM", "mistral:7b")),
+            AIProviderType.GEMINI: CloudProvider("gemini", os.getenv("AI_MODEL_GEMINI", "gemini-2.5-flash")),
+            AIProviderType.CLAUDE: CloudProvider("claude", os.getenv("AI_MODEL_CLAUDE", "claude-sonnet-5-5")),
+            AIProviderType.OPENAI: CloudProvider("openai", os.getenv("AI_MODEL_OPENAI", "gpt-4o-mini"))
         }
         self.default_provider = AIProviderType.OLLAMA
 
     async def execute(self, req: AICompletionRequest) -> AICompletionResponse:
         # 1. Check user rate limit
         if not self.usage_tracker.check_user_limit(req.user_id):
-            raise ValueError(f"Daily AI generation limit reached for user {req.user_id}")
+            raise ValueError("Daily AI generation limit reached")
 
         # 2. Render prompt and check injection guard
         system_prompt, user_prompt = PromptManager.render(req.prompt_id, req.variables)
 
         # 3. Select provider
         provider_type = req.provider_override or self.default_provider
-        provider = self.providers.get(provider_type, self.providers[self.default_provider])
+        if provider_type.value not in allowed_providers() or provider_type not in self.providers:
+            raise ProviderNotAllowed(f"Provider '{provider_type.value}' is not enabled")
+        provider = self.providers[provider_type]
 
         # 4. Measure execution latency
         start_time = time.time()

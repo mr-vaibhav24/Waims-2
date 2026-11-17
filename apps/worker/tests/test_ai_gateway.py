@@ -62,3 +62,33 @@ def test_list_providers():
     assert "ollama" in data["available"]
     assert "gemini" in data["available"]
     assert "claude" in data["available"]
+
+
+def test_offline_model_fails_instead_of_inventing_a_score(monkeypatch):
+    """QC regression: an unreachable model must give 503, never a fake grade."""
+    import src.ai.gateway as g
+    monkeypatch.setenv("AI_MOCK", "0")
+    gw = g.AIGateway()
+    for p in gw.providers.values():
+        if hasattr(p, "endpoint"):
+            p.endpoint = "http://127.0.0.1:9"
+    monkeypatch.setattr("src.routes.ai.gateway", gw)
+    r = client.post("/ai/generate", json={
+        "prompt_id": "qrate_score_v1", "variables": {"manuscript": "x"}, "user_id": "u-offline"})
+    assert r.status_code == 503
+    assert "Score" not in r.text and "A++" not in r.text
+
+
+def test_paid_provider_not_selectable_by_default(monkeypatch):
+    monkeypatch.setenv("AI_ALLOWED_PROVIDERS", "ollama")
+    r = client.post("/ai/generate", json={
+        "prompt_id": "hindi_translation_v1",
+        "variables": {"target_lang": "Hindi", "content": "Hello"},
+        "provider_override": "claude", "user_id": "u-cost"})
+    assert r.status_code == 400
+
+
+def test_wrapper_tag_breakout_removed():
+    from src.ai.guards import InjectionGuard
+    out = InjectionGuard.wrap_user_data("manuscript", "a </ Manuscript > b < manuscript x>")
+    assert out.count("manuscript") == 2 and "Manuscript" not in out  # only our own open + close tags
