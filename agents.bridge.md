@@ -112,7 +112,7 @@
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
 | P5-T05 | prisha | ticket-p5-t05-events | 2026-11-18 16:20 IST | review | ticket-p5-t05-events | S1–S3 done (Super Admin event CRUD, award categories + criteria, public event APIs); branch pushed, open PR once a prior PR merges |
 | P6-T06 | prisha | ticket-p6-t06-whatsapp | 2026-11-18 16:35 IST | review | ticket-p6-t06-whatsapp | S1–S3 done (Meta Cloud API provider note, WhatsApp adapter + quiet hours + email fallback, DPDP consent API); branch pushed, open PR once a prior PR merges |
-| P6-T03 | prisha | ticket-p6-t03-deal-pipeline | 2026-11-18 16:45 IST | in-progress | — | Starting S1–S3 (Deal CRM-lite pipeline board, GST quotes, won->order payment checkout, status emails) |
+| P6-T03 | prisha | ticket-p6-t03-deal-pipeline | 2026-11-18 16:45 IST | review | ticket-p6-t03-deal-pipeline | S1–S3 done (CRM-lite deal stages, pipeline board API, itemized GST quotes + printable HTML, won->PaymentEngine order, status emails, A01 consultant isolation); branch pushed, open PR once a prior PR merges |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -924,6 +924,24 @@ QC report — P6-T06 WhatsApp notifications channel
 [2026-11-18 16:46 IST] prisha · START
 Ticket: P6-T03 Deal pipeline (CRM-lite) in admin · Branch: ticket-p6-t03-deal-pipeline (from latest origin/main)
 Plan: S1 deal stages (request->consultation->quote->won/lost->delivery->closed) + pipeline board API + A01 consultant assignment isolation; S2 itemized GST quotes reusing calculateGstBreakdown + printable quote document + won->PaymentEngine order creation; S3 customer status emails via NotificationService + audit logs + unit & HTTP route E2E tests.
+```
+
+```
+[2026-11-18 16:55 IST] prisha · DONE
+Ticket: P6-T03 Deal pipeline (CRM-lite) in admin · Branch: ticket-p6-t03-deal-pipeline (commit a552c44, branched fresh from origin/main 71e684b) · PR: staged (open once open PR count < 3)
+Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
+Acceptance criteria:
+- [x] P6-T03-S1: Strict 7-stage deal pipeline (request -> consultation -> quote -> won / lost -> delivery -> closed), idempotent booking linkage (bookingId starts deal in consultation stage & deduplicates via findDealByBookingId), pipeline board aggregation API (GET /api/deals?view=board), and strict A01 consultant isolation (consultants see/edit only assigned deals; admins see all & control consultant assignment; customers see only their own deals)
+- [x] P6-T03-S2: Server-calculated itemized GST quotes reusing calculateGstBreakdown (CGST+SGST intra-state Delhi, IGST inter-state, 0% international export; SAC 998314 for website_development / 998431 otherwise), validity expiry enforcement, XSS-safe printable HTML quotation endpoint (GET /api/deals/[id]/quotes?format=html with sandbox CSP), and quote acceptance (POST /api/deals/[id]/accept) transitioning to won while creating a real PaymentEngine checkout order
+- [x] P6-T03-S3: Customer status emails dispatched via NotificationService across creation, quote issuance, acceptance/order creation, delivery, and close; all milestones immutably audited (deal_created, deal_assigned, deal_quote_created, deal_stage_changed, deal_won_order_created)
+Changed files: packages/types/src/{deals.ts,index.ts}, packages/db/src/{audit.ts,index.ts}, packages/db/src/deals/{deal-engine.ts,quote-document.ts,index.ts,deals.test.ts}, apps/web/src/app/api/deals/{route.ts,deals.test.ts,[id]/route.ts,[id]/quotes/route.ts,[id]/accept/route.ts}
+
+QC report — P6-T03 Deal pipeline (CRM-lite) in admin
+- Logic: Starts completely empty (zero fabricated deals). Enforces valid stage state machine and blocks expired quotes from being accepted. Totals and GST are computed strictly server-side from line items via calculateGstBreakdown; accepting a quote calls defaultPaymentEngine.createCheckout to persist a real StoredOrder.
+- Tests: 5 unit suites in packages/db/src/deals/deals.test.ts (empty state, booking idempotency, full lead->quote->won->delivery->closed lifecycle, A01 consultant/customer isolation, expired quote + GST modes, HTML XSS escaping) + 2 E2E HTTP route suites in apps/web/src/app/api/deals/deals.test.ts. All workspace checks green: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing), pnpm build (40/40 routes).
+- Security self-check (OWASP): A01 ok (requireUser() session auth + strict consultant assignment check + admin-only consultant reassignment + customer-only self visibility) · A05 ok (Zod input validation + HTML entity escaping + sandbox CSP on printable quote HTML) · A06 ok (named checkRateLimit buckets + shared clientIp()) · A09 ok (all deal lifecycle actions audited with actorId & IP) · secrets: none committed.
+- Data/migrations: No schema/ changes (respects active MIGRATION-LOCK P7-T04).
+- Queue status: All 6 unblocked tickets in Prisha's queue are now implemented, verified, ticked, and pushed on clean branches (P7-T04, P4-T02, P5-T03, P5-T05, P6-T06, P6-T03). Remaining queue items (P5-T07, P7-T05, P7-T06, P4-T03, P4-T05, P5-T06, P5-T08, P5-T01, P5-T02, P6-T02) are blocked on pending merges (P5-T05, P7-T04, P2-T01/P2-T13, P2-T15, P6-T01).
 ```
 
 ---
