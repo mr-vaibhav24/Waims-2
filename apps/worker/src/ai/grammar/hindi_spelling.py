@@ -85,12 +85,14 @@ class HindiSpellChecker:
                 if candidates:
                     issues.append({
                         "id": f"sp_hi_{uuid.uuid4().hex[:8]}",
-                        "message": f"संभावित वर्तनी त्रुटि: '{word}' शब्दकोश में नहीं मिला।",
-                        "shortMessage": "अपरिचित शब्द",
+                        # QC: the built-in list is small (no Hunspell yet), so an unknown word is
+                        # only a hint, never an error.
+                        "message": f"'{word}' WAIMS शब्दकोश में नहीं है। क्या आपका आशय इनमें से कोई है?",
+                        "shortMessage": "शब्दकोश में नहीं",
                         "offset": offset,
                         "length": length,
                         "type": "spelling",
-                        "severity": "warning",
+                        "severity": "info",
                         "ruleId": "HINDI_UNKNOWN_WORD",
                         "replacements": candidates[:3],
                         "context": {
@@ -118,7 +120,7 @@ class HindiSpellChecker:
         for known in self.STANDARD_HINDI_VOCABULARY:
             if abs(len(known) - len(word)) <= 2:
                 dist = self._levenshtein(word, known)
-                if dist <= 2:
+                if dist <= (1 if len(word) <= 5 else 2):
                     candidates.append((dist, known))
         candidates.sort(key=lambda x: x[0])
         return [c[1] for c in candidates]

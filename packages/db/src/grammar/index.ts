@@ -35,6 +35,8 @@ const STANDARD_HINDI_VOCAB = new Set([
   'है', 'हैं', 'था', 'थे', 'थी', 'थीं', 'होता', 'होती', 'होते', 'होगा', 'होगी', 'होंगे',
 ]);
 
+const MAX_IGNORED_WORDS_PER_USER = 2000;
+
 export class GrammarService {
   /**
    * Detects whether text is predominantly English or Hindi
@@ -51,10 +53,19 @@ export class GrammarService {
   /**
    * Add a word to a user's personal ignore list
    */
-  static ignoreWord(userId: string, word: string): void {
+  /** Adds a word to the user's ignore list. Returns false when the list is full (QC: bounded). */
+  static ignoreWord(userId: string, word: string): boolean {
     const set = userIgnoredWords.get(userId) || new Set<string>();
-    set.add(word.trim());
+    const clean = word.trim().slice(0, 64);
+    if (!clean) return false;
+    if (!set.has(clean) && set.size >= MAX_IGNORED_WORDS_PER_USER) return false;
+    set.add(clean);
     userIgnoredWords.set(userId, set);
+    return true;
+  }
+
+  static getIgnoredWords(userId: string): string[] {
+    return [...(userIgnoredWords.get(userId) ?? [])];
   }
 
   /**

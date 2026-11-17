@@ -24,7 +24,7 @@ class EnglishGrammarRules:
         },
         # 2. Subject-verb agreement: "He/She/It/The student do not" -> "does not"
         {
-            "pattern": re.compile(r"\b(he|she|it|the\s+[a-z]+)\s+do\s+not\b", re.IGNORECASE),
+            "pattern": re.compile(r"\b(he|she|it|the\s+[a-z]*[^s\W])\s+do\s+not\b", re.IGNORECASE),
             "ruleId": "EN_SVA_DO_NOT",
             "message": "Subject-verb agreement: Third-person singular requires 'does not' rather than 'do not'.",
             "repl_func": lambda m: f"{m.group(1)} does not",

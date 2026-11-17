@@ -91,3 +91,40 @@ def test_grammar_http_endpoint():
     assert data["totalIssues"] >= 3
     assert data["checkedCharacters"] > 0
     assert data["executionTimeMs"] >= 0
+
+
+def test_plural_subject_not_flagged():
+    from src.ai.grammar import EnglishGrammarRules
+    issues = EnglishGrammarRules().check("The students do not agree.")
+    assert not [i for i in issues if i["ruleId"] == "EN_SVA_DO_NOT"]
+
+
+def test_languagetool_used_when_configured(monkeypatch):
+    from src.ai.grammar import languagetool, default_grammar_engine
+    fake = [{"id": "lt_x", "message": "m", "shortMessage": "s", "offset": 0, "length": 3, "type": "spelling",
+             "severity": "error", "ruleId": "LT_X", "replacements": ["The"], "context": {"text": "Teh", "offset": 0, "length": 3},
+             "language": "en"}]
+    monkeypatch.setattr(languagetool, "check_english", lambda text, timeout=8.0: fake)
+    report = default_grammar_engine.check("Teh result", lang="en")
+    assert "languagetool" in report["engines"]
+    assert report["issues"][0]["ruleId"] == "LT_X"
+
+
+def test_languagetool_down_falls_back_to_rules(monkeypatch):
+    monkeypatch.setenv("LANGUAGETOOL_URL", "http://127.0.0.1:9")
+    from src.ai.grammar import default_grammar_engine
+    report = default_grammar_engine.check("the the result", lang="en")
+    assert report["engines"] == ["waims-english-rules"]
+    assert report["totalIssues"] >= 1
+
+
+def test_unknown_hindi_word_is_only_a_hint():
+    from src.ai.grammar import HindiSpellChecker
+    for issue in HindiSpellChecker().check("यह विज्ञापन पुस्तक है"):
+        if issue["ruleId"] == "HINDI_UNKNOWN_WORD":
+            assert issue["severity"] == "info"
+
+
+def test_oversized_text_rejected():
+    r = client.post("/grammar/check", json={"text": "a" * 20_001})
+    assert r.status_code == 422

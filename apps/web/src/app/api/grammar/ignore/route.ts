@@ -1,23 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { IgnoreWordRequestSchema, checkRateLimit } from '@waims/types';
 import { GrammarService } from '@waims/db';
+import { requireUser } from '../../../../lib/api-auth';
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { userId, word } = body;
-    if (!word) {
-      return NextResponse.json(
-        { success: false, error: 'word is required' },
-        { status: 400 }
-      );
-    }
-
-    GrammarService.ignoreWord(userId || 'current-user', word);
-    return NextResponse.json({ success: true, message: `Word '${word}' added to ignore dictionary.` });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Failed to update ignore list' },
-      { status: 500 }
-    );
+  const rate = checkRateLimit(request, { limit: 60, windowMs: 60_000, bucket: 'grammar-ignore' });
+  if (!rate.allowed) {
+    return NextResponse.json({ success: false, error: 'Too many requests' }, { status: 429 });
   }
+
+  // QC fix: the user always comes from the session, never from the request body.
+  const auth = requireUser(request);
+  if ('response' in auth) return auth.response;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ success: false, error: 'Invalid JSON body' }, { status: 400 });
+  }
+  const parsed = IgnoreWordRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ success: false, error: 'word must be 1–64 characters' }, { status: 400 });
+  }
+
+  const added = GrammarService.ignoreWord(auth.user.id, parsed.data.word);
+  if (!added) {
+    return NextResponse.json({ success: false, error: 'Ignore list is full' }, { status: 409 });
+  }
+  return NextResponse.json({ success: true });
 }

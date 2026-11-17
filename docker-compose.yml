@@ -89,7 +89,7 @@ services:
     ports:
       - "127.0.0.1:8010:8010"
     environment:
-      langtool_languageModel: /ngrams
+      Java_Xmx: 1g
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8010/v2/languages || exit 1"]
       interval: 10s

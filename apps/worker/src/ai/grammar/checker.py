@@ -4,6 +4,7 @@ from typing import List, Dict, Any
 from src.ai.grammar.hindi_spelling import HindiSpellChecker
 from src.ai.grammar.hindi_grammar import HindiGrammarRules
 from src.ai.grammar.english_rules import EnglishGrammarRules
+from src.ai.grammar import languagetool
 
 
 class GrammarCheckerEngine:
@@ -34,8 +35,10 @@ class GrammarCheckerEngine:
         detected_lang = self.detect_language(text) if lang == "auto" else lang
 
         issues: List[Dict[str, Any]] = []
+        engines: List[str] = []
 
         if detected_lang == "hi":
+            engines.append("waims-hindi-rules")
             # 1. Hindi spelling
             spelling_issues = self.hindi_speller.check(text, ignored_words)
             issues.extend(spelling_issues)
@@ -43,9 +46,20 @@ class GrammarCheckerEngine:
             grammar_issues = self.hindi_grammar.check(text)
             issues.extend(grammar_issues)
         else:
-            # English grammar and duplicate rules
-            en_issues = self.english_rules.check(text)
-            issues.extend(en_issues)
+            # LanguageTool (self-hosted) when configured, plus WAIMS academic rules.
+            lt_issues = languagetool.check_english(text)
+            if lt_issues is not None:
+                engines.append("languagetool")
+                issues.extend(lt_issues)
+            engines.append("waims-english-rules")
+            covered = {(i["offset"], i["length"]) for i in issues}
+            ignored = set(ignored_words or [])
+            for issue in self.english_rules.check(text):
+                if (issue["offset"], issue["length"]) in covered:
+                    continue
+                if text[issue["offset"]:issue["offset"] + issue["length"]] in ignored:
+                    continue
+                issues.append(issue)
 
         # Sort issues chronologically by offset
         issues.sort(key=lambda x: x["offset"])
@@ -57,4 +71,5 @@ class GrammarCheckerEngine:
             "totalIssues": len(issues),
             "checkedCharacters": len(text),
             "executionTimeMs": execution_time_ms,
+            "engines": engines,
         }
