@@ -100,3 +100,13 @@ def test_api_endpoints():
     result = render_res.json()
     assert result["success"] is True
     assert result["manifest"]["totalPages"] >= 1
+
+
+def test_qc_user_markup_is_escaped():
+    from src.ai.pagination import default_pagination_engine
+    res = default_pagination_engine.render_manifest(
+        book_id="qc", book_title="T",
+        chapters=[{"id": "c1", "title": "C", "html": "<p><img src=x onerror=alert(1)>hi</p><p><script>x</script></p>"}],
+        template_id="academic-monograph", trim_id="royal")
+    blob = str(res)
+    assert "onerror" not in blob and "<script" not in blob

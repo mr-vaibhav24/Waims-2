@@ -18,6 +18,7 @@ const ALLOWED_TAGS = new Set([
 const VOID_TAGS = new Set(['br', 'hr']);
 const DROP_WITH_CONTENT = /<(script|style|iframe|object|embed|applet|noscript|template|textarea|title|xmp|svg|math)\b[\s\S]*?<\/\1\s*>/gi;
 const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
+const SAFE_ID = /^[A-Za-z][A-Za-z0-9]*[-_][A-Za-z0-9_-]{0,60}$/;
 const SAFE_URL = /^(https?:\/\/|mailto:|\/(?!\/)|#)/i;
 
 function escapeText(text: string): string {
@@ -53,7 +54,11 @@ export function sanitizeHtml(input: string): string {
       const href = safeHref(m[3] ?? '');
       out += href ? `<a href="${href}" rel="nofollow noopener noreferrer">` : '<a>';
     } else {
-      out += `<${tag}>`;
+      // Keep a safe `id` for deep links (e.g. "sec-intro"). It must contain - or _ so it
+      // cannot shadow ordinary global names (DOM clobbering).
+      const idMatch = /(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(m[3] ?? '');
+      const id = idMatch ? (idMatch[1] ?? idMatch[2] ?? idMatch[3] ?? '') : '';
+      out += SAFE_ID.test(id) && !VOID_TAGS.has(tag) ? `<${tag} id="${id}">` : `<${tag}>`;
     }
   }
   out += escapeText(src.slice(last));

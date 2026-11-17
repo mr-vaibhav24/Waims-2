@@ -1,4 +1,5 @@
 import hashlib
+import html as html_lib
 import json
 import math
 import re
@@ -91,6 +92,8 @@ class PaginationEngine:
             paras = re.findall(r"<p[^>]*>([\s\S]*?)</p>", html_content)
             if not paras:
                 paras = [p.strip() for p in html_content.split("\n\n") if p.strip()]
+            # QC (P2-T10): output is HTML, so keep plain text only and escape it (no raw user markup).
+            paras = [html_lib.escape(re.sub(r"<[^>]*>", "", p_)) for p_ in paras]
 
             ch_start_page = current_page
             ch_pages = []

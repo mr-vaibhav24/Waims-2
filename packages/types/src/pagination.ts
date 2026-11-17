@@ -64,9 +64,14 @@ export const MarginSettingsSchema = z.object({
 
 export type MarginSettings = z.infer<typeof MarginSettingsSchema>;
 
+// QC (P2-T10): settings are written into generated CSS, so string fields are format-checked.
+const FontStack = z.string().max(200).regex(/^[A-Za-z0-9 ,"'\-]+$/, 'Font names may only contain letters, digits, spaces, commas, quotes and hyphens');
+const HexColor = z.string().regex(/^#[0-9a-fA-F]{3,8}$/, 'Use a hex colour such as #1a202c');
+const HeaderText = z.string().max(120).regex(/^[^"\\<>{};\n\r]*$/, 'Header text cannot contain quotes, backslashes, angle brackets, braces or semicolons');
+
 export const TypographySettingsSchema = z.object({
-  bodyFont: z.string().default('Merriweather, "Noto Serif Devanagari", Georgia, serif'),
-  headingFont: z.string().default('Cinzel, "Noto Serif Devanagari", Garamond, serif'),
+  bodyFont: FontStack.default('Merriweather, "Noto Serif Devanagari", Georgia, serif'),
+  headingFont: FontStack.default('Cinzel, "Noto Serif Devanagari", Garamond, serif'),
   bodyFontSizePt: z.number().default(10.5),
   bodyLineHeight: z.number().default(1.45),
   headingLineHeight: z.number().default(1.2),
@@ -79,8 +84,8 @@ export type TypographySettings = z.infer<typeof TypographySettingsSchema>;
 
 export const HeaderFooterSettingsSchema = z.object({
   runningHeaderMode: z.enum(['title-chapter', 'chapter-only', 'book-author', 'none']).default('title-chapter'),
-  runningHeaderVerso: z.string().default('Book Title'),
-  runningHeaderRecto: z.string().default('Chapter Title'),
+  runningHeaderVerso: HeaderText.default('Book Title'),
+  runningHeaderRecto: HeaderText.default('Chapter Title'),
   folioPosition: z.enum(['bottom-center', 'bottom-outside', 'top-outside', 'top-center']).default('bottom-outside'),
   folioFormat: z.enum(['arabic', 'roman', 'none']).default('arabic'),
   hideFolioOnChapterStart: z.boolean().default(true),
@@ -89,11 +94,11 @@ export const HeaderFooterSettingsSchema = z.object({
 export type HeaderFooterSettings = z.infer<typeof HeaderFooterSettingsSchema>;
 
 export const PaletteSettingsSchema = z.object({
-  primary: z.string().default('#1a202c'),
-  secondary: z.string().default('#4a5568'),
-  background: z.string().default('#ffffff'),
-  text: z.string().default('#111827'),
-  accent: z.string().default('#0d9488'),
+  primary: HexColor.default('#1a202c'),
+  secondary: HexColor.default('#4a5568'),
+  background: HexColor.default('#ffffff'),
+  text: HexColor.default('#111827'),
+  accent: HexColor.default('#0d9488'),
 });
 
 export type PaletteSettings = z.infer<typeof PaletteSettingsSchema>;
@@ -173,21 +178,21 @@ export const PaginationManifestSchema = z.object({
 export type PaginationManifest = z.infer<typeof PaginationManifestSchema>;
 
 export const ChapterInputSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  html: z.string(),
-  author: z.string().optional(),
-  footnotes: z.array(FootnoteItemSchema).optional(),
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  title: z.string().max(300),
+  html: z.string().max(500_000),
+  author: z.string().max(200).optional(),
+  footnotes: z.array(FootnoteItemSchema).max(1000).optional(),
 });
 
 export type ChapterInput = z.infer<typeof ChapterInputSchema>;
 
 export const RenderRequestSchema = z.object({
-  bookId: z.string(),
-  bookTitle: z.string(),
-  bookAuthor: z.string().optional(),
-  templateId: z.string().default('academic-monograph'),
-  chapters: z.array(ChapterInputSchema),
+  bookId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  bookTitle: z.string().max(300),
+  bookAuthor: z.string().max(200).optional(),
+  templateId: z.string().max(64).default('academic-monograph'),
+  chapters: z.array(ChapterInputSchema).min(1).max(200),
   customSettings: BookTemplateSettingsSchema.partial().optional(),
   language: z.enum(['en', 'hi', 'bilingual']).optional().default('en'),
 });

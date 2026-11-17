@@ -229,3 +229,29 @@ describe('P2-T10 Book Templates & Pagination Engine', () => {
     });
   });
 });
+
+describe('P2-T10 QC: user content is sanitized before rendering', () => {
+  it('strips scripts and escapes titles in rendered pages', async () => {
+    const result = await defaultPaginationEngine.renderBook({
+      bookId: 'qc-xss',
+      bookTitle: 'Title <img src=x onerror=alert(1)>',
+      templateId: 'academic-monograph',
+      chapters: [{
+        id: 'ch-1',
+        title: '<script>alert(1)</script>Chapter',
+        html: '<p>Safe</p><script>alert(2)</script><img src=x onerror=alert(3)><a href="javascript:alert(4)">x</a>',
+        footnotes: [{ index: 1, text: '<b onmouseover=alert(5)>n</b>' }],
+      }],
+    });
+    const html = result.manifest.pages.map((p) => p.htmlContent).join('');
+    expect(html).not.toMatch(/<script|onerror=|onmouseover=|javascript:/i);
+  });
+
+  it('rejects settings that would inject CSS', async () => {
+    await expect(defaultPaginationEngine.renderBook({
+      bookId: 'qc-css', bookTitle: 'T', templateId: 'academic-monograph',
+      chapters: [{ id: 'ch-1', title: 'C', html: '<p>x</p>' }],
+      customSettings: { palette: { primary: 'red;} body{background:url(//evil)}' } } as never,
+    })).rejects.toThrow();
+  });
+});

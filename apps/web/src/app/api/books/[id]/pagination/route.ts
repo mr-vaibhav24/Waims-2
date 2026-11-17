@@ -1,65 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { defaultPaginationEngine } from '@waims/db';
-import { RenderRequestSchema } from '@waims/types';
+import { RenderRequestSchema, checkRateLimit } from '@waims/types';
+import { requireUser } from '../../../../../lib/api-auth';
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const body = await req.json();
-
-    const validated = RenderRequestSchema.safeParse({
-      ...body,
-      bookId: id,
-    });
-
-    if (!validated.success) {
-      return NextResponse.json(
-        { error: 'Invalid render request', details: validated.error.errors },
-        { status: 400 }
-      );
-    }
-
-    const result = await defaultPaginationEngine.renderBook(validated.data);
-    return NextResponse.json(result);
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: 'Pagination rendering failed', details: error.message },
-      { status: 500 }
-    );
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const rate = checkRateLimit(req, { limit: 20, windowMs: 60_000, bucket: 'pagination-render' });
+  if (!rate.allowed) {
+    return NextResponse.json({ error: 'Too many render requests' }, { status: 429, headers: { 'Retry-After': String(rate.resetInSeconds) } });
   }
-}
+  const auth = requireUser(req);
+  if ('response' in auth) return auth.response;
+  // TODO(P2-T13): check the user owns or edits this book once books are stored.
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+  let body: Record<string, unknown>;
   try {
-    const { id } = await params;
-    // Default preview book payload for demonstration
-    const sampleRequest = {
-      bookId: id,
-      bookTitle: 'Scholarly Principles of Academic Publishing',
-      templateId: 'academic-monograph',
-      chapters: [
-        {
-          id: 'ch-1',
-          title: 'Foundations of Modern Peer Review',
-          author: 'Dr. V. Chordia',
-          html: '<p>The integrity of scientific publishing relies on rigorous editorial evaluation.</p><p>Peer review provides critical scrutiny and validates reproducibility.</p>',
-          footnotes: [{ index: 1, text: 'ICMJE Recommendations for Academic Publications (2024).' }],
-        },
-      ],
-    };
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+  const { id } = await params;
+  const validated = RenderRequestSchema.safeParse({ ...body, bookId: id });
+  if (!validated.success) {
+    return NextResponse.json({ error: 'Invalid render request', details: validated.error.flatten() }, { status: 400 });
+  }
 
-    const result = await defaultPaginationEngine.renderBook(sampleRequest);
-    return NextResponse.json(result);
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: 'Failed to retrieve pagination manifest', details: error.message },
-      { status: 500 }
-    );
+  try {
+    return NextResponse.json(await defaultPaginationEngine.renderBook(validated.data));
+  } catch {
+    return NextResponse.json({ error: 'Pagination rendering failed' }, { status: 500 });
   }
 }

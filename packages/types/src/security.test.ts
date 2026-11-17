@@ -67,6 +67,12 @@ describe('Security Baseline Suite (OWASP Top 10)', () => {
         .toBe('<p><strong>Hi</strong> <a href="https://waims.co.in" rel="nofollow noopener noreferrer">site</a></p>');
     });
 
+    it('keeps safe heading ids but drops risky ones', () => {
+      expect(sanitizeHtml('<h2 id="sec-intro">A</h2>')).toBe('<h2 id="sec-intro">A</h2>');
+      expect(sanitizeHtml('<h2 id="config">A</h2>')).toBe('<h2>A</h2>');
+      expect(sanitizeHtml('<h2 id="x" onclick="y">A</h2>')).toBe('<h2>A</h2>');
+    });
+
     it('escapes raw HTML entities', () => {
       const raw = '<h1>Title & "Quotes"</h1>';
       const escaped = escapeHtml(raw);

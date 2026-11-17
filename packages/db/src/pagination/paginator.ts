@@ -6,6 +6,9 @@ import {
   type RenderRequest,
   type RenderResponse,
   BookTemplateSettingsSchema,
+  RenderRequestSchema,
+  sanitizeHtml,
+  escapeHtml,
 } from '@waims/types';
 import { getTemplate } from './templates';
 import { getOrComputeCachedRender, computeContentSettingsHash } from './caching';
@@ -252,8 +255,24 @@ export class PaginationEngine {
   /**
    * Full multi-chapter book pagination pipeline with caching and manifest generation.
    */
-  public async renderBook(request: RenderRequest): Promise<RenderResponse> {
+  public async renderBook(rawRequest: RenderRequest): Promise<RenderResponse> {
     const startTime = Date.now();
+    // QC (P2-T10): templates and the paginator insert these values into HTML without
+    // escaping, so clean them here, once: allow-list chapter HTML, escape plain text,
+    // and re-validate settings (they are written into CSS).
+    const parsed = RenderRequestSchema.parse(rawRequest);
+    const request: RenderRequest = {
+      ...parsed,
+      bookTitle: escapeHtml(parsed.bookTitle),
+      bookAuthor: parsed.bookAuthor ? escapeHtml(parsed.bookAuthor) : undefined,
+      chapters: parsed.chapters.map((c) => ({
+        ...c,
+        title: escapeHtml(c.title),
+        author: c.author ? escapeHtml(c.author) : undefined,
+        html: sanitizeHtml(c.html),
+        footnotes: c.footnotes?.map((f) => ({ ...f, text: escapeHtml(f.text) })),
+      })),
+    };
     const templateId = request.templateId || 'academic-monograph';
     const template = getTemplate(templateId);
 
@@ -263,7 +282,8 @@ export class PaginationEngine {
       ...(request.customSettings || {}),
       headersFooters: {
         ...template.defaultSettings.headersFooters,
-        runningHeaderVerso: request.bookTitle,
+        // CSS-safe copy of the raw title (it is written into a CSS content string).
+        runningHeaderVerso: parsed.bookTitle.replace(/["\\<>{};\r\n]/g, '').slice(0, 120),
         ...(request.customSettings?.headersFooters || {}),
       },
     });
