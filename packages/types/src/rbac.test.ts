@@ -145,4 +145,21 @@ describe('P1-T03 Roles & Permissions (RBAC) Matrix Tests', () => {
       }).not.toThrow();
     });
   });
+
+  describe('P7-T04 API Key Management Permissions & Ownership Scoping', () => {
+    it('denies readers and enforces ownerId isolation for authors while granting admins global management', () => {
+      const ownKey: ResourceContext = { ownerId: 'user-author-1' };
+      const otherKey: ResourceContext = { ownerId: 'user-author-2' };
+
+      expect(can(null, 'api_keys.manage.own')).toBe(false);
+      expect(can(reader, 'api_keys.manage.own')).toBe(false);
+      expect(can(author1, 'api_keys.manage.own', ownKey)).toBe(true);
+      expect(can(author1, 'api_keys.manage.own', otherKey)).toBe(false);
+      expect(can(author1, 'api_keys.manage.any')).toBe(false);
+      expect(can(instAdmin1, 'api_keys.manage.own')).toBe(true);
+      expect(can(mediaUser, 'api_keys.manage.own')).toBe(true);
+      expect(can(admin, 'api_keys.manage.any')).toBe(true);
+      expect(can(superAdmin, 'api_keys.manage.any')).toBe(true);
+    });
+  });
 });

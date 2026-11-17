@@ -8,7 +8,8 @@ const envSchema = z
     NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
     DATABASE_URL: z.string().url().default(DEV_DB),
     WORKER_URL: z.string().url().default('http://localhost:8000'),
-    WORKER_INTERNAL_TOKEN: z.string().optional()
+    WORKER_INTERNAL_TOKEN: z.string().optional(),
+    WAIMS_API_KEY_PEPPER: z.string().optional()
   })
   .superRefine((e, ctx) => {
     // QC fix (P0-T02): never run production on the dev defaults.
@@ -20,6 +21,9 @@ const envSchema = z
     if (!e.WORKER_INTERNAL_TOKEN || e.WORKER_INTERNAL_TOKEN.length < 32) {
       ctx.addIssue({ code: 'custom', path: ['WORKER_INTERNAL_TOKEN'], message: 'WORKER_INTERNAL_TOKEN (32+ chars) is required in production' });
     }
+    if (!e.WAIMS_API_KEY_PEPPER || e.WAIMS_API_KEY_PEPPER.length < 32) {
+      ctx.addIssue({ code: 'custom', path: ['WAIMS_API_KEY_PEPPER'], message: 'WAIMS_API_KEY_PEPPER (32+ chars) is required in production' });
+    }
   });
 
 export const env = envSchema.parse({
@@ -27,5 +31,6 @@ export const env = envSchema.parse({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   DATABASE_URL: process.env.DATABASE_URL,
   WORKER_URL: process.env.WORKER_URL,
-  WORKER_INTERNAL_TOKEN: process.env.WORKER_INTERNAL_TOKEN
+  WORKER_INTERNAL_TOKEN: process.env.WORKER_INTERNAL_TOKEN,
+  WAIMS_API_KEY_PEPPER: process.env.WAIMS_API_KEY_PEPPER
 });

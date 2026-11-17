@@ -8,3 +8,4 @@ export * from './system';
 export * from './embeddings';
 export * from './auth';
 export * from './analytics';
+export * from './api-keys';

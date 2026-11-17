@@ -124,6 +124,8 @@ export * from './export';
 // Thematic Blank Books & Placement (P1-T12, P2-T16)
 export * from './blank-books';
 
+// Public REST API (OpenAPI) & API Keys (P7-T04)
+export * from './public-api';
 
 
 

@@ -13,7 +13,10 @@ export type AuditActionType =
   | 'jury_assigned'
   | 'jury_coi_declared'
   | 'jury_score_submitted'
-  | 'nomination_winner_derived';
+  | 'nomination_winner_derived'
+  | 'api_key_created'
+  | 'api_key_revoked'
+  | 'api_key_rotated';
 
 export interface AuditPayload {
   actorId?: string;

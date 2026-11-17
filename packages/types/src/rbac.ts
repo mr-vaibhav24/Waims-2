@@ -36,6 +36,10 @@ export const PermissionSchema = z.enum([
   'commerce.refund.process',
   'commerce.payouts.manage',
 
+  // Public API & Developer Keys
+  'api_keys.manage.own',
+  'api_keys.manage.any',
+
   // System & Administration
   'admin.audit.view',
   'admin.roles.manage',
@@ -58,7 +62,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'publication.delete.own',
     'submission.create',
     'commerce.purchase',
-    'commerce.sales.own.view'
+    'commerce.sales.own.view',
+    'api_keys.manage.own'
   ],
 
   institution_member: [
@@ -79,7 +84,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'institution.members.manage',
     'institution.analytics.view',
     'institution.billing.manage',
-    'commerce.purchase'
+    'commerce.purchase',
+    'api_keys.manage.own'
   ],
 
   proofreader: [
@@ -101,7 +107,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'publication.read.published',
     'media.embargo.read',
     'media.press_kit.download',
-    'commerce.purchase'
+    'commerce.purchase',
+    'api_keys.manage.own'
   ],
 
   admin: [
@@ -125,6 +132,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'commerce.purchase',
     'commerce.sales.own.view',
     'commerce.refund.process',
+    'api_keys.manage.own',
+    'api_keys.manage.any',
     'admin.audit.view'
   ],
 
@@ -151,6 +160,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'commerce.sales.own.view',
     'commerce.refund.process',
     'commerce.payouts.manage',
+    'api_keys.manage.own',
+    'api_keys.manage.any',
     'admin.audit.view',
     'admin.roles.manage',
     'admin.settings.manage'
@@ -165,6 +176,7 @@ export interface UserContext {
 
 export interface ResourceContext {
   authorId?: string;
+  ownerId?: string;
   institutionId?: string | null;
   status?: string;
   assignedReviewerId?: string;
@@ -235,6 +247,14 @@ export function can(
         if (resource.institutionId && resource.institutionId !== user.institutionId) {
           return false;
         }
+      }
+    }
+
+    // Own API key scoping check (IDOR prevention)
+    if (permission === 'api_keys.manage.own') {
+      const resourceOwner = resource.ownerId ?? resource.authorId;
+      if (resourceOwner && resourceOwner !== user.id) {
+        return false;
       }
     }
   }
