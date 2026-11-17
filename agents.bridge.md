@@ -117,6 +117,7 @@
 | P3-T06 | antigravity | ticket-p3-t06-membership | 2026-11-18 03:25 IST | review | ticket-p3-t06-membership | S1–S4 done (reader plans monthly/annual/institutional, subscription lifecycle with renewals & 7-day grace period, paywall & preview chapter selector, tamper-evident PDF watermarking, access checks, Next.js page & routes); 14/14 db tests, 3/3 worker tests, 44 routes build green |
 | P2-T09b | antigravity | ticket-p2-t09b-hunspell-hi | 2026-11-18 03:40 IST | review | ticket-p2-t09b-hunspell-hi | S1–S3 done (Hunspell hi_IN dictionary .aff/.dic with Devanagari nominal, verbal, adjectival affix expansion, danda punctuation fix, licence docs); 7/7 db tests, 11/11 worker tests green |
 | P7-T01 | antigravity | ticket-p7-t01-rag-index | 2026-11-18 04:00 IST | review | ticket-p7-t01-rag-index | S1–S4 done (contextual retrieval chunker, BGE-M3 dense + sparse BM25 embeddings, RRF k=60 hybrid retrieval, strict author AI opt-in filter, OWASP A01 paywall access control, 50-pair bilingual eval benchmark with 86-90% recall@5, Next.js /api/search/rag); 11/11 db tests, 8/8 worker tests green |
+| P7-T02 | antigravity | ticket-p7-t02-assistant | 2026-11-18 04:30 IST | in-progress | ticket-p7-t02-assistant | S1–S4 claimed; Ask This Book assistant, Whisper STT voice-in + TTS voice-out, RAG answer with citations, FAQ intent & human handoff, prompt injection guard |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1213,6 +1214,12 @@ QC report — P7-T01 RAG index (BGE-M3 + pgvector, hybrid search, citations)
 - Security self-check (OWASP): A01 ok (strict deny-by-default on paid chunks unless requester is verified member; opted-out works rejected at indexing and retrieval; no author training on indexed works) · A04/A05 ok (parameter validation via Zod and Pydantic schemas) · A06 ok (rate limiting at 60 req/min per IP on /api/search/rag) · secrets: none committed.
 - Data/migrations: document_embeddings schema enhanced with bookId, chapterId, authorId, language, contextHeader, pageNumber, accessLevel, aiOptIn, tsvEnglish, tsvHindi. publications books table enhanced with aiOptIn boolean.
 - Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, and P7-T01 complete and verified. Moving immediately to next in queue: P7-T02 ("Ask this book" & voice/chat help centre).
+```
+
+```
+[2026-11-18 04:30 IST] antigravity · START
+Ticket: P7-T02 "Ask this book" & voice/chat help centre · Branch: ticket-p7-t02-assistant
+Plan: S1 Chat UI/API pipeline with verified page citations and no-hallucination refusal guard; S2 Voice in (Whisper/faster-whisper STT) and voice out (TTS engine synthesis) with sub-4s round-trip; S3 Answer faithfulness pipeline citing book, chapter and page links; S4 WAIMS FAQ intent handler, human booking handoff, and prompt-injection safety defenses.
 ```
 
 ---
