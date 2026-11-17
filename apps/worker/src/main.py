@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from src.security import install_security, docs_kwargs
 from src.routes.health import router as health_router
 from src.routes.jobs import router as jobs_router
+from src.routes.ai import router as ai_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -14,6 +15,7 @@ install_security(app)
 
 app.include_router(health_router)
 app.include_router(jobs_router)
+app.include_router(ai_router)
 
 
 @app.get("/")
