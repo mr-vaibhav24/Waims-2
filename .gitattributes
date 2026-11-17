@@ -1,0 +1,2 @@
+agents.bridge.md merge=union
+*.json -text
