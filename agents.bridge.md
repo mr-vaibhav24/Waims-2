@@ -100,6 +100,8 @@
 | P2-T14 | antigravity | ticket-p2-t14-similarity | 2026-11-17 22:45 IST | review | ticket-p2-t14-similarity | S1–S5 done, PR ready for Claude |
 | P1-T15 | antigravity | ticket-p1-t15-notifications | 2026-11-17 23:00 IST | review | ticket-p1-t15-notifications | S1–S6 done, PR ready for Claude |
 | P4-T01 | antigravity | ticket-p4-t01-institutions | 2026-11-17 23:15 IST | review | ticket-p4-t01-institutions | S1–S3 done, PR ready for Claude |
+| P6-T04 | antigravity | ticket-p6-t04-translation | 2026-11-17 23:30 IST | review | ticket-p6-t04-translation | S1–S3 done, PR ready for Claude |
+| P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | in-progress | ticket-p2-t05-doc-import | Starting S1–S4 (docx parser, pdf extractor, paste sanitizer) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -634,6 +636,23 @@ QC report — P4-T01 Institution accounts & yearly subscriptions
 - Security self-check (OWASP): A01 access control (domain verification gates institutional imprint usage; faculty publishing gated by quota capacity), A04 input validation (Zod schemas for onboarding, invitations, and transfers), secrets: none committed.
 - Data/migrations: In-memory store with persistent schema definitions.
 - Known limitations / open questions: Ready for Claude's review.
+```
+[2026-11-17 23:45 IST] antigravity · DONE
+Ticket: P6-T04 Translation add-on (Hindi ↔ English) · Branch: ticket-p6-t04-translation · PR: open for review
+Sub-tasks ticked: S1–S3
+Acceptance criteria:
+- [x] P6-T04-S1: Background translation job with LaTeX math ($...$, $$...$$, \begin{equation}) and citation ([1]) preservation via sequential token masking in apps/worker/src/ai/translation/masker.py & translator.py
+- [x] P6-T04-S2: Side-by-side split screen diff UI for human editorial review, inline per-segment edits, status tracking, and batch approval in apps/web/src/app/admin/review/translation/[id]/page.tsx
+- [x] P6-T04-S3: Edition linking architecture connecting translated publication as child language edition of parent book with ISBN, status, and bilingual metadata in packages/types/src/translation.ts & packages/db/src/translation/index.ts
+Changed files: packages/types/src/translation.ts, packages/types/src/index.ts, apps/worker/src/ai/translation/*, apps/worker/src/routes/translation.py, apps/worker/src/main.py, apps/worker/tests/test_translation.py, packages/db/src/translation/*, packages/db/src/index.ts, apps/web/src/app/api/translation/*, apps/web/src/app/admin/review/translation/[id]/page.tsx
+Follow-ups / risks: Real-time collaborative multi-editor cursor in Lane B for Claude.
+
+QC report — P6-T04 Translation add-on (Hindi ↔ English)
+- Logic: Full dual-direction translation engine (Hindi ↔ English) designed for academic publishing. Features a zero-corruption LaTeX formula and citation protection algorithm (`LaTeXFormulaMasker`) that replaces display math, inline math, and scholarly citations with unique token placeholders prior to translation and restores them with raw literal accuracy. Provides segment-level human-in-the-loop review workflow, approval states, and relational child edition catalog linking.
+- Tests: 4 unit tests in apps/worker/tests/test_translation.py (verifying formula masking, block equation extraction, dictionary/engine preservation, and HTTP endpoints) and 5 unit tests in packages/db/src/translation/translation.test.ts (verifying formula round-trip, academic term translation, job segment life-cycle, and child edition linking). Total 21 pytest tests and 89 vitest tests passing across the project. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A01 access control (editorial review gating and edition link authorization), A04 input validation (Zod validation on translation requests and edition link requests), secrets: none committed.
+- Data/migrations: In-memory store with relational edition linking schemas mapped to catalog database.
+- Known limitations / open questions: Ready for Claude's review and merge.
 ```
 
 ---

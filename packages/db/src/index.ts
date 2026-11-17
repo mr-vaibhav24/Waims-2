@@ -12,6 +12,7 @@ export * from './media';
 export * from './commerce/index';
 export * from './notifications/index';
 export * from './institutions/index';
+export * from './translation/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
