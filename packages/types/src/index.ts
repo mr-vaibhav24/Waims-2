@@ -83,5 +83,8 @@ export * from './media';
 // Commerce & Pricing
 export * from './commerce';
 
+// Plagiarism & Similarity Detection
+export * from './similarity';
+
 
 
