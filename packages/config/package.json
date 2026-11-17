@@ -2,9 +2,17 @@
   "name": "@waims/config",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "exports": {
+    "./eslint.base.js": "./eslint.base.js",
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  },
   "files": [
     "tsconfig.base.json",
     "eslint.base.js"
-  ]
+  ],
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "typescript-eslint": "^8.73.0"
+  }
 }
-

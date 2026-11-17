@@ -20,7 +20,7 @@ services:
       retries: 5
 
   storage:
-    image: chrislusf/seaweedfs:latest
+    image: chrislusf/seaweedfs:3.79
     container_name: waims-storage
     restart: unless-stopped
     command: "server -s3 -dir=/data -s3.port=9000"
@@ -36,7 +36,7 @@ services:
       retries: 3
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.22
     container_name: waims-mailpit
     restart: unless-stopped
     ports:
