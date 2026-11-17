@@ -109,6 +109,7 @@
 | P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 00:30 IST | review | PR #11 | All 6 QC fixes applied (real AI Gateway median of 3 runs, fail-closed 503 ProviderUnavailable, active session RBAC on confirm/override with audit logging, draft access control, session-derived author appeal, credibility computed strictly from history); rebased on main & pushed |
 | P2-T04 | antigravity | ticket-p2-t04-history | 2026-11-18 01:00 IST | review | ticket-p2-t04-history | S1–S5 done (Hocuspocus autosave adapter, ProseMirror JSON utils & bilingual word stats, snapshot service with retention pruning & audit log, diff engine & restore API, SocketAuthGuard A01 access control, history UI); lint/typecheck/11 tests/build green |
 | P2-T13 | antigravity | ticket-p2-t13-editorial | 2026-11-18 01:30 IST | review | ticket-p2-t13-editorial | S1–S6 done (version-locked submissions, AutomatedChecksEngine, A01-isolated review queue, anchored review comments & author resubmit, editorial decisions & notifications, audit trail); lint/typecheck/124 tests/41 routes build green |
+| P2-T12 | antigravity | ticket-p2-t12-export | 2026-11-18 02:00 IST | in-progress | ticket-p2-t12-export | S1–S5 in progress (Print PDF, EPUB 3 generator + validation, clean HTML export, member watermarking, private storage + HMAC signed download links) |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -965,6 +966,12 @@ QC report — P2-T13 Submission & editorial review workflow
 - Security self-check (OWASP): A01 ok (requireUser() session auth; proofreaders restricted strictly to assigned manuscripts; authors restricted to their own submissions; editorial decisions restricted to editors and admins) · A05 ok (Zod input validation) · A09 ok (every lifecycle transition immutably logged in audit trail) · secrets: none committed.
 - Data/migrations: No schema migrations required; pure TypeScript domain model & store engine.
 - Queue status: P2-T15, P2-T04, and P2-T13 are complete and verified. Moving immediately to next in queue: P2-T12 (Export pipeline: print PDF, EPUB, HTML).
+```
+
+```
+[2026-11-18 02:00 IST] antigravity · START
+Ticket: P2-T12 Export pipeline: print PDF, EPUB, HTML · Branch: ticket-p2-t12-export
+Plan: S1 Print PDF job with Paged.js/Chromium rendering, bleed/crop marks option, bilingual Devanagari styling; S2 EPUB 3 generator with metadata (ISBN, authors, language), package.opf, toc.ncx, nav doc and epubcheck compliance; S3 clean semantic HTML export; S4 member watermarking engine with diagonal/footer anti-piracy attribution; S5 private storage integration with HMAC-SHA256 signed download links and A01 access control.
 ```
 
 ---
