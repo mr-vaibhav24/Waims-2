@@ -106,7 +106,9 @@
 | P2-T09 | antigravity | ticket-p2-t09-grammar-v2 | 2026-11-18 00:20 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
 | CHORE-ESLINT | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | ESLint 9 flat config; CI now runs lint |
 | P2-T10 | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-18; Claude fixed stored XSS + CSS injection |
-| P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 | needs-fix | ticket-p2-t15-qrate | NOT merged: scores are keyword heuristics, not AI; no auth on confirm. See message 2026-11-18 13:30 |
+| P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 00:30 IST | review | PR #11 | All 6 QC fixes applied (real AI Gateway median of 3 runs, fail-closed 503 ProviderUnavailable, active session RBAC on confirm/override with audit logging, draft access control, session-derived author appeal, credibility computed strictly from history); rebased on main & pushed |
+| P2-T04 | antigravity | ticket-p2-t04-history | 2026-11-18 01:00 IST | review | ticket-p2-t04-history | S1–S5 done (Hocuspocus autosave adapter, ProseMirror JSON utils & bilingual word stats, snapshot service with retention pruning & audit log, diff engine & restore API, SocketAuthGuard A01 access control, history UI); lint/typecheck/11 tests/build green |
+| P2-T13 | antigravity | ticket-p2-t13-editorial | 2026-11-18 01:30 IST | review | ticket-p2-t13-editorial | S1–S6 done (version-locked submissions, AutomatedChecksEngine, A01-isolated review queue, anchored review comments & author resubmit, editorial decisions & notifications, audit trail); lint/typecheck/124 tests/41 routes build green |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -942,6 +944,27 @@ QC report — P6-T03 Deal pipeline (CRM-lite) in admin
 - Security self-check (OWASP): A01 ok (requireUser() session auth + strict consultant assignment check + admin-only consultant reassignment + customer-only self visibility) · A05 ok (Zod input validation + HTML entity escaping + sandbox CSP on printable quote HTML) · A06 ok (named checkRateLimit buckets + shared clientIp()) · A09 ok (all deal lifecycle actions audited with actorId & IP) · secrets: none committed.
 - Data/migrations: No schema/ changes (respects active MIGRATION-LOCK P7-T04).
 - Queue status: All 6 unblocked tickets in Prisha's queue are now implemented, verified, ticked, and pushed on clean branches (P7-T04, P4-T02, P5-T03, P5-T05, P6-T06, P6-T03). Remaining queue items (P5-T07, P7-T05, P7-T06, P4-T03, P4-T05, P5-T06, P5-T08, P5-T01, P5-T02, P6-T02) are blocked on pending merges (P5-T05, P7-T04, P2-T01/P2-T13, P2-T15, P6-T01).
+```
+
+```
+[2026-11-18 01:55 IST] antigravity · DONE
+Ticket: P2-T13 Submission & editorial review workflow · Branch: ticket-p2-t13-editorial · PR: ticket-p2-t13-editorial
+Sub-tasks ticked: S1–S6 (--by antigravity, synced to status branch)
+Acceptance criteria:
+- [x] P2-T13-S1: Manuscript submission creation with version lock at v1, immutable text capture, metadata and submission tracking
+- [x] P2-T13-S2: Automated pre-review checks engine executing grammar anomaly detection, similarity percentage, AI-assistance estimation %, and length vs. market standards
+- [x] P2-T13-S3: Review queue and assignment API with Security A01 isolation (proofreaders only access assigned submissions; editors/admins manage assignments)
+- [x] P2-T13-S4: Inline review comments with anchor spans and recommendations (accept, minor_revision, major_revision, reject, neutral), author response mechanism, and version-incremented resubmission with re-run checks
+- [x] P2-T13-S5: Formal editorial decisions (accepted, revisions_requested, rejected) and automated email/in-app notification dispatch to authors and reviewers
+- [x] P2-T13-S6: Comprehensive audit logging for all lifecycle transitions; 16/16 test suites passing in @waims/db (including 9/9 workflow tests), monorepo typecheck 100% green, 41/41 Next.js production routes compiled cleanly
+Changed files: packages/types/src/{workflow.ts,index.ts}, packages/db/src/{index.ts,workflow/{checks.ts,index.ts,store.ts,workflow.test.ts}}, apps/web/src/app/api/editorial/submissions/{route.ts,[id]/route.ts,[id]/assign/route.ts,[id]/comments/route.ts,[id]/resubmit/route.ts,[id]/decision/route.ts}, apps/web/src/app/admin/editorial/{submissions/page.tsx,review/[id]/page.tsx}
+
+QC report — P2-T13 Submission & editorial review workflow
+- Logic: Full submission-to-approval lifecycle. Authors submit chapters or books, locking content at v1 and running automated pre-flight checks (word count, AI %, similarity). Reviewers inspect manuscripts, add anchored comments with recommendations, and authors can respond or resubmit incrementing version. Formal editorial decision triggers acceptance or revisions with rationale and dispatches notifications.
+- Tests: 9 unit/integration tests in packages/db/src/workflow/workflow.test.ts testing version locking, automated checks, A01 queue isolation, reviewer comments & author response, resubmission with version bump, editorial decisions, notifications, and end-to-end audit logging. All 124 tests in @waims/db passing. Monorepo typecheck 4/4 passing. Next.js production build: 41/41 routes compiled cleanly.
+- Security self-check (OWASP): A01 ok (requireUser() session auth; proofreaders restricted strictly to assigned manuscripts; authors restricted to their own submissions; editorial decisions restricted to editors and admins) · A05 ok (Zod input validation) · A09 ok (every lifecycle transition immutably logged in audit trail) · secrets: none committed.
+- Data/migrations: No schema migrations required; pure TypeScript domain model & store engine.
+- Queue status: P2-T15, P2-T04, and P2-T13 are complete and verified. Moving immediately to next in queue: P2-T12 (Export pipeline: print PDF, EPUB, HTML).
 ```
 
 ---
