@@ -1,16 +1,20 @@
 export interface RateLimiterOptions {
   windowMs: number;
   maxRequests: number;
+  /** Upper bound on tracked keys so a flood of unique keys cannot exhaust memory (QC fix). */
+  maxKeys?: number;
 }
 
 export class SlidingWindowRateLimiter {
   private requests: Map<string, number[]> = new Map();
   private windowMs: number;
   private maxRequests: number;
+  private maxKeys: number;
 
   constructor(options: RateLimiterOptions) {
     this.windowMs = options.windowMs;
     this.maxRequests = options.maxRequests;
+    this.maxKeys = options.maxKeys ?? 50_000;
   }
 
   public check(key: string, now: number = Date.now()): { allowed: boolean; remaining: number; resetMs: number } {
@@ -27,6 +31,13 @@ export class SlidingWindowRateLimiter {
     }
 
     validTimestamps.push(now);
+    if (!this.requests.has(key) && this.requests.size >= this.maxKeys) {
+      this.cleanup(now);
+      if (this.requests.size >= this.maxKeys) {
+        const oldest = this.requests.keys().next().value;
+        if (oldest !== undefined) this.requests.delete(oldest);
+      }
+    }
     this.requests.set(key, validTimestamps);
 
     return {

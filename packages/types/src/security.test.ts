@@ -41,6 +41,31 @@ describe('Security Baseline Suite (OWASP Top 10)', () => {
       expect(clean).toContain('<p>Normal text</p>');
     });
 
+    it('blocks known regex-sanitizer bypasses', () => {
+      const cases = [
+        '<a href=javascript:alert(1)>x</a>',
+        '<a href="jav&#x61;script:alert(1)">x</a>',
+        '<a href="  javascript:alert(1)">x</a>',
+        '<svg/onload=alert(1)>',
+        '<scr<script>ipt>alert(1)</script>',
+        '<img src=x onerror=alert(1)//',
+        '<p style="background:url(javascript:alert(1))">x</p>',
+        '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>'
+      ];
+      for (const c of cases) {
+        const out = sanitizeHtml(c);
+        expect(out).not.toMatch(/<(?!\/?(p|a)\b)[a-z]/i);
+        expect(out).not.toMatch(/href="[^"]*script:/i);
+        expect(out).not.toMatch(/<[a-z][^>]*\son\w+=/i);
+        expect(out).not.toContain('style=');
+      }
+    });
+
+    it('keeps safe links and formatting', () => {
+      expect(sanitizeHtml('<p><strong>Hi</strong> <a href="https://waims.co.in" onclick="x()">site</a></p>'))
+        .toBe('<p><strong>Hi</strong> <a href="https://waims.co.in" rel="nofollow noopener noreferrer">site</a></p>');
+    });
+
     it('escapes raw HTML entities', () => {
       const raw = '<h1>Title & "Quotes"</h1>';
       const escaped = escapeHtml(raw);
