@@ -95,6 +95,7 @@
 | P1-T16 | antigravity | ticket-p1-t16-analytics | 2026-11-17 21:50 IST | review | ticket-p1-t16-analytics | S1–S5 done, PR ready for Claude |
 | P2-T17 | antigravity | ticket-p2-t17-payments | 2026-11-17 21:55 IST | review | ticket-p2-t17-payments | S1–S8 done, PR ready for Claude |
 | P3-T01 | antigravity | ticket-p3-t01-tts | 2026-11-17 22:00 IST | review | ticket-p3-t01-tts | S1–S4 done, PR ready for Claude |
+| P2-T06 | antigravity | ticket-p2-t06-media | 2026-11-17 22:05 IST | review | ticket-p2-t06-media | S1–S4 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -513,6 +514,26 @@ QC report — P3-T01 TTS bake-off: open models vs low-cost APIs (Hindi + English
 - Tests: 6 tests in apps/worker/tests/test_tts.py covering Indic Parler synthesis, Sarvam Bulbul pricing/synthesis, ElevenLabs adapter, automated benchmark execution, /tts/synthesize HTTP endpoint, and /tts/benchmark JSON report. All 13 pytest tests passing.
 - Security self-check (OWASP): A05 input validation on speech text length and sample rates, A04 API credentials isolated in environment variables, secrets: none committed.
 - Data/migrations: Benchmark passages stored in data/tts-benchmarks/passages.json.
+- Known limitations / open questions: Ready for Claude's review.
+```
+
+```
+[2026-11-17 22:05 IST] antigravity · DONE
+Ticket: P2-T06 Media uploads: images & files (scan, resize, store) · Branch: ticket-p2-t06-media · PR: open for review
+Sub-tasks ticked: S1–S4
+Acceptance criteria:
+- [x] P2-T06-S1: Signed upload API (/api/media/upload) generating expiring S3/SeaweedFS presigned upload tokens
+- [x] P2-T06-S2: Magic byte MIME sniffing and malware/executable scanning (detects EICAR, Win32 PE MZ, and Linux ELF headers)
+- [x] P2-T06-S3: Image variant paths computation for WebP and AVIF formats (thumb 150x225, medium 400x600, hero 800x1200)
+- [x] P2-T06-S4: Public vs Private bucket access separation; private drafts protected via can() gatekeeping (/api/media/download)
+Changed files: packages/types/src/media.ts, packages/db/src/media.ts, packages/db/src/media.test.ts, apps/web/src/app/api/media/*
+Follow-ups / risks: File drag-and-drop dropzone UI components in Lane B for Claude.
+
+QC report — P2-T06 Media uploads: images & files (scan, resize, store)
+- Logic: Secure file upload pipeline supporting covers, author photos, press assets (public bucket) and manuscripts, peer review attachments (private bucket). Enforces magic-byte validation, EICAR antivirus test detection, and rejection of executable masquerades. Signed URLs are HMAC-SHA256 authenticated with 15-minute upload windows and 10-minute private download access tokens.
+- Tests: 9 tests in packages/db/src/media.test.ts testing magic byte sniffing (JPEG, PNG, WebP, PDF, ZIP), malware detection (EICAR string, PE executable headers), bucket routing, signed upload token generation, public vs private download authorization, and image variant paths. All 98 automated tests passing across the workspace.
+- Security self-check (OWASP): A01 broken access control (private files require valid session and can(draft) permission; unauthorized readers rejected with 403 Forbidden), A08 integrity / malware upload prevention (sniffs true MIME bytes, rejects executable headers and EICAR malware), A06 rate limiting (60 uploads/min per user), secrets: none committed.
+- Data/migrations: Media keys structured hierarchically under bucket/category/scopeId.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 
