@@ -71,5 +71,8 @@ export * from './security/error-handler';
 export * from './telemetry/logger';
 export * from './telemetry/alerts';
 
+// Search
+export * from './search';
+
 
 
