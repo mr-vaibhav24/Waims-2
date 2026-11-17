@@ -46,7 +46,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P7-T03', ['Content-based recs', 'Signals pipeline', 'A/B framework'])
     },
     {
-      id: 'P7-T04', title: 'Public REST API (OpenAPI) + API keys', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 12,
+      id: 'P7-T04', title: 'Public REST API (OpenAPI) + API keys', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P1-T03'], branch: 'ticket-p7-t04-public-api', skills: [],
       goal: 'Partners (libraries, institutions, aggregators) read WAIMS catalog data through a documented, secure API.',
       scope: ['Read endpoints: publications, authors, institutions, Qrate cards (public parts), search', 'OpenAPI 3.1 spec + docs page', 'API keys (hashed at rest, scoped, revocable) per partner; usage metering', 'Rate limits and pagination; versioned under /api/v1'],
