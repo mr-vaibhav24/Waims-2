@@ -1,10 +1,21 @@
-import { pgTable, text, timestamp, uuid, integer } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, integer, index, customType } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { users, institutions } from './users';
+
+export const tsvector = customType<{ data: string }>({
+  dataType() {
+    return 'tsvector';
+  },
+});
 
 export const books = pgTable('books', {
   id: uuid('id').primaryKey().defaultRandom(),
   title: text('title').notNull(),
   subtitle: text('subtitle'),
+  hindiTitle: text('hindi_title'),
+  hindiDescription: text('hindi_description'),
+  description: text('description'),
+  keywords: text('keywords'),
   slug: text('slug').notNull().unique(),
   bookType: text('book_type').notNull().default('common'), // common, individual, institutional
   theme: text('theme'),
@@ -17,9 +28,18 @@ export const books = pgTable('books', {
   coverUrl: text('cover_url'),
   authorId: uuid('author_id').references(() => users.id).notNull(),
   institutionId: uuid('institution_id').references(() => institutions.id),
+  tsvEnglish: tsvector('tsv_english'),
+  tsvHindi: tsvector('tsv_hindi'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull()
-});
+}, (table) => [
+  index('books_tsv_en_idx').using('gin', table.tsvEnglish),
+  index('books_tsv_hi_idx').using('gin', table.tsvHindi),
+  index('books_title_trgm_idx').using('gin', sql`${table.title} gin_trgm_ops`),
+  index('books_hindi_title_trgm_idx').using('gin', sql`${table.hindiTitle} gin_trgm_ops`),
+  index('books_status_idx').on(table.status),
+  index('books_theme_idx').on(table.theme),
+]);
 
 export const chapters = pgTable('chapters', {
   id: uuid('id').primaryKey().defaultRandom(),

@@ -52,3 +52,26 @@ export class SlidingWindowRateLimiter {
     }
   }
 }
+
+const defaultLimiter = new SlidingWindowRateLimiter({ windowMs: 60000, maxRequests: 100 });
+
+export function checkRateLimit(
+  keyOrReq: string | { headers: { get: (name: string) => string | null } },
+  options?: { limit?: number; windowMs?: number }
+): { allowed: boolean; remaining: number; resetInSeconds: number; limit: number } {
+  const ip = typeof keyOrReq === 'string'
+    ? keyOrReq
+    : keyOrReq.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
+
+  const limiter = options
+    ? new SlidingWindowRateLimiter({ windowMs: options.windowMs || 60000, maxRequests: options.limit || 100 })
+    : defaultLimiter;
+
+  const res = limiter.check(ip);
+  return {
+    allowed: res.allowed,
+    remaining: res.remaining,
+    resetInSeconds: Math.ceil(res.resetMs / 1000),
+    limit: options?.limit || 100
+  };
+}
