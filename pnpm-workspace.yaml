@@ -9,7 +9,8 @@ onlyBuiltDependencies:
 
 # Supply-chain hardening (Semgrep QC)
 blockExoticSubdeps: true
-minimumReleaseAge: 1440   # minutes: only install package versions published at least 1 day ago (raise to 10080 once the lockfile ages)
+# 1 day for now: 58 lockfile packages are newer than 7 days. Raise to 10080 on or after 2026-11-25 and remove the nosemgrep.
+minimumReleaseAge: 1440 # nosemgrep: package_managers.pnpm.pnpm-missing-minimum-release-age.pnpm-minimum-release-age
 trustPolicy: no-downgrade
 trustPolicyExclude:
   # Types-only package pulled in by @types/node 22; flagged for missing provenance on this version.
