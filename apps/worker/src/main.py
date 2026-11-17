@@ -7,6 +7,7 @@ from src.routes.tts import router as tts_router
 from src.routes.similarity import router as similarity_router
 from src.routes.translation import router as translation_router
 from src.routes.importer import router as importer_router
+from src.routes.grammar import router as grammar_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -24,6 +25,7 @@ app.include_router(tts_router)
 app.include_router(similarity_router)
 app.include_router(translation_router)
 app.include_router(importer_router)
+app.include_router(grammar_router)
 
 
 @app.get("/")
