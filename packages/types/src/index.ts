@@ -104,5 +104,9 @@ export * from './provenance';
 // Grammar & Spell Checking (English + Hindi)
 export * from './grammar';
 
+// Book Templates & Pagination Engine
+export * from './pagination';
+
+
 
 
