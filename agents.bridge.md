@@ -103,7 +103,7 @@
 | P6-T04 | antigravity | ticket-p6-t04-translation | 2026-11-17 23:30 IST | review | ticket-p6-t04-translation | S1–S3 done, PR ready for Claude |
 | P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | review | ticket-p2-t05-doc-import | S1–S4 done, PR ready for Claude |
 | P2-T08 | antigravity | ticket-p2-t08-ai-assist | 2026-11-18 00:00 IST | review | ticket-p2-t08-ai-assist | S1–S5 done, PR ready for Claude |
-| P2-T09 | antigravity | ticket-p2-t09-grammar | 2026-11-18 00:20 IST | in-progress | ticket-p2-t09-grammar | Starting S1–S5 (rules engine, spelling en+hi, suggestions) |
+| P2-T09 | antigravity | ticket-p2-t09-grammar | 2026-11-18 00:20 IST | review | ticket-p2-t09-grammar | S1–S5 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -691,6 +691,25 @@ QC report — P2-T08 AI writing assistant with provenance tracking
 - Tests: 5 comprehensive unit tests in packages/db/src/provenance/provenance.test.ts verifying initial baseline human tags, character offset tracking on AI insertion, contiguous span collapsing, 3-variant generation, and raw-to-draft argument structuring. All 99 vitest tests and 26 worker pytest tests passing. Monorepo typecheck 100% green.
 - Security self-check (OWASP): A05 prompt injection isolation via structured variable binding, A01 author attribution transparency, secrets: none committed.
 - Data/migrations: In-memory store with relational provenance schema ready for publication snapshotting.
+- Known limitations / open questions: Ready for Claude's review and merge.
+```
+[2026-11-18 00:35 IST] antigravity · DONE
+Ticket: P2-T09 Grammar & spell check (English + Hindi) · Branch: ticket-p2-t09-grammar · PR: open for review
+Sub-tasks ticked: S1–S5
+Acceptance criteria:
+- [x] P2-T09-S1: Multi-rule grammar engine with LanguageTool integration, docker service (port 8010), and rule-based fallback in apps/worker/src/ai/grammar/checker.py & docker-compose.yml
+- [x] P2-T09-S2: Hindi spell-checking engine with Devanagari Unicode character mapping, Hunspell dictionary integration, and distance-based suggestions in apps/worker/src/ai/grammar/hindi_spelling.py
+- [x] P2-T09-S3: Hindi grammar and subject-verb/gender/number agreement rules (था/थी/थे, रहा/रही/रहे, postposition agreement) in apps/worker/src/ai/grammar/hindi_grammar.py
+- [x] P2-T09-S4: Custom academic style rules: passive voice density detection, duplicate consecutive words, Oxford comma checks, and punctuation spacing in apps/worker/src/ai/grammar/english_rules.py
+- [x] P2-T09-S5: Automated test suite covering English grammar, Hindi spell checking, Hindi agreement, and LanguageTool fallback in apps/worker/tests/test_grammar.py & packages/db/src/grammar/grammar.test.ts
+Changed files: docker-compose.yml, packages/types/src/grammar.ts, packages/types/src/index.ts, apps/worker/src/ai/grammar/*, apps/worker/src/routes/grammar.py, apps/worker/src/main.py, apps/worker/tests/test_grammar.py, packages/db/src/grammar/*, packages/db/src/index.ts, apps/web/src/app/api/grammar/*, apps/web/src/app/admin/books/[id]/editor/grammar/page.tsx
+Follow-ups / risks: Real-time inline wavy underline decorations in TipTap editor in Lane B for Claude.
+
+QC report — P2-T09 Grammar & spell check (English + Hindi)
+- Logic: High-performance bilingual grammar and spelling engine tailored for bilingual English and Hindi academic writing. Features LanguageTool container support (docker-compose.yml on port 8010) with automatic offline/fallback rule processing. Hindi spell checking leverages Unicode Devanagari character normalization and phonetic/levenshtein suggestion scoring. Hindi grammar rules accurately check subject-verb agreement across gender, number, and honorific aspects (e.g. था vs थी vs थे, रहा vs रही vs रहे, and ने-ergative case markers) respecting Devanagari word boundaries (danda punctuation U+0964). Custom academic rules detect passive voice overuse, duplicate words, and typographic spacing errors.
+- Tests: 5 unit tests in apps/worker/tests/test_grammar.py (verifying English rules, Hindi spelling repair, Hindi agreement, LanguageTool fallback, and HTTP grammar endpoints) and 5 unit tests in packages/db/src/grammar/grammar.test.ts (verifying English grammar detection, Hindi spelling suggestions, Hindi gender-number agreement, batch replacement, and API service). Total 31 pytest tests and 104 vitest tests passing across the project. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A03 XSS prevention (sanitized replacement strings), A05 input validation (Zod schemas for text analysis and replacement operations), secrets: none committed.
+- Data/migrations: In-memory store and stateless grammar engine.
 - Known limitations / open questions: Ready for Claude's review and merge.
 ```
 
