@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.routes.health import router as health_router
 from src.routes.jobs import router as jobs_router
 from src.routes.ai import router as ai_router
+from src.routes.tts import router as tts_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -21,6 +22,7 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(jobs_router)
 app.include_router(ai_router)
+app.include_router(tts_router)
 
 
 @app.get("/")

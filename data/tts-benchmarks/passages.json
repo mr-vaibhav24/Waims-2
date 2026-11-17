@@ -1,0 +1,36 @@
+{
+  "passages": [
+    {
+      "id": "en_tech",
+      "language": "en",
+      "domain": "Computer Science & AI",
+      "title": "Neural Attention Mechanisms in Deep Learning",
+      "text": "The transformer architecture replaces recurrent neural networks with multi-head self-attention mechanisms. By computing dot-product similarities across key and query vectors, the model assigns contextual weights dynamically across distant sequence tokens without suffering from vanishing gradients.",
+      "wordCount": 38
+    },
+    {
+      "id": "en_law",
+      "language": "en",
+      "domain": "Constitutional Law",
+      "title": "The Basic Structure Doctrine and Judicial Review",
+      "text": "The landmark ruling in Kesavananda Bharati established that while Parliament retains broad constituent power under Article 368 to amend the Constitution, it cannot alter or abrogate the foundational features comprising its basic structure.",
+      "wordCount": 35
+    },
+    {
+      "id": "hi_science",
+      "language": "hi",
+      "domain": "Renewable Energy & Physics",
+      "title": "सौर ऊर्जा एवं फोटोवोल्टाइक प्रणालियों का विश्लेषण",
+      "text": "फोटोवोल्टाइक सेल अर्धचालक पदार्थों की सहायता से सूर्य के प्रकाश को सीधे विद्युत ऊर्जा में परिवर्तित करते हैं। सिलिकॉन क्रिस्टल में इलेक्ट्रॉनों का यह प्रवाह आधुनिक नवीकरणीय ऊर्जा ग्रिड का सबसे महत्वपूर्ण आधार बन चुका है।",
+      "wordCount": 36
+    },
+    {
+      "id": "hi_literature",
+      "language": "hi",
+      "domain": "Literature & Philosophy",
+      "title": "मध्यकालीन भारतीय दर्शन एवं ज्ञान मीमांसा",
+      "text": "भारतीय ज्ञान परंपरा में प्रत्यक्ष और अनुमान प्रमाण को सर्वोच्च स्थान दिया गया है। विभिन्न दर्शन संप्रदायों ने तर्कशास्त्र के माध्यम से सत्य के स्वरूप और मोक्ष के मार्ग का गहन विश्लेषण प्रस्तुत किया है।",
+      "wordCount": 34
+    }
+  ]
+}
