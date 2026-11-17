@@ -114,7 +114,8 @@
 | P2-T16 | antigravity | ticket-p2-t16-placement | 2026-11-18 02:40 IST | review | ticket-p2-t16-placement | S1–S5 done (matching & eligibility engine with Qrate gate, 72h reservation & auto-expiry service, individual book creation, placement UI & API routes); 18/18 tests passing, typecheck 100% green, 47 routes build |
 | P3-T02 | antigravity | ticket-p3-t02-audio-pipeline | 2026-11-18 02:55 IST | review | ticket-p3-t02-audio-pipeline | S1–S6 done (bilingual sentence boundary chunker, cascading engine adapter, chapter stitching & loudness normalizer, daily rate limiter, spoken AI disclosure clip, storage & HMAC signed streaming URLs); 10/10 worker tests, 16/16 db tests, 41 routes build green |
 | P3-T03 | antigravity | ticket-p3-t03-alignment | 2026-11-18 03:10 IST | review | ticket-p3-t03-alignment | S1–S3 done (acoustic energy DTW forced alignment engine for Hindi and English, timing format keyed to stable text IDs, quality scoring with review flags, tamper-proof HMAC signed timing URLs); 8/8 worker tests, 121/121 db tests, 41 routes build green |
-| P3-T06 | antigravity | ticket-p3-t06-membership | 2026-11-18 03:25 IST | in-progress | ticket-p3-t06-membership | Claimed; implementing membership plans (monthly/yearly INR+USD), paywall & preview chapter selector, watermarked PDF downloads, server-side access checks |
+| P3-T06 | antigravity | ticket-p3-t06-membership | 2026-11-18 03:25 IST | review | ticket-p3-t06-membership | S1–S4 done (reader plans monthly/annual/institutional, subscription lifecycle with renewals & 7-day grace period, paywall & preview chapter selector, tamper-evident PDF watermarking, access checks, Next.js page & routes); 14/14 db tests, 3/3 worker tests, 44 routes build green |
+| P2-T09b | antigravity | ticket-p2-t09b-hunspell-hi | 2026-11-18 03:40 IST | in-progress | ticket-p2-t09b-hunspell-hi | Claimed; integrating Hunspell hi_IN dictionary (.dic & .aff) with affix rules, morphological expansion, and spell checker integration |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1108,6 +1109,32 @@ QC report — P3-T03 Forced alignment for read-along timings
 [2026-11-18 03:25 IST] antigravity · START
 Ticket: P3-T06 Membership & paywall (free vs paid books) · Branch: ticket-p3-t06-membership
 Plan: S1 Membership plans (monthly/yearly, INR + USD) via payment adapter; subscription lifecycle (renewals, cancellations, grace period); S2 Book access flag (free | paid) + preview chapter selection; S3 Watermarked PDF downloads per member (name/email hash + date on every page); S4 Deny-by-default server-side access checks for pages, audio, and PDF.
+```
+
+```
+[2026-11-18 03:38 IST] antigravity · DONE
+Ticket: P3-T06 Membership & paywall (free vs paid books) · Branch: ticket-p3-t06-membership · PR: ticket-p3-t06-membership
+Sub-tasks ticked: S1–S4 (--by antigravity, synced to status branch)
+Acceptance criteria:
+- [x] P3-T06-S1: Reader membership plans (Monthly INR 299 / USD 4.99, Annual Scholar INR 2499 / USD 39.99, Institutional Scholar Library) with GST SAC 998431, automated renewals, 7-day grace period for past-due payments, and 3-strike expired account lockout.
+- [x] P3-T06-S2: Book access configuration (`free` vs `paid`) with customizable `previewChapterId`. Non-members get open access to free books and preview chapters (pages + sample audio), while locked chapters strictly require membership.
+- [x] P3-T06-S3: Tamper-evident PDF anti-piracy watermarking (`WatermarkService`, Python worker `/ai/watermark/pdf`), embedding member name, HMAC-SHA256 email hash, download timestamp, and unauthorized distribution disclaimers.
+- [x] P3-T06-S4: Server-side deny-by-default access check policy (`PaywallService.canAccessContent`, `/api/books/[id]/access`, `/api/books/[id]/download`), preventing any non-member from fetching paid pages, audio streams, or PDFs.
+- [x] P3-T06-UI: Reader membership portal (`apps/web/src/app/membership/page.tsx`) with currency toggle, feature comparisons, and plan activation hooks.
+Changed files: packages/types/src/{membership.ts,index.ts}, packages/db/src/{membership/{plans.ts,subscription.ts,paywall.ts,watermark.ts,index.ts,membership.test.ts},audit.ts,index.ts}, apps/worker/src/ai/watermark/{watermarker.py,__init__.py}, apps/worker/src/routes/watermark.py, apps/worker/tests/test_watermark.py, apps/worker/src/main.py, apps/web/src/app/api/membership/{plans,subscriptions,cancel,invoices}/route.ts, apps/web/src/app/api/books/[id]/{access,download}/route.ts, apps/web/src/app/membership/page.tsx, apps/web/src/lib/auth-helper.ts
+
+QC report — P3-T06 Membership & paywall (free vs paid books)
+- Logic: Implements a subscription lifecycle with automated renewal support, failure tracking, 7-day grace period, and lockouts. Enforces strict deny-by-default access policies where non-members can only read designated preview chapters, while active members (or those in grace period) unlock all pages, audio, and watermarked PDF downloads. Watermarking hashes member email with HMAC-SHA256 and stamps every page.
+- Tests: 14/14 unit tests in packages/db/src/membership/membership.test.ts passing (129/129 total in @waims/db across 16 suites). 3/3 worker tests in apps/worker/tests/test_watermark.py passing (51/51 total in worker suite). Monorepo typecheck 4/4 clean. Next.js production build compiling all 44 routes cleanly.
+- Security self-check (OWASP): A01 ok (deny-by-default server-side authorization on every content retrieval; client cannot bypass paywall; preview chapters never leak full PDFs) · A04 ok (watermark peppers and subscription secrets stored server-side) · A08 ok (webhook and server-validated status transitions only; client cannot fake membership status) · A09 ok (membership creation, renewal, cancellation, and watermarked downloads logged to audit trail) · secrets: none committed.
+- Data/migrations: In-memory store with Drizzle-ready interfaces; SAC 998431 tax compliance; no breaking schema migrations.
+- Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, and P3-T06 are complete and verified. Moving immediately to next in queue: P2-T09b (Hunspell hi_IN for Hindi spelling).
+```
+
+```
+[2026-11-18 03:40 IST] antigravity · START
+Ticket: P2-T09b Hunspell hi_IN for Hindi spelling · Branch: ticket-p2-t09b-hunspell-hi
+Plan: S1 Download and package official Hunspell hi_IN dictionary (.dic and .aff) under packages/db/src/grammar/dictionaries and apps/worker; S2 Hunspell morphological rule parser and affix stemmer for Devanagari; S3 Integration with HindiSpellChecker and LanguageTool worker service; S4 Test fixtures with known Hindi orthographic errors.
 ```
 
 ---
