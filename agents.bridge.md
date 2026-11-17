@@ -111,6 +111,8 @@
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
 | P5-T05 | prisha | ticket-p5-t05-events | 2026-11-18 16:20 IST | review | ticket-p5-t05-events | S1–S3 done (Super Admin event CRUD, award categories + criteria, public event APIs); branch pushed, open PR once a prior PR merges |
+| P6-T06 | prisha | ticket-p6-t06-whatsapp | 2026-11-18 16:35 IST | review | ticket-p6-t06-whatsapp | S1–S3 done (Meta Cloud API provider note, WhatsApp adapter + quiet hours + email fallback, DPDP consent API); branch pushed, open PR once a prior PR merges |
+| P6-T03 | prisha | ticket-p6-t03-deal-pipeline | 2026-11-18 16:45 IST | in-progress | — | Starting S1–S3 (Deal CRM-lite pipeline board, GST quotes, won->order payment checkout, status emails) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -899,6 +901,29 @@ Ticket: P5-T05 Events module (Super Admin) · Branch: ticket-p5-t05-events (bran
 Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
 Delivered: Super-Admin-only event CRUD (award/launch/webinar, hybrid/online/in-person, draft->published->closed), award categories with mandatory published criteriaText & minimum Qrate band (blocks Dr. prefix in recognition titles, blocks publishing award events without categories), public event listing & slug/UUID lookup strictly hiding drafts from non-super-admins, rate limits, and immutable audit logs.
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. events.test.ts unit + route integration), pnpm build (all routes compiled).
+```
+
+```
+[2026-11-18 16:45 IST] prisha · DONE
+Ticket: P6-T06 WhatsApp notifications channel · Branch: ticket-p6-t06-whatsapp (commit d0290e5, branched fresh from main 71e684b) · PR: staged (open once open PR count < 3)
+Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
+Acceptance criteria:
+- [x] P6-T06-S1: Paid-item provider decision note written in docs/WHATSAPP-PROVIDER-DECISION.md recommending Meta WhatsApp Business Cloud API direct (zero BSP markup, INR per-delivered utility/auth pricing, DPDP rules, email fallback)
+- [x] P6-T06-S2: WhatsAppChannelAdapter calling Meta Graph API v21.0 with server-side credentials only (WHATSAPP_CLOUD_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID) and approved template mapping; NotificationService automatically falls back to email (email (whatsapp-fallback)) whenever WhatsApp is skipped, quiet-hours deferred, unconfigured, or returns a provider error
+- [x] P6-T06-S3: DPDP-compliant WhatsAppConsentStore (default strictly opted-out, E.164 validation, overnight quiet hours in Asia/Kolkata blocking non-security alerts while allowing security alerts, immutable grant/withdraw audit logs) + session-authenticated GET/PUT/DELETE /api/notifications/whatsapp-consent API
+Changed files: docs/WHATSAPP-PROVIDER-DECISION.md, .env.example, packages/types/src/notifications.ts, packages/db/src/audit.ts, packages/db/src/notifications/{whatsapp.ts,whatsapp.test.ts,service.ts,index.ts}, apps/web/src/app/api/notifications/whatsapp-consent/{route.ts,whatsapp-consent.test.ts}
+
+QC report — P6-T06 WhatsApp notifications channel
+- Logic: Default opted-out guarantees zero unsolicited WhatsApp sends; overnight quiet hours handled via Intl.DateTimeFormat in user timezone (Asia/Kolkata default); NotificationService avoids duplicate emails when WhatsApp succeeds and falls back to email whenever WhatsApp fails or is deferred.
+- Tests: 5 unit tests in packages/db/src/notifications/whatsapp.test.ts + 2 route integration tests in apps/web/src/app/api/notifications/whatsapp-consent/whatsapp-consent.test.ts. All workspace checks green: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (152/152 Vitest), pnpm build (40/40 routes).
+- Security self-check (OWASP): A01 ok (session-authenticated requireUser() scoped to signed-in user only) · A04 ok (Meta tokens server-side only, never NEXT_PUBLIC_) · A05 ok (Zod E.164 + IANA timezone validation) · A06 ok (named checkRateLimit buckets + shared clientIp()) · A09 ok (DPDP grant/withdraw consent audit logs with IP) · secrets: none committed.
+- Data/migrations: No schema/ changes (respects active MIGRATION-LOCK P7-T04).
+```
+
+```
+[2026-11-18 16:46 IST] prisha · START
+Ticket: P6-T03 Deal pipeline (CRM-lite) in admin · Branch: ticket-p6-t03-deal-pipeline (from latest origin/main)
+Plan: S1 deal stages (request->consultation->quote->won/lost->delivery->closed) + pipeline board API + A01 consultant assignment isolation; S2 itemized GST quotes reusing calculateGstBreakdown + printable quote document + won->PaymentEngine order creation; S3 customer status emails via NotificationService + audit logs + unit & HTTP route E2E tests.
 ```
 
 ---
