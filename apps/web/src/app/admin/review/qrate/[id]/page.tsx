@@ -99,8 +99,6 @@ export default function QrateAssessorReviewPage({
 
     try {
       const payload = {
-        assessorId: 'assessor-editorial-board',
-        assessorName: 'Dr. Katherine Bell, Senior Editor',
         dimensionOverrides: Object.entries(overrides).map(([dim, val]) => ({
           dimension: dim,
           overrideScore: val.score,
@@ -139,7 +137,6 @@ export default function QrateAssessorReviewPage({
         body: JSON.stringify({
           assessmentId: card.assessmentId,
           bookId: card.bookId,
-          authorId: 'author-user-id',
           disputedDimensions: ['innovation'],
           appealJustification,
           counterEvidence: ['Peer reviewed methodology paper cited in bibliography.'],

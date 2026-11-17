@@ -2,6 +2,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from src.ai.qrate import default_qrate_scorer
+from src.ai.providers.base import ProviderUnavailable
 
 router = APIRouter(prefix="/api/worker/qrate", tags=["Qrate Assessment"])
 
@@ -11,7 +12,7 @@ class QrateDraftRequest(BaseModel):
     bookTitle: str
     manuscriptText: str
     lensOverrides: Optional[Dict[str, bool]] = None
-    authorCredibility: Optional[int] = 85
+    authorId: Optional[str] = None
 
 
 class QrateAppealPayload(BaseModel):
@@ -26,14 +27,18 @@ class QrateAppealPayload(BaseModel):
 @router.post("/draft")
 async def generate_qrate_draft(payload: QrateDraftRequest):
     try:
-        card = default_qrate_scorer.evaluate(
+        card = await default_qrate_scorer.evaluate_async(
             book_id=payload.bookId,
             book_title=payload.bookTitle,
             raw_text=payload.manuscriptText,
             lens_overrides=payload.lensOverrides,
-            author_credibility=payload.authorCredibility or 85,
+            author_credibility=None, # Credibility must be computed from stored author history, not passed by caller
         )
         return card
+    except ProviderUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"AI scoring service unavailable: {e}")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

@@ -55,10 +55,11 @@ export const QrateCardDataSchema = z.object({
   assessmentId: z.string().uuid(),
   bookId: z.string(),
   bookTitle: z.string(),
+  authorId: z.string().optional(),
   overallScore: z.number().min(0).max(100),
   gradeBand: QrateGradeBandSchema,
   qualityScore: z.number().min(0).max(100), // excluding contributor credibility
-  credibilityScore: z.number().min(0).max(100), // separate dimension
+  credibilityScore: z.number().min(0).max(100).optional(), // separate dimension
   dimensions: z.array(DimensionScoreSchema),
   unSdgAlignments: z.array(z.object({
     goalNumber: z.number().int().min(1).max(17),
@@ -92,10 +93,10 @@ export type AuthorRollingScore = z.infer<typeof AuthorRollingScoreSchema>;
 export const QrateAppealRequestSchema = z.object({
   assessmentId: z.string().uuid(),
   bookId: z.string(),
-  authorId: z.string(),
+  authorId: z.string().optional(),
   disputedDimensions: z.array(QrateDimensionKeySchema),
   appealJustification: z.string().min(50),
-  counterEvidence: z.array(z.string()),
+  counterEvidence: z.array(z.string()).default([]),
 });
 
 export type QrateAppealRequest = z.infer<typeof QrateAppealRequestSchema>;

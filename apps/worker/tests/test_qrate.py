@@ -64,13 +64,13 @@ def test_fastapi_qrate_endpoints():
     assert "research_depth" in rubric_data["dimensions"]
     assert len(rubric_data["gradeBands"]) >= 7
 
+    # Note: authorCredibility is omitted by caller; it cannot be influenced by user input
     draft_res = client.post(
         "/api/worker/qrate/draft",
         json={
             "bookId": "api-b1",
             "bookTitle": "API Title",
-            "manuscriptText": "Extensive empirical research into renewable energy systems and institutional ethics.",
-            "authorCredibility": 88
+            "manuscriptText": "Extensive empirical research into renewable energy systems and institutional ethics."
         }
     )
     assert draft_res.status_code == 200
@@ -91,3 +91,18 @@ def test_fastapi_qrate_endpoints():
     )
     assert appeal_res.status_code == 200
     assert appeal_res.json()["status"] == "appealed"
+
+
+def test_qrate_draft_fails_closed_when_model_offline(monkeypatch):
+    """QC requirement: Fail closed with HTTP 503 instead of inventing fake scores when AI service is down."""
+    monkeypatch.setenv("AI_MOCK", "0")
+    draft_res = client.post(
+        "/api/worker/qrate/draft",
+        json={
+            "bookId": "api-offline-test",
+            "bookTitle": "Offline Resilience",
+            "manuscriptText": "Testing that no fake scores are generated when the model provider is offline."
+        }
+    )
+    assert draft_res.status_code == 503
+    assert "AI scoring service unavailable" in draft_res.json()["detail"]

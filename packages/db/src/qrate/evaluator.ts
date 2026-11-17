@@ -103,7 +103,8 @@ export class BlindedQrateEvaluator {
     bookTitle: string,
     rawText: string,
     lensOverrides?: { greenNa?: boolean; energyNa?: boolean; sdgNa?: boolean },
-    contributorCredibilityScore = 85
+    contributorCredibilityScore?: number,
+    authorId?: string
   ): QrateCardData {
     // Step 1: Blind the text
     const { blindedText } = this.stripAuthorMetadata(rawText);
@@ -198,11 +199,11 @@ export class BlindedQrateEvaluator {
     // Add contributor credibility as a separate dimension
     evaluatedDimensions.push({
       dimension: 'contributor_credibility',
-      score: contributorCredibilityScore,
-      isNa: false,
+      score: contributorCredibilityScore ?? 0,
+      isNa: contributorCredibilityScore === undefined,
       effectiveWeight: 0,
-      evidenceQuotes: ['Verified institutional publication history.'],
-      strengths: ['Demonstrated scholar track record.'],
+      evidenceQuotes: contributorCredibilityScore !== undefined ? ['Verified institutional publication history.'] : [],
+      strengths: contributorCredibilityScore !== undefined ? ['Demonstrated scholar track record.'] : [],
       weaknesses: [],
     });
 
@@ -251,6 +252,7 @@ export class BlindedQrateEvaluator {
       assessmentId: crypto.randomUUID(),
       bookId,
       bookTitle,
+      authorId,
       overallScore: overallQualityScore,
       gradeBand,
       qualityScore: overallQualityScore,
