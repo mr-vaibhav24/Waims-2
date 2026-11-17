@@ -67,4 +67,9 @@ export * from './security/rate-limiter';
 export * from './security/sanitizer';
 export * from './security/error-handler';
 
+// Telemetry & Alerts
+export * from './telemetry/logger';
+export * from './telemetry/alerts';
+
+
 
