@@ -1,0 +1,73 @@
+name: waims-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: waims-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-waims}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-waims}
+      POSTGRES_DB: ${POSTGRES_DB:-waims_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-waims} -d ${POSTGRES_DB:-waims_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  storage:
+    image: chrislusf/seaweedfs:latest
+    container_name: waims-storage
+    restart: unless-stopped
+    command: "server -s3 -dir=/data -s3.port=9000"
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: waims-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # Web UI
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8025/api/v1/info"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: ./apps/worker
+      dockerfile: Dockerfile
+    container_name: waims-worker
+    restart: unless-stopped
+    environment:
+      PORT: 8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-waims}:${POSTGRES_PASSWORD:-waims}@postgres:5432/${POSTGRES_DB:-waims_dev}
+      S3_ENDPOINT: http://storage:9000
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  storage_data:

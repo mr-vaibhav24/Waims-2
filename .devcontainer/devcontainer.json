@@ -1,0 +1,27 @@
+{
+  "name": "WAIMS 2.0 Dev Environment",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "worker",
+  "workspaceFolder": "/workspaces/Waims-2",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22",
+      "pnpmVersion": "latest"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  },
+  "forwardPorts": [3000, 8000, 5432, 8025, 9000]
+}
