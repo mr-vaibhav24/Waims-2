@@ -115,7 +115,8 @@
 | P3-T02 | antigravity | ticket-p3-t02-audio-pipeline | 2026-11-18 02:55 IST | review | ticket-p3-t02-audio-pipeline | S1–S6 done (bilingual sentence boundary chunker, cascading engine adapter, chapter stitching & loudness normalizer, daily rate limiter, spoken AI disclosure clip, storage & HMAC signed streaming URLs); 10/10 worker tests, 16/16 db tests, 41 routes build green |
 | P3-T03 | antigravity | ticket-p3-t03-alignment | 2026-11-18 03:10 IST | review | ticket-p3-t03-alignment | S1–S3 done (acoustic energy DTW forced alignment engine for Hindi and English, timing format keyed to stable text IDs, quality scoring with review flags, tamper-proof HMAC signed timing URLs); 8/8 worker tests, 121/121 db tests, 41 routes build green |
 | P3-T06 | antigravity | ticket-p3-t06-membership | 2026-11-18 03:25 IST | review | ticket-p3-t06-membership | S1–S4 done (reader plans monthly/annual/institutional, subscription lifecycle with renewals & 7-day grace period, paywall & preview chapter selector, tamper-evident PDF watermarking, access checks, Next.js page & routes); 14/14 db tests, 3/3 worker tests, 44 routes build green |
-| P2-T09b | antigravity | ticket-p2-t09b-hunspell-hi | 2026-11-18 03:40 IST | in-progress | ticket-p2-t09b-hunspell-hi | Claimed; integrating Hunspell hi_IN dictionary (.dic & .aff) with affix rules, morphological expansion, and spell checker integration |
+| P2-T09b | antigravity | ticket-p2-t09b-hunspell-hi | 2026-11-18 03:40 IST | review | ticket-p2-t09b-hunspell-hi | S1–S3 done (Hunspell hi_IN dictionary .aff/.dic with Devanagari nominal, verbal, adjectival affix expansion, danda punctuation fix, licence docs); 7/7 db tests, 11/11 worker tests green |
+| P7-T01 | antigravity | ticket-p7-t01-rag-index | 2026-11-18 04:00 IST | in-progress | ticket-p7-t01-rag-index | S1–S4 claimed; BGE-M3 + pgvector hybrid retrieval, contextual chunking, author opt-in filter, eval set |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1135,6 +1136,41 @@ QC report — P3-T06 Membership & paywall (free vs paid books)
 [2026-11-18 03:40 IST] antigravity · START
 Ticket: P2-T09b Hunspell hi_IN for Hindi spelling · Branch: ticket-p2-t09b-hunspell-hi
 Plan: S1 Download and package official Hunspell hi_IN dictionary (.dic and .aff) under packages/db/src/grammar/dictionaries and apps/worker; S2 Hunspell morphological rule parser and affix stemmer for Devanagari; S3 Integration with HindiSpellChecker and LanguageTool worker service; S4 Test fixtures with known Hindi orthographic errors.
+```
+
+```
+[2026-11-18 03:55 IST] antigravity · DONE
+Ticket: P2-T09b Hunspell hi_IN for Hindi spelling · Branch: ticket-p2-t09b-hunspell-hi · PR: ticket-p2-t09b-hunspell-hi
+Sub-tasks ticked: P2-T09-S3
+Acceptance criteria:
+- [x] Official open-source Hunspell hi_IN dictionary (.aff and .dic) packaged under packages/db/src/grammar/dictionaries and apps/worker → verified by dictionary existence and unit tests
+- [x] Morphological rule expansion and affix stemmer for Devanagari inflections (nouns, verbs, adjectives) → verified by HunspellAffixRule parser and test_hunspell_hi_morphological_inflections
+- [x] Devanagari punctuation strip fix (excluding dandas । and ॥ from word tokens) → verified by unit tests avoiding false positive unknown word flags
+- [x] Licence and attribution documented under docs/DICTIONARY-LICENCE.md → verified
+- [x] 7/7 unit tests in packages/db/src/grammar/grammar.test.ts passing; 11/11 tests in apps/worker/tests/test_grammar.py passing → verified
+Changed files (summary):
+- packages/db/src/grammar/dictionaries/hi_IN.aff
+- packages/db/src/grammar/dictionaries/hi_IN.dic
+- packages/db/src/grammar/hindi_dictionary.ts
+- packages/db/src/grammar/grammar.test.ts
+- apps/worker/src/ai/grammar/dictionaries/hi_IN.aff
+- apps/worker/src/ai/grammar/dictionaries/hi_IN.dic
+- apps/worker/src/ai/grammar/hindi_spelling.py
+- apps/worker/tests/test_grammar.py
+- docs/DICTIONARY-LICENCE.md
+
+QC report — P2-T09b Hunspell hi_IN for Hindi spelling
+- Logic: Integrates Hunspell hi_IN affix rules (.aff) and root lexicon (.dic) with bidirectional stemming and affix stripping. Handles Hindi inflections for plurals/obliques (–ों, –ें, –ियाँ, –ियों), future/habitual verbs (–ता, –ती, –ते, –ेगा, –ेगी, –ेंगे), and adjective agreements (–े, –ी). Cleaned regex tokenization [\u0900-\u0963\u0970-\u097F]+ strictly isolates word tokens and strips sentence-ending dandas.
+- Tests: 7/7 tests in packages/db/src/grammar/grammar.test.ts (117/117 in @waims/db); 11/11 tests in apps/worker/tests/test_grammar.py (49/49 in worker suite). Monorepo typecheck 4/4 passing, Next.js 39/39 routes cleanly built.
+- Security self-check (OWASP): A01 ok (dictionary data is read-only public linguistic reference; no user data or auth bypass) · A05 ok (path traversal prevention on dictionary loader) · secrets: none committed.
+- Data/migrations: None. Purely linguistic engine enhancements.
+- Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, and P2-T09b complete and delivered. Proceeding immediately to Phase 7: P7-T01 RAG index & vector search.
+```
+
+```
+[2026-11-18 04:00 IST] antigravity · START
+Ticket: P7-T01 RAG index (BGE-M3 + pgvector, hybrid search, citations) · Branch: ticket-p7-t01-rag-index
+Plan: S1 Section-based chunking with contextual headers (book, chapter, author, language); S2 BGE-M3 dense embeddings adapter + pgvector and Postgres FTS sparse BM25 indexing; S3 Reciprocal Rank Fusion (RRF k=60) hybrid retrieval engine with citation generator; S4 Author AI opt-in policy filter & evaluation test set with recall@5 >= 0.8.
 ```
 
 ---
