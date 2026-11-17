@@ -2,6 +2,7 @@ import type { NotificationPayload } from '@waims/types';
 import { defaultNotificationStore } from './store';
 import { EmailChannelAdapter } from './email';
 import { defaultNotificationQueue } from './queue';
+import { WhatsAppChannelAdapter } from './whatsapp';
 
 export interface NotifyResult {
   success: boolean;
@@ -13,12 +14,16 @@ export class NotificationService {
   /**
    * Unified notification dispatcher used across all WAIMS features.
    */
-  public static async notify(payload: NotificationPayload): Promise<NotifyResult> {
+  public static async notify(
+    payload: NotificationPayload,
+    options?: { nowMs?: number }
+  ): Promise<NotifyResult> {
     const prefs = defaultNotificationStore.getPreferences(payload.userId);
     const channelsSent: string[] = [];
     const skippedChannels: string[] = [];
 
     const requestedChannels = payload.channels || ['email', 'in_app'];
+    let emailAlreadySent = false;
 
     for (const channel of requestedChannels) {
       if (channel === 'email') {
@@ -29,10 +34,10 @@ export class NotificationService {
         if (isOptedOut) {
           skippedChannels.push('email (opted-out)');
         } else {
-          // Enqueue for background sending
           defaultNotificationQueue.enqueue(payload);
           await EmailChannelAdapter.send(payload);
           channelsSent.push('email');
+          emailAlreadySent = true;
         }
       } else if (channel === 'in_app') {
         const isOptedOut =
@@ -45,8 +50,19 @@ export class NotificationService {
           channelsSent.push('in_app');
         }
       } else if (channel === 'whatsapp') {
-        // Channel adapter ready for Phase 6/7
-        skippedChannels.push('whatsapp (deferred-phase6)');
+        const waRes = await WhatsAppChannelAdapter.send(payload, { nowMs: options?.nowMs });
+        if (waRes.sent) {
+          channelsSent.push('whatsapp');
+        } else {
+          skippedChannels.push(`whatsapp (${waRes.reason ?? 'skipped'})`);
+          // P6-T06 acceptance criterion: automatic fallback to email if WhatsApp fails / deferred
+          if (!emailAlreadySent) {
+            defaultNotificationQueue.enqueue(payload);
+            await EmailChannelAdapter.send(payload);
+            channelsSent.push('email (whatsapp-fallback)');
+            emailAlreadySent = true;
+          }
+        }
       }
     }
 

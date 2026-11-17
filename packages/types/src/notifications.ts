@@ -88,3 +88,43 @@ export const NotificationPreferencesSchema = z.object({
   }),
 });
 export type NotificationPreferences = z.infer<typeof NotificationPreferencesSchema>;
+
+export const E164PhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+[1-9]\d{7,14}$/, 'Phone number must be in E.164 format (e.g. +919876543210)');
+
+export const WhatsAppTemplateNameSchema = z.enum([
+  'waims_booking_confirmed_v1',
+  'waims_booking_reminder_v1',
+  'waims_editorial_update_v1',
+  'waims_commerce_receipt_v1',
+  'waims_security_alert_v1'
+]);
+export type WhatsAppTemplateName = z.infer<typeof WhatsAppTemplateNameSchema>;
+
+export const UpdateWhatsAppConsentRequestSchema = z.object({
+  optedIn: z.boolean(),
+  phoneE164: E164PhoneSchema.optional(),
+  consentVersion: z.string().trim().min(1).max(32).default('dpdp-v1'),
+  quietHoursEnabled: z.boolean().default(true),
+  quietHoursStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default('22:00'),
+  quietHoursEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default('08:00'),
+  timezone: z.string().trim().min(1).default('Asia/Kolkata')
+});
+export type UpdateWhatsAppConsentRequest = z.input<typeof UpdateWhatsAppConsentRequestSchema>;
+
+export interface WhatsAppConsentRecord {
+  userId: string;
+  optedIn: boolean;
+  phoneE164: string | null;
+  consentVersion: string;
+  consentGrantedAt: string | null;
+  consentWithdrawnAt: string | null;
+  consentIp: string | null;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  timezone: string;
+  updatedAt: string;
+}

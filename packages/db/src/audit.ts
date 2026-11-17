@@ -19,7 +19,9 @@ export type AuditActionType =
   | 'api_key_rotated'
   | 'broadcast_request_created'
   | 'broadcast_stage_changed'
-  | 'broadcast_questions_updated';
+  | 'broadcast_questions_updated'
+  | 'whatsapp_consent_granted'
+  | 'whatsapp_consent_withdrawn';
 
 export interface AuditPayload {
   actorId?: string;
