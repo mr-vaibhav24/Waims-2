@@ -119,6 +119,7 @@
 | P7-T01 | antigravity | ticket-p7-t01-rag-index | 2026-11-18 04:00 IST | review | ticket-p7-t01-rag-index | S1–S4 done (contextual retrieval chunker, BGE-M3 dense + sparse BM25 embeddings, RRF k=60 hybrid retrieval, strict author AI opt-in filter, OWASP A01 paywall access control, 50-pair bilingual eval benchmark with 86-90% recall@5, Next.js /api/search/rag); 11/11 db tests, 8/8 worker tests green |
 | P7-T02 | antigravity | ticket-p7-t02-assistant | 2026-11-18 04:30 IST | review | ticket-p7-t02-assistant | S1–S4 done; Ask This Book assistant, Whisper STT voice-in + TTS voice-out, RAG answer with citations, FAQ intent & human handoff, prompt injection guard; 138 db tests & 65 worker tests passing, typecheck & build green |
 | P7-T03 | antigravity | ticket-p7-t03-recommendations | 2026-11-18 04:55 IST | review | ticket-p7-t03-recommendations | S1–S3 done; Content-based "more like this", co-author recs, "For you" signals pipeline, cold-start safe, A/B impression/click framework; 149 db tests & 72 worker tests passing, typecheck & build green |
+| P7-T07 | antigravity | ticket-p7-t07-doi | 2026-11-18 05:09 IST | in-progress | ticket-p7-t07-doi | S1–S3 claimed; Crossref publisher membership note & config, automated 5.3.1 deposit XML generation & submission, Google Scholar citation_* metadata & compliance validator |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1282,6 +1283,12 @@ QC report — P7-T03 Recommendations ("more like this", co-author, for you)
 - Tests: 149/149 @waims/db tests passing. 72/72 apps/worker tests passing. Both unit and HTTP route integration tests verify content similarity, co-authors, cold start, DPDP consent, A/B assignment, and CTR analytics.
 - Security self-check (OWASP): A01 broken access control checked for admin stats endpoint · A04/A05 parameter validation via Zod schemas · A06 rate limiting at 60 req/min per IP · DPDP privacy compliance verified with fallback on missing consent · secrets: none committed.
 - Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, and P7-T03 complete and verified. Moving immediately to next in queue: P7-T07 (Crossref DOI registration).
+```
+
+```
+[2026-11-18 05:09 IST] antigravity · START
+Ticket: P7-T07 Crossref DOI registration & Google Scholar checks · Branch: ticket-p7-t07-doi
+Plan: S1 Crossref publisher membership documentation & configuration note (paid-item ticket, pricing, prefix assignment e.g. 10.60142, and internal fallback identifier); S2 Crossref deposit automation (5.3.1 schema XML generation for books and chapters, deposit submission and status tracking with backoff, correction updates); S3 Google Scholar compliance check (one paper per URL, citation_* metadata tags, public abstract, crawlable PDF link, automated compliance validator).
 ```
 
 ---
