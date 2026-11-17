@@ -107,6 +107,9 @@ export * from './grammar';
 // Book Templates & Pagination Engine
 export * from './pagination';
 
+// Self-Hosted Scheduling & Bookings (P5-T03)
+export * from './scheduling';
+
 
 
 
