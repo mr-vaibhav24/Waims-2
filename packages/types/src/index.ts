@@ -116,6 +116,8 @@ export * from './qrate';
 export * from './history';
 // Submission & Editorial Review Workflow (P2-T13)
 export * from './workflow';
+// Book Export Pipeline (P2-T12)
+export * from './export';
 
 
 

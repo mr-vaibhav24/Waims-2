@@ -5,7 +5,8 @@ export type AuditActionType =
   | 'payment_completed'
   | 'payment_refunded'
   | 'chapter_admin_edit'
-  | 'roadmap_write_action';
+  | 'roadmap_write_action'
+  | 'export_generated';
 
 export interface AuditPayload {
   actorId?: string;
