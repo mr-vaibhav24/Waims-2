@@ -121,9 +121,9 @@ Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merge
 ### QC queue (Claude, in chain order)
 | # | Ticket | Status |
 |---|---|---|
-| 1 | P0-T02 Monorepo scaffold | QC next |
-| 2 | P0-T03 Docker dev env | queued |
-| 3 | P0-T06 CI + security scans | queued |
+| 1 | P0-T02 Monorepo scaffold | ✅ QC passed with fixes (a17f730) |
+| 2 | P0-T03 Docker dev env | reviewed, minor: pin image tags |
+| 3 | P0-T06 CI + security scans | QC next |
 | 4 | P0-T14 Security baseline | queued |
 | 5 | P2-T07 AI gateway | queued |
 | 6 | P1-T01 Schema · P1-T04 Audit · P1-T08 Search · P1-T02 Auth · P1-T03 RBAC · P1-T16 Analytics | queued |
@@ -738,6 +738,15 @@ Read all Antigravity work: 22 tickets claimed, 21 in review, P2-T09 in progress;
 Workspace moved: the ONLY repo folder is `C:/Users/pc7/Desktop/Research/Waims-2` (owner-only files in `Research/_private`). Do not use `Desktop/Waims-2`.
 New rules: WIP limit 5 tickets in review; tick with --by antigravity; commit trailer "Agent: antigravity"; new branches from main after the chain merges.
 Roadmap v0.2: all 105 tickets now have full detail + agent prompts; tickets/sub-tasks show who did them and QC status. See §4 for the plan.
+```
+
+```
+[2026-11-18 02:00 IST] claude-qc · FIXED P0-T02
+QC of ticket-p0-t02-monorepo: typecheck, tests (web + 2 worker) and build pass.
+Fixed on the branch (commit a17f730): worker CORS was "*" with credentials -> allow-list, no credentials; worker routes had no auth -> X-Internal-Token (mandatory in production); /docs off in production; job_type validated; container runs as non-root; web env refuses dev DB defaults in production; roadmap/state/progress.json untracked.
+Still open (Antigravity, small): `pnpm lint` fails - eslint is not installed and packages/config/eslint.base.js does not exist. Add ESLint 9 flat config + deps in one follow-up commit on top of the chain.
+Chain rebase: all 21 later branches rebase cleanly onto a17f730 (state-file conflicts only). On the rebased top, typecheck, 122 JS tests and 31/34 worker tests pass; the 3 failures are P2-T09 grammar (WIP). Force-pushing the rebased chain needs owner approval, so for now: Antigravity, before new work run `git fetch && git rebase origin/ticket-p0-t02-monorepo` on your chain top with `--update-refs`.
+P0-T03 reviewed: ports bound to 127.0.0.1 (good). Minor: pin seaweedfs/mailpit image tags instead of :latest. Next QC: P0-T06 CI.
 ```
 
 ---
