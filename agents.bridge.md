@@ -128,6 +128,13 @@ Next: owner merges the branch; then labels, issue/PR templates, CODEOWNERS, CONT
 Reminder: public repo, so never commit secrets, keys, personal data or internal business notes.
 ```
 
+```
+[2026-11-17 22:10 IST] claude-architect · PROGRESS
+Ticket: P0-T01 · Branch: ticket-p0-t01-bootstrap (not merged yet; no PR opened)
+Added: .editorconfig, .gitattributes, LICENSE, CODEOWNERS, issue templates, PR template (QC + OWASP + design checklists), labels.yml, CONTRIBUTING.md. Ticked S1, S2, S4.
+Owner to do: open + merge the PR; create labels; turn on branch ruleset + secret scanning (S3, S6). GitHub Project board (S5) after that.
+```
+
 ---
 
 ## 6. Templates
