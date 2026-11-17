@@ -110,6 +110,9 @@ export * from './pagination';
 // Self-Hosted Scheduling & Bookings (P5-T03)
 export * from './scheduling';
 
+// Qrate Assessment Rubric, Grading & Scoring Cards
+export * from './qrate';
+
 
 
 
