@@ -80,5 +80,8 @@ export * from './payments';
 // Media & Storage
 export * from './media';
 
+// Commerce & Pricing
+export * from './commerce';
+
 
 

@@ -9,6 +9,7 @@ export * from './auth';
 export * from './analytics';
 export * from './payments/index';
 export * from './media';
+export * from './commerce/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
