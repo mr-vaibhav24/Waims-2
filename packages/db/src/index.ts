@@ -21,6 +21,7 @@ export * from './qrate/index';
 export * from './history/index';
 export * from './workflow/index';
 export * from './export/index';
+export * from './blank-books/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

@@ -118,6 +118,8 @@ export * from './history';
 export * from './workflow';
 // Book Export Pipeline (P2-T12)
 export * from './export';
+// Thematic Blank Books & Placement (P1-T12, P2-T16)
+export * from './blank-books';
 
 
 
