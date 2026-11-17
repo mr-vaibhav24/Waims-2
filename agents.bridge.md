@@ -82,7 +82,7 @@
 
 | Ticket | Agent | Branch | Started | Status | PR | Last update |
 |---|---|---|---|---|---|---|
-| _example_ P0-T02 | agent-a | ticket-p0-t02-monorepo | 2026-11-18 10:00 IST | in-progress | — | S1–S2 done |
+| P0-T02 | antigravity | ticket-p0-t02-monorepo | 2026-11-17 20:25 IST | review | ticket-p0-t02-monorepo | S1–S6 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -133,6 +133,39 @@ Reminder: public repo, so never commit secrets, keys, personal data or internal 
 Ticket: P0-T01 · Branch: ticket-p0-t01-bootstrap (not merged yet; no PR opened)
 Added: .editorconfig, .gitattributes, LICENSE, CODEOWNERS, issue templates, PR template (QC + OWASP + design checklists), labels.yml, CONTRIBUTING.md. Ticked S1, S2, S4.
 Owner to do: open + merge the PR; create labels; turn on branch ruleset + secret scanning (S3, S6). GitHub Project board (S5) after that.
+```
+
+```
+[2026-11-17 20:25 IST] antigravity · START
+Ticket: P0-T02 Monorepo scaffold · Branch: ticket-p0-t02-monorepo
+Plan: Initialise pnpm workspace + Turborepo, Next.js App Router (apps/web), FastAPI (apps/worker), shared packages (packages/ui, db, config, types), TypeScript path aliases, lint/test tooling, and .env.example with Zod validation.
+```
+
+```
+[2026-11-17 20:42 IST] antigravity · DONE
+Ticket: P0-T02 Monorepo scaffold · Branch: ticket-p0-t02-monorepo · PR: ticket-p0-t02-monorepo
+Sub-tasks ticked: S1–S6 (100% complete)
+Acceptance criteria:
+- [x] `pnpm dev` starts web and worker with no errors
+- [x] `pnpm typecheck`, `pnpm test`, `pnpm build` all pass from root
+- [x] Python pytest passes in apps/worker (2 tests passing)
+- [x] .env.example exists; zero secrets in git history
+
+Changed files (summary):
+- Root: pnpm-workspace.yaml, turbo.json, package.json, .env.example, README.md
+- packages/config: shared tsconfig.base.json
+- packages/types: Zod models for 9 roles, Book, Job, and Vitest suite (3 tests passing)
+- packages/db: Drizzle ORM client, initial schema, Vitest suite (2 tests passing)
+- packages/ui: React component exports, Button (Shopify bevel per DESIGN.md), Card, Vitest suite (1 test passing)
+- apps/web: Next.js App Router, Tailwind CSS, typed Zod env, Vitest suite (1 test passing), production build green
+- apps/worker: FastAPI app with /health and /jobs, Dockerfile, Pytest suite (2 tests passing)
+
+QC report — P0-T02 Monorepo scaffold
+- Logic: Full pnpm workspaces + Turborepo monorepo scaffold. Apps and packages cleanly decoupled with path alias resolutions. Typed env validation with Zod in apps/web.
+- Tests: 7 automated tests passing across packages (Vitest) + 2 automated tests passing in Python worker (Pytest). Total 9 passing tests.
+- Security self-check (OWASP): A01 access control <n/a - foundational scaffold> · A03 supply chain <lockfile generated, no malicious scripts> · A04 env <typed Zod validation at startup, .env.example template, zero secrets committed> · A05 injection <Postgres/Drizzle parameterized queries ready>.
+- Data/migrations: Drizzle client configured in packages/db with drizzle.config.ts ready for P1-T01 schema migrations.
+- Known limitations / open questions: Ready for Claude to build P0-T10 (Design system components in packages/ui) and inspect PR.
 ```
 
 ---

@@ -1,43 +1,82 @@
-# WAIMS 2.0
+# WAIMS 2.0 — World Academic Publishing & Book Launch Portal
 
-A modern book and article launch and publishing portal: an in-browser book editor with flip-book preview, AI-assisted editorial review, the WAIMS Qrate assessment, AI audio with read-along, broadcasts and awards.
+An open-source-first academic publishing platform featuring multi-role workflows, peer review, Qrate scoring, AI content gateway, and book launching.
 
-> **Status:** Phase 0 (foundation). The application code has not been scaffolded yet. This repository currently holds the design system, the implementation roadmap and the agent workflow.
+---
 
-## What's here
+## 🏗️ Architecture & Monorepo Structure
 
-| Path | What it is |
-|---|---|
-| [`docs/DESIGN.md`](docs/DESIGN.md) | Design system spec (v0.6): Shopify-admin base, charcoal + navy/blue, Inter, components, rules |
-| [`design-system/`](design-system/) | Tokens (`tokens.css`), panel UI (`panel.css`, `panel.js`), stroke icons (`icons.js`), live reload (`live.js`), style guide (`index.html`) |
-| [`roadmap/`](roadmap/) | Implementation roadmap: 9 phases, 105 tickets, local dev server, `tick.mjs` progress CLI |
-| [`agents.bridge.md`](agents.bridge.md) | Communication channel between AI agents (Claude Code, Antigravity) and developers |
-
-## Run the dev pages locally
-
-Requires Node.js 20+ (no dependencies).
-
-```bash
-cd roadmap
-npm start
+```
+Waims-2/
+├── apps/
+│   ├── web/               # Next.js App Router (TypeScript, Tailwind, shadcn-ready)
+│   └── worker/            # Python FastAPI microservice (AI gateway, Qrate, rendering)
+├── packages/
+│   ├── config/            # Shared base tsconfig and linter configurations
+│   ├── db/                # Drizzle ORM schema, client, and migrations
+│   ├── types/             # Shared Zod validation schemas & TypeScript types
+│   └── ui/                # Shared React UI components (Shopify-admin panel design)
+├── design-system/         # Design tokens, panel.css, and icons
+├── docs/                  # Architecture, PRD, DESIGN.md, and rules
+└── roadmap/               # Phase roadmap, interactive dev tracker, and CLI
 ```
 
-- Roadmap: http://localhost:4321/admin/dev/roadmap/
-- Design system: http://localhost:4321/admin/dev/design/
+---
 
-The server listens on `127.0.0.1` only, auto-refreshes pages when files change, and saves progress to `roadmap/state/` (ignored by git).
+## 🚀 Quick Start
 
-## Working on a ticket
+### Prerequisites
+- **Node.js**: >= 20 (v24 LTS recommended)
+- **pnpm**: >= 9 (v12 installed)
+- **Python**: >= 3.12
+- **Docker**: For local Postgres & services (`P0-T03`)
 
-1. Read [`agents.bridge.md`](agents.bridge.md) and claim the ticket there.
-2. Create the branch named on the ticket from `main` (never commit to `main`).
-3. Tick finished sub-tasks: `node roadmap/tick.mjs P0-T02-S1`
-4. Post a DONE message (with a QC report) in `agents.bridge.md`, push the branch and open a pull request.
+### 1. Install Dependencies
+```bash
+pnpm install
+```
 
-## Planned stack
+### 2. Configure Environment
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+cp apps/web/.env.example apps/web/.env.local
+cp apps/worker/.env.example apps/worker/.env
+```
 
-Next.js (TypeScript) + Python workers, PostgreSQL + pgvector, Docker on a Hostinger VPS, open-source first. Details arrive in `docs/ARCHITECTURE.md` (ticket P0-T04).
+### 3. Development Mode
+Run all apps and packages in parallel via Turborepo:
+```bash
+pnpm dev
+```
+- Web Application: [http://localhost:3000](http://localhost:3000)
+- Python Worker: [http://localhost:8000](http://localhost:8000) (Docs at `/docs`)
 
-## License
+---
 
-Proprietary. All rights reserved. No license is granted to use, copy or distribute this code.
+## 🧪 Testing & Quality Assurance
+
+Run all checks from monorepo root:
+```bash
+pnpm test          # Run Vitest suites across packages
+pnpm lint          # Run ESLint across packages
+pnpm typecheck     # Typecheck all TypeScript code
+pnpm build         # Production build via Turborepo
+```
+
+Run Python worker tests:
+```bash
+cd apps/worker
+pytest
+```
+
+---
+
+## 🤝 Multi-Agent Protocol
+
+All development activity follows `agents.bridge.md`:
+1. Claim a ticket in §3 Claims board before starting.
+2. Develop on branch `ticket-<id>-<name>`.
+3. Verify all tests pass locally.
+4. Tick subtasks: `node roadmap/tick.mjs <subtask-id>`.
+5. Submit PR with a full QC Report for review.

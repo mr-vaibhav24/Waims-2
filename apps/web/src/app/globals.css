@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+  --bg-sheet: #F6F6F7;
+  --text-primary: #303030;
+  --text-muted: #616161;
+}
+
+body {
+  font-family: var(--font-inter);
+  background-color: var(--bg-sheet);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+

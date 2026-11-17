@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+export const UserRoleSchema = z.enum([
+  'reader',
+  'author',
+  'institution_admin',
+  'institution_member',
+  'proofreader',
+  'qrate_assessor',
+  'broadcast_media',
+  'admin',
+  'super_admin'
+]);
+export type UserRole = z.infer<typeof UserRoleSchema>;
+
+export const UserProfileSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  name: z.string().min(1),
+  role: UserRoleSchema.default('reader'),
+  createdAt: z.date().optional()
+});
+export type UserProfile = z.infer<typeof UserProfileSchema>;
+
+export const BookStatusSchema = z.enum([
+  'draft',
+  'pre_launch',
+  'accepting_chapters',
+  'review',
+  'published',
+  'archived'
+]);
+export type BookStatus = z.infer<typeof BookStatusSchema>;
+
+export const BookSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1),
+  subtitle: z.string().optional(),
+  slug: z.string().min(1),
+  isbn: z.string().optional(),
+  status: BookStatusSchema.default('draft'),
+  capacityPages: z.number().int().positive().default(200),
+  theme: z.string().optional(),
+  authorId: z.string().uuid()
+});
+export type Book = z.infer<typeof BookSchema>;
+
+export const WorkerJobRequestSchema = z.object({
+  jobId: z.string().uuid(),
+  type: z.enum(['qrate_analysis', 'plagiarism_check', 'grammar_check', 'epub_render', 'pdf_render', 'audio_summary']),
+  payload: z.record(z.unknown()),
+  submittedAt: z.string().datetime().optional()
+});
+export type WorkerJobRequest = z.infer<typeof WorkerJobRequestSchema>;
+
+export const WorkerJobResponseSchema = z.object({
+  jobId: z.string().uuid(),
+  status: z.enum(['pending', 'processing', 'completed', 'failed']),
+  result: z.record(z.unknown()).optional(),
+  error: z.string().optional()
+});
+export type WorkerJobResponse = z.infer<typeof WorkerJobResponseSchema>;
+
