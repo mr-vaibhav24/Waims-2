@@ -34,7 +34,7 @@ A ticket can start only when the tickets it depends on are **merged into `main`*
 
 ### Vaibhav · Antigravity
 1. **Chore: ESLint 9 flat config** so `pnpm lint` works (root config + deps, add a lint step to CI)
-2. **P2-T09** Grammar & spell check: finish on `ticket-p2-t09-grammar-v2` (3 failing tests)
+2. **P2-T09b** Hunspell hi_IN for Hindi spelling (P2-T09 itself is merged)
 3. **P0-T08** VPS provision & hardening (owner runs anything needing the Hostinger login) → **P0-T09** deploy pipeline, backups, uptime
 4. **P0-T11** GitHub sync service
 5. **P2-T04** Autosave & version history (backend; after Claude's P2-T02 editor) → **P2-T13** editorial workflow → **P2-T15** Qrate v1 → **P2-T16** placement → **P1-T12** blank books management
