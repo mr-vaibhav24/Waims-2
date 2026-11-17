@@ -13,6 +13,7 @@ export * from './commerce/index';
 export * from './notifications/index';
 export * from './institutions/index';
 export * from './translation/index';
+export * from './importers/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
