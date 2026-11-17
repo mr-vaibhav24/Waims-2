@@ -99,6 +99,7 @@
 | P2-T18 | antigravity | ticket-p2-t18-pricing | 2026-11-17 22:30 IST | review | ticket-p2-t18-pricing | S1–S7 done, PR ready for Claude |
 | P2-T14 | antigravity | ticket-p2-t14-similarity | 2026-11-17 22:45 IST | review | ticket-p2-t14-similarity | S1–S5 done, PR ready for Claude |
 | P1-T15 | antigravity | ticket-p1-t15-notifications | 2026-11-17 23:00 IST | review | ticket-p1-t15-notifications | S1–S6 done, PR ready for Claude |
+| P4-T01 | antigravity | ticket-p4-t01-institutions | 2026-11-17 23:15 IST | review | ticket-p4-t01-institutions | S1–S3 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -609,6 +610,29 @@ QC report — P1-T15 Notifications: email + in-app
 - Tests: 6 unit tests in packages/db/src/notifications/notifications.test.ts testing branded email template rendering, dual-channel dispatch, marketing opt-out respecting, mandatory security delivery, in-app unread counters, and background queue processing. All 80 vitest tests passing in @waims/db. Monorepo typecheck 100% green.
 - Security self-check (OWASP): A01 access control (users can only mark their own notifications as read), A04 input validation (Zod schemas for payloads, preferences, and mark-read requests), A07 security alert delivery cannot be bypassed by preference toggles, secrets: none committed.
 - Data/migrations: In-memory store and queue with persistent schema hooks.
+- Known limitations / open questions: Ready for Claude's review.
+```
+[2026-11-17 23:15 IST] antigravity · START
+Ticket: P4-T01 Institution accounts & yearly subscriptions · Branch: ticket-p4-t01-institutions
+Plan: Implement institution onboarding & domain verification, department quota pooling (25 books/faculty), faculty roster management with roles (department head, faculty author, student researcher), billing owner assignments, admin portal UI, and unit tests.
+```
+
+```
+[2026-11-17 23:20 IST] antigravity · DONE
+Ticket: P4-T01 Institution accounts & yearly subscriptions · Branch: ticket-p4-t01-institutions · PR: open for review
+Sub-tasks ticked: S1–S3
+Acceptance criteria:
+- [x] P4-T01-S1: University onboarding, domain resolution (@iitd.ac.in), DNS verification token generator, and admin portal UI in packages/db/src/institutions/index.ts & apps/web/src/app/admin/institutions/page.tsx
+- [x] P4-T01-S2: Department quota pooling (25 books/faculty, 50 seats, 150 AI checks) and publishing gating in packages/db/src/institutions/index.ts
+- [x] P4-T01-S3: Billing owner assignment, transfer flow, and faculty roster management with roles (Admin, Department Head, Faculty Author, Student Researcher)
+Changed files: packages/types/src/institutions.ts, packages/types/src/index.ts, packages/db/src/institutions/*, packages/db/src/index.ts, apps/web/src/app/admin/institutions/page.tsx, apps/web/src/app/api/institutions/*
+Follow-ups / risks: Multi-tenant institution custom subdomains (e.g. `iitd.waims.org`) in Phase 4 for Claude.
+
+QC report — P4-T01 Institution accounts & yearly subscriptions
+- Logic: Institutional account architecture supporting university presses, research faculties, and consortia. Features automated slug and domain parsing, DNS TXT verification token generation, and pooled quota management. Enforces that only verified institutions can sponsor book projects, tracks faculty member seat allocations, and supports secure billing ownership delegation.
+- Tests: 4 unit tests in packages/db/src/institutions/institutions.test.ts testing institution onboarding, DNS verification, billing owner transfers, pooled book project quotas, and faculty seat limits. All 84 vitest tests passing in @waims/db. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A01 access control (domain verification gates institutional imprint usage; faculty publishing gated by quota capacity), A04 input validation (Zod schemas for onboarding, invitations, and transfers), secrets: none committed.
+- Data/migrations: In-memory store with persistent schema definitions.
 - Known limitations / open questions: Ready for Claude's review.
 ```
 

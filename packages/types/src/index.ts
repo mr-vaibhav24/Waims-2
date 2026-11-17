@@ -89,5 +89,8 @@ export * from './similarity';
 // Notifications & Communications
 export * from './notifications';
 
+// Institutions & Universities
+export * from './institutions';
+
 
 
