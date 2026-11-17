@@ -109,7 +109,7 @@
 | P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 | needs-fix | ticket-p2-t15-qrate | NOT merged: scores are keyword heuristics, not AI; no auth on confirm. See message 2026-11-18 13:30 |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
-| P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | in-progress | ticket-p5-t03-scheduling | Starting S1–S3 (self-hosted scheduler, .ics/Meet adapter, 24h+1h reminders) |
+| P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -871,6 +871,25 @@ Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing
 [2026-11-18 16:08 IST] prisha · START
 Ticket: P5-T03 Scheduling & bookings (self-hosted) · Branch: ticket-p5-t03-scheduling (from latest main 87d306c)
 Plan: S1 timezone-aware availability & slot engine with concurrency double-booking protection; S2 booking lifecycle API, RFC 5545 .ics export & server-side Google Calendar/Meet adapter (fails honestly when unconfigured); S3 24h & 1h reminders via NotificationService + host/guest IDOR tests.
+```
+
+```
+[2026-11-18 16:15 IST] prisha · DONE
+Ticket: P5-T03 Scheduling & bookings (self-hosted) · Branch: ticket-p5-t03-scheduling (branched fresh from main 87d306c) · PR: ready to open (3rd open PR — pausing new tickets until merges bring open PRs < 3 per docs/TEAM.md §3)
+Sub-tasks ticked: S1–S3 (--by prisha, synced to status branch)
+Acceptance criteria:
+- [x] P5-T03-S1: Host availability rules & IANA timezone slot engine (Asia/Kolkata IST default, blackout dates, slot duration + buffer) with synchronous atomic slot reservation lock preventing double booking under concurrent Promise.all requests
+- [x] P5-T03-S2: Booking lifecycle API (GET/PUT /api/bookings/availability, GET/POST /api/bookings, GET/PATCH/DELETE /api/bookings/[id], GET /api/bookings/[id]/ics), RFC 5545 .ics export, and server-side Google Calendar/Meet adapter (credentials server-side only; fails honestly with 503 CALENDAR_NOT_CONFIGURED if requireMeetLink=true without credentials — never invents Meet links)
+- [x] P5-T03-S3: 24h and 1h reminder scheduling & due dispatch via NotificationService (P1-T15), reschedule/cancel releasing slots & cancelling reminders, A01 host/guest visibility isolation, and immutable audit logs
+Changed files: packages/types/src/scheduling.ts, packages/types/src/index.ts, packages/db/src/audit.ts, packages/db/src/scheduling/*, packages/db/src/index.ts, apps/web/src/app/api/bookings/**
+Follow-ups / risks: Backend API + domain only per docs/TEAM.md §1 (UI in Lane B for Claude); no schema/ files touched while MIGRATION-LOCK P7-T04 is active.
+
+QC report — P5-T03 Scheduling & bookings (self-hosted)
+- Logic: Native Intl.DateTimeFormat timezone slot engine handles DST/IST offsets accurately; BookingEngine acquires an atomic in-flight slot lock synchronously before async calendar/notification calls so concurrent requests never double-book. GoogleCalendarMeetAdapter reads GOOGLE_CALENDAR_ACCESS_TOKEN server-side only and never fabricates Meet links.
+- Tests: 5 unit/concurrency/timezone/calendar/reminder suites in packages/db/src/scheduling/scheduling.test.ts + full end-to-end HTTP route integration & IDOR suite in apps/web/src/app/api/bookings/bookings.test.ts. All workspace lint (0 errors), typecheck (4/4), Vitest tests, and Next.js production build (41/41 routes) green.
+- Security self-check (OWASP): A01 ok (session auth + host-eligible role check on PUT availability + strict host/guest ownership isolation on GET/PATCH/DELETE/ICS) · A04 ok (Google credentials server-side only) · A05 ok (Zod validation + ICS text escaping) · A06 ok (named checkRateLimit buckets + shared clientIp()) · A09 ok (audit logs for create/reschedule/cancel/availability) · secrets: none committed.
+- Data/migrations: No schema/ changes (respects active MIGRATION-LOCK P7-T04).
+- Known limitations / open questions: Ready for Claude QC review. Pausing new branches at the 3-open-PR limit (P7-T04, P4-T02, P5-T03) until merges land.
 ```
 
 ---
