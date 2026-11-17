@@ -40,7 +40,7 @@ export const CheckTextRequestSchema = z.object({
   includeAiSuggestions: z.boolean().default(false),
   ignoredWords: z.array(z.string()).default([]),
 });
-export type CheckTextRequest = z.infer<typeof CheckTextRequestSchema>;
+export type CheckTextRequest = z.input<typeof CheckTextRequestSchema>;
 
 export const CheckTextResponseSchema = z.object({
   language: z.enum(['en', 'hi']),
