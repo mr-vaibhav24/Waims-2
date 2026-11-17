@@ -7,7 +7,7 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
 class JobSubmitRequest(BaseModel):
-    job_type: str = Field(..., description="Job type, e.g. qrate_analysis, plagiarism, grammar")
+    job_type: str = Field(..., pattern=r"^[a-z][a-z0-9_]{1,39}$", description="Job type, e.g. qrate_analysis, plagiarism, grammar")
     payload: Dict[str, Any] = Field(default_factory=dict)
 
 

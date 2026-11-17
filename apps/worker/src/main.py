@@ -1,21 +1,16 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from src.security import install_security, docs_kwargs
 from src.routes.health import router as health_router
 from src.routes.jobs import router as jobs_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
     version="0.1.0",
-    description="Microservice for Qrate assessments, LLM gateway, document rendering, and content pipelines."
+    description="Microservice for Qrate assessments, LLM gateway, document rendering, and content pipelines.",
+    **docs_kwargs(),
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+install_security(app)
 
 app.include_router(health_router)
 app.include_router(jobs_router)
@@ -32,5 +27,5 @@ async def root():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("src.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("src.main:app", host="127.0.0.1", port=8000, reload=True)
 
