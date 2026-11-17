@@ -77,5 +77,8 @@ export * from './analytics';
 // Payments
 export * from './payments';
 
+// Media & Storage
+export * from './media';
+
 
 
