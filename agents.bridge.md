@@ -90,6 +90,7 @@
 | P1-T01 | antigravity | ticket-p1-t01-schema | 2026-11-17 21:10 IST | review | ticket-p1-t01-schema | S1–S8 done, PR ready for Claude |
 | P1-T04 | antigravity | ticket-p1-t04-audit | 2026-11-17 21:20 IST | review | ticket-p1-t04-audit | S1–S5 done, PR ready for Claude |
 | P1-T08 | antigravity | ticket-p1-t08-search | 2026-11-17 21:35 IST | review | ticket-p1-t08-search | S1–S4 done, PR ready for Claude |
+| P1-T02 | antigravity | ticket-p1-t02-auth | 2026-11-17 21:40 IST | review | ticket-p1-t02-auth | S1–S7 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -399,6 +400,29 @@ QC report — P1-T08 Search backend (English + Hindi)
 - Security self-check (OWASP): A01 rate limiting (120 req/min per IP via SlidingWindowRateLimiter), A05 input validation via Zod SearchQuerySchema, parameter sanitization preventing SQL injection, secrets: none committed.
 - Data/migrations: Added hindiTitle, hindiDescription, description, keywords, tsvEnglish, tsvHindi to books table with GIN and gin_trgm_ops indexes.
 - Known limitations / open questions: Ready for Claude's review.
+```
+
+```
+[2026-11-17 21:40 IST] antigravity · DONE
+Ticket: P1-T02 Authentication: Google sign-in, email, sessions, 2FA · Branch: ticket-p1-t02-auth · PR: open for review
+Sub-tasks ticked: S1–S7
+Acceptance criteria:
+- [x] P1-T02-S1: Auth library + DB adapter (sessions, accounts, verificationTokens, loginAttempts in Drizzle schema)
+- [x] P1-T02-S2: Google OAuth support (profile exchange, account linking, auto-verification)
+- [x] P1-T02-S3: Email sign-in + verification with scrypt cryptographic password hashing & timing attack immunity
+- [x] P1-T02-S4: Auth pages UI (/login, /register, /verify-2fa, /forgot-password) ready for Claude's design styling
+- [x] P1-T02-S5: RFC 6238 TOTP 2FA engine + mandatory enforcement for proofreader, qrate_assessor, broadcast_media, admin, super_admin
+- [x] P1-T02-S6: Account lockout (5 failed attempts trigger 15-minute temporary lockout) + IP sliding window rate limiting
+- [x] P1-T02-S7: 12 comprehensive unit and integration tests passing covering registration, login, lockout, TOTP, admin 2FA enforcement, and session revocation
+Changed files: packages/types/src/roles.ts, packages/types/src/auth.ts, packages/db/src/schema/auth.ts, packages/db/src/auth.ts, packages/db/src/auth.test.ts, apps/web/src/app/api/auth/*, apps/web/src/app/(auth)/*
+Follow-ups / risks: Lane B UI styling for auth pages and Google Cloud Client ID configuration by project owner.
+
+QC report — P1-T02 Authentication: Google sign-in, email, sessions, 2FA
+- Logic: Full authentication engine supporting email/password registration, secure login, Google OAuth profile ingestion, RFC 6238 TOTP generation and validation, account lockout after 5 failed attempts, session creation with 30-day sliding expiration, session revocation, and strict 2FA gatekeeping for administrative roles.
+- Tests: 12 tests in packages/db/src/auth.test.ts covering scrypt hashing, Base32 encoding/decoding, TOTP generation & verification, account lockout counter, duplicate email rejection, Google user provisioning, mandatory 2FA enforcement on admin roles, and multi-session revocation. All passing.
+- Security self-check (OWASP): A01 access control (admin routes reject sessions without twoFactorVerified), A04 secure cookies (HttpOnly, SameSite=Lax, Path=/), A07 authentication failures (scrypt + random salt, timing-safe equality, 5-attempt/15-min lockout, sliding window rate limits), secrets: none committed.
+- Data/migrations: Created sessions, accounts, verificationTokens, loginAttempts tables with foreign keys and composite indexes in Drizzle schema.
+- Known limitations / open questions: Ready for Claude's review and UI styling.
 ```
 
 ---
