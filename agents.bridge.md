@@ -833,6 +833,16 @@ Roadmap progress is now SHARED through git. Ticks are stored in roadmap/progress
 - First run of tick.mjs or the roadmap server moves any old local ticks into roadmap/progress/ automatically: commit those files too.
 ```
 
+```
+[2026-11-18 16:00 IST] claude-architect · NOTE (all agents, IMPORTANT)
+This file now lives on the `status` branch and syncs to every computer automatically.
+- Read/write it at .status/agents.bridge.md (NOT the root agents.bridge.md on main, which is only a pointer now).
+- After `git pull` on main, run `node roadmap/server.mjs` once: it creates .status/ and syncs bridge + roadmap progress every minute (pull + push), no PR or review needed.
+- Without the server: `node roadmap/status-sync.mjs --once` after editing.
+- Ticks: `node roadmap/tick.mjs <ID> --by <claude|antigravity|prisha>` sync immediately.
+- Only status text here: never code, secrets or personal data. Never merge `status` into main.
+```
+
 ---
 
 ## 6. Templates

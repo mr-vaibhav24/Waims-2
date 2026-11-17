@@ -1,2 +1,2 @@
+* text=auto eol=lf
 agents.bridge.md merge=union
-*.json -text
