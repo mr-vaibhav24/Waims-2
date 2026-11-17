@@ -102,7 +102,8 @@
 | P4-T01 | antigravity | ticket-p4-t01-institutions | 2026-11-17 23:15 IST | review | ticket-p4-t01-institutions | S1–S3 done, PR ready for Claude |
 | P6-T04 | antigravity | ticket-p6-t04-translation | 2026-11-17 23:30 IST | review | ticket-p6-t04-translation | S1–S3 done, PR ready for Claude |
 | P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | review | ticket-p2-t05-doc-import | S1–S4 done, PR ready for Claude |
-| P2-T08 | antigravity | ticket-p2-t08-ai-writing | 2026-11-18 00:00 IST | in-progress | ticket-p2-t08-ai-writing | Starting S1–S5 (provenance tracking, diff patch, telemetry) |
+| P2-T08 | antigravity | ticket-p2-t08-ai-assist | 2026-11-18 00:00 IST | review | ticket-p2-t08-ai-assist | S1–S5 done, PR ready for Claude |
+| P2-T09 | antigravity | ticket-p2-t09-grammar | 2026-11-18 00:20 IST | in-progress | ticket-p2-t09-grammar | Starting S1–S5 (rules engine, spelling en+hi, suggestions) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -671,6 +672,25 @@ QC report — P2-T05 Document import (Word, PDF, paste)
 - Tests: 5 unit tests in apps/worker/tests/test_importers.py (verifying OpenXML heading/table mapping, macro detection, running header removal, XSS script stripping, and HTTP importer endpoints) and 5 unit tests in packages/db/src/importers/importers.test.ts (verifying size limits, paste AST mapping, and fidelity scoring). Total 26 pytest tests and 94 vitest tests passing across the project. Monorepo typecheck 100% green.
 - Security self-check (OWASP): A08 integrity (rejection of embedded macros and executables), A03 XSS prevention (stripping malicious tags and inline script handlers from pasted clipboard content), A05 input validation (strict 50MB file size limits and extension whitelisting), secrets: none committed.
 - Data/migrations: Ingested documents mapped to standard AST blocks with fidelity reports.
+- Known limitations / open questions: Ready for Claude's review and merge.
+```
+[2026-11-18 00:20 IST] antigravity · DONE
+Ticket: P2-T08 AI writing assistant with provenance tracking · Branch: ticket-p2-t08-ai-assist · PR: open for review
+Sub-tasks ticked: S1–S5
+Acceptance criteria:
+- [x] P2-T08-S1: Character-level provenance tracking and contiguous span merging engine across human, ai_generated, and ai_edited_human text in packages/db/src/provenance/tracker.ts
+- [x] P2-T08-S2: Multi-variant suggestion generator supporting improve, rephrase, shorten, expand, and grammar repair actions in packages/db/src/provenance/assistant.ts
+- [x] P2-T08-S3: Raw thoughts to structured academic draft transformation synthesizing informal notes into cohesive thesis paragraphs in packages/db/src/provenance/assistant.ts
+- [x] P2-T08-S4: Real-time AI-assisted character % calculation and formal COPE/ICMJE-compliant AI disclosure statement generator in packages/db/src/provenance/tracker.ts & apps/web/src/app/admin/books/[id]/editor/ai-assist/page.tsx
+- [x] P2-T08-S5: Automated test suite covering provenance span life-cycle, offset shifts, contiguous span collapsing, and multi-variant generation in packages/db/src/provenance/provenance.test.ts
+Changed files: packages/types/src/provenance.ts, packages/types/src/index.ts, packages/db/src/provenance/*, packages/db/src/index.ts, apps/web/src/app/api/ai/writing/*, apps/web/src/app/admin/books/[id]/editor/ai-assist/page.tsx
+Follow-ups / risks: Real-time TipTap custom mark collaborative rendering in Lane B for Claude.
+
+QC report — P2-T08 AI writing assistant with provenance tracking
+- Logic: Full academic AI writing assistant combined with an immutable character-level provenance tracking system. Accurately tracks three distinct origin tiers (`human`, `ai_generated`, `ai_edited_human`) with dynamic offset adjustment across insertions, replacements, and deletions, collapsing contiguous identical spans. Computes real-time AI-assisted percentage ratios and dynamically compiles formal, publication-ready COPE/ICMJE compliance disclosure statements. Provides multi-variant candidate generation and raw-to-draft synthesis.
+- Tests: 5 comprehensive unit tests in packages/db/src/provenance/provenance.test.ts verifying initial baseline human tags, character offset tracking on AI insertion, contiguous span collapsing, 3-variant generation, and raw-to-draft argument structuring. All 99 vitest tests and 26 worker pytest tests passing. Monorepo typecheck 100% green.
+- Security self-check (OWASP): A05 prompt injection isolation via structured variable binding, A01 author attribution transparency, secrets: none committed.
+- Data/migrations: In-memory store with relational provenance schema ready for publication snapshotting.
 - Known limitations / open questions: Ready for Claude's review and merge.
 ```
 
