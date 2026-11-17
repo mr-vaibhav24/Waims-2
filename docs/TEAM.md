@@ -33,7 +33,7 @@ Stay inside your own folders. If you must touch someone else's, say so in `agent
 A ticket can start only when the tickets it depends on are **merged into `main`**. Each queue is ordered so the first items can start today.
 
 ### Vaibhav · Antigravity
-1. **Fix P2-T15 Qrate v1** (bridge message 2026-11-18 13:30) and **fix P7-T04 public API** (same message)
+1. **Fix P2-T15 Qrate v1** (bridge message 2026-11-18 13:30)
 2. **P2-T09b** Hunspell hi_IN for Hindi spelling (P2-T09 itself is merged)
 3. **P0-T08** VPS provision & hardening (owner runs anything needing the Hostinger login) → **P0-T09** deploy pipeline, backups, uptime
 4. **P0-T11** GitHub sync service
@@ -50,7 +50,7 @@ A ticket can start only when the tickets it depends on are **merged into `main`*
 4. **P5-T07** Event ticketing → **P5-T06** free nominations & jury (after P2-T15 Qrate) → **P5-T08** verifiable certificates
 5. **P4-T03** Team book: chapters as projects (after Claude's P2-T01) → **P4-T05** submit team book (after P2-T13)
 6. **P6-T03** Deal pipeline → **P6-T02** Raw to Fine flow (after Claude's P6-T01 booking page) → **P6-T06** WhatsApp channel
-7. **P7-T05** webhooks → **P7-T06** MCP server (after P7-T04, which Vaibhav · Antigravity is finishing)
+7. **P7-T04** Public REST API (PR #10 open: apply the QC fixes in the bridge) → **P7-T05** webhooks → **P7-T06** MCP server
 8. **P5-T01** LinkedIn post generator, **P5-T02** broadcast requests (after P2-T15)
 
 ### Vaibhav · Claude

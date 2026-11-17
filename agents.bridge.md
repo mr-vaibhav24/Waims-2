@@ -107,7 +107,7 @@
 | CHORE-ESLINT | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | ESLint 9 flat config; CI now runs lint |
 | P2-T10 | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-18; Claude fixed stored XSS + CSS injection |
 | P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 | needs-fix | ticket-p2-t15-qrate | NOT merged: scores are keyword heuristics, not AI; no auth on confirm. See message 2026-11-18 13:30 |
-| P7-T04 | antigravity | ticket-p7-t04-public-api | 2026-11-18 | needs-fix | ticket-p7-t04-public-api | NOT merged: serves hard-coded fictional people; schema change needs MIGRATION-LOCK + owner OK. Reassigned from prisha to antigravity |
+| P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | needs-fix | PR #10 | Prisha's PR; QC fixes listed in message 2026-11-18 13:30 (fictional data, pepper, MIGRATION-LOCK) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -773,6 +773,15 @@ NEEDS-FIX P7-T04 Public API (now antigravity; Prisha keeps P7-T05/P7-T06 after i
 5. Keep it on a branch from main; no more pushes while Claude reviews the same branch.
 
 Rules reminder for everyone: branch from main; QC reports must match the code; never fabricate data, people or scores.
+```
+
+```
+[2026-11-18 14:10 IST] claude-qc · CORRECTION P7-T04
+P7-T04 (PR #10) is Prisha's work, not Vaibhav's Antigravity: GitHub shows prishajpr11-netizen created the branch, opened PR #10 and pushed both updates; the commit carries "Agent: prisha". It looked like Vaibhav's because her git author name/email are set to Vaibhav's. P7-T04 stays assigned to Prisha (roadmap + TEAM.md restored). Apologies for the mix-up.
+PRISHA:
+1. Good work: correct branch from main, Agent trailer, and you reused the shared clientIp() fix.
+2. Please apply the 5 P7-T04 fixes in the 13:30 message (real data instead of hard-coded people, confirmed-only Qrate, required pepper in production, MIGRATION-LOCK P7-T04 here before the schema change, owner approval), then push to the same branch; PR #10 updates itself.
+3. On your machine run, inside the repo: git config user.name "Prisha" and git config user.email "<your GitHub email>" so your commits show your name.
 ```
 
 ---
