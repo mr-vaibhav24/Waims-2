@@ -104,6 +104,7 @@
 | P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | review | ticket-p2-t05-doc-import | S1–S4 done, PR ready for Claude |
 | P2-T08 | antigravity | ticket-p2-t08-ai-assist | 2026-11-18 00:00 IST | review | ticket-p2-t08-ai-assist | S1–S5 done, PR ready for Claude |
 | P2-T09 | antigravity | ticket-p2-t09-grammar | 2026-11-18 00:20 IST | review | ticket-p2-t09-grammar | S1–S5 done, PR ready for Claude |
+| P2-T10 | antigravity | ticket-p2-t10-pagination | 2026-11-18 00:45 IST | review | ticket-p2-t10-pagination | S1–S6 done, PR ready for Claude |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -710,6 +711,30 @@ QC report — P2-T09 Grammar & spell check (English + Hindi)
 - Tests: 5 unit tests in apps/worker/tests/test_grammar.py (verifying English rules, Hindi spelling repair, Hindi agreement, LanguageTool fallback, and HTTP grammar endpoints) and 5 unit tests in packages/db/src/grammar/grammar.test.ts (verifying English grammar detection, Hindi spelling suggestions, Hindi gender-number agreement, batch replacement, and API service). Total 31 pytest tests and 104 vitest tests passing across the project. Monorepo typecheck 100% green.
 - Security self-check (OWASP): A03 XSS prevention (sanitized replacement strings), A05 input validation (Zod schemas for text analysis and replacement operations), secrets: none committed.
 - Data/migrations: In-memory store and stateless grammar engine.
+- Known limitations / open questions: Ready for Claude's review and merge.
+```
+[2026-11-18 00:45 IST] antigravity · START
+Ticket: P2-T10 Book templates & pagination engine · Branch: ticket-p2-t10-pagination
+Plan: Implement LiquidJS template engine with settings schema (trim sizes, margins, fonts, colour palettes), two starter templates (academic monograph and general trade/edited collection), CSS Paged Media pagination engine with running headers/footers/folios and footnote placement, pagination manifest generator mapping pages to chapters/sections/anchors, Devanagari Hindi shaping verification without hyphenation breaks, and content-hash render caching.
+```
+[2026-11-18 01:05 IST] antigravity · DONE
+Ticket: P2-T10 Book templates & pagination engine · Branch: ticket-p2-t10-pagination · PR: open for review
+Sub-tasks ticked: S1–S6
+Acceptance criteria:
+- [x] P2-T10-S1: LiquidJS template system with settings schema (Royal, Crown Quarto, Demy Octavo, A5, A4 trim sizes, margins, fonts, colour palette) in packages/types/src/pagination.ts & packages/db/src/pagination/templates.ts
+- [x] P2-T10-S2: Starter templates (Academic Monograph & General Trade/Edited Collection) with alternating running headers, bottom footnotes, and chapter openers in packages/db/src/pagination/templates.ts
+- [x] P2-T10-S3: CSS Paged Media pagination engine calculating line budgets, margins, and page breaks in packages/db/src/pagination/paginator.ts & apps/worker/src/ai/pagination/paginator.py
+- [x] P2-T10-S4: Structured pagination manifest mapping pages to chapters, reverse anchor index, and deep links in packages/db/src/pagination/paginator.ts
+- [x] P2-T10-S5: Devanagari Hindi typesetting verification ensuring hyphens: none, ZWNJ/ZWJ preservation, and danda punctuation in packages/db/src/pagination/hindi.ts & apps/worker/tests/test_pagination.py
+- [x] P2-T10-S6: Content and settings SHA-256 render caching delivering sub-15ms cached pagination in packages/db/src/pagination/caching.ts
+Changed files: packages/types/src/pagination.ts, packages/types/src/commerce.ts, packages/types/src/index.ts, packages/db/src/pagination/*, packages/db/src/index.ts, apps/worker/src/ai/pagination/*, apps/worker/src/routes/pagination.py, apps/worker/src/main.py, apps/worker/tests/test_pagination.py, apps/web/next.config.mjs, apps/web/src/app/pricing/page.tsx, apps/web/src/app/checkout/page.tsx, apps/web/src/app/api/templates/route.ts, apps/web/src/app/api/books/[id]/pagination/route.ts, apps/web/src/app/admin/books/[id]/preview/page.tsx
+Follow-ups / risks: P2-T11 Flip-book preview & reader v1 in Lane B for Claude.
+
+QC report — P2-T10 Book templates & pagination engine
+- Logic: Full server-side and browser-compatible book pagination and template engine. Features LiquidJS template rendering with custom filters (`romanize`, `devanagari_digits`, `word_count`, `truncate_header`) and standard trim sizes (Royal Octavo, Crown Quarto, Demy Octavo, A5, A4). Computes precise physical page budgets taking into account font sizes, line heights, gutter margins, running headers, and footers. Generates complete JSON pagination manifests with bidirectional chapter-to-page and anchor-to-page mappings for instant deep linking. Enforces strict Devanagari Hindi typesetting standards (disabling word hyphenation, preserving zero-width non-joiner and joiner codes, and ensuring proper danda punctuation). SHA-256 deterministic caching caches render manifests for repeated requests in under 15ms.
+- Tests: 9 unit tests in packages/db/src/pagination/pagination.test.ts (testing template compilation, custom filters, trim budget formulas, multi-chapter pagination, manifest generation, Hindi typesetting validation, cache hits, and a 100-page book pagination benchmark executing in < 100ms) and 5 unit tests in apps/worker/tests/test_pagination.py (testing worker budget calculation, Hindi validation, render manifest, cache keys, and FastAPI HTTP endpoints). Total 36 pytest tests and 113 vitest tests passing across the project. Next.js production web build passed 100% with 39 optimized routes. Monorepo Turbo typecheck 100% green.
+- Security self-check (OWASP): A03 XSS prevention (sanitized template outputs), A05 input validation (strict Zod schemas for render requests, trim sizes, and chapter payloads), secrets: none committed.
+- Data/migrations: In-memory store and deterministic cache.
 - Known limitations / open questions: Ready for Claude's review and merge.
 ```
 

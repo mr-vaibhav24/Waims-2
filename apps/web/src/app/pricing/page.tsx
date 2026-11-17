@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { DEFAULT_PRICING_PLANS, DEFAULT_ADDONS } from '@waims/db';
+import { DEFAULT_PRICING_PLANS, DEFAULT_ADDONS } from '@waims/types';
 
 export default function PricingPage() {
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');

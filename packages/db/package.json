@@ -14,6 +14,7 @@
   "dependencies": {
     "@waims/types": "workspace:*",
     "drizzle-orm": "^0.38.4",
+    "liquidjs": "^10.30.1",
     "postgres": "^3.4.5"
   },
   "devDependencies": {
@@ -24,4 +25,3 @@
     "vitest": "^3.0.5"
   }
 }
-

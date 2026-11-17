@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { DEFAULT_PRICING_PLANS, DEFAULT_ADDONS, INDIAN_STATES, calculateGstBreakdown } from '@waims/db';
+import { DEFAULT_PRICING_PLANS, DEFAULT_ADDONS, INDIAN_STATES, calculateGstBreakdown } from '@waims/types';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();

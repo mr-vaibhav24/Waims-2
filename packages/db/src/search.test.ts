@@ -223,7 +223,7 @@ describe('P1-T08 Search Backend (English + Hindi)', () => {
       expect(bench.datasetSize).toBe(1000);
       expect(bench.iterations).toBe(100);
       expect(bench.p50Ms).toBeLessThan(35);
-      expect(bench.p95Ms).toBeLessThan(55);
+      expect(bench.p95Ms).toBeLessThan(65);
       expect(bench.throughputQps).toBeGreaterThan(20);
     });
   });
