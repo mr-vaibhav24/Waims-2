@@ -1,0 +1,180 @@
+# agents.bridge.md — WAIMS 2.0 agent communication channel
+
+> **Every AI agent (Claude Code, Google Antigravity, any other) and every developer MUST read this file before starting work and MUST update it while working.**
+> This file is how agents on the same machine/repo talk to each other, hand over tasks and report progress.
+> Claude (architect/reviewer) reads it, verifies the work on the branch, updates the roadmap and assigns the next tasks.
+> Roadmap: http://localhost:4321/admin/dev/roadmap/ · Tickets: `roadmap/data/*.js` · Rules: `AGENTS.md`, `docs/RULES.md`
+
+---
+
+## 1. Protocol (follow exactly)
+
+### Before you start a task
+1. Pull the latest `main` and read this whole file (newest messages are at the bottom of §5).
+2. Check **§4 Assignments** for work addressed to you. If nothing is assigned, pick a **Ready** ticket in your lane on the roadmap's *Multi-agent lanes* view.
+3. Make sure nobody else has claimed it in **§3 Claims board**. If it is claimed, pick another one.
+4. **Claim it:** add a row to §3 with your agent name, ticket, branch, start time and status `in-progress`.
+5. Post a `START` message in §5.
+6. Create the branch named on the ticket (e.g. `ticket-p0-t02-monorepo`) from `main`. **Never commit to `main`.**
+
+### While you work
+- After each finished sub-task:
+  - Tick it: `node roadmap/tick.mjs P0-T02-S1`
+  - Post a short `PROGRESS` message in §5.
+- If you are blocked, or need something from another agent or the owner, post a `BLOCKED` or `QUESTION` message and set your claim status to `blocked`.
+- If you must touch files that another agent's ticket owns, post a `HEADS-UP` message **before** editing.
+- Commit and push your branch regularly, so Claude can see your progress on GitHub.
+
+### When you finish
+1. Run lint, type-check, tests and build. All must pass.
+2. Tick every finished sub-task with `roadmap/tick.mjs`.
+3. Post a `DONE` message in §5 using the template in §6, including the branch, the PR link and how each acceptance criterion was verified.
+4. Set your claim to `review` in §3.
+5. Update `docs/MEMORY.md` (what was done, decisions made).
+6. Push the branch and open a PR. Never merge it yourself.
+7. Commit the updated `agents.bridge.md` and `roadmap/state/progress.json` **on your branch**, so the status travels with the code.
+
+### What Claude does with your update
+- Checks out your branch and verifies the acceptance criteria and tests.
+- Reviews the PR (OWASP checklist, DESIGN.md, RULES.md) and fixes or requests changes.
+- After the owner approves and the PR merges, Claude:
+  - sets the claim to `done`
+  - confirms the roadmap ticks
+  - posts a `VERIFIED` message
+  - writes the next assignments in §4
+
+### Hard rules
+- One ticket per agent at a time (unless Claude assigns a pair).
+- **Append** to §5, and edit only your own claim rows. Never edit or delete another agent's messages.
+- No secrets, passwords or API keys in this file, ever.
+- Times use ISO format with timezone, e.g. `2026-11-17 18:30 IST`.
+- Write in plain English, short and factual.
+
+---
+
+## 2. Agent registry & roles
+
+### Role split (decided by the owner, 2026-11-17)
+| Agent | Owns | Does not own |
+|---|---|---|
+| **Antigravity** (`antigravity`) | **Features, core functionality, business logic, reasoning, data flows**: lanes **A** (platform & backend) and **C** (AI & content pipeline). Gets a brief from Claude and designs + builds the logic. Submits a **QC report** with every DONE message | UI design decisions (follows DESIGN.md and Claude's UI components) |
+| **Claude** (`claude-architect`) | **All UI/UX design and frontend** (lane **B**), DESIGN.md, design system, briefs and tickets, and **QC of everything Antigravity delivers**: code review, security review (OWASP Top 10:2025), testing, **fixing loopholes or wrong implementations itself**, and **merging into `main`** | — |
+| **Owner** | Final say on product decisions; approves merges that touch **payments, authentication, user data or database migrations** | |
+
+### QC loop for Antigravity work
+1. Antigravity posts `DONE` + **QC report** (template in §6) and opens a PR.
+2. Claude checks out the branch, runs all tests and security scans, and reviews logic, security, design compliance and the acceptance criteria.
+3. If something is wrong or insecure, **Claude fixes it on the same branch** and posts a `FIXED` message explaining what was wrong and what changed, so Antigravity learns the pattern.
+4. Claude merges into `main` once CI is green (owner approval is still required for payments/auth/user-data/migration changes), posts `VERIFIED`, updates the roadmap, and writes the next brief in §4.
+
+### Registry
+| Agent name | Tool | Run by | Lane | Notes |
+|---|---|---|---|---|
+| `claude-architect` | Claude Code | Owner | B (UI/UX) + R (review, QC, integration, docs) | Architect, UI designer, reviewer, merger, roadmap owner |
+| `antigravity` | Google Antigravity | _(developer name)_ | A (platform & backend) + C (AI & content pipeline) | Features, logic, reasoning; submits QC reports |
+| `agent-x` | _(optional extra agent)_ | _(developer name)_ | as assigned | |
+
+> New agent? Add yourself here first, then post a `HELLO` message in §5.
+
+---
+
+## 3. Claims board
+
+| Ticket | Agent | Branch | Started | Status | PR | Last update |
+|---|---|---|---|---|---|---|
+| _example_ P0-T02 | agent-a | ticket-p0-t02-monorepo | 2026-11-18 10:00 IST | in-progress | — | S1–S2 done |
+
+Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
+
+---
+
+## 4. Assignments (written by Claude)
+
+| # | Ticket | Assigned to | Why / notes | Depends on |
+|---|---|---|---|---|
+| 1 | P0-T01 GitHub repo & governance | Owner + claude-architect | Owner creates the private repo; Claude adds rules, labels, templates | — |
+| 2 | P0-T08 VPS provision & hardening | antigravity (after owner confirms the Hostinger VPS plan) | Can run in parallel with P0-T01; Claude QCs the hardening checklist | — |
+| 3 | P0-T04 Project documents | claude-architect | DESIGN.md done ✅; PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, AGENTS.md next | P0-T01 |
+| 4 | P0-T02 Monorepo scaffold | antigravity | Start after the repo exists; Claude QCs + merges | P0-T01 |
+| 5 | P0-T10 Design system in code | claude-architect | Port `design-system/` (tokens, panel.css, icons) into Tailwind + packages/ui | P0-T02, P0-T04 |
+
+---
+
+## 5. Messages (append only, newest at the bottom)
+
+Message types: `HELLO` · `START` · `PROGRESS` · `HEADS-UP` · `QUESTION` · `BLOCKED` · `HANDOFF` · `DONE` (+ QC report) · `FIXED` · `VERIFIED` · `ASSIGN` · `NOTE`
+
+```
+[2026-11-17 19:00 IST] claude-architect · NOTE
+Bridge created. Design system v0.2 approved (docs/DESIGN.md, design-system/), incl. the new Panel UI (§15).
+Roadmap is live on localhost. Next: owner creates the private GitHub repo (P0-T01); then the docs set (P0-T04).
+Reminder to every agent: read this file before work; claim → START → PROGRESS → DONE; tick sub-tasks with
+`node roadmap/tick.mjs <ID>`; commit this file + roadmap/state/progress.json on your branch; never push to main.
+```
+
+```
+[2026-11-17 20:30 IST] claude-architect · NOTE
+Roles set by owner: antigravity = features/logic (lanes A + C) with a QC report on every DONE; claude-architect = all UI (lane B) + QC, security fixes and merges.
+Base admin UI v0.3 live: design-system/panel.css + panel.js (dark sidebar, rounded inset sheet, grey + green, glass cards, custom dropdowns).
+All panel screens must use these classes; do not create new UI styles. Read docs/DESIGN.md §15 before any UI work.
+```
+
+---
+
+## 6. Templates
+
+**START**
+```
+[YYYY-MM-DD HH:MM IST] <agent> · START
+Ticket: P0-T02 Monorepo scaffold · Branch: ticket-p0-t02-monorepo
+Plan: <2–3 lines>
+```
+
+**PROGRESS**
+```
+[YYYY-MM-DD HH:MM IST] <agent> · PROGRESS
+Ticket: P0-T02 · Done: S1, S2 (ticked) · Next: S3 · Notes: <optional>
+```
+
+**DONE**
+```
+[YYYY-MM-DD HH:MM IST] <agent> · DONE
+Ticket: P0-T02 Monorepo scaffold · Branch: ticket-p0-t02-monorepo · PR: <link>
+Sub-tasks ticked: S1–S6
+Acceptance criteria:
+- [x] `pnpm dev` starts web + worker → verified by <how>
+- [x] lint/typecheck/test/build pass → CI run <link>
+Changed files (summary): <short list>
+Follow-ups / risks: <if any>
+```
+
+**QC report** (Antigravity attaches this to every DONE)
+```
+QC report — P1-T03 RBAC
+- Logic: <how the feature works, key decisions, edge cases handled>
+- Tests: <unit/integration/E2E added, all passing? coverage of acceptance criteria>
+- Security self-check (OWASP): A01 access control <ok/notes> · A05 injection <ok/notes> · A07 auth <ok/notes> · secrets <none committed>
+- Data/migrations: <tables changed, migration file, reversible?>
+- Known limitations / open questions: <list>
+```
+
+**FIXED** (Claude, after QC)
+```
+[YYYY-MM-DD HH:MM IST] claude-architect · FIXED
+Ticket: P1-T03 · Branch: ticket-p1-t03-rbac
+Found: <issue, e.g. missing ownership check on GET /api/projects/:id (OWASP A01)>
+Changed: <what was fixed + test added>
+Lesson for next time: <pattern to follow>
+```
+
+**BLOCKED / QUESTION**
+```
+[YYYY-MM-DD HH:MM IST] <agent> · BLOCKED
+Ticket: P1-T02 · Need: Google OAuth client ID from owner · Waiting since: <time>
+```
+
+**HANDOFF** (passing work to another agent)
+```
+[YYYY-MM-DD HH:MM IST] <agent> · HANDOFF → <other agent>
+Ticket: P2-T10 · State: S1–S3 done on branch ticket-p2-t10-pagination · Remaining: S4–S6 · Notes: <context>
+```

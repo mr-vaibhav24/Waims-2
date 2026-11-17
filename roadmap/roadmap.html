@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap · WAIMS 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('waims-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="stylesheet" href="/admin/dev/design/tokens.css">
+<link rel="stylesheet" href="/admin/dev/design/panel.css">
+<script src="/admin/dev/design/icons.js"></script>
+<script src="/admin/dev/design/panel.js"></script>
+<script src="/admin/dev/design/live.js"></script>
+<style>
+.ov{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.ovcard{display:flex;flex-direction:column;gap:12px}
+.ov-body{display:grid;grid-template-columns:172px 1fr;gap:24px;align-items:center;flex:1}
+@media(max-width:560px){.ov-body{grid-template-columns:1fr;justify-items:center}}
+.ov-side{min-width:0;width:100%}
+.donut{position:relative;width:172px;height:172px}
+.donut svg{display:block;width:100%;height:100%;overflow:visible}
+.donut .seg{transition:opacity .15s}
+.donut svg:hover .seg{opacity:.4}.donut svg .seg:hover{opacity:1}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.donut .ctr b{display:block;font:650 28px/1 var(--font-panel);font-variant-numeric:tabular-nums}
+.donut .ctr span{font-size:11.5px;color:var(--p-text-2);margin-top:4px}
+ul.legend{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:12.5px;color:var(--p-text-2)}
+ul.legend li{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center}
+ul.legend i{width:10px;height:10px;border-radius:3px;margin:0}
+ul.legend b{color:var(--p-text);font-variant-numeric:tabular-nums;font-weight:600}
+.pchart{display:grid;gap:4px}
+.prow{display:grid;grid-template-columns:minmax(140px,280px) 1fr 104px;gap:14px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}
+.prow:hover{background:var(--p-hover)}
+.prow .pl{font:550 12.5px var(--font-panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pl span{display:inline-block;min-width:26px;color:var(--p-text-2);font-variant-numeric:tabular-nums}
+.prow .tr{height:10px;border-radius:99px;background:var(--p-hover);overflow:hidden}
+.prow:hover .tr{background:var(--p-surface-2)}
+.prow .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--blue-600);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.prow .pv{font:600 12.5px var(--font-panel);text-align:right;font-variant-numeric:tabular-nums}
+.prow .pv small{color:var(--p-text-2);font-weight:450;margin-left:6px}
+@media(max-width:640px){.prow{grid-template-columns:1fr auto}.prow .tr{grid-column:1/-1;grid-row:2}}
+.ctip{position:fixed;z-index:80;pointer-events:none;background:#1A1A1A;color:#fff;font:500 12px/1.5 var(--font-panel);padding:8px 10px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;max-width:280px}
+.ctip.on{opacity:1}.ctip b{font-weight:650}
+[data-theme="dark"] .ctip{background:#FAFAFA;color:#111}
+.ov .pct{font:650 28px/1 var(--font-panel);font-variant-numeric:tabular-nums}
+.split{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--p-hover);margin-top:10px}
+.split span{display:block;height:100%;transition:width .5s}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--p-text-2)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.p-bento>.p-hl,.p-bento>.p-card.c12{margin-top:8px}
+.phase+.phase{margin-top:14px}
+.phase{padding:0;overflow:hidden}
+.phase+.phase{margin-top:12px}
+.phase-h{display:grid;grid-template-columns:36px 1fr 220px 20px;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;transition:background .15s}
+.phase-h:hover{background:var(--p-surface-2)}
+.phase-id{--p:0;position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--blue-600) calc(var(--p)*1%),var(--p-hover) 0);font:700 12px var(--font-ui);color:var(--p-text);letter-spacing:-.01em;transition:background .4s}
+.phase-id::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--p-surface);box-shadow:inset 0 1px 2px rgba(26,26,26,.08)}
+.phase-id>*{position:relative;z-index:1;display:grid;place-items:center;line-height:1}
+.phase-id small{display:block;font:600 9px/1 var(--font-ui);color:var(--p-text-2);margin-top:2px;font-variant-numeric:tabular-nums}
+.phase-h:hover .phase-id{background:conic-gradient(var(--blue-500) calc(var(--p)*1%),var(--p-border) 0)}
+.phase.started .phase-id{color:var(--p-accent)}
+.phase.complete .phase-id{background:conic-gradient(#059669 100%,#059669 0)}
+.phase.complete .phase-id::before{background:#E3F6EE}
+.phase.complete .phase-id>*{color:#0B6B4C}
+[data-theme="dark"] .phase-id{background:conic-gradient(var(--blue-400) calc(var(--p)*1%),var(--p-hover) 0)}
+[data-theme="dark"] .phase.complete .phase-id::before{background:rgba(5,150,105,.2)}
+[data-theme="dark"] .phase.complete .phase-id>*{color:#6EE7B7}
+.phase-h{grid-template-columns:44px 1fr 220px 20px}
+@media(max-width:760px){.phase-h{grid-template-columns:44px 1fr 20px}}
+.phase-h h2{font:650 14px var(--font-panel);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phase-h .meta{font-size:12px;color:var(--p-text-2);margin-top:2px}
+.phase-h .prog small{display:block;text-align:right;font-size:12px;color:var(--p-text-2);margin-top:4px;font-variant-numeric:tabular-nums}
+.chev{color:var(--p-text-2);transition:transform .2s;display:grid;place-items:center}
+.phase.open>.phase-h .chev{transform:rotate(90deg)}
+.phase-b{display:none;border-top:1px solid var(--p-border)}
+.phase.open .phase-b{display:block}
+.exit{padding:10px 16px;font-size:12.5px;color:var(--p-text-2);background:var(--p-surface-2);border-bottom:1px solid var(--p-border)}
+@media(max-width:760px){.phase-h{grid-template-columns:36px 1fr 20px}.phase-h .prog{grid-column:2/3}}
+.ticket{border-bottom:1px solid var(--p-border)}
+.ticket:last-child{border-bottom:0}
+.t-h{display:grid;grid-template-columns:76px 1fr 150px 70px;gap:12px;align-items:center;padding:10px 16px;cursor:pointer;transition:background .15s}
+.t-h:hover{background:var(--p-surface-2)}
+.t-id{font:600 12px var(--font-panel);color:var(--p-accent);font-variant-numeric:tabular-nums}
+.t-title{font-weight:550}
+.badges{align-items:center;gap:6px 8px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 6px;border-radius:999px;font:550 12px var(--font-panel);border:1px solid transparent;white-space:nowrap;line-height:1}
+.tag .wi{flex:none}
+.t-pend{background:var(--p-surface-2);border-color:var(--p-border);color:var(--p-text-2)}
+.t-prog{background:#FFF6DB;border-color:#F5DFA0;color:#7A5200}
+.t-done{background:#E3F6EE;border-color:#B7E6D0;color:#0B6B4C}
+.t-ready{background:#E6F0FF;border-color:#C4D8FB;color:#1849A9}
+.t-block{background:#FDEEEC;border-color:#F7CFC9;color:#A3221A}
+[data-theme="dark"] .t-pend{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#B5B5B5}
+[data-theme="dark"] .t-prog{background:rgba(217,119,6,.14);border-color:rgba(217,119,6,.32);color:#FCD34D}
+[data-theme="dark"] .t-done{background:rgba(5,150,105,.16);border-color:rgba(5,150,105,.36);color:#6EE7B7}
+[data-theme="dark"] .t-ready{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.32);color:#93C5FD}
+[data-theme="dark"] .t-block{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:#FCA5A5}
+.meta-line{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-left:4px;font:500 12px var(--font-panel);color:var(--p-text-2)}
+.mi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mi .wi{opacity:.8}
+.mi.pr0{color:#B42318}.mi.pr1{color:#8A5A00}
+[data-theme="dark"] .mi.pr0{color:#FCA5A5}[data-theme="dark"] .mi.pr1{color:#FCD34D}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.t-prog small{display:block;font-size:11.5px;color:var(--p-text-2);margin-top:4px;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.t-h{grid-template-columns:1fr auto}.t-h .t-id{grid-column:1/-1}.t-h .t-prog{grid-column:1/2}}
+.t-b{display:none;padding:4px 16px 16px 104px}
+.ticket.open .t-b{display:block}
+@media(max-width:820px){.t-b{padding:4px 16px 16px}}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0 10px}
+.kv div{background:var(--p-surface-2);border:1px solid var(--p-border);border-radius:8px;padding:8px 10px;font-size:12.5px;min-width:0}
+.kv b{display:block;font:550 11px var(--font-panel);color:var(--p-text-2);margin-bottom:2px}
+.t-b h4{font:650 11px var(--font-panel);letter-spacing:.04em;text-transform:uppercase;color:var(--p-text-2);margin:14px 0 4px}
+.t-b p,.t-b li{font-size:13px;line-height:1.55}
+.t-b ul,.t-b ol{margin:2px 0;padding-left:18px}
+code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2);border:1px solid var(--p-border);padding:0 5px;border-radius:5px;color:var(--p-text)}
+.subs label{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px;transition:background .15s}
+.subs label:hover{background:var(--p-hover)}
+.subs input{margin:2px 0 0;accent-color:var(--navy-500);width:15px;height:15px;flex:none}
+.subs .sid{font:600 11px var(--font-panel);color:var(--p-text-2);min-width:26px;font-variant-numeric:tabular-nums;padding-top:1px}
+.subs label.done .txt{text-decoration:line-through;color:var(--p-text-2)}
+.prompt{white-space:pre-wrap;background:#0A0F1E;color:#DDE3F5;border-radius:10px;padding:12px 14px;font:12px/1.55 ui-monospace,Consolas,monospace;max-height:320px;overflow:auto;border:1px solid #24304D}
+.view{display:none}.view.on{display:block}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.lane h3{font:650 14px var(--font-panel)}
+.lane .desc{font-size:12px;color:var(--p-text-2);margin:2px 0 10px}
+.lane .lbl{font:600 11px var(--font-panel);letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px;color:var(--p-text-2)}
+.mini{display:block;width:100%;text-align:left;background:var(--p-surface);border:1px solid var(--p-border);border-radius:8px;padding:8px 10px;margin:6px 0;font:450 13px var(--font-panel);color:var(--p-text);cursor:pointer;transition:background .15s,border-color .15s}
+.mini:hover{background:var(--p-surface-2);border-color:var(--navy-300)}
+.mini .r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.mini small{color:var(--p-text-2);font-size:12px}
+.seq td:first-child{width:44px;color:var(--p-text-2);font-variant-numeric:tabular-nums}
+.seq tr{cursor:pointer}
+.sugg{border:1px solid var(--p-border);border-radius:8px;padding:10px 12px;margin-top:8px}
+.sugg small{color:var(--p-text-2);font-size:12px}
+.guide h2{font:650 16px var(--font-panel);margin-bottom:8px}
+.guide h4{font:650 13px var(--font-panel);margin:16px 0 4px}
+.guide li{line-height:1.6}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px;color:var(--p-text-2);text-align:center}
+.empty .ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--p-surface-2);color:var(--p-accent)}
+.env{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#9AA3BC}
+.env .dot{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+</style>
+</head>
+<body class="panel">
+
+<div class="p-shell" id="shell">
+  <aside class="p-side" id="nav" aria-label="Main navigation">
+    <div class="p-side-top">
+      <a class="p-logo" href="/admin/dev/roadmap/"><span class="mark">W</span><span class="name">WAIMS 2.0</span></a>
+      <button class="p-side-btn" id="collapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-icon="sidebar" data-size="18"></i></button>
+    </div>
+    <label class="p-side-search" title="Search tickets"><i data-icon="search" data-size="18"></i><input id="q" placeholder="Search" autocomplete="off"><kbd>/</kbd></label>
+    <a href="#" class="p-item on" data-view="phases" title="Roadmap"><i data-icon="compass"></i><span class="lbl">Roadmap</span><span class="count" id="navCount"></span></a>
+    <a href="#" class="p-sub" data-view="single">Single AI order</a>
+    <a href="#" class="p-sub" data-view="multi">Multi-agent lanes</a>
+    <a href="#" class="p-sub" data-view="activity">Team &amp; branches</a>
+    <a href="#" class="p-item" data-view="suggest" title="Suggestions"><i data-icon="pen"></i><span class="lbl">Suggestions</span><span class="count" id="suggCount"></span></a>
+    <a href="/admin/dev/design/" class="p-item" title="Design system"><i data-icon="sparkles"></i><span class="lbl">Design system</span></a>
+    <div class="grp">Help</div>
+    <a href="#" class="p-item" data-view="guide" title="How to use"><i data-icon="info"></i><span class="lbl">How to use</span></a>
+    <div class="p-side-foot">
+      <button class="p-item" id="themeToggle" style="border:0;background:transparent;cursor:pointer;width:100%" title="Light / dark mode"><span id="themeIco"></span><span class="lbl" id="themeLbl">Dark mode</span></button>
+      <div class="p-user"><span class="av">SA</span><span class="grow">Super Admin</span><span class="env" id="envBadge"><span class="dot"></span><span class="lbl">Local</span></span></div>
+    </div>
+  </aside>
+
+  <section class="p-sheet">
+    <div class="p-bar-top">
+      <div class="p-crumb">
+        <button class="p-circle p-mobile-top" id="menuBtn" aria-label="Open menu"><i data-icon="dashboard" data-size="16"></i></button>
+        <button class="p-circle" id="backBtn" aria-label="Back to roadmap" title="Back to roadmap" style="visibility:hidden"><i data-icon="chevron-left" data-size="16"></i></button>
+        <i data-icon="compass" data-size="16"></i><span>Development</span><span>/</span><b id="crumbTitle">Roadmap</b>
+      </div>
+      <div class="p-actions">
+        <button class="p-btn" id="btnExport"><i data-icon="download" data-size="16"></i>Export</button>
+        <label class="p-btn" for="importFile"><i data-icon="upload" data-size="16"></i>Import</label>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <button class="p-btn" id="btnSync" disabled title="Enabled after the GitHub sync service (P0-T11)"><i data-icon="refresh" data-size="16"></i>Sync</button>
+        <button class="p-btn primary" id="btnBuild" disabled title="Enabled after the GitHub repo + CI (P0-T11)"><i data-icon="wrench" data-size="16"></i>Build</button>
+      </div>
+    </div>
+  <main class="p-main">
+    <div class="p-page">
+      <div class="p-head">
+        <div><h1 id="pageTitle">Roadmap</h1><div class="sub" id="subtitle"></div></div>
+      </div>
+
+      <section class="p-bento" style="margin-bottom:32px">
+        <div class="p-card c6 r2 ovcard">
+          <div class="p-muted" style="font-size:12px">Ticket status</div>
+          <div class="ov-body">
+            <div class="donut" id="donut" role="img" aria-label="Ticket status chart"></div>
+            <div class="ov-side">
+              <div class="pct" id="overallPct">0%</div>
+              <div class="p-muted" style="font-size:12px;margin-top:2px">of all sub-tasks done</div>
+              <div class="p-bar" style="margin-top:12px"><i id="overallBar" style="width:0"></i></div>
+              <div style="font:500 12.5px var(--font-panel);margin-top:10px;color:var(--p-text-2)" id="overallNote"></div>
+              <ul class="legend" id="legend"></ul>
+            </div>
+          </div>
+        </div>
+        <div id="stats" style="display:contents"></div>
+        <div class="p-hl c12" id="upNext"><div class="p-hl-h"><span>Up next · ready to pick up</span><span class="cnt" id="upCnt"></span></div><div class="p-hl-b" id="upList"></div></div>
+        <div class="p-card c12">
+          <div class="p-card-h"><h2>Progress by phase</h2><span class="p-muted" style="font-size:12px">% of sub-tasks done · hover for details · click to open</span></div>
+          <div class="pchart" id="phaseChart"></div>
+        </div>
+      </section>
+
+      <section class="view on" id="v-phases">
+        <div class="filters">
+          <select class="p-select" id="fStatus"><option value="">All statuses</option><option value="pending">Pending</option><option value="progress">In progress</option><option value="done">Done</option></select>
+          <select class="p-select" id="fPriority"><option value="">All priorities</option><option value="P0">P0 Critical</option><option value="P1">P1 High</option><option value="P2">P2 Normal</option></select>
+          <select class="p-select" id="fLane"></select>
+          <span style="flex:1"></span>
+          <button class="p-btn plain" id="expandAll">Expand all</button>
+          <button class="p-btn plain" id="collapseAll">Collapse all</button>
+        </div>
+        <div id="phaseList"></div>
+      </section>
+
+      <section class="view" id="v-single">
+        <div class="p-card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 16px 10px"><h2 style="font:650 14px var(--font-panel)">Single AI order</h2><div class="p-muted" style="font-size:12px;margin-top:2px">One agent works through every ticket in this order. Dependencies always come first.</div></div>
+          <table class="p-table seq" id="seqTable"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-multi">
+        <p class="p-muted" style="margin:0 0 12px">Parallel lanes for 2–3 developers with their own AI agents. <b style="color:var(--p-text)">Ready</b> means every dependency is done. Claim tickets in <code>agents.bridge.md</code> before starting. Pick from your lane first; if it's empty, take an unclaimed Ready ticket from another lane.</p>
+        <div class="lanes" id="lanes"></div>
+      </section>
+
+      <section class="view" id="v-activity">
+        <div class="p-card" style="padding:0;overflow:auto">
+          <div style="padding:14px 16px 10px"><h2 style="font:650 14px var(--font-panel)">Team &amp; branches</h2><div class="p-muted" style="font-size:12px;margin-top:2px">Planned branch per ticket. After P0-T11 this shows live branches, PRs and CI status from GitHub.</div></div>
+          <table class="p-table" id="actTable"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-suggest">
+        <div class="p-card">
+          <div class="p-card-h"><h2>New suggestion</h2></div>
+          <p class="p-muted" id="suggNote" style="margin:0 0 10px"></p>
+          <div class="filters"><select class="p-select" id="sTarget" style="max-width:100%"></select></div>
+          <textarea class="p-textarea" id="sText" placeholder="Your suggestion…"></textarea>
+          <div class="p-actions" style="margin-top:10px;justify-content:flex-end"><button class="p-btn" id="sExport"><i data-icon="download" data-size="16"></i>Export</button><button class="p-btn primary" id="sSave">Save suggestion</button></div>
+        </div>
+        <div class="p-card"><div class="p-card-h"><h2>Saved suggestions</h2></div><div id="sList"></div></div>
+      </section>
+
+      <section class="view" id="v-guide"><div class="p-card guide" id="guide"></div><div class="p-muted" style="font-size:12px;margin-top:12px" id="navFoot"></div></section>
+    </div>
+  </main>
+  </section>
+</div>
+<div class="p-toast" id="toast"></div>
+
+<script>window.ROADMAP={meta:{},lanes:[],phases:[]};</script>
+<script src="data/meta.js"></script>
+<script src="data/phase0.js"></script>
+<script src="data/phase1.js"></script>
+<script src="data/phase2.js"></script>
+<script src="data/phases-later.js"></script>
+<script>
+(async function(){
+const R=window.ROADMAP, KEY='waims-roadmap-state-v1', SKEY='waims-roadmap-suggestions-v1';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1800)};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const setTheme=t=>{document.documentElement.dataset.theme=t;$('#themeIco').innerHTML=WIcon(t==='dark'?'sun':'moon',18);$('#themeLbl').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('waims-theme',t)}catch(e){}};
+try{if(localStorage.getItem('waims-side')==='collapsed')$('#shell').classList.add('collapsed')}catch(e){}
+$('#collapseBtn').onclick=()=>{const c=$('#shell').classList.toggle('collapsed');try{localStorage.setItem('waims-side',c?'collapsed':'open')}catch(e){}};
+$('#backBtn').onclick=()=>show('phases');
+setTheme(document.documentElement.dataset.theme||'light');
+$('#themeToggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+WIconHydrate();
+
+let SERVER=false,state={},suggestions=[];
+try{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];SERVER=true}}catch(e){}
+if(!SERVER){state=ls.get(KEY,{});suggestions=ls.get(SKEY,[])}
+$('#envBadge .lbl').textContent=SERVER?'Local':'Offline';$('#envBadge').title=SERVER?'Saving to files on localhost':'Offline: saving in this browser';
+$('#suggNote').innerHTML=SERVER?'Saved straight into <code>roadmap/state/suggestions.json</code>. Claude reads it and adds it to the plan. On the live app, suggestions become GitHub Issues.':'Offline: saved in this browser only. Run <code>npm start</code> in the roadmap folder so suggestions save to files.';
+async function persistToggle(id,done){
+  if(done)state[id]=new Date().toISOString();else delete state[id];
+  if(SERVER){try{const r=await fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,done})});if(!r.ok)throw 0}catch(e){toast('Could not save to server')}}else ls.set(KEY,state);
+}
+
+const allTickets=[];R.phases.forEach(p=>(p.tickets||[]).forEach(t=>{t._phase=p;allTickets.push(t)}));
+const byId=Object.fromEntries(allTickets.map(t=>[t.id,t]));
+const subs=t=>t.subtickets&&t.subtickets.length?t.subtickets:[{id:t.id+'-all',title:'Complete this ticket'}];
+const isDone=id=>!!state[id];
+const tProg=t=>{const s=subs(t);const d=s.filter(x=>isDone(x.id)).length;return {d,n:s.length,pct:Math.round(d/s.length*100)}};
+const tStatus=t=>{const p=tProg(t);return p.d===0?'pending':p.d===p.n?'done':'progress'};
+const tReady=t=>(t.dependsOn||[]).every(id=>!byId[id]||tStatus(byId[id])==='done');
+function pProg(p){let d=0,n=0,h=0,hd=0;(p.tickets||[]).forEach(t=>{const x=tProg(t);d+=x.d;n+=x.n;h+=t.estimateHours||0;hd+=(t.estimateHours||0)*x.d/x.n});return {d,n,pct:n?Math.round(d/n*100):0,h,hd:Math.round(hd)}}
+const tag=(cls,ic,txt)=>`<span class="tag ${cls}">${WIcon(ic,13)}${txt}</span>`;
+const statusBadge=s=>s==='done'?tag('t-done','circle-check','Done'):s==='progress'?tag('t-prog','circle-half','In progress'):tag('t-pend','circle-dashed','Pending');
+const readyBadge=(s,r)=>s==='done'?'':r?tag('t-ready','circle-play','Ready'):tag('t-block','lock','Blocked');
+const PR={P0:['pr0','Critical'],P1:['pr1','High'],P2:['pr2','Normal']};
+const metaLine=t=>{const p=PR[t.priority||'P2'];return `<span class="meta-line"><span class="mi ${p[0]}">${WIcon('flag',13)}${t.priority||'P2'} · ${p[1]}</span><span class="mi">${WIcon('layers',13)}${esc(laneShort(t.lane))}</span><span class="mi num">${WIcon('clock',13)}~${t.estimateHours||'?'} h</span></span>`};
+const prBadge=p=>p==='P0'?'<span class="p-badge danger">P0</span>':p==='P1'?'<span class="p-badge warn">P1</span>':'<span class="p-badge brand">P2</span>';
+const laneName=id=>(R.lanes.find(l=>l.id===id)||{name:id||'Any'}).name;
+const laneShort=id=>({A:'Lane A · Platform',B:'Lane B · UI',C:'Lane C · AI',R:'Lane R · Review'})[id]||id;
+const branchOf=t=>t.branch||('ticket-'+t.id.toLowerCase());
+
+function renderTop(){
+  let d=0,n=0,h=0,hd=0;const c={pending:0,progress:0,done:0};let ready=0,blocked=0;
+  allTickets.forEach(t=>{const x=tProg(t);d+=x.d;n+=x.n;h+=t.estimateHours||0;hd+=(t.estimateHours||0)*x.d/x.n;const s=tStatus(t);c[s]++;if(s!=='done'){tReady(t)?ready++:blocked++}});
+  const pct=n?Math.round(d/n*100):0;
+  $('#overallPct').textContent=pct+'%';$('#overallBar').style.width=pct+'%';
+  const phDone=R.phases.filter(p=>p.tickets&&p.tickets.length&&pProg(p).pct===100).length;
+  $('#overallNote').innerHTML=`<span class="num">${d}</span> of <span class="num">${n}</span> sub-tasks · <span class="num">${phDone}</span> of <span class="num">${R.phases.length}</span> phases complete · <span class="num">~${Math.round(hd)}</span> of <span class="num">${h}</span> h done`;
+  const T=allTickets.length||1;
+  renderCharts(c,T);
+  const stat=(k,v,ic,sub)=>`<div class="p-card p-stat c3"><div><div class="k">${k}</div><div class="v">${v}</div>${sub?`<div class="p-muted" style="font-size:12px;margin-top:2px">${sub}</div>`:''}</div><span class="ico">${WIcon(ic,18)}</span></div>`;
+  $('#stats').innerHTML=stat('Tickets',allTickets.length,'ticket',`${R.phases.length} phases`)+stat('Ready to pick up',ready,'circle-play',`${blocked} blocked`)+stat('In progress',c.progress,'zap',`${c.done} finished`)+stat('Hours remaining',Math.max(0,h-Math.round(hd)),'timer',`of ${h} estimated`);
+  $('#navCount').textContent=allTickets.length;$('#suggCount').textContent=suggestions.length||'';
+}
+/* charts: donut (ticket status) + bars (progress by phase). Palette validated with the dataviz validator: #059669 / #D97706; pending = neutral track */
+const tip=document.createElement('div');tip.className='ctip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+const showTip=(e,html)=>{tip.innerHTML=html;tip.classList.add('on');const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px'};
+const hideTip=()=>tip.classList.remove('on');
+function renderUpNext(){
+  const ready=allTickets.filter(t=>tStatus(t)!=='done'&&tReady(t));
+  $('#upCnt').textContent=ready.length+' ready';
+  $('#upList').innerHTML=ready.slice(0,4).map(t=>'<button class="p-hl-item" data-goto="'+esc(t.id)+'">'+WIcon(t.lane==='B'?'sparkles':'circle-play',16)+'<span class="id">'+esc(t.id)+'</span><span>'+esc(t.title)+'</span><span class="go">'+esc(laneShort(t.lane))+'</span></button>').join('')||'<div class="p-muted" style="padding:10px">Nothing ready. Waiting on dependencies.</div>';
+}
+function renderCharts(c,T){
+  renderUpNext();
+  const segs=[['Finished',c.done,'#059669'],['In progress',c.progress,'#D97706'],['Pending',c.pending,'var(--p-hover)']];
+  const RR=70,SW=18,C=2*Math.PI*RR,shown=segs.filter(x=>x[1]>0).length,GAP=shown>1?3:0;let off=0;
+  const arcs=segs.map(([l,v,col])=>{if(!v)return '';const len=Math.max(0.01,v/T*C-GAP);const a='<circle class="seg" cx="86" cy="86" r="'+RR+'" fill="none" stroke="'+col+'" stroke-width="'+SW+'" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 86 86)" data-l="'+l+'" data-v="'+v+'"></circle>';off+=v/T*C;return a}).join('');
+  $('#donut').innerHTML='<svg viewBox="0 0 172 172" aria-hidden="true">'+arcs+'</svg><div class="ctr"><b>'+T+'</b><span>tickets</span></div>';
+  $('#donut').setAttribute('aria-label','Ticket status: '+c.done+' finished, '+c.progress+' in progress, '+c.pending+' pending, of '+T);
+  $('#donut').querySelectorAll('.seg').forEach(el=>{const l=el.dataset.l,v=+el.dataset.v;el.addEventListener('mousemove',e=>showTip(e,'<b>'+l+'</b><br>'+v+' of '+T+' tickets · '+Math.round(v/T*100)+'%'));el.addEventListener('mouseleave',hideTip)});
+  $('#legend').innerHTML=segs.map(([l,v,col])=>'<li><i style="background:'+col+';'+(col.startsWith('var')?'border:1px solid var(--p-border)':'')+'"></i><span>'+l+'</span><b>'+v+'</b></li>').join('');
+  $('#phaseChart').innerHTML=R.phases.map(p=>{const pp=pProg(p);return '<div class="prow" data-pid="'+esc(p.id)+'"><div class="pl"><span>'+esc(p.id)+'</span>'+esc(p.name.replace(/^Phase \d+ · /,''))+'</div><div class="tr"><i style="width:'+pp.pct+'%"></i></div><div class="pv">'+pp.pct+'%<small>'+pp.d+'/'+pp.n+'</small></div></div>'}).join('');
+  $('#phaseChart').querySelectorAll('.prow').forEach(el=>{const p=R.phases.find(x=>x.id===el.dataset.pid),pp=pProg(p),done=(p.tickets||[]).filter(t=>tStatus(t)==='done').length;
+    el.addEventListener('mousemove',e=>showTip(e,'<b>'+esc(p.name)+'</b><br>'+pp.d+' of '+pp.n+' sub-tasks · '+pp.pct+'%<br>'+done+' of '+(p.tickets||[]).length+' tickets done · ~'+pp.hd+' of '+pp.h+' h'));
+    el.addEventListener('mouseleave',hideTip);
+    el.addEventListener('click',()=>{hideTip();const ph=document.querySelector('.phase[data-id="'+p.id+'"]');if(ph){ph.classList.add('open');ph.scrollIntoView({block:'start'})}})});
+}
+const list=a=>a&&a.length?'<ul>'+a.map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>':'<p>—</p>';
+const olist=a=>a&&a.length?'<ol>'+a.map(i=>`<li>${esc(i)}</li>`).join('')+'</ol>':'<p>—</p>';
+function agentPrompt(t){
+  const L=(a,p='- ')=>(a||[]).map(s=>p+s).join('\n');
+  return `You are working on WAIMS 2.0. Read AGENTS.md and agents.bridge.md first, then docs/PRD.md, docs/ARCHITECTURE.md, docs/DESIGN.md, docs/RULES.md and docs/SECURITY.md.
+Ticket: ${t.id} — ${t.title}
+Branch: ${branchOf(t)}  (create from main; open a PR when done; never push to main)
+Depends on: ${(t.dependsOn||[]).join(', ')||'none'}
+Skills to load: ${(t.skills||[]).join(', ')||'none'}
+
+BEFORE YOU START: claim this ticket in agents.bridge.md (Claims board) and post a START message.
+
+GOAL
+${t.goal}
+
+SCOPE
+${L(t.scope)}
+${t.outOfScope?'\nOUT OF SCOPE\n'+L(t.outOfScope)+'\n':''}
+TECHNOLOGY
+${L(t.tech)}
+
+STEPS
+${(t.steps||[]).map((s,i)=>(i+1)+'. '+s).join('\n')}
+
+ACCEPTANCE CRITERIA (all must pass)
+${L(t.acceptance,'- [ ] ')}
+
+TESTING
+${L(t.testing)}
+${t.security?'\nSECURITY (OWASP Top 10:2025)\n'+L(t.security)+'\n':''}
+WHEN FINISHED
+1. Run lint, type-check, tests and build.
+2. Tick each finished sub-task: node roadmap/tick.mjs ${t.id}-S1 (etc.)
+3. Post a DONE message in agents.bridge.md (what changed, branch, how each criterion was verified) and update the Claims board.
+4. Update docs/MEMORY.md, push your branch and open a PR titled "${t.id}: ${t.title}".`;
+}
+function ticketHTML(t){
+  const x=tProg(t),s=tStatus(t),ready=tReady(t),detailed=!!t.goal;
+  const deps=(t.dependsOn||[]).map(id=>`<code>${esc(id)}</code>`).join(' ')||'None';
+  return `<div class="ticket" id="tk-${esc(t.id)}" data-id="${esc(t.id)}">
+  <div class="t-h">
+    <span class="t-id">${esc(t.id)}</span>
+    <div><div class="t-title">${esc(t.title)}</div><div class="badges">${statusBadge(s)}${readyBadge(s,ready)}${metaLine(t)}</div></div>
+    <div class="t-prog"><div class="p-bar sm"><i style="width:${x.pct}%"></i></div><small>${x.d}/${x.n} · ${x.pct}%</small></div>
+    <div style="text-align:right"><button class="p-btn" data-open="${esc(t.id)}" title="Open where this work can be seen">View${WIcon('arrow-up-right',14)}</button></div>
+  </div>
+  <div class="t-b">
+    <div class="kv"><div><b>Lane</b>${esc(laneName(t.lane))}</div><div><b>Depends on</b>${deps}</div><div><b>Branch</b><code>${esc(branchOf(t))}</code></div><div><b>Skills</b>${esc((t.skills||[]).join(', ')||'—')}</div></div>
+    ${detailed?`<h4>Goal</h4><p>${esc(t.goal)}</p><h4>Scope</h4>${list(t.scope)}${t.outOfScope?'<h4>Out of scope</h4>'+list(t.outOfScope):''}<h4>Technology</h4>${list(t.tech)}<h4>Steps</h4>${olist(t.steps)}<h4>Acceptance criteria</h4>${list(t.acceptance)}<h4>How to test</h4>${list(t.testing)}${t.security?'<h4>Security (OWASP)</h4>'+list(t.security):''}<h4>References</h4>${list(t.refs)}`:`<h4>Summary</h4><p>${esc(t.summary||'Outline only. Full detail is written before this phase starts.')}</p>`}
+    <h4>Sub-tasks</h4>
+    <div class="subs">${subs(t).map(st=>`<label class="${isDone(st.id)?'done':''}"><input type="checkbox" data-sub="${esc(st.id)}" ${isDone(st.id)?'checked':''}><span class="sid">${esc(st.id.replace(t.id+'-',''))}</span><span class="txt">${esc(st.title)}</span></label>`).join('')}</div>
+    ${detailed?`<h4>Agent prompt</h4><div class="prompt">${esc(agentPrompt(t))}</div><div class="p-actions" style="margin-top:8px"><button class="p-btn" data-copy="${esc(t.id)}">Copy prompt</button></div>`:''}
+  </div></div>`;
+}
+function renderPhases(){
+  const q=$('#q').value.toLowerCase().trim(),fs=$('#fStatus').value,fp=$('#fPriority').value,fl=$('#fLane').value,filt=q||fs||fp||fl;
+  const open=new Set([...document.querySelectorAll('.phase.open')].map(e=>e.dataset.id));
+  const openT=new Set([...document.querySelectorAll('.ticket.open')].map(e=>e.dataset.id));
+  const html=R.phases.map(p=>{
+    const pp=pProg(p);
+    const ts=(p.tickets||[]).filter(t=>(!q||(t.id+' '+t.title+' '+(t.goal||t.summary||'')).toLowerCase().includes(q))&&(!fs||tStatus(t)===fs)&&(!fp||t.priority===fp)&&(!fl||t.lane===fl));
+    if(filt&&!ts.length)return '';
+    return `<section class="p-card phase ${open.has(p.id)||filt?'open':''} ${pp.pct===100?'complete':pp.pct>0?'started':''}" data-id="${esc(p.id)}">
+      <div class="phase-h"><span class="phase-id" style="--p:${pp.pct}" title="${pp.pct}% complete"><span>${pp.pct===100?WIcon('check',18):esc(p.id)+'<small>'+pp.pct+'%</small>'}</span></span>
+      <div><h2>${esc(p.name.replace(/^Phase \d+ · /,''))}<span class="p-badge ${p.detail==='full'?'brand':''}">${p.detail==='full'?'Full detail':'Outline'}</span></h2><div class="meta">${(p.tickets||[]).length} tickets · ~${pp.h} h · ${esc(p.goal||'')}</div></div>
+      <div class="prog"><div class="p-bar"><i style="width:${pp.pct}%"></i></div><small>${pp.d}/${pp.n} sub-tasks · ${pp.pct}%</small></div>
+      <span class="chev">${WIcon('arrow-right',16)}</span></div>
+      <div class="phase-b">${p.exit?`<div class="exit"><b style="color:var(--p-text)">Done when:</b> ${esc(p.exit)}</div>`:''}${ts.map(ticketHTML).join('')}</div></section>`;
+  }).join('');
+  $('#phaseList').innerHTML=html||`<div class="p-card empty"><span class="ring">${WIcon('compass',24)}</span><div>No tickets match these filters.</div><button class="p-btn" id="clearF">Clear filters</button></div>`;
+  openT.forEach(id=>{const e=document.getElementById('tk-'+id);e&&e.classList.add('open')});
+}
+function renderSingle(){
+  const order=[],seen=new Set();const visit=t=>{if(seen.has(t.id))return;seen.add(t.id);(t.dependsOn||[]).forEach(d=>byId[d]&&visit(byId[d]));order.push(t)};
+  allTickets.forEach(visit);
+  $('#seqTable').innerHTML='<tr><th>#</th><th>Ticket</th><th>Title</th><th>Status</th><th>Estimate</th></tr>'+order.map((t,i)=>`<tr data-goto="${esc(t.id)}"><td>${i+1}</td><td class="t-id">${esc(t.id)}</td><td>${esc(t.title)}</td><td>${statusBadge(tStatus(t))}</td><td class="num">~${t.estimateHours||'?'} h</td></tr>`).join('');
+}
+function renderMulti(){
+  $('#lanes').innerHTML=R.lanes.map(l=>{
+    const all=allTickets.filter(t=>t.lane===l.id),ts=all.filter(t=>tStatus(t)!=='done'),r=ts.filter(tReady),b=ts.filter(t=>!tReady(t)),done=all.length-ts.length;
+    const mini=(t,ok)=>`<button class="mini" data-goto="${esc(t.id)}"><span class="r"><span class="t-id">${esc(t.id)}</span>${ok?tag('t-ready','circle-play','Ready'):tag('t-block','lock','Blocked')}</span>${esc(t.title)}${!ok?`<br><small>Waiting on ${(t.dependsOn||[]).filter(d=>byId[d]&&tStatus(byId[d])!=='done').join(', ')}</small>`:''}</button>`;
+    return `<div class="p-card lane"><h3>${esc(l.name)}</h3><div class="desc">${esc(l.desc)}</div><div class="p-bar sm"><i style="width:${all.length?Math.round(done/all.length*100):0}%"></i></div><div class="p-muted num" style="font-size:12px;margin-top:4px">${done}/${all.length} tickets done</div>
+      <div class="lbl">Ready · ${r.length}</div>${r.map(t=>mini(t,1)).join('')||'<div class="p-muted" style="font-size:12px">Nothing ready right now.</div>'}
+      <div class="lbl">Blocked · ${b.length}</div>${b.slice(0,40).map(t=>mini(t,0)).join('')}</div>`;
+  }).join('');
+}
+function renderActivity(){
+  $('#actTable').innerHTML='<tr><th>Ticket</th><th>Lane</th><th>Branch</th><th>Status</th><th style="width:140px">Progress</th><th>Preview</th></tr>'+allTickets.map(t=>{const x=tProg(t);return `<tr><td><span class="t-id">${esc(t.id)}</span> ${esc(t.title)}</td><td>${esc(laneShort(t.lane))}</td><td><code>${esc(branchOf(t))}</code></td><td>${statusBadge(tStatus(t))}</td><td><div class="p-bar sm"><i style="width:${x.pct}%"></i></div></td><td>${t.previewUrl?`<a href="${esc(t.previewUrl)}" target="_blank" rel="noopener">Open</a>`:'<span class="p-muted">—</span>'}</td></tr>`}).join('');
+}
+function renderSugg(){
+  $('#sTarget').innerHTML='<option value="general">General</option>'+R.phases.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`+(p.tickets||[]).map(t=>`<option value="${esc(t.id)}">— ${esc(t.id)} ${esc(t.title)}</option>`).join('')).join('');
+  $('#sList').innerHTML=suggestions.length?suggestions.slice().reverse().map(s=>`<div class="sugg"><small>${esc(new Date(s.at).toLocaleString())} · ${esc(s.target)}${s.status?' · '+esc(s.status):''}</small><div style="margin-top:2px">${esc(s.text)}</div></div>`).join(''):`<div class="empty"><span class="ring">${WIcon('pen',22)}</span><div>No suggestions yet.</div></div>`;
+  $('#suggCount').textContent=suggestions.length||'';
+  window.PanelUI&&PanelUI.enhanceSelects();
+}
+function renderStatic(){
+  const m=R.meta||{};
+  $('#guide').innerHTML=m.guideHTML||'';
+  $('#subtitle').textContent=m.subtitle||'';
+  $('#navFoot').innerHTML=`Plan v${esc(m.version||'')} · ${esc(m.updated||'')}<br>Future route <code>/admin/dev/roadmap</code>`;
+  $('#fLane').innerHTML='<option value="">All lanes</option>'+R.lanes.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  window.PanelUI&&PanelUI.enhanceSelects();
+}
+function renderAll(){renderTop();renderPhases();renderSingle();renderMulti();renderActivity()}
+
+const titles={phases:'Roadmap',single:'Single AI order',multi:'Multi-agent lanes',activity:'Team & branches',suggest:'Suggestions',guide:'How to use'};
+function show(v){window.__currentView=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.p-side a[data-view]').forEach(a=>a.classList.toggle('on',a.dataset.view===v));const rm=$('.p-side a[data-view="phases"]');if(['single','multi','activity'].includes(v))rm.classList.add('on');$('#pageTitle').textContent=titles[v];$('#crumbTitle').textContent=titles[v];$('#backBtn').style.visibility=v==='phases'?'hidden':'visible';$('#nav').classList.remove('open');$('.p-sheet').scrollTo({top:0})}
+
+document.addEventListener('click',e=>{
+  const nv=e.target.closest('.p-side a[data-view]');if(nv){e.preventDefault();show(nv.dataset.view);return}
+  if(e.target.closest('#menuBtn')){$('#nav').classList.toggle('open');return}
+  if(e.target.closest('#clearF')){['#q','#fStatus','#fPriority','#fLane'].forEach(s=>$(s).value='');renderPhases();return}
+  const v=e.target.closest('[data-open]');if(v){const t=byId[v.dataset.open];if(t&&t.previewUrl)window.open(t.previewUrl,'_blank','noopener');else toast('No preview yet. It appears once this ticket has a PR or staging link.');return}
+  const cp=e.target.closest('[data-copy]');if(cp){const t=byId[cp.dataset.copy];(navigator.clipboard?navigator.clipboard.writeText(agentPrompt(t)):Promise.reject()).then(()=>toast('Prompt copied'),()=>toast('Copy failed: select the text manually'));return}
+  const g=e.target.closest('[data-goto]');if(g){show('phases');const el=document.getElementById('tk-'+g.dataset.goto);if(el){el.closest('.phase').classList.add('open');el.classList.add('open');setTimeout(()=>el.scrollIntoView({block:'start'}),0)}return}
+  if(e.target.closest('input,button,a,label,select,.t-b'))return;
+  const th=e.target.closest('.t-h');if(th){th.parentElement.classList.toggle('open');return}
+  const ph=e.target.closest('.phase-h');if(ph)ph.parentElement.classList.toggle('open');
+});
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-sub]');if(!c)return;await persistToggle(c.dataset.sub,c.checked);renderAll();toast(c.checked?'Marked done':'Marked not done')});
+['#q','#fStatus','#fPriority','#fLane'].forEach(s=>$(s).addEventListener('input',()=>{show('phases');renderPhases()}));
+addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
+$('#expandAll').onclick=()=>document.querySelectorAll('.phase,.ticket').forEach(e=>e.classList.add('open'));
+$('#collapseAll').onclick=()=>document.querySelectorAll('.phase,.ticket').forEach(e=>e.classList.remove('open'));
+const dl=(name,obj)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#btnExport').onclick=()=>dl('waims-roadmap-progress.json',{exportedAt:new Date().toISOString(),done:state});
+$('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{try{const o=JSON.parse(t);Object.assign(state,o.done||{});if(SERVER)await fetch('/api/progress/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:o.done||{}})});else ls.set(KEY,state);renderAll();toast('Progress imported')}catch(err){toast('Invalid file')}})};
+$('#sSave').onclick=async()=>{
+  const text=$('#sText').value.trim();if(!text)return toast('Write a suggestion first');
+  const item={at:new Date().toISOString(),target:$('#sTarget').value,text,status:'new'};
+  if(SERVER){try{const r=await fetch('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});if(!r.ok)throw 0}catch(e){return toast('Could not save to server')}}
+  suggestions.push(item);if(!SERVER)ls.set(SKEY,suggestions);$('#sText').value='';renderSugg();toast(SERVER?'Suggestion saved to the roadmap':'Suggestion saved in this browser');
+};
+$('#sExport').onclick=()=>dl('waims-roadmap-suggestions.json',{exportedAt:new Date().toISOString(),suggestions});
+
+window.__showView=show;
+window.onLiveState=async()=>{try{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];renderSugg();renderAll()}}catch(e){}};
+renderStatic();renderSugg();renderAll();
+})();
+</script>
+</body>
+</html>

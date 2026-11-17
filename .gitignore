@@ -155,3 +155,25 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ---- WAIMS additions ----
+# Local roadmap state (progress ticks, suggestions) — machine-specific
+roadmap/state/
+# Environment & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.tmp
