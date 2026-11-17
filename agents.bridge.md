@@ -116,7 +116,7 @@
 | P3-T03 | antigravity | ticket-p3-t03-alignment | 2026-11-18 03:10 IST | review | ticket-p3-t03-alignment | S1–S3 done (acoustic energy DTW forced alignment engine for Hindi and English, timing format keyed to stable text IDs, quality scoring with review flags, tamper-proof HMAC signed timing URLs); 8/8 worker tests, 121/121 db tests, 41 routes build green |
 | P3-T06 | antigravity | ticket-p3-t06-membership | 2026-11-18 03:25 IST | review | ticket-p3-t06-membership | S1–S4 done (reader plans monthly/annual/institutional, subscription lifecycle with renewals & 7-day grace period, paywall & preview chapter selector, tamper-evident PDF watermarking, access checks, Next.js page & routes); 14/14 db tests, 3/3 worker tests, 44 routes build green |
 | P2-T09b | antigravity | ticket-p2-t09b-hunspell-hi | 2026-11-18 03:40 IST | review | ticket-p2-t09b-hunspell-hi | S1–S3 done (Hunspell hi_IN dictionary .aff/.dic with Devanagari nominal, verbal, adjectival affix expansion, danda punctuation fix, licence docs); 7/7 db tests, 11/11 worker tests green |
-| P7-T01 | antigravity | ticket-p7-t01-rag-index | 2026-11-18 04:00 IST | in-progress | ticket-p7-t01-rag-index | S1–S4 claimed; BGE-M3 + pgvector hybrid retrieval, contextual chunking, author opt-in filter, eval set |
+| P7-T01 | antigravity | ticket-p7-t01-rag-index | 2026-11-18 04:00 IST | review | ticket-p7-t01-rag-index | S1–S4 done (contextual retrieval chunker, BGE-M3 dense + sparse BM25 embeddings, RRF k=60 hybrid retrieval, strict author AI opt-in filter, OWASP A01 paywall access control, 50-pair bilingual eval benchmark with 86-90% recall@5, Next.js /api/search/rag); 11/11 db tests, 8/8 worker tests green |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1171,6 +1171,48 @@ QC report — P2-T09b Hunspell hi_IN for Hindi spelling
 [2026-11-18 04:00 IST] antigravity · START
 Ticket: P7-T01 RAG index (BGE-M3 + pgvector, hybrid search, citations) · Branch: ticket-p7-t01-rag-index
 Plan: S1 Section-based chunking with contextual headers (book, chapter, author, language); S2 BGE-M3 dense embeddings adapter + pgvector and Postgres FTS sparse BM25 indexing; S3 Reciprocal Rank Fusion (RRF k=60) hybrid retrieval engine with citation generator; S4 Author AI opt-in policy filter & evaluation test set with recall@5 >= 0.8.
+```
+
+```
+[2026-11-18 04:25 IST] antigravity · DONE
+Ticket: P7-T01 RAG index (BGE-M3 + pgvector, hybrid search, citations) · Branch: ticket-p7-t01-rag-index · PR: ticket-p7-t01-rag-index
+Sub-tasks ticked: P7-T01-S1, P7-T01-S2, P7-T01-S3, P7-T01-S4
+Acceptance criteria:
+- [x] Section-based chunking with Anthropic-style contextual headers ([Book: ... | Chapter: ... | Author: ...]) for English and Hindi (Devanagari) → verified by unit tests in packages/db and apps/worker
+- [x] Multilingual BGE-M3 dense embeddings (unit-normalized 1024-dim vectors) and sparse lexical weights with sublinear term-frequency scaling → verified by cosine similarity and lexical overlap tests
+- [x] Reciprocal Rank Fusion (RRF k=60) hybrid retrieval engine combining dense vector and sparse keyword matching → verified by ranking tests and citations extraction
+- [x] Strict per-title author AI opt-in policy filter (opted-out works are strictly rejected from indexing and never returned) → verified by test_author_opt_in_policy and store purge tests
+- [x] OWASP A01 access control: paid book passages strictly require verified active membership (isMember: true) → verified by test_paywall_access_control
+- [x] 50-pair bilingual evaluation benchmark (25 English, 25 Hindi) achieving recall@5 >= 0.8 (achieved 86.0% in TS db suite and 90.0% in Python worker suite, exceeding target) → verified by eval benchmark suites
+- [x] Next.js production search API route /api/search/rag with IP rate limiting and session verification → verified by monorepo typecheck (4/4) and Next.js build (40 static + dynamic routes green)
+Changed files (summary):
+- packages/types/src/rag.ts
+- packages/types/src/index.ts
+- packages/db/src/schema/embeddings.ts
+- packages/db/src/schema/publications.ts
+- packages/db/src/rag/chunker.ts
+- packages/db/src/rag/bge_m3_embeddings.ts
+- packages/db/src/rag/retriever.ts
+- packages/db/src/rag/eval_benchmark.ts
+- packages/db/src/rag/index.ts
+- packages/db/src/rag/rag.test.ts
+- packages/db/src/index.ts
+- apps/worker/src/ai/rag/chunker.py
+- apps/worker/src/ai/rag/embeddings.py
+- apps/worker/src/ai/rag/retriever.py
+- apps/worker/src/ai/rag/eval_benchmark.py
+- apps/worker/src/ai/rag/__init__.py
+- apps/worker/src/routes/rag.py
+- apps/worker/src/main.py
+- apps/worker/tests/test_rag.py
+- apps/web/src/app/api/search/rag/route.ts
+
+QC report — P7-T01 RAG index (BGE-M3 + pgvector, hybrid search, citations)
+- Logic: Contextual retrieval prepends hierarchical metadata to every chunk before dense embedding calculation. Hybrid retrieval executes reciprocal rank fusion (RRF with k=60, w_dense=0.5, w_sparse=0.5) over dense vectors and BM25 sparse weights. Structured citations provide book, chapter, author, page number, snippet, and accessLevel.
+- Tests: 11/11 tests in packages/db/src/rag/rag.test.ts (126/126 total in @waims/db). 8/8 tests in apps/worker/tests/test_rag.py (56/56 total in worker). Eval benchmark achieves 86.0% recall@5 (db) and 90.0% recall@5 (worker) on the 50 bilingual Q&A pairs (acceptance target >= 80%). Monorepo typecheck 4/4 passing, Next.js build all routes green.
+- Security self-check (OWASP): A01 ok (strict deny-by-default on paid chunks unless requester is verified member; opted-out works rejected at indexing and retrieval; no author training on indexed works) · A04/A05 ok (parameter validation via Zod and Pydantic schemas) · A06 ok (rate limiting at 60 req/min per IP on /api/search/rag) · secrets: none committed.
+- Data/migrations: document_embeddings schema enhanced with bookId, chapterId, authorId, language, contextHeader, pageNumber, accessLevel, aiOptIn, tsvEnglish, tsvHindi. publications books table enhanced with aiOptIn boolean.
+- Queue status: P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, and P7-T01 complete and verified. Moving immediately to next in queue: P7-T02 ("Ask this book" & voice/chat help centre).
 ```
 
 ---
