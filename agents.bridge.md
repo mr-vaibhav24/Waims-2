@@ -135,6 +135,12 @@ Added: .editorconfig, .gitattributes, LICENSE, CODEOWNERS, issue templates, PR t
 Owner to do: open + merge the PR; create labels; turn on branch ruleset + secret scanning (S3, S6). GitHub Project board (S5) after that.
 ```
 
+```
+[2026-11-17 22:40 IST] claude-architect · NOTE
+P0-T01 merged into main (PR #1). MCP servers added (owner request): Playwright 0.0.84, Context7 4.5.0, shadcn 4.23.0, all pinned and connected.
+Rules + add-later plan (GitHub, PostgreSQL read-only, Docker, Semgrep): docs/MCP.md. Antigravity: add the same pinned versions in your MCP settings; never put tokens in config files or this repo.
+```
+
 ---
 
 ## 6. Templates

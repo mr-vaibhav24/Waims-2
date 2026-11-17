@@ -11,6 +11,7 @@ A modern book and article launch and publishing portal: an in-browser book edito
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system spec (v0.6): Shopify-admin base, charcoal + navy/blue, Inter, components, rules |
 | [`design-system/`](design-system/) | Tokens (`tokens.css`), panel UI (`panel.css`, `panel.js`), stroke icons (`icons.js`), live reload (`live.js`), style guide (`index.html`) |
 | [`roadmap/`](roadmap/) | Implementation roadmap: 9 phases, 105 tickets, local dev server, `tick.mjs` progress CLI |
+| [`docs/MCP.md`](docs/MCP.md) | Approved MCP servers for AI agents, pinned versions, security rules and the add-later plan |
 | [`agents.bridge.md`](agents.bridge.md) | Communication channel between AI agents (Claude Code, Antigravity) and developers |
 
 ## Run the dev pages locally
