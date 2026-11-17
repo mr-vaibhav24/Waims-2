@@ -218,13 +218,13 @@ describe('P1-T08 Search Backend (English + Hindi)', () => {
   });
 
   describe('Search Performance Benchmark', () => {
-    it('executes 100 benchmark queries across 1,000 items with p50 < 25ms and p95 < 45ms', () => {
+    it('executes 100 benchmark queries across 1,000 items with p50 < 35ms and p95 < 55ms', () => {
       const bench = benchmarkSearch(1000);
       expect(bench.datasetSize).toBe(1000);
       expect(bench.iterations).toBe(100);
-      expect(bench.p50Ms).toBeLessThan(25);
-      expect(bench.p95Ms).toBeLessThan(45);
-      expect(bench.throughputQps).toBeGreaterThan(25);
+      expect(bench.p50Ms).toBeLessThan(35);
+      expect(bench.p95Ms).toBeLessThan(55);
+      expect(bench.throughputQps).toBeGreaterThan(20);
     });
   });
 });

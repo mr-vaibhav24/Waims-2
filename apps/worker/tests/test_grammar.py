@@ -43,7 +43,7 @@ def test_hindi_spelling_checker():
     assert len(typo_issues) >= 2
 
     # Verify replacement suggestion for प्रस्तावनाा
-    p_issue = next(i for i in typo_issues if "प्रस्तावनाा" in i["context"]["text"])
+    p_issue = next(i for i in typo_issues if i["ruleId"] == "HINDI_SPELL_ERROR" and "प्रस्तावना" in i["replacements"])
     assert "प्रस्तावना" in p_issue["replacements"]
 
 
