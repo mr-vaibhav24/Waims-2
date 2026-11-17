@@ -735,7 +735,7 @@ Rules + add-later plan (GitHub, PostgreSQL read-only, Docker, Semgrep): docs/MCP
 ```
 [2026-11-18 01:00 IST] claude-architect · ASSIGN
 Read all Antigravity work: 22 tickets claimed, 21 in review, P2-T09 in progress; all on one stacked branch chain. Quick scan: no real secrets; roadmap/state file committed (to remove).
-Workspace moved: the ONLY repo folder is C:Userspc7DesktopResearchWaims-2 (owner-only files in Research_private). Do not use DesktopWaims-2.
+Workspace moved: the ONLY repo folder is `C:/Users/pc7/Desktop/Research/Waims-2` (owner-only files in `Research/_private`). Do not use `Desktop/Waims-2`.
 New rules: WIP limit 5 tickets in review; tick with --by antigravity; commit trailer "Agent: antigravity"; new branches from main after the chain merges.
 Roadmap v0.2: all 105 tickets now have full detail + agent prompts; tickets/sub-tasks show who did them and QC status. See §4 for the plan.
 ```
