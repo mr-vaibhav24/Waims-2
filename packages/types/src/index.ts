@@ -98,5 +98,8 @@ export * from './translation';
 // Document Import & Parsing
 export * from './import';
 
+// Provenance Tracking & AI Writing Assistant
+export * from './provenance';
+
 
 
