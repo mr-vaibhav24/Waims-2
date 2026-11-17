@@ -7,7 +7,7 @@ window.ROADMAP.phases.push({
   exit: 'Authors share generated LinkedIn posts; broadcasts can be requested, scheduled and published; the yearly award event runs with free nominations, a named jury, open ticketing and verifiable certificates.',
   tickets: [
     {
-      id: 'P5-T01', title: 'LinkedIn post generator + 1-click share', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 8,
+      id: 'P5-T01', title: 'LinkedIn post generator + 1-click share', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 8,
       dependsOn: ['P2-T19', 'P2-T07'], branch: 'ticket-p5-t01-linkedin', skills: [],
       goal: 'After publishing, authors get a ready LinkedIn post (text + image card) they can edit and share in one click, without giving WAIMS their LinkedIn password.',
       scope: ['AI gateway writes 2–3 post variants from the publication (hook, summary, link, hashtags) in the author\'s language', 'Share card image (Open Graph) with cover, title, author, Qrate badge', 'Author edits and clicks share (LinkedIn share URL with the PDP link)', 'Checkpoint "LinkedIn post" marked when shared (self-reported)'],
@@ -20,7 +20,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T01', ['Post generation', 'Share card image', 'Share flow'])
     },
     {
-      id: 'P5-T02', title: 'Broadcast requests, Qrate gating & question generation', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 12,
+      id: 'P5-T02', title: 'Broadcast requests, Qrate gating & question generation', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P2-T15'], branch: 'ticket-p5-t02-broadcast-requests', skills: [],
       goal: 'Eligible authors request an interview broadcast; WAIMS auto-prepares interview questions from their work.',
       scope: ['Eligibility: author Qrate ≥ configured band (e.g. A); otherwise show how to improve', 'Request form: topic, preferred format (studio / location / online), availability', 'AI-generated question set (10–15) from the publication + author profile; media team edits', 'Request pipeline for the media team (new → prep meeting → scheduled → recorded → published)'],
@@ -33,7 +33,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T02', ['Eligibility', 'Request flow', 'Question generation'])
     },
     {
-      id: 'P5-T03', title: 'Scheduling & bookings (self-hosted)', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 10,
+      id: 'P5-T03', title: 'Scheduling & bookings (self-hosted)', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 10,
       dependsOn: ['P1-T15'], branch: 'ticket-p5-t03-scheduling', skills: [],
       goal: 'One booking system for broadcast prep meetings and all consultations: pick a slot, get a Google Meet link and reminders.',
       scope: ['Availability rules per host (media team, consultants); time zones (IST default)', 'Booking flow: type, slot, notes; confirmation + .ics', 'Google Calendar + Meet link creation via the owner\'s Google Workspace API (service credentials server-side)', 'Reminders (24 h, 1 h) by email/in-app; reschedule/cancel links'],
@@ -59,7 +59,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T04', ['Media upload', 'Broadcast page', 'Audio summary'])
     },
     {
-      id: 'P5-T05', title: 'Events module (Super Admin)', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 12,
+      id: 'P5-T05', title: 'Events module (Super Admin)', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P1-T11'], branch: 'ticket-p5-t05-events', skills: [],
       goal: 'The Super Admin creates award events and launch events with categories, venue, schedule and live-stream link.',
       scope: ['Event CRUD: type (award / launch / webinar), dates, venue or online, live-stream URL, capacity', 'Award categories with criteria text and minimum Qrate', 'Public event pages (UI by Claude) + events calendar', 'Status: draft → published → closed'],
@@ -72,7 +72,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T05', ['Event CRUD', 'Categories', 'Event pages'])
     },
     {
-      id: 'P5-T06', title: 'Free nominations with Qrate filters & named jury', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 12,
+      id: 'P5-T06', title: 'Free nominations with Qrate filters & named jury', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P5-T05', 'P2-T15'], branch: 'ticket-p5-t06-nominations', skills: [],
       goal: 'Credible awards: WAIMS shortlists nominees by Qrate and parameters, a named jury decides, nomination and winning are free.',
       scope: ['Nominee search: category, Qrate range, stream, topic, publication date', 'Super Admin approves shortlist → nomination emails ("You are nominated…", no payment required)', 'Jury management: named jurors, conflict-of-interest declaration, scoring sheet', 'Public transparency page: criteria, jury, nominee and winner counts', 'Recognitions: Award of Excellence, Lifetime Achievement, Fellow of WAIMS, Distinguished Fellow ("not an academic degree", no "Dr.")'],
@@ -85,7 +85,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T06', ['Nominee search', 'Jury management', 'Nomination emails', 'Transparency page'])
     },
     {
-      id: 'P5-T07', title: 'Event ticketing (open to anyone)', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 10,
+      id: 'P5-T07', title: 'Event ticketing (open to anyone)', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 10,
       dependsOn: ['P5-T05', 'P2-T17'], branch: 'ticket-p5-t07-ticketing', skills: [],
       goal: 'Anyone (nominees, guests, sponsors) buys event tickets; entry is checked with a QR ticket.',
       scope: ['Ticket types and prices (INR/USD), capacity, early-bird', 'Checkout via payment adapter + GST invoice', 'QR ticket (signed token) by email + wallet-friendly PDF', 'Check-in page for staff (scan QR, mark attended, prevent reuse)'],
@@ -98,7 +98,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T07', ['Ticket types', 'Checkout', 'QR check-in'])
     },
     {
-      id: 'P5-T08', title: 'Verifiable certificates (Open Badges 3.0) & QR verify page', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 12,
+      id: 'P5-T08', title: 'Verifiable certificates (Open Badges 3.0) & QR verify page', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P5-T06', 'P2-T15'], branch: 'ticket-p5-t08-certificates', skills: [],
       goal: 'Award certificates and Qrate cards can be verified by anyone, so recognitions are credible and cannot be faked.',
       scope: ['Issue Open Badges 3.0 / W3C Verifiable Credentials signed with a WAIMS key (key in secret storage)', 'PDF certificate with QR → public verify page showing issuer, recipient, award, date, status (valid/revoked)', 'Revocation list', 'Wording: "not an academic degree"; no "Dr." prefix'],

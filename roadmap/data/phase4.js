@@ -20,7 +20,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P4-T01', ['Onboarding + verification', 'Plan quotas', 'Billing owner'])
     },
     {
-      id: 'P4-T02', title: 'Team invites & member logins', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
+      id: 'P4-T02', title: 'Team invites & member logins', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 8,
       dependsOn: ['P4-T01'], branch: 'ticket-p4-t02-team-invites', skills: [],
       goal: 'Institution admins invite scholars or staff (one by one or by CSV) so each gets their own login inside the institution.',
       scope: ['Invite by email or CSV (name, email, department, role); preview + error report before sending', 'Expiring single-use invite links (7 days), resend/revoke', 'Member roles: member, reviewer (can comment), institution admin', 'Seat count respects plan quota', 'Member list with search, deactivate (keeps their chapters)'],
@@ -33,7 +33,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P4-T02', ['Invite links', 'Bulk CSV', 'Member management'])
     },
     {
-      id: 'P4-T03', title: 'Team book: chapters as projects', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 12,
+      id: 'P4-T03', title: 'Team book: chapters as projects', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P4-T02', 'P2-T01'], branch: 'ticket-p4-t03-team-book', skills: [],
       goal: 'An institution creates a book of N chapters and assigns each chapter (a project) to a member who writes it in the normal editor.',
       scope: ['Create team book: title, theme, template, pages, number of chapters, deadlines', 'Chapter = project linked to the book; assign/reassign to members', 'Per-chapter status: not started / writing / submitted / changes requested / approved', 'Book progress (chapters, pages, % complete) for the admin'],
@@ -59,7 +59,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P4-T04', ['Review UI', 'Reorder/trim', 'Approve + history'])
     },
     {
-      id: 'P4-T05', title: 'Submit team book to WAIMS (Level 3)', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 6,
+      id: 'P4-T05', title: 'Submit team book to WAIMS (Level 3)', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 6,
       dependsOn: ['P4-T04', 'P2-T13'], branch: 'ticket-p4-t05-book-submission', skills: [],
       goal: 'When all chapters are approved, the institution submits the whole book into WAIMS editorial review and Qrate.',
       scope: ['Submit button enabled only when every chapter is approved', 'Book-level submission in the editorial workflow (P2-T13) with per-chapter Qrate', 'Status visible to the institution and on the Super Admin dashboard', 'Proofreading included in the plan price (A3)'],

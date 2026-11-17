@@ -82,28 +82,28 @@
 
 | Ticket | Agent | Branch | Started | Status | PR | Last update |
 |---|---|---|---|---|---|---|
-| P0-T02 | antigravity | ticket-p0-t02-monorepo | 2026-11-17 20:25 IST | review | ticket-p0-t02-monorepo | S1–S6 done, PR ready for Claude |
-| P0-T03 | antigravity | ticket-p0-t03-docker-dev | 2026-11-17 20:45 IST | review | ticket-p0-t03-docker-dev | S1–S5 done, PR ready for Claude |
-| P0-T06 | antigravity | ticket-p0-t06-ci | 2026-11-17 20:50 IST | review | ticket-p0-t06-ci | S1–S5 done, PR ready for Claude |
-| P0-T14 | antigravity | ticket-p0-t14-security-baseline | 2026-11-17 20:55 IST | review | ticket-p0-t14-security-baseline | S1–S7 done, PR ready for Claude |
-| P2-T07 | antigravity | ticket-p2-t07-ai-gateway | 2026-11-17 21:00 IST | review | ticket-p2-t07-ai-gateway | S1–S7 done, PR ready for Claude |
-| P1-T01 | antigravity | ticket-p1-t01-schema | 2026-11-17 21:10 IST | review | ticket-p1-t01-schema | S1–S8 done, PR ready for Claude |
-| P1-T04 | antigravity | ticket-p1-t04-audit | 2026-11-17 21:20 IST | review | ticket-p1-t04-audit | S1–S5 done, PR ready for Claude |
-| P1-T08 | antigravity | ticket-p1-t08-search | 2026-11-17 21:35 IST | review | ticket-p1-t08-search | S1–S4 done, PR ready for Claude |
-| P1-T02 | antigravity | ticket-p1-t02-auth | 2026-11-17 21:40 IST | review | ticket-p1-t02-auth | S1–S7 done, PR ready for Claude |
-| P1-T03 | antigravity | ticket-p1-t03-rbac | 2026-11-17 21:45 IST | review | ticket-p1-t03-rbac | S1–S6 done, PR ready for Claude |
-| P1-T16 | antigravity | ticket-p1-t16-analytics | 2026-11-17 21:50 IST | review | ticket-p1-t16-analytics | S1–S5 done, PR ready for Claude |
-| P2-T17 | antigravity | ticket-p2-t17-payments | 2026-11-17 21:55 IST | review | ticket-p2-t17-payments | S1–S8 done, PR ready for Claude |
-| P3-T01 | antigravity | ticket-p3-t01-tts | 2026-11-17 22:00 IST | review | ticket-p3-t01-tts | S1–S4 done, PR ready for Claude |
-| P2-T06 | antigravity | ticket-p2-t06-media | 2026-11-17 22:05 IST | review | ticket-p2-t06-media | S1–S4 done, PR ready for Claude |
-| P2-T18 | antigravity | ticket-p2-t18-pricing | 2026-11-17 22:30 IST | review | ticket-p2-t18-pricing | S1–S7 done, PR ready for Claude |
-| P2-T14 | antigravity | ticket-p2-t14-similarity | 2026-11-17 22:45 IST | review | ticket-p2-t14-similarity | S1–S5 done, PR ready for Claude |
-| P1-T15 | antigravity | ticket-p1-t15-notifications | 2026-11-17 23:00 IST | review | ticket-p1-t15-notifications | S1–S6 done, PR ready for Claude |
-| P4-T01 | antigravity | ticket-p4-t01-institutions | 2026-11-17 23:15 IST | review | ticket-p4-t01-institutions | S1–S3 done, PR ready for Claude |
-| P6-T04 | antigravity | ticket-p6-t04-translation | 2026-11-17 23:30 IST | review | ticket-p6-t04-translation | S1–S3 done, PR ready for Claude |
-| P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | review | ticket-p2-t05-doc-import | S1–S4 done, PR ready for Claude |
-| P2-T08 | antigravity | ticket-p2-t08-ai-assist | 2026-11-18 00:00 IST | review | ticket-p2-t08-ai-assist | S1–S5 done, PR ready for Claude |
-| P2-T09 | antigravity | ticket-p2-t09-grammar | 2026-11-18 00:20 IST | in-progress | ticket-p2-t09-grammar | Starting S1–S5 (rules engine, spelling en+hi, suggestions) |
+| P0-T02 | antigravity | ticket-p0-t02-monorepo | 2026-11-17 20:25 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P0-T03 | antigravity | ticket-p0-t03-docker-dev | 2026-11-17 20:45 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P0-T06 | antigravity | ticket-p0-t06-ci | 2026-11-17 20:50 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P0-T14 | antigravity | ticket-p0-t14-security-baseline | 2026-11-17 20:55 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T07 | antigravity | ticket-p2-t07-ai-gateway | 2026-11-17 21:00 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T01 | antigravity | ticket-p1-t01-schema | 2026-11-17 21:10 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T04 | antigravity | ticket-p1-t04-audit | 2026-11-17 21:20 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T08 | antigravity | ticket-p1-t08-search | 2026-11-17 21:35 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T02 | antigravity | ticket-p1-t02-auth | 2026-11-17 21:40 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T03 | antigravity | ticket-p1-t03-rbac | 2026-11-17 21:45 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T16 | antigravity | ticket-p1-t16-analytics | 2026-11-17 21:50 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T17 | antigravity | ticket-p2-t17-payments | 2026-11-17 21:55 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P3-T01 | antigravity | ticket-p3-t01-tts | 2026-11-17 22:00 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T06 | antigravity | ticket-p2-t06-media | 2026-11-17 22:05 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T18 | antigravity | ticket-p2-t18-pricing | 2026-11-17 22:30 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T14 | antigravity | ticket-p2-t14-similarity | 2026-11-17 22:45 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P1-T15 | antigravity | ticket-p1-t15-notifications | 2026-11-17 23:00 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P4-T01 | antigravity | ticket-p4-t01-institutions | 2026-11-17 23:15 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P6-T04 | antigravity | ticket-p6-t04-translation | 2026-11-17 23:30 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T05 | antigravity | ticket-p2-t05-doc-import | 2026-11-17 23:45 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T08 | antigravity | ticket-p2-t08-ai-assist | 2026-11-18 00:00 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
+| P2-T09 | antigravity | ticket-p2-t09-grammar-v2 | 2026-11-18 00:20 IST | in-progress | ticket-p2-t09-grammar-v2 | Starting S1–S5 (rules engine, spelling en+hi, suggestions) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -111,45 +111,17 @@ Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merge
 
 ## 4. Assignments (written by Claude) — updated 2026-11-18
 
-### Working rules from now on
-- **Review gate (WIP limit):** at most **5 Antigravity tickets in `review`** at any time. Antigravity has 21 waiting, so **no new tickets start** until Claude's QC brings that number down. Antigravity works only on QC fixes and the items below.
-- **Branch from `main`, not from the previous ticket.** The 22 current branches are one stacked chain; Claude QCs and merges them in chain order. New branches start from `main` after the chain is merged.
-- **Workspace:** the only repo folder is `C:\Users\pc7\Desktop\Research\Waims-2`. Never create clones or worktrees outside `C:\Users\pc7\Desktop\Research`. Old `Desktop\Waims-2` is retired; don't use it.
-- **Attribution:** tick with your agent name: `node roadmap/tick.mjs P2-T09-S1 --by antigravity`. Add the trailer `Agent: antigravity` to every commit message (git author is the owner's account).
-- **Never commit** `roadmap/state/` (gitignored), `.env` files, keys or personal data. The repo is public.
+**Full plan: [docs/TEAM.md](docs/TEAM.md)** (lanes, owned folders, ticket queues, sync rules, definition of done). Summary:
 
-### QC queue (Claude, in chain order)
-| # | Ticket | Status |
+| Developer | Roadmap key | Start with |
 |---|---|---|
-| 1 | P0-T02 Monorepo scaffold | ✅ QC passed with fixes (a17f730) |
-| 2 | P0-T03 Docker dev env | reviewed, minor: pin image tags |
-| 3 | P0-T06 CI + security scans | QC next |
-| 4 | P0-T14 Security baseline | queued |
-| 5 | P2-T07 AI gateway | queued |
-| 6 | P1-T01 Schema · P1-T04 Audit · P1-T08 Search · P1-T02 Auth · P1-T03 RBAC · P1-T16 Analytics | queued |
-| 7 | P2-T17 Payments · P3-T01 TTS · P2-T06 Media · P2-T18 Pricing · P2-T14 Similarity · P1-T15 Notifications | queued |
-| 8 | P4-T01 Institutions · P6-T04 Translation · P2-T05 Import · P2-T08 AI assist · P2-T09 Grammar | queued |
-Known QC items already found: `roadmap/state/` file committed in the chain (remove), commit trailers missing.
+| Vaibhav · Claude | `claude` | QC of all PRs; P0-T04 docs, P0-T10 design system, P1-T05 app shell |
+| Vaibhav · Antigravity | `antigravity` | ESLint chore → finish P2-T09 on `ticket-p2-t09-grammar-v2` → P0-T08 VPS → P0-T09 deploy |
+| Prisha · Antigravity | `prisha` | P4-T02 team invites → P5-T03 scheduling → P5-T05 events → P5-T07 ticketing |
 
-### Antigravity — next
-| # | Ticket | Why | Depends on |
-|---|---|---|---|
-| 1 | **P2-T09 Grammar & spell check** — finish, then DONE + QC report | In progress | — |
-| 2 | **QC fixes** on any ticket Claude marks `qc:needs-fix` (highest priority when posted) | Keep the chain mergeable | Claude QC |
-| 3 | **P0-T08 VPS provision & hardening** (runbook + scripts; the owner runs anything needing the Hostinger login) | Unblocks deploys | Owner confirms VPS plan |
-| 4 | **P0-T09 Deploy pipeline, backups, uptime** | Staging for QC | P0-T08 |
-| 5 | **P0-T11 GitHub sync service** | Roadmap Build/Sync buttons | Chain merged |
-| 6 | **P2-T13 Editorial workflow → P2-T15 Qrate v1 → P2-T16 Placement** | Core publishing loop (backend) | Chain merged |
-| 7 | **P3-T02 Audio pipeline → P3-T03 Alignment → P3-T06 Membership** | Phase 3 backend | P2-T19 |
-| 8 | **P4-T02 Team invites → P4-T03 Team book → P4-T05 Book submission** | Phase 4 backend | P4-T01 QC |
+Rules: branch from the latest `main` (no stacking); at most 3 open PRs each; schema changes only under a `MIGRATION-LOCK` posted here; tick with `--by <key>`; commit trailer `Agent: <key>`.
 
-### Claude — next
-| # | Ticket |
-|---|---|
-| 1 | QC + merge the Antigravity chain (queue above), posting `FIXED` / `VERIFIED` per ticket and `node roadmap/tick.mjs --verify <ID>` |
-| 2 | P0-T04 remaining docs (PRD, ARCHITECTURE review, RULES, SECURITY, MEMORY, AGENTS.md) |
-| 3 | P0-T10 Design system in code → P0-T12 Roadmap page in the app → P1-T05 App shell → P1-T06 Home → P1-T07 Catalog → P1-T09 PDP |
-| 4 | P2-T01 Author dashboard → P2-T02 Editor core → P2-T11 Flip-book → P3-T04 Read-along player |
+The old stacked branches (`ticket-p0-t02-monorepo` … `ticket-p2-t09-grammar`) are **merged into main with Claude's QC fixes** and must not be used again. PRs #2 and #3 are superseded by that merge.
 
 ---
 
@@ -747,6 +719,17 @@ Fixed on the branch (commit a17f730): worker CORS was "*" with credentials -> al
 Still open (Antigravity, small): `pnpm lint` fails - eslint is not installed and packages/config/eslint.base.js does not exist. Add ESLint 9 flat config + deps in one follow-up commit on top of the chain.
 Chain rebase: all 21 later branches rebase cleanly onto a17f730 (state-file conflicts only). On the rebased top, typecheck, 122 JS tests and 31/34 worker tests pass; the 3 failures are P2-T09 grammar (WIP). Force-pushing the rebased chain needs owner approval, so for now: Antigravity, before new work run `git fetch && git rebase origin/ticket-p0-t02-monorepo` on your chain top with `--update-refs`.
 P0-T03 reviewed: ports bound to 127.0.0.1 (good). Minor: pin seaweedfs/mailpit image tags instead of :latest. Next QC: P0-T06 CI.
+```
+
+```
+[2026-11-18 04:00 IST] claude-qc · MERGED + ASSIGN
+All Antigravity work P0-T02 … P2-T08 (20 tickets) is merged into main together with Claude's QC fixes:
+- P0-T02 worker CORS/auth/container/env hardening
+- P0-T14 allow-list HTML sanitizer, production CSP without unsafe-eval, HSTS prod-only
+- P1-T08 rate limiter was a no-op on every route (incl. login/2FA) + spoofable IP; fixed
+- P2-T07 AI gateway invented a fake A++ Qrate grade when the model was offline; now fails with 503; paid providers off by default
+P2-T09 (WIP, 3 failing tests) is on ticket-p2-t09-grammar-v2, rebased on the new main.
+Everyone: `git switch main && git pull --ff-only && pnpm install`, then follow docs/TEAM.md. Third developer: Prisha (Antigravity, GitHub prishajpr11-netizen), key `prisha`.
 ```
 
 ---

@@ -7,7 +7,7 @@ window.ROADMAP.phases.push({
   exit: 'A real author can complete Write → AI checks → Submit → Editorial review + Qrate → Choose book → Pay → Published → Readable in the flip-book, on staging, with invoices and audit trails.',
   tickets: [
     {
-      id: 'P2-T01', title: 'Author dashboard: projects & checkpoints', priority: 'P0', lane: 'B', estimateHours: 12,
+      id: 'P2-T01', title: 'Author dashboard: projects & checkpoints', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 12,
       dependsOn: ['P1-T11', 'P1-T03'], branch: 'ticket-p2-t01-author-dashboard', skills: ['frontend-design', 'taste-skill', 'emil-design-eng'],
       goal: 'The author\'s home: create and manage multiple projects and see each project\'s checkpoints.',
       scope: ['Create project (type: article, research paper, white paper, chapter, individual book) with title and stream', 'Project cards in a Bento grid with status and progress', 'Checkpoint tracker per project: Write → AI check → Submit → Review → Qrate → Choose book → Pay → Published → (later) LinkedIn post, Audio, Broadcast', 'Next-best-action CTA per project', 'Market-standard guidance per type (e.g. recommended article length)'],
@@ -20,7 +20,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T01', ['Project CRUD API', 'Dashboard Bento grid', 'Checkpoint tracker', 'Guidance per type', 'Tests'])
     },
     {
-      id: 'P2-T02', title: 'Book editor core with locked typography', priority: 'P0', lane: 'B', estimateHours: 20,
+      id: 'P2-T02', title: 'Book editor core with locked typography', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 20,
       dependsOn: ['P2-T01', 'P0-T10'], branch: 'ticket-p2-t02-editor-core', skills: ['frontend-design', 'web-design-guidelines', 'react-best-practices'],
       goal: 'A rich-text editor where authors control structure but never break the book\'s typography.',
       scope: ['TipTap 3 core (MIT) with a custom schema: H1–H6, paragraph, bold, italic, lists, quotes, images, tables, footnotes/citations', 'Allowed marks only: size (3–5 fixed steps), colour (book palette tokens only), alignment/justify', 'Paste cleaning: strips foreign fonts/colours/styles', 'Toolbar + slash commands + keyboard shortcuts', 'Word/character/page estimate counter', 'Hindi (Devanagari) input works correctly'],
@@ -34,7 +34,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T02', ['Schema + allowed marks', 'Toolbar + slash commands', 'Paste sanitisation', 'Counters', 'Hindi input tests', 'Server-side validation'])
     },
     {
-      id: 'P2-T03', title: 'Paper-feel writing mode & delightful UX', priority: 'P2', lane: 'B', estimateHours: 8,
+      id: 'P2-T03', title: 'Paper-feel writing mode & delightful UX', priority: 'P2', lane: 'B', assignee: 'claude', estimateHours: 8,
       dependsOn: ['P2-T02'], branch: 'ticket-p2-t03-paper-mode', skills: ['emil-design-eng', 'review-animations'],
       goal: 'An optional writing surface that looks like paper with blue ball-pen handwriting, while saving normal book text.',
       scope: ['Toggle "Paper mode": paper texture, handwriting-style font in blue ink (only for display while writing)', 'Subtle typing animations; calm, distraction-free', 'Switching modes never changes saved content'],
@@ -47,7 +47,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T03', ['Font selection (OFL)', 'Paper mode styles + toggle', 'Typing micro-animations', 'Motion review'])
     },
     {
-      id: 'P2-T04', title: 'Autosave & full version history', priority: 'P0', lane: 'A', estimateHours: 12,
+      id: 'P2-T04', title: 'Autosave & full version history', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P2-T02'], branch: 'ticket-p2-t04-history', skills: [],
       goal: 'Never lose work: live autosave plus a history of every version that can be compared and restored.',
       scope: ['Yjs document per chapter/project with server persistence (Hocuspocus, MIT, self-hosted)', 'Autosave indicator', 'Snapshots on timer, on manual save, on AI accept, on admin edit', 'History panel: list, preview, compare (diff), restore', 'Admin edits (institution/WAIMS) recorded with who/what (feeds audit log)'],
@@ -60,7 +60,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T04', ['Hocuspocus server', 'TipTap ↔ Yjs binding', 'Snapshot service', 'History panel + diff + restore', 'Socket auth + tests'])
     },
     {
-      id: 'P2-T05', title: 'Document import (Word, PDF, paste)', priority: 'P1', lane: 'C', estimateHours: 10,
+      id: 'P2-T05', title: 'Document import (Word, PDF, paste)', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 10,
       dependsOn: ['P2-T02', 'P2-T06'], branch: 'ticket-p2-t05-import', skills: [],
       goal: 'Authors can bring existing work in from Word or PDF and continue editing.',
       scope: ['DOCX → editor JSON via mammoth.js (headings, lists, images, tables mapped to schema)', 'PDF → text extraction (pdf.js or PyMuPDF in worker) with structure heuristics', 'Import preview with "what was converted / dropped" report', 'Limits: size, page count; virus scan before processing'],
@@ -73,7 +73,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T05', ['DOCX mapper', 'PDF extraction (worker)', 'Import preview + report', 'Fixtures + tests'])
     },
     {
-      id: 'P2-T06', title: 'Media uploads: images & files (scan, resize, store)', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P2-T06', title: 'Media uploads: images & files (scan, resize, store)', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P0-T03', 'P1-T03'], branch: 'ticket-p2-t06-media', skills: [],
       goal: 'Safe, fast uploads for covers, images and documents.',
       scope: ['Upload API to S3-compatible storage with signed URLs', 'ClamAV virus scan, MIME sniffing, size limits', 'Image processing with sharp: resize, WebP/AVIF, print-resolution original kept', 'Private vs public buckets (drafts private)'],
@@ -86,7 +86,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T06', ['Signed upload API', 'ClamAV + validation', 'Image variants (sharp)', 'Private/public access rules'])
     },
     {
-      id: 'P2-T07', title: 'AI gateway service', priority: 'P0', lane: 'C', estimateHours: 12,
+      id: 'P2-T07', title: 'AI gateway service', priority: 'P0', lane: 'C', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P0-T02', 'P0-T14'], branch: 'ticket-p2-t07-ai-gateway', skills: [],
       goal: 'One internal service through which every AI feature calls models, with cost control and swappable providers.',
       scope: ['Provider adapters: open models via Ollama/vLLM (default, open-source first) + optional paid API adapter (Claude/Gemini/OpenAI) behind a feature flag', 'Prompt templates versioned in repo', 'Per-user and per-feature rate limits and daily caps (e.g. 2 full audio generations/day)', 'Usage + cost log per call', 'Prompt-injection guard: user content passed as data, never instructions', 'Hindi/English support check per model'],
@@ -99,7 +99,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T07', ['Gateway API design', 'Open-model adapter (Ollama/vLLM)', 'Optional paid adapter (flagged)', 'Prompt templates', 'Rate limits + usage log', 'Injection guard', 'Model benchmark doc'])
     },
     {
-      id: 'P2-T08', title: 'AI writing assistant with provenance tracking', priority: 'P1', lane: 'C', estimateHours: 14,
+      id: 'P2-T08', title: 'AI writing assistant with provenance tracking', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 14,
       dependsOn: ['P2-T07', 'P2-T04'], branch: 'ticket-p2-t08-ai-assist', skills: ['frontend-design'],
       goal: 'Authors get AI help (improve, rephrase, expand raw thoughts) while the system always knows which text is original and which is AI-generated.',
       scope: ['Select text → actions: improve, rephrase, shorten, expand, fix grammar, translate (en↔hi)', 'Show 2–3 alternatives; author picks, edits or mixes', '"Raw thoughts → structured draft" helper', 'Provenance marks in the document: original / AI-generated / AI-edited-by-author', 'AI-assisted % shown to author and stored for the publication\'s AI-use statement', 'History snapshot on every accepted suggestion'],
@@ -112,7 +112,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T08', ['Provenance mark + merge rules', 'Suggestion UI (2–3 variants)', 'Raw thoughts → draft', 'AI-assisted % + storage', 'Tests'])
     },
     {
-      id: 'P2-T09', title: 'Grammar & spell check (English + Hindi)', priority: 'P1', lane: 'C', estimateHours: 10,
+      id: 'P2-T09', title: 'Grammar & spell check (English + Hindi)', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 10,
       dependsOn: ['P2-T02'], branch: 'ticket-p2-t09-grammar', skills: [],
       goal: 'Red/blue underlines and suggestions while writing, in both languages.',
       scope: ['LanguageTool self-hosted (Docker) for English grammar + spelling', 'Hunspell hi_IN dictionary for Hindi spelling', 'Optional AI grammar pass for Hindi via gateway (labelled "suggestion")', 'Debounced checking of changed paragraphs only; ignore list per user'],
@@ -125,7 +125,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T09', ['LanguageTool container', 'Checker service + underlines', 'Hindi Hunspell', 'Optional AI Hindi grammar', 'Tests'])
     },
     {
-      id: 'P2-T10', title: 'Book templates & pagination engine', priority: 'P0', lane: 'C', estimateHours: 18,
+      id: 'P2-T10', title: 'Book templates & pagination engine', priority: 'P0', lane: 'C', assignee: 'antigravity', estimateHours: 18,
       dependsOn: ['P2-T02'], branch: 'ticket-p2-t10-pagination', skills: [],
       goal: 'Turn editor content into real book pages using fixed templates, the same way for preview, print and deep links.',
       scope: ['Book templates as LiquidJS (HTML + CSS Paged Media) with a settings schema (trim size, margins, fonts, colour palette) versioned per book', 'Server-side pagination (Paged.js in headless Chromium) producing page images/HTML + a pagination manifest (page → chapter/article anchors)', 'Devanagari shaping verified; hyphenation off for Hindi', 'Template preview gallery for admins'],
@@ -138,7 +138,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T10', ['LiquidJS template system + settings schema', 'Starter templates (2)', 'Pagination job (Paged.js)', 'Pagination manifest', 'Hindi rendering tests', 'Render caching'])
     },
     {
-      id: 'P2-T11', title: 'Flip-book preview & reader v1', priority: 'P0', lane: 'B', estimateHours: 14,
+      id: 'P2-T11', title: 'Flip-book preview & reader v1', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 14,
       dependsOn: ['P2-T10'], branch: 'ticket-p2-t11-flipbook', skills: ['emil-design-eng', 'react-view-transitions', 'web-design-guidelines'],
       goal: 'A beautiful flip-book that shows exactly how the book will look, used by authors (preview) and readers.',
       scope: ['Maintained fork of StPageFlip/react-pageflip (MIT) fed with pre-rendered pages', 'Page-turn animation + optional sound, zoom, full screen, thumbnails, table of contents/index', 'Deep link to a page (e.g. /read/<book>#page-28) opens there; author\'s own article first', 'Mobile: single-page mode with swipe', 'Keyboard + screen-reader accessible text layer'],
@@ -151,7 +151,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T11', ['Library fork + pin', 'Reader shell + controls', 'TOC/index + thumbnails', 'Deep links', 'Mobile mode', 'Accessibility layer'])
     },
     {
-      id: 'P2-T12', title: 'Export pipeline: print PDF, EPUB, HTML', priority: 'P1', lane: 'C', estimateHours: 12,
+      id: 'P2-T12', title: 'Export pipeline: print PDF, EPUB, HTML', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P2-T10'], branch: 'ticket-p2-t12-export', skills: [],
       goal: 'Produce print-ready PDF, EPUB and HTML from the same source.',
       scope: ['Print PDF from the paginated HTML (Chromium/Paged.js; WeasyPrint/Typst as alternatives) with bleed/crop marks option', 'EPUB 3 via Pandoc (CLI) with metadata (ISBN, authors, language)', 'Clean HTML export', 'Watermarked reader PDFs for members (Phase 3 uses this)'],
@@ -164,7 +164,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T12', ['Print PDF job', 'EPUB job + epubcheck', 'HTML export', 'Watermarking', 'Private storage + signed links'])
     },
     {
-      id: 'P2-T13', title: 'Submission & editorial review workflow', priority: 'P0', lane: 'A', estimateHours: 16,
+      id: 'P2-T13', title: 'Submission & editorial review workflow', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 16,
       dependsOn: ['P2-T04', 'P1-T11', 'P1-T15'], branch: 'ticket-p2-t13-editorial', skills: ['frontend-design'],
       goal: 'Authors submit; AI checks run; WAIMS proofreaders review, comment and decide.',
       scope: ['Submit action locks a version; runs automated checks (grammar, similarity, AI %, length vs. market standard)', 'Admin review queue with filters, assignment to proofreaders', 'Inline comments on the locked version; author responds and resubmits', 'Decisions: approve, request changes, reject (with reasons); notifications to author', 'Process named "AI-assisted editorial review" everywhere'],
@@ -177,7 +177,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T13', ['Submit + version lock', 'Automated checks job', 'Review queue + assignment', 'Inline comments + resubmit', 'Decisions + notifications', 'Audit + tests'])
     },
     {
-      id: 'P2-T14', title: 'Similarity (plagiarism) check v1', priority: 'P1', lane: 'C', estimateHours: 12,
+      id: 'P2-T14', title: 'Similarity (plagiarism) check v1', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P2-T07', 'P1-T08'], branch: 'ticket-p2-t14-similarity', skills: [],
       goal: 'An open-source similarity check against WAIMS\'s own corpus and the open web, shown in the review.',
       scope: ['Shingling/n-gram fingerprints (winnowing) against all WAIMS documents', 'Embedding similarity (BGE-M3 + pgvector) for paraphrase detection', 'Optional open-web check via search for top suspicious passages', 'Report: overall %, matched passages, sources', 'Note in docs: a paid service (iThenticate) may be added later for academic credibility'],
@@ -190,7 +190,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T14', ['Fingerprint index', 'Embedding index (BGE-M3)', 'Open-web spot check', 'Report UI', 'Calibration'])
     },
     {
-      id: 'P2-T15', title: 'Qrate v1: AI draft + assessor checklist + Qrate Card', priority: 'P0', lane: 'C', estimateHours: 20,
+      id: 'P2-T15', title: 'Qrate v1: AI draft + assessor checklist + Qrate Card', priority: 'P0', lane: 'C', assignee: 'antigravity', estimateHours: 20,
       dependsOn: ['P2-T13', 'P2-T07'], branch: 'ticket-p2-t15-qrate', skills: ['frontend-design'],
       goal: 'Score every submission with WAIMS\'s public Qrate rubric: AI drafts, a human assessor confirms.',
       scope: ['Rubric v1 (8 dimensions from Comment 18, weights configurable): research depth, innovation, social benefit, UN SDG alignment, green/environment lens, energy lens, academic/governance lens, contributor credibility (kept separate from quality score)', 'Lenses can be "not applicable"; weights redistribute', 'AI draft: blinded (no author name/affiliation), anchored rubric with evidence quotes, median of 3 runs', 'Assessor checklist UI to confirm/adjust each score with notes', 'Grade bands reusing the 7 WAIMS bands (A+++ … B) with renamed metric', 'Qrate Card: overall grade, per-dimension scores, SDG icons, strengths, weaknesses, suggestions', 'Qrate cannot be bought: no payment affects it; appeal flow', 'Publication Qrate fixed after approval; author rolling score computed'],
@@ -203,7 +203,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T15', ['Rubric + bands config', 'Blinded AI scoring job', 'Assessor checklist UI', 'Qrate Card component', 'Author rolling score', 'Appeal flow', 'Calibration + injection tests'])
     },
     {
-      id: 'P2-T16', title: 'Book placement: choose a book or create your own', priority: 'P0', lane: 'A', estimateHours: 12,
+      id: 'P2-T16', title: 'Book placement: choose a book or create your own', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P2-T15', 'P1-T12'], branch: 'ticket-p2-t16-placement', skills: ['frontend-design'],
       goal: 'After approval, the author places the work in a suitable book (or creates an individual book) and pays only then.',
       scope: ['Recommendations: matching common books by topic, stream, language, geography and minimum Qrate', 'Show each book\'s capacity progress, sections with space, acceptance rate and fixed price', 'Premium books require the minimum Qrate (money alone can\'t buy placement)', '"Create my individual book" (choose pages, template)', 'Reserve space → payment (P2-T17/18) → confirm placement; release if unpaid in X days'],
@@ -216,7 +216,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T16', ['Matching + eligibility', 'Placement UI', 'Reservation + expiry', 'Create individual book', 'Tests'])
     },
     {
-      id: 'P2-T17', title: 'Payment adapter: GoKwik + PayPal (+ Razorpay fallback)', priority: 'P0', lane: 'A', estimateHours: 16,
+      id: 'P2-T17', title: 'Payment adapter: GoKwik + PayPal (+ Razorpay fallback)', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 16,
       dependsOn: ['P1-T01', 'P0-T14'], branch: 'ticket-p2-t17-payments', skills: [],
       goal: 'One provider-agnostic payment layer that supports the chosen gateways safely.',
       scope: ['Verify GoKwik capabilities first: custom API, subscriptions, international cards, digital services, fees (record findings)', 'Adapter interface: createCheckout, verifyWebhook, refund, subscription create/cancel', 'Providers: GoKwik (India), PayPal (international), Razorpay (fallback for missing GoKwik features, esp. subscriptions)', 'Idempotent webhook handling with signature verification', 'Orders/payments state machine; reconciliation job'],
@@ -229,7 +229,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T17', ['GoKwik capability check', 'Adapter interface', 'GoKwik module', 'PayPal module', 'Razorpay fallback module', 'Webhooks + idempotency', 'Reconciliation job', 'Sandbox tests'])
     },
     {
-      id: 'P2-T18', title: 'Pricing plans, checkout & GST invoices', priority: 'P0', lane: 'A', estimateHours: 14,
+      id: 'P2-T18', title: 'Pricing plans, checkout & GST invoices', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 14,
       dependsOn: ['P2-T17'], branch: 'ticket-p2-t18-pricing', skills: ['frontend-design'],
       goal: 'Transparent prices, smooth checkout and correct GST invoices.',
       scope: ['Plans: Individual & Student (per project, one-time) and Academic & Enterprise (yearly subscriptions with quotas)', 'Add-on catalogue (audio, broadcast, press release, translation, copyright…) with fixed prices', 'Public pricing page synced from DB; INR + USD', 'Checkout UI (glass, clear totals incl. GST)', 'GST invoice PDF generated in-app (GSTIN, HSN/SAC, CGST/SGST/IGST logic), numbered series, emailed', 'Coupons; refunds via adapter'],
@@ -242,7 +242,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T18', ['Plans + add-ons model + admin', 'Pricing page', 'Checkout UI', 'GST invoice PDF', 'Subscriptions + quotas', 'Coupons + refunds', 'Tests'])
     },
     {
-      id: 'P2-T19', title: 'Publish flow & public reading v1', priority: 'P0', lane: 'B', estimateHours: 10,
+      id: 'P2-T19', title: 'Publish flow & public reading v1', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 10,
       dependsOn: ['P2-T16', 'P2-T18', 'P2-T11', 'P2-T12'], branch: 'ticket-p2-t19-publish', skills: ['frontend-design'],
       goal: 'Approved, placed and paid work appears publicly and can be read in the flip-book.',
       scope: ['Publish job: render pages, update book capacity/manifest, PDP, profiles, search index, sitemap', 'ISBN/DOI fields (manual entry now; Crossref automation later)', 'AI-use statement shown on the publication (from AI-assisted %)', 'Free vs paid flag (paywall built in Phase 3)', 'Author notified with links + share card'],
@@ -255,7 +255,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T19', ['Publish job', 'Catalog/PDP/profile/search updates', 'ISBN/DOI fields', 'AI-use statement', 'Author notification + share card'])
     },
     {
-      id: 'P2-T20', title: 'Phase 2 QA, merge verification & release v0.2', priority: 'P1', lane: 'R', estimateHours: 8,
+      id: 'P2-T20', title: 'Phase 2 QA, merge verification & release v0.2', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 8,
       dependsOn: ['P2-T19', 'P2-T03', 'P2-T05', 'P2-T08', 'P2-T09', 'P2-T14'], branch: 'ticket-p2-t20-release', skills: ['coderabbit-review', 'ux-heuristics', 'refactoring-ui', 'review-animations'],
       goal: 'Verify the complete author journey works end to end and release v0.2 to staging (and production if the owner approves).',
       scope: ['E2E: author journey, proofreader journey, assessor journey, payment journeys', 'Security: ZAP, IDOR tests, webhook forgery tests, prompt-injection tests', 'UX heuristics + Refactoring UI + animation review on editor/reader', 'Pilot with 3–5 real authors; collect feedback as suggestions', 'MEMORY.md + MOM; owner sign-off; tag v0.2'],

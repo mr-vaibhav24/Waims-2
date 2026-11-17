@@ -1,0 +1,25 @@
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema/index';
+
+export * from './schema/index';
+export * from './audit';
+export * from './search';
+export * from './auth';
+export * from './analytics';
+export * from './payments/index';
+export * from './media';
+export * from './commerce/index';
+export * from './notifications/index';
+export * from './institutions/index';
+export * from './translation/index';
+export * from './importers/index';
+export * from './provenance/index';
+
+export function createDbClient(connectionString: string) {
+  const client = postgres(connectionString);
+  return drizzle(client, { schema });
+}
+
+export type DbClient = ReturnType<typeof createDbClient>;
+

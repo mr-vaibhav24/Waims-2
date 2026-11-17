@@ -1,0 +1,105 @@
+import { z } from 'zod';
+import { UserRoleSchema, type UserRole } from './roles';
+
+export { UserRoleSchema };
+export type { UserRole };
+
+export const UserProfileSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  name: z.string().min(1),
+  role: UserRoleSchema.default('reader'),
+  createdAt: z.date().optional()
+});
+export type UserProfile = z.infer<typeof UserProfileSchema>;
+
+export const BookStatusSchema = z.enum([
+  'draft',
+  'pre_launch',
+  'accepting_chapters',
+  'review',
+  'published',
+  'archived'
+]);
+export type BookStatus = z.infer<typeof BookStatusSchema>;
+
+export const BookSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1),
+  subtitle: z.string().optional(),
+  slug: z.string().min(1),
+  isbn: z.string().optional(),
+  status: BookStatusSchema.default('draft'),
+  capacityPages: z.number().int().positive().default(200),
+  theme: z.string().optional(),
+  authorId: z.string().uuid()
+});
+export type Book = z.infer<typeof BookSchema>;
+
+export const WorkerJobRequestSchema = z.object({
+  jobId: z.string().uuid(),
+  type: z.enum(['qrate_analysis', 'plagiarism_check', 'grammar_check', 'epub_render', 'pdf_render', 'audio_summary']),
+  payload: z.record(z.unknown()),
+  submittedAt: z.string().datetime().optional()
+});
+export type WorkerJobRequest = z.infer<typeof WorkerJobRequestSchema>;
+
+export const WorkerJobResponseSchema = z.object({
+  jobId: z.string().uuid(),
+  status: z.enum(['pending', 'processing', 'completed', 'failed']),
+  result: z.record(z.unknown()).optional(),
+  error: z.string().optional()
+});
+export type WorkerJobResponse = z.infer<typeof WorkerJobResponseSchema>;
+
+// Security utilities
+export * from './security/validation';
+export * from './security/rate-limiter';
+export * from './security/sanitizer';
+export * from './security/error-handler';
+
+// Telemetry & Alerts
+export * from './telemetry/logger';
+export * from './telemetry/alerts';
+
+// Search
+export * from './search';
+
+// Auth
+export * from './auth';
+
+// RBAC
+export * from './rbac';
+
+// Analytics
+export * from './analytics';
+
+// Payments
+export * from './payments';
+
+// Media & Storage
+export * from './media';
+
+// Commerce & Pricing
+export * from './commerce';
+
+// Plagiarism & Similarity Detection
+export * from './similarity';
+
+// Notifications & Communications
+export * from './notifications';
+
+// Institutions & Universities
+export * from './institutions';
+
+// Translation & Multi-language Editions
+export * from './translation';
+
+// Document Import & Parsing
+export * from './import';
+
+// Provenance Tracking & AI Writing Assistant
+export * from './provenance';
+
+
+

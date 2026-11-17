@@ -46,7 +46,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P7-T03', ['Content-based recs', 'Signals pipeline', 'A/B framework'])
     },
     {
-      id: 'P7-T04', title: 'Public REST API (OpenAPI) + API keys', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 12,
+      id: 'P7-T04', title: 'Public REST API (OpenAPI) + API keys', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P1-T03'], branch: 'ticket-p7-t04-public-api', skills: [],
       goal: 'Partners (libraries, institutions, aggregators) read WAIMS catalog data through a documented, secure API.',
       scope: ['Read endpoints: publications, authors, institutions, Qrate cards (public parts), search', 'OpenAPI 3.1 spec + docs page', 'API keys (hashed at rest, scoped, revocable) per partner; usage metering', 'Rate limits and pagination; versioned under /api/v1'],
@@ -59,7 +59,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P7-T04', ['OpenAPI spec', 'Key management', 'Docs page'])
     },
     {
-      id: 'P7-T05', title: 'Webhooks for partners', priority: 'P2', lane: 'A', assignee: 'antigravity', estimateHours: 8,
+      id: 'P7-T05', title: 'Webhooks for partners', priority: 'P2', lane: 'A', assignee: 'prisha', estimateHours: 8,
       dependsOn: ['P7-T04'], branch: 'ticket-p7-t05-webhooks', skills: [],
       goal: 'Partners subscribe to events (published, Qrate issued, nomination, payment) and receive signed deliveries.',
       scope: ['Event catalogue + payload schemas', 'Subscriptions per partner with secret', 'HMAC-signed deliveries, retries with backoff, dead-letter list', 'Partner UI: deliveries log, replay'],
@@ -72,7 +72,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P7-T05', ['Event catalogue', 'Signed delivery + retries', 'Partner UI'])
     },
     {
-      id: 'P7-T06', title: 'MCP server', priority: 'P2', lane: 'A', assignee: 'antigravity', estimateHours: 8,
+      id: 'P7-T06', title: 'MCP server', priority: 'P2', lane: 'A', assignee: 'prisha', estimateHours: 8,
       dependsOn: ['P7-T04'], branch: 'ticket-p7-t06-mcp-server', skills: [],
       goal: 'AI assistants (Claude, ChatGPT, etc.) can search WAIMS books, authors and Qrate cards through an official MCP server.',
       scope: ['Tools: search_publications, get_publication, get_author, get_qrate_card', 'Built on the public API (P7-T04) with API keys', 'Read-only; rate limited; public data only'],

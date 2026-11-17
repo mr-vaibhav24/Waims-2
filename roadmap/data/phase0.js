@@ -9,7 +9,7 @@ window.ROADMAP.phases.push({
   exit: 'Repo with protected main, docs and skills committed, Docker dev env running, CI + security scans + Claude PR review green, staging deployed on the VPS over HTTPS, design tokens live, and the in-app Roadmap page reading GitHub Issues.',
   tickets: [
     {
-      id: 'P0-T01', title: 'Create GitHub repository & governance', priority: 'P0', lane: 'R', estimateHours: 4,
+      id: 'P0-T01', title: 'Create GitHub repository & governance', priority: 'P0', lane: 'R', assignee: 'claude', estimateHours: 4,
       dependsOn: [], branch: 'main (initial commit)', skills: ['gsd-builder'],
       goal: 'Create the single shared GitHub repository with the rules that keep multi-agent work safe: protected main, PR-only merges, issue/PR templates and labels.',
       scope: [
@@ -42,7 +42,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T01', ['Create private repo + README', 'Add .gitignore/.editorconfig/LICENSE', 'Labels + issue/PR templates', 'CODEOWNERS + CONTRIBUTING.md', 'GitHub Project with fields and views', 'Branch ruleset on main + secret scanning'])
     },
     {
-      id: 'P0-T02', title: 'Monorepo scaffold (Next.js + Python worker + shared packages)', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P0-T02', title: 'Monorepo scaffold (Next.js + Python worker + shared packages)', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P0-T01'], branch: 'ticket-p0-t02-monorepo', skills: ['react-best-practices', 'composition-patterns'],
       goal: 'Create the project skeleton every later ticket builds on: a TypeScript monorepo with the web app, a Python worker and shared packages.',
       scope: [
@@ -75,7 +75,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T02', ['pnpm + Turborepo pipelines', 'apps/web Next.js + Tailwind', 'apps/worker FastAPI + /health', 'Shared packages (ui, db, config, types)', 'Lint/format/test tooling', 'README commands + .env.example'])
     },
     {
-      id: 'P0-T03', title: 'Docker dev environment & dev container', priority: 'P0', lane: 'A', estimateHours: 6,
+      id: 'P0-T03', title: 'Docker dev environment & dev container', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 6,
       dependsOn: ['P0-T02'], branch: 'ticket-p0-t03-docker-dev', skills: [],
       goal: 'Give every developer and AI agent the identical local environment with one command.',
       scope: [
@@ -103,7 +103,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T03', ['Compose: Postgres + pgvector', 'Compose: S3-compatible storage (licence checked)', 'Compose: Mailpit + worker', 'Dev container config', 'Helper scripts + README'])
     },
     {
-      id: 'P0-T04', title: 'Project documentation set (AGENTS.md, PRD, ARCHITECTURE, DESIGN, RULES, MEMORY, SECURITY, ROADMAP)', priority: 'P0', lane: 'R', estimateHours: 12,
+      id: 'P0-T04', title: 'Project documentation set (AGENTS.md, PRD, ARCHITECTURE, DESIGN, RULES, MEMORY, SECURITY, ROADMAP)', priority: 'P0', lane: 'R', assignee: 'claude', estimateHours: 12,
       dependsOn: ['P0-T01'], branch: 'ticket-p0-t04-docs', skills: ['frontend-design', 'ui-ux-pro-max', 'impeccable'],
       goal: 'Write the documents every AI agent reads before working, so all agents build the same product the same way.',
       scope: [
@@ -138,7 +138,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T04', ['PRD.md', 'ARCHITECTURE.md (+ diagrams, folder structure)', 'DESIGN.md (tokens, effects, typography, motion)', 'RULES.md', 'SECURITY.md', 'MEMORY.md (+ MOM template)', 'ROADMAP.md', 'AGENTS.md + CLAUDE.md', 'Owner review & approval', 'agents.bridge.md + tick CLI'])
     },
     {
-      id: 'P0-T05', title: 'Add reviewed AI agent skills to the repo', priority: 'P1', lane: 'R', estimateHours: 6,
+      id: 'P0-T05', title: 'Add reviewed AI agent skills to the repo', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 6,
       dependsOn: ['P0-T01', 'P0-T04'], branch: 'ticket-p0-t05-skills', skills: [],
       goal: 'Commit the reviewed UI/UX, planning and review skills so every agent (Claude Code, Antigravity) uses the same skills.',
       scope: [
@@ -165,7 +165,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T05', ['Review & copy 15 skills', 'Adapt taste-skill', 'Adapt ralph-loop', 'Rewrite api-vault-sync securely', 'Evaluate 4 candidate skills', 'Update AGENTS.md skills table'])
     },
     {
-      id: 'P0-T06', title: 'CI pipeline with tests and security scans', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P0-T06', title: 'CI pipeline with tests and security scans', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P0-T02'], branch: 'ticket-p0-t06-ci', skills: [],
       goal: 'Every PR is automatically linted, type-checked, tested, built and security-scanned before it can merge.',
       scope: [
@@ -194,7 +194,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T06', ['ci.yml: lint/typecheck/test/build', 'Playwright smoke test', 'security.yml: gitleaks, Semgrep, OSV, Trivy', 'Required checks on main', 'Renovate/Dependabot'])
     },
     {
-      id: 'P0-T07', title: 'Automated Claude PR review', priority: 'P1', lane: 'R', estimateHours: 3,
+      id: 'P0-T07', title: 'Automated Claude PR review', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 3,
       dependsOn: ['P0-T06', 'P0-T04'], branch: 'ticket-p0-t07-claude-review', skills: ['coderabbit-review'],
       goal: 'Every PR gets an automatic Claude review against AGENTS.md, RULES.md, DESIGN.md and the OWASP checklist.',
       scope: [
@@ -211,7 +211,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T07', ['Install GitHub app', 'claude-review.yml workflow', 'Review prompt with docs + OWASP', 'Test on sample PR'])
     },
     {
-      id: 'P0-T08', title: 'Provision & harden the Hostinger VPS', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P0-T08', title: 'Provision & harden the Hostinger VPS', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: [], branch: 'ticket-p0-t08-infra', skills: [],
       goal: 'A secure Linux server that runs the whole stack in Docker with HTTPS for staging and production.',
       scope: [
@@ -230,7 +230,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T08', ['Confirm VPS plan + cost with owner', 'OS hardening (user, SSH, UFW, fail2ban, upgrades)', 'Docker + Caddy reverse proxy', 'DNS + HTTPS for staging/prod', 'infra/RUNBOOK.md'])
     },
     {
-      id: 'P0-T09', title: 'Deployment pipeline, backups & uptime monitoring', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P0-T09', title: 'Deployment pipeline, backups & uptime monitoring', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P0-T06', 'P0-T08', 'P0-T03'], branch: 'ticket-p0-t09-deploy', skills: [],
       goal: 'Merges to main deploy to staging automatically; tagged releases deploy to production; the database is backed up and uptime is monitored.',
       scope: [
@@ -249,7 +249,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T09', ['Production Dockerfiles (non-root)', 'GHCR image push', 'Staging auto-deploy + migrations', 'Production deploy on tag with approval', 'Rollback on failed health check', 'Encrypted nightly backups + restore test', 'Uptime Kuma alerts'])
     },
     {
-      id: 'P0-T10', title: 'Design system foundations (tokens, effects, base components)', priority: 'P0', lane: 'B', estimateHours: 16,
+      id: 'P0-T10', title: 'Design system foundations (tokens, effects, base components)', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 16,
       dependsOn: ['P0-T02', 'P0-T04'], branch: 'ticket-p0-t10-design-system', skills: ['frontend-design', 'ui-ux-pro-max', 'taste-skill', 'impeccable', 'emil-design-eng', 'web-design-guidelines'],
       goal: 'Turn DESIGN.md into code: tokens, signature effects and a base component library used by every screen.',
       scope: [
@@ -270,7 +270,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T10', ['Tailwind tokens preset', 'Fonts incl. Devanagari', 'Spotlight gradient + glass + hover effects', 'Navy gradient zones (footer/sides/announce)', 'Base components set', '/design showcase page', 'Accessibility + contrast audit'])
     },
     {
-      id: 'P0-T11', title: 'GitHub sync service (tickets, branches, PRs, Build & Sync buttons)', priority: 'P1', lane: 'A', estimateHours: 14,
+      id: 'P0-T11', title: 'GitHub sync service (tickets, branches, PRs, Build & Sync buttons)', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 14,
       dependsOn: ['P0-T01', 'P0-T02', 'P0-T06'], branch: 'ticket-p0-t11-github-sync', skills: [],
       goal: 'A server-side service that reads and writes the GitHub data the Roadmap page needs, without exposing tokens to the browser.',
       scope: [
@@ -290,7 +290,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T11', ['GitHub App with minimal permissions', 'Read sync: issues/fields/branches/PRs/checks', 'Webhook receiver (verified)', 'Write: suggestion → issue, close/reopen', 'Write: trigger build workflow', 'Write: create PR / merge approved PR', 'Audit logging + tests'])
     },
     {
-      id: 'P0-T12', title: 'Roadmap page in the app (live version of this page)', priority: 'P1', lane: 'B', estimateHours: 16,
+      id: 'P0-T12', title: 'Roadmap page in the app (live version of this page)', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 16,
       dependsOn: ['P0-T10', 'P0-T11'], branch: 'ticket-p0-t12-roadmap-page', skills: ['frontend-design', 'taste-skill', 'web-design-guidelines', 'emil-design-eng'],
       goal: 'Rebuild this roadmap as a protected page inside WAIMS that updates automatically from GitHub.',
       scope: [
@@ -311,7 +311,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T12', ['Port layout + design to React', 'Overall/phase/ticket progress from GitHub data', 'Ticket detail + checkboxes', 'Single AI + Multi-agent tabs', 'Team & branches tab', 'Suggestions → GitHub issues', 'Build/Sync buttons', 'Role guard + tests'])
     },
     {
-      id: 'P0-T13', title: 'Import all planned tickets into GitHub Issues & Project', priority: 'P1', lane: 'R', estimateHours: 4,
+      id: 'P0-T13', title: 'Import all planned tickets into GitHub Issues & Project', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 4,
       dependsOn: ['P0-T11'], branch: 'ticket-p0-t13-import-tickets', skills: ['gsd-builder'],
       goal: 'Make GitHub the single source of truth by importing every ticket from roadmap/data/*.js.',
       scope: ['Script that reads the roadmap data files and creates issues with labels, Project fields, task lists (sub-tasks) and the agent prompt in the body', 'Idempotent: re-running updates instead of duplicating'],
@@ -324,7 +324,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T13', ['Import script with dry-run', 'Run import', 'Verify fields + idempotency'])
     },
     {
-      id: 'P0-T14', title: 'Security baseline in code', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P0-T14', title: 'Security baseline in code', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P0-T02', 'P0-T06'], branch: 'ticket-p0-t14-security-baseline', skills: ['coderabbit-review'],
       goal: 'Put the OWASP Top 10:2025 controls that every feature relies on into the codebase from day one.',
       scope: [
@@ -344,7 +344,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P0-T14', ['Security headers + CSP', 'Zod validation helpers', 'Rate limiter', 'Safe error handling', 'HTML sanitiser', 'Threat model doc', 'ZAP baseline scan'])
     },
     {
-      id: 'P0-T15', title: 'Phase 0 review, merge verification & sign-off', priority: 'P1', lane: 'R', estimateHours: 4,
+      id: 'P0-T15', title: 'Phase 0 review, merge verification & sign-off', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 4,
       dependsOn: ['P0-T09', 'P0-T12', 'P0-T13', 'P0-T14', 'P0-T05', 'P0-T07'], branch: 'ticket-p0-t15-review', skills: ['coderabbit-review'],
       goal: 'Verify everything from Phase 0 works together on staging and record the status before Phase 1 starts.',
       scope: ['Check every Phase 0 acceptance criterion on main/staging', 'Fix integration issues between branches', 'Update docs/MEMORY.md (status + MOM)', 'Owner sign-off'],

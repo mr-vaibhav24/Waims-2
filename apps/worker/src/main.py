@@ -1,0 +1,41 @@
+from fastapi import FastAPI
+from src.security import install_security, docs_kwargs
+from src.routes.health import router as health_router
+from src.routes.jobs import router as jobs_router
+from src.routes.ai import router as ai_router
+from src.routes.tts import router as tts_router
+from src.routes.similarity import router as similarity_router
+from src.routes.translation import router as translation_router
+from src.routes.importer import router as importer_router
+
+app = FastAPI(
+    title="WAIMS 2.0 AI & Content Worker",
+    version="0.1.0",
+    description="Microservice for Qrate assessments, LLM gateway, document rendering, and content pipelines.",
+    **docs_kwargs(),
+)
+
+install_security(app)
+
+app.include_router(health_router)
+app.include_router(jobs_router)
+app.include_router(ai_router)
+app.include_router(tts_router)
+app.include_router(similarity_router)
+app.include_router(translation_router)
+app.include_router(importer_router)
+
+
+@app.get("/")
+async def root():
+    return {
+        "service": "WAIMS 2.0 Worker",
+        "docs": "/docs",
+        "health": "/health"
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("src.main:app", host="127.0.0.1", port=8000, reload=True)
+

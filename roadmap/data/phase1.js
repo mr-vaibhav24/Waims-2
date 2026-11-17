@@ -7,7 +7,7 @@ window.ROADMAP.phases.push({
   exit: 'A visitor can browse the home page, catalog and publication/author pages on staging; admins can create pre-launched books; users can sign in with Google; roles are enforced; policy pages and SEO are live.',
   tickets: [
     {
-      id: 'P1-T01', title: 'Database schema v1 & migrations', priority: 'P0', lane: 'A', estimateHours: 14,
+      id: 'P1-T01', title: 'Database schema v1 & migrations', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 14,
       dependsOn: ['P0-T03', 'P0-T04'], branch: 'ticket-p1-t01-schema', skills: [],
       goal: 'Design the core relational model that all features use, with migrations and seed data.',
       scope: [
@@ -29,7 +29,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T01', ['ER diagram', 'Users/profiles/roles/institutions/teams', 'Books/chapters/articles/types', 'Submissions & review tables', 'Qrate tables', 'Commerce tables (GST)', 'Engagement + audit + suggestions', 'Migrations + seed + indexes'])
     },
     {
-      id: 'P1-T02', title: 'Authentication: Google sign-in, email, sessions, 2FA', priority: 'P0', lane: 'A', estimateHours: 10,
+      id: 'P1-T02', title: 'Authentication: Google sign-in, email, sessions, 2FA', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 10,
       dependsOn: ['P1-T01', 'P0-T14'], branch: 'ticket-p1-t02-auth', skills: [],
       goal: 'Secure sign-in with Google (Gmail) and email, with mandatory 2FA for admin roles.',
       scope: ['Better Auth (or Auth.js v5) with Google OAuth + email magic link/password', 'Secure cookie sessions, session list + revoke', 'TOTP 2FA, mandatory for proofreader/assessor/media/admin/super-admin roles', 'Sign-in, sign-up, forgot password, verify email pages (styled per DESIGN.md)', 'Login rate limiting and lockout'],
@@ -42,7 +42,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T02', ['Auth library + DB adapter', 'Google OAuth', 'Email sign-in + verification', 'Auth pages UI', 'TOTP 2FA + admin enforcement', 'Rate limiting + lockout', 'E2E tests'])
     },
     {
-      id: 'P1-T03', title: 'Roles & permissions (RBAC) for the 9 roles', priority: 'P0', lane: 'A', estimateHours: 10,
+      id: 'P1-T03', title: 'Roles & permissions (RBAC) for the 9 roles', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 10,
       dependsOn: ['P1-T02'], branch: 'ticket-p1-t03-rbac', skills: [],
       goal: 'One permission layer that every page, API route and server action uses, deny-by-default.',
       scope: [
@@ -61,7 +61,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T03', ['Role → permission matrix', 'can() + guards + action wrapper', 'Ownership/institution scoping', 'RLS policies', 'Role assignment UI', 'Matrix tests'])
     },
     {
-      id: 'P1-T04', title: 'Audit log, structured logging & alerts', priority: 'P1', lane: 'A', estimateHours: 6,
+      id: 'P1-T04', title: 'Audit log, structured logging & alerts', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 6,
       dependsOn: ['P1-T01'], branch: 'ticket-p1-t04-audit', skills: [],
       goal: 'Record who did what for every sensitive action and alert on suspicious activity.',
       scope: ['audit() helper writing to the append-only audit_log', 'Covered events: role changes, editorial decisions, Qrate edits, payments/refunds, roadmap write actions, admin edits to chapters', 'Structured JSON logs (pino) with request IDs', 'Alerts: repeated failed logins, payment mismatches, 5xx spikes (email/Telegram)', 'Audit log viewer for Super Admin'],
@@ -74,7 +74,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T04', ['audit() helper', 'Structured logs + request IDs', 'Alert rules', 'Audit viewer (Super Admin)', 'Tests'])
     },
     {
-      id: 'P1-T05', title: 'App shell: layout, navigation, i18n (English + Hindi)', priority: 'P0', lane: 'B', estimateHours: 12,
+      id: 'P1-T05', title: 'App shell: layout, navigation, i18n (English + Hindi)', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 12,
       dependsOn: ['P0-T10'], branch: 'ticket-p1-t05-shell', skills: ['frontend-design', 'taste-skill', 'emil-design-eng', 'web-design-guidelines'],
       goal: 'The frame every page sits in: header, navy announcement bar, mega menu, side panels, footer and language switching.',
       scope: ['Announcement bar (dark navy gradient, dismissible)', 'Header with mega menu (Books, Articles, Research, White papers, Services, About), search entry, sign-in/avatar', 'Left/right side panels with dark blue gradient backgrounds (dashboards)', 'Dark navy footer with sitemap links, trust badges, policies', 'next-intl routing /en and /hi with translation files; Devanagari font applied for Hindi', 'Responsive down to 360px; PWA manifest + icons'],
@@ -87,7 +87,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T05', ['Public/dashboard/admin layouts', 'Announcement bar + header + mega menu', 'Side panels (navy gradient)', 'Footer (navy) + trust badges', 'i18n en/hi + switcher', 'PWA manifest', 'A11y + responsive pass'])
     },
     {
-      id: 'P1-T06', title: 'Home page v1', priority: 'P0', lane: 'B', estimateHours: 16,
+      id: 'P1-T06', title: 'Home page v1', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 16,
       dependsOn: ['P1-T05', 'P1-T08'], branch: 'ticket-p1-t06-home', skills: ['frontend-design', 'ui-ux-pro-max', 'taste-skill', 'emil-design-eng', 'react-view-transitions'],
       goal: 'A modern, premium home page that explains WAIMS and showcases launched books.',
       scope: ['Hero with the signature moment: scroll-driven "article flows into a book and gets published" animation (v1 can be a high-quality 2D/CSS version; 3D later)', 'WAIMS / WAIMS Society promotion: launch your idea, how publishing works, services', 'Bento sections: newly launched books, books filling up (capacity progress), top Qrate authors, audio summaries, upcoming events', 'Trust strip: ISBN/ISSN, MSME, years of experience, editorial board link', 'Search panel entry into the catalog', 'CTA: Start your project / Contribute to a book'],
@@ -100,7 +100,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T06', ['Wireframe + owner approval', 'Hero scroll animation (+ reduced motion)', 'WAIMS promo / how it works', 'Bento content sections', 'Trust strip', 'Performance + a11y pass'])
     },
     {
-      id: 'P1-T07', title: 'Catalog listing pages (PLP) with filters', priority: 'P0', lane: 'B', estimateHours: 12,
+      id: 'P1-T07', title: 'Catalog listing pages (PLP) with filters', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 12,
       dependsOn: ['P1-T05', 'P1-T08'], branch: 'ticket-p1-t07-catalog', skills: ['frontend-design', 'web-design-guidelines', 'react-best-practices'],
       goal: 'Browse all products (books, articles, research, white papers) with a left filter panel and rich cards.',
       scope: ['Left filter panel: type, stream (8 streams), language, Qrate grade, format availability (book/audio/summary), free/paid, institution', 'Sort: newest, popular (reads/listens), Qrate', 'Cards: cover, title, authors, Qrate badge, format icons, capacity bar for open books', 'URL-synced filters, pagination/infinite scroll, empty states', 'New services auto-appear as filter options (from DB)'],
@@ -113,7 +113,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T07', ['Filter panel + URL state', 'Product cards + badges', 'Sort + pagination', 'Empty/loading/error states', 'Tests'])
     },
     {
-      id: 'P1-T08', title: 'Search backend (English + Hindi)', priority: 'P0', lane: 'A', estimateHours: 8,
+      id: 'P1-T08', title: 'Search backend (English + Hindi)', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P1-T01'], branch: 'ticket-p1-t08-search', skills: [],
       goal: 'Fast keyword search and filtering across all publications in English and Hindi using Postgres only.',
       scope: ['Postgres full-text search (simple config for Hindi, english config for English) + pg_trgm for fuzzy matching', 'Search API with filters/sort/pagination and Zod validation', 'Index maintenance on publish/update', 'Vector search hook left for Phase 7 (RAG/recommendations)'],
@@ -126,7 +126,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T08', ['tsvector + GIN + trigram indexes', 'Search API', 'Hindi query tests', 'Benchmark'])
     },
     {
-      id: 'P1-T09', title: 'Publication detail page (PDP)', priority: 'P0', lane: 'B', estimateHours: 14,
+      id: 'P1-T09', title: 'Publication detail page (PDP)', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 14,
       dependsOn: ['P1-T07'], branch: 'ticket-p1-t09-pdp', skills: ['frontend-design', 'taste-skill', 'web-design-guidelines'],
       goal: 'A rich page for each book/article: details, "cast & crew", availability, progress and calls to action.',
       scope: ['Cover, title, description, identifiers (ISBN/ISSN/DOI), language, stream', '"Cast & crew": authors/contributors with photos linking to their profiles', 'For open common books: capacity progress bar, sections with space, "Request to contribute" CTA', 'Availability badges: book, audio summary, audiobook, broadcast; Qrate card summary', 'Read CTA (opens reader in Phase 2/3); live read/listen counters (placeholder until P1-T16)', 'Reviews section placeholder (built in Phase 3)', '"Cite this" (APA/MLA/BibTeX) for articles/research'],
@@ -139,7 +139,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T09', ['Layout per publication type', 'Cast & crew section', 'Capacity bar + request to contribute', 'Availability + Qrate badges', 'Cite this', 'Tests'])
     },
     {
-      id: 'P1-T10', title: 'Author & institution public profiles v1', priority: 'P1', lane: 'B', estimateHours: 12,
+      id: 'P1-T10', title: 'Author & institution public profiles v1', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 12,
       dependsOn: ['P1-T09', 'P1-T03'], branch: 'ticket-p1-t10-profiles', skills: ['frontend-design', 'taste-skill'],
       goal: 'Auto-generated public profiles that owners can curate.',
       scope: ['Author profile: photo, title, designation, institution, summary, books, articles, Qrate (when available), links', 'Curation: author picks featured works (e.g. top 5), hides/archives others, orders sections', 'Institution profile: books launched, registered scholars, stats (fixed template; SDUI page builder comes in Phase 4)', 'Follow button (stores follow; notifications later)'],
@@ -152,7 +152,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T10', ['Author profile page', 'Curation settings', 'Institution profile (template)', 'Follow button', 'Tests'])
     },
     {
-      id: 'P1-T11', title: 'Admin portal shell (WAIMS Admin + Super Admin)', priority: 'P0', lane: 'B', estimateHours: 12,
+      id: 'P1-T11', title: 'Admin portal shell (WAIMS Admin + Super Admin)', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 12,
       dependsOn: ['P1-T03', 'P1-T05'], branch: 'ticket-p1-t11-admin-shell', skills: ['frontend-design', 'web-design-guidelines'],
       goal: 'The protected back office where WAIMS staff manage users, content and settings.',
       scope: ['Dashboard home with Bento KPIs', 'Users & roles management', 'Content management lists (books, articles, submissions)', 'Settings (site, announcement bar text, policy links)', 'Navigation adapts to role (proofreader sees review queue only, etc.)'],
@@ -165,7 +165,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T11', ['Admin layout + KPI dashboard', 'Users & roles screens', 'Content lists', 'Settings', 'Role-based menus + tests'])
     },
     {
-      id: 'P1-T12', title: 'Pre-launched blank books management', priority: 'P0', lane: 'A', estimateHours: 10,
+      id: 'P1-T12', title: 'Pre-launched blank books management', priority: 'P0', lane: 'A', assignee: 'antigravity', estimateHours: 10,
       dependsOn: ['P1-T11', 'P1-T01'], branch: 'ticket-p1-t12-blank-books', skills: [],
       goal: 'WAIMS admins create and manage the 10–20 thematic "blank books" that contributors fill.',
       scope: ['Create/edit common book: theme, title, intro page (what it covers, what it promotes, what it includes), stream, language, capacity (pages), sections with planned space, cover, target geography, minimum Qrate for premium books, price (fixed price list), status (open/full/launched)', 'Capacity tracking from accepted chapters (pages used/remaining)', 'Launch rule: book launches when full, ideally at an event (status workflow)', 'Acceptance-rate stat per book'],
@@ -178,7 +178,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T12', ['CRUD API + validation', 'Admin forms', 'Capacity service', 'Status workflow + acceptance rate', 'Seed sample themes', 'Tests'])
     },
     {
-      id: 'P1-T13', title: 'Trust, policy & information pages', priority: 'P0', lane: 'B', estimateHours: 10,
+      id: 'P1-T13', title: 'Trust, policy & information pages', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 10,
       dependsOn: ['P1-T05'], branch: 'ticket-p1-t13-trust-pages', skills: ['frontend-design'],
       goal: 'The pages that make WAIMS credible to academics and comply with Indian law.',
       scope: ['About WAIMS (history, MSME/Udyam, ISBN/ISSN)', 'Editorial & advisory board', 'Publication ethics (COPE-style)', 'AI-assisted editorial review process (not "peer review")', 'Plagiarism policy', 'AI use & disclosure policy (incl. no training on authors\' works, per-title opt-in)', 'Copyright & licensing (author keeps copyright)', 'Corrections/retractions', 'Pricing & fees transparency (fixed price list, fee only after acceptance)', 'Qrate methodology (public rubric)', 'Awards rules (free nomination, named jury)', 'Privacy (DPDP), Terms, Refunds, Contact', 'Other services page (legal, tax, accreditation, kids coding, education) with booking form link'],
@@ -191,7 +191,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T13', ['Collect facts from owner', 'Draft all policy texts', 'Build MDX pages', 'Other services page', 'Owner approval', 'Link check'])
     },
     {
-      id: 'P1-T14', title: 'SEO & AEO foundation', priority: 'P1', lane: 'B', estimateHours: 8,
+      id: 'P1-T14', title: 'SEO & AEO foundation', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 8,
       dependsOn: ['P1-T09'], branch: 'ticket-p1-t14-seo', skills: ['web-design-guidelines'],
       goal: 'Make every page perfectly discoverable by Google, Google Scholar and AI answer engines.',
       scope: ['Metadata API per page, canonical URLs, hreflang en/hi', 'JSON-LD: Organization, Book, ScholarlyArticle, Person, Event, FAQPage, BreadcrumbList, AggregateRating (when reviews exist)', 'Google Scholar Highwire tags (citation_title, citation_author, citation_pdf_url…) on articles/research', 'Auto XML sitemaps (split by type) + robots.txt + llms.txt', 'Dynamic Open Graph images', 'Core Web Vitals budget in CI'],
@@ -204,7 +204,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T14', ['Metadata + canonical + hreflang', 'JSON-LD per type', 'Scholar Highwire tags', 'Sitemaps + robots + llms.txt', 'OG images', 'Validation'])
     },
     {
-      id: 'P1-T15', title: 'Notifications: email + in-app', priority: 'P1', lane: 'A', estimateHours: 8,
+      id: 'P1-T15', title: 'Notifications: email + in-app', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P1-T02'], branch: 'ticket-p1-t15-notifications', skills: [],
       goal: 'A single notification service used by every feature (email now, WhatsApp later).',
       scope: ['notify(user, event, data) service with templates', 'Email via SMTP (Nodemailer) with branded React Email templates', 'In-app notification centre (bell, unread count, mark read)', 'User preferences (opt out per category)', 'Queue-backed sending (pg-boss) with retries', 'Channel adapter ready for WhatsApp (Phase 6/7)'],
@@ -217,7 +217,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T15', ['pg-boss queue', 'notify() service + templates', 'Email channel', 'In-app centre UI', 'Preferences', 'Tests'])
     },
     {
-      id: 'P1-T16', title: 'Analytics foundation & live counters', priority: 'P1', lane: 'A', estimateHours: 8,
+      id: 'P1-T16', title: 'Analytics foundation & live counters', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P1-T01'], branch: 'ticket-p1-t16-analytics', skills: [],
       goal: 'Track reads, listens and visits, and show live counts on pages and dashboards.',
       scope: ['Self-hosted Umami for site analytics (privacy-friendly)', 'Own event API: read_started, page_turned, read_completed, listen_started, listen_minutes, download, share (batched, rate-limited)', 'Aggregation job + counters table; public counters on PDPs; author dashboard data endpoint', 'Bot filtering and consent-aware tracking'],
@@ -230,7 +230,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T16', ['Umami deployment', 'Event API + client helper', 'Aggregation job', 'Public counters', 'Bot filtering + consent'])
     },
     {
-      id: 'P1-T17', title: 'Privacy & DPDP basics', priority: 'P1', lane: 'B', estimateHours: 6,
+      id: 'P1-T17', title: 'Privacy & DPDP basics', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 6,
       dependsOn: ['P1-T13', 'P1-T02'], branch: 'ticket-p1-t17-privacy', skills: [],
       goal: 'Consent and data-rights features needed under India\'s DPDP Act.',
       scope: ['Cookie/consent banner (privacy-preserving defaults)', 'Consent records stored', 'User data export (JSON) and account deletion request flow', 'Privacy notice linked at every data collection point'],
@@ -243,7 +243,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T17', ['Consent banner + records', 'Data export', 'Deletion request flow', 'Notice links'])
     },
     {
-      id: 'P1-T18', title: 'Phase 1 QA, merge verification & staging release v0.1', priority: 'P1', lane: 'R', estimateHours: 6,
+      id: 'P1-T18', title: 'Phase 1 QA, merge verification & staging release v0.1', priority: 'P1', lane: 'R', assignee: 'claude', estimateHours: 6,
       dependsOn: ['P1-T06', 'P1-T10', 'P1-T12', 'P1-T14', 'P1-T15', 'P1-T16', 'P1-T17', 'P1-T04'], branch: 'ticket-p1-t18-release', skills: ['coderabbit-review', 'ux-heuristics', 'refactoring-ui'],
       goal: 'Verify the public site and platform core end to end and tag v0.1 on staging.',
       scope: ['E2E suite: browse → search → PDP → profile; sign in; admin creates book', 'UX heuristic audit + Refactoring UI audit of public pages', 'ZAP scan, Lighthouse budget', 'Update MEMORY.md + MOM; owner demo'],

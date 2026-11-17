@@ -20,7 +20,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P6-T01', ['Booking form', 'Type routing', 'Free first call logic'])
     },
     {
-      id: 'P6-T02', title: 'Raw to Fine service flow', priority: 'P1', lane: 'A', assignee: 'antigravity', estimateHours: 12,
+      id: 'P6-T02', title: 'Raw to Fine service flow', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P6-T01', 'P2-T05'], branch: 'ticket-p6-t02-raw-to-fine', skills: [],
       goal: 'Customers upload a raw report (Word/PDF), WAIMS assesses its level, quotes, does the work and delivers a finished document.',
       scope: ['Upload (virus-scanned) + optional booking of the free call', 'Level assessment: beginner / mid / ready, with AI pre-assessment and consultant confirmation', 'Quote from the fixed price list per level + pages; payment after acceptance of the quote', 'Work tracking for the WAIMS team (status, notes, revisions)', 'Delivery as PDF, Word and HTML; optional handoff into publishing (book placement)'],
@@ -33,7 +33,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P6-T02', ['Upload + level', 'Quote + payment', 'Work tracking', 'Delivery'])
     },
     {
-      id: 'P6-T03', title: 'Deal pipeline (CRM-lite) in admin', priority: 'P2', lane: 'A', assignee: 'antigravity', estimateHours: 10,
+      id: 'P6-T03', title: 'Deal pipeline (CRM-lite) in admin', priority: 'P2', lane: 'A', assignee: 'prisha', estimateHours: 10,
       dependsOn: ['P6-T01'], branch: 'ticket-p6-t03-deal-pipeline', skills: [],
       goal: 'WAIMS tracks every service lead from request to delivery, especially website-development deals.',
       scope: ['Stages: request → consultation → quote → won / lost → delivery → closed', 'Quotes with line items, tax, validity; PDF quote', 'Status emails to the customer', 'Pipeline board data for the admin UI'],
@@ -72,7 +72,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P6-T05', ['Order flow', 'Tracking'])
     },
     {
-      id: 'P6-T06', title: 'WhatsApp notifications channel', priority: 'P2', lane: 'A', assignee: 'antigravity', estimateHours: 6,
+      id: 'P6-T06', title: 'WhatsApp notifications channel', priority: 'P2', lane: 'A', assignee: 'prisha', estimateHours: 6,
       dependsOn: ['P1-T15'], branch: 'ticket-p6-t06-whatsapp', skills: [],
       goal: 'Users who opt in receive key updates on WhatsApp (bookings, approvals, launches).',
       scope: ['Provider decision ticket note (paid item: why, monthly cost, fallback = email)', 'WhatsApp channel in the notification adapter with approved templates', 'Explicit opt-in/opt-out per user; quiet hours'],

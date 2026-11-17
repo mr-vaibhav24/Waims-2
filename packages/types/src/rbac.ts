@@ -1,0 +1,257 @@
+import { z } from 'zod';
+import { UserRole } from './roles';
+
+export const PermissionSchema = z.enum([
+  // Publications & Reading
+  'publication.read.published',
+  'publication.read.draft',
+  'publication.create',
+  'publication.edit.own',
+  'publication.edit.any',
+  'publication.delete.own',
+  'publication.delete.any',
+  'publication.publish',
+
+  // Submissions & Editorial Review
+  'submission.create',
+  'submission.review.assigned',
+  'submission.review.any',
+
+  // Qrate Quality Assessment
+  'qrate.assess',
+  'qrate.override',
+
+  // Broadcast & Press Media
+  'media.embargo.read',
+  'media.press_kit.download',
+
+  // Institution Management
+  'institution.members.manage',
+  'institution.analytics.view',
+  'institution.billing.manage',
+
+  // Commerce & Financials
+  'commerce.purchase',
+  'commerce.sales.own.view',
+  'commerce.refund.process',
+  'commerce.payouts.manage',
+
+  // System & Administration
+  'admin.audit.view',
+  'admin.roles.manage',
+  'admin.settings.manage'
+]);
+export type Permission = z.infer<typeof PermissionSchema>;
+
+// Baseline role to permissions grant mapping (Deny-by-default)
+export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
+  reader: [
+    'publication.read.published',
+    'commerce.purchase'
+  ],
+
+  author: [
+    'publication.read.published',
+    'publication.read.draft',
+    'publication.create',
+    'publication.edit.own',
+    'publication.delete.own',
+    'submission.create',
+    'commerce.purchase',
+    'commerce.sales.own.view'
+  ],
+
+  institution_member: [
+    'publication.read.published',
+    'publication.read.draft',
+    'publication.create',
+    'publication.edit.own',
+    'submission.create',
+    'commerce.purchase'
+  ],
+
+  institution_admin: [
+    'publication.read.published',
+    'publication.read.draft',
+    'publication.create',
+    'publication.edit.own',
+    'submission.create',
+    'institution.members.manage',
+    'institution.analytics.view',
+    'institution.billing.manage',
+    'commerce.purchase'
+  ],
+
+  proofreader: [
+    'publication.read.published',
+    'publication.read.draft',
+    'submission.review.assigned',
+    'commerce.purchase'
+  ],
+
+  qrate_assessor: [
+    'publication.read.published',
+    'publication.read.draft',
+    'submission.review.assigned',
+    'qrate.assess',
+    'commerce.purchase'
+  ],
+
+  broadcast_media: [
+    'publication.read.published',
+    'media.embargo.read',
+    'media.press_kit.download',
+    'commerce.purchase'
+  ],
+
+  admin: [
+    'publication.read.published',
+    'publication.read.draft',
+    'publication.create',
+    'publication.edit.own',
+    'publication.edit.any',
+    'publication.delete.own',
+    'publication.delete.any',
+    'publication.publish',
+    'submission.create',
+    'submission.review.assigned',
+    'submission.review.any',
+    'qrate.assess',
+    'qrate.override',
+    'media.embargo.read',
+    'media.press_kit.download',
+    'institution.members.manage',
+    'institution.analytics.view',
+    'commerce.purchase',
+    'commerce.sales.own.view',
+    'commerce.refund.process',
+    'admin.audit.view'
+  ],
+
+  super_admin: [
+    'publication.read.published',
+    'publication.read.draft',
+    'publication.create',
+    'publication.edit.own',
+    'publication.edit.any',
+    'publication.delete.own',
+    'publication.delete.any',
+    'publication.publish',
+    'submission.create',
+    'submission.review.assigned',
+    'submission.review.any',
+    'qrate.assess',
+    'qrate.override',
+    'media.embargo.read',
+    'media.press_kit.download',
+    'institution.members.manage',
+    'institution.analytics.view',
+    'institution.billing.manage',
+    'commerce.purchase',
+    'commerce.sales.own.view',
+    'commerce.refund.process',
+    'commerce.payouts.manage',
+    'admin.audit.view',
+    'admin.roles.manage',
+    'admin.settings.manage'
+  ]
+};
+
+export interface UserContext {
+  id: string;
+  role: UserRole;
+  institutionId?: string | null;
+}
+
+export interface ResourceContext {
+  authorId?: string;
+  institutionId?: string | null;
+  status?: string;
+  assignedReviewerId?: string;
+}
+
+/**
+ * High-performance deny-by-default permission check function
+ */
+export function can(
+  user: UserContext | null | undefined,
+  permission: Permission,
+  resource?: ResourceContext
+): boolean {
+  // Public access check
+  if (!user) {
+    return permission === 'publication.read.published';
+  }
+
+  // Super Admin has universal access
+  if (user.role === 'super_admin') {
+    return true;
+  }
+
+  // Check base role permission grants
+  const userPermissions = ROLE_PERMISSIONS[user.role] || [];
+  if (!userPermissions.includes(permission)) {
+    return false;
+  }
+
+  // Contextual ownership / scoping rules
+  if (resource) {
+    // Draft visibility: only the author or elevated reviewer/admin can read drafts
+    if (permission === 'publication.read.draft') {
+      if (resource.status === 'draft') {
+        if (resource.authorId && resource.authorId !== user.id) {
+          // Allowed if user is admin, or assigned reviewer
+          if (user.role === 'admin') return true;
+          if (resource.assignedReviewerId && resource.assignedReviewerId === user.id) return true;
+          return false;
+        }
+      }
+    }
+
+    // Edit own publication check
+    if (permission === 'publication.edit.own') {
+      if (resource.authorId && resource.authorId !== user.id) {
+        return false;
+      }
+    }
+
+    // Delete own publication check
+    if (permission === 'publication.delete.own') {
+      if (resource.authorId && resource.authorId !== user.id) {
+        return false;
+      }
+    }
+
+    // Assigned review check
+    if (permission === 'submission.review.assigned') {
+      if (user.role !== 'admin' && resource.assignedReviewerId && resource.assignedReviewerId !== user.id) {
+        return false;
+      }
+    }
+
+    // Institution scoping check
+    if (permission === 'institution.members.manage') {
+      if (user.role === 'institution_admin') {
+        if (resource.institutionId && resource.institutionId !== user.institutionId) {
+          return false;
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Throw 403 Forbidden error if user lacks permission
+ */
+export function assertCan(
+  user: UserContext | null | undefined,
+  permission: Permission,
+  resource?: ResourceContext
+): void {
+  if (!can(user, permission, resource)) {
+    const role = user ? user.role : 'unauthenticated';
+    throw new Error(`Forbidden: Role '${role}' lacks permission '${permission}'`);
+  }
+}

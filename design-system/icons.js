@@ -84,8 +84,9 @@
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
   // Agent marks (simple brand-style tiles, not official logos): who did / owns a ticket
   const AGENTS = {
-    claude: { name: 'Claude', bg: 'linear-gradient(135deg,#E08A6B,#C96442)', svg: '<g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16"/><path d="M4 12h16"/><path d="m6.3 6.3 11.4 11.4"/><path d="m17.7 6.3-11.4 11.4"/></g>' },
-    antigravity: { name: 'Antigravity', bg: 'linear-gradient(135deg,#4F8DFD,#7B5CF5 60%,#B04AF0)', svg: '<path d="M5 19 12 5l7 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14.5h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+    claude: { name: 'Vaibhav · Claude', bg: 'linear-gradient(135deg,#E08A6B,#C96442)', svg: '<g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16"/><path d="M4 12h16"/><path d="m6.3 6.3 11.4 11.4"/><path d="m17.7 6.3-11.4 11.4"/></g>' },
+    antigravity: { name: 'Vaibhav · Antigravity', bg: 'linear-gradient(135deg,#4F8DFD,#7B5CF5 60%,#B04AF0)', svg: '<path d="M5 19 12 5l7 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14.5h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+    prisha: { name: 'Prisha · Antigravity', bg: 'linear-gradient(135deg,#0EA5E9,#14B8A6)', svg: '<path d="M8 19V5h5a4 4 0 0 1 0 8H8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' },
     owner: { name: 'Owner', bg: 'linear-gradient(135deg,#3F3F42,#1A1A1A)', svg: '<circle cx="12" cy="9" r="3.4" fill="none" stroke="#fff" stroke-width="2"/><path d="M5.5 19c1.4-3 3.8-4.5 6.5-4.5s5.1 1.5 6.5 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
     unknown: { name: 'Unknown', bg: '#A1A1A1', svg: '<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1" fill="#fff"/>' }
   };
