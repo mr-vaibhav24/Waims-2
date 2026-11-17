@@ -101,5 +101,8 @@ export * from './import';
 // Provenance Tracking & AI Writing Assistant
 export * from './provenance';
 
+// Grammar & Spell Checking (English + Hindi)
+export * from './grammar';
+
 
 
