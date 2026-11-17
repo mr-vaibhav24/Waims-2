@@ -129,6 +129,9 @@ export * from './public-api';
 
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
+// Deal Pipeline / CRM-lite (P6-T03)
+export * from './deals';
+
 
 
 
