@@ -97,6 +97,7 @@
 | P3-T01 | antigravity | ticket-p3-t01-tts | 2026-11-17 22:00 IST | review | ticket-p3-t01-tts | S1–S4 done, PR ready for Claude |
 | P2-T06 | antigravity | ticket-p2-t06-media | 2026-11-17 22:05 IST | review | ticket-p2-t06-media | S1–S4 done, PR ready for Claude |
 | P2-T18 | antigravity | ticket-p2-t18-pricing | 2026-11-17 22:30 IST | review | ticket-p2-t18-pricing | S1–S7 done, PR ready for Claude |
+| P2-T14 | antigravity | ticket-p2-t14-similarity | 2026-11-17 22:45 IST | in-progress | ticket-p2-t14-similarity | Starting S1–S5 (winnowing fingerprints, embeddings, report) |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -561,6 +562,10 @@ QC report — P2-T18 Pricing plans, checkout & GST invoices
 - Security self-check (OWASP): A01 access control (subscription quotas prevent resource exhaustion), A04 input validation (Zod schemas for checkout, coupons, tax calculation), A08 integrity (SHA-256 digital seals on all generated tax invoices), secrets: none committed.
 - Data/migrations: In-memory store for commerce engine with schemas defined for persistence.
 - Known limitations / open questions: Ready for Claude's review.
+```
+[2026-11-17 22:45 IST] antigravity · START
+Ticket: P2-T14 Similarity (plagiarism) check v1 · Branch: ticket-p2-t14-similarity
+Plan: Implement Winnowing n-gram text fingerprinting algorithm, semantic vector embeddings, corpus indexer, open-web search spot checker, similarity report generator with matched passage highlights and percentage scores, calibration fixtures, and unit tests.
 ```
 
 ---
