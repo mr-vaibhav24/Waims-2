@@ -1,0 +1,70 @@
+name: Ticket
+description: A roadmap ticket (one ticket = one branch = one pull request)
+title: "P?-T??: "
+labels: ["type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: "Copy the details from the roadmap (`/admin/dev/roadmap/`). Claim the ticket in `agents.bridge.md` before starting."
+  - type: input
+    id: ticket
+    attributes:
+      label: Ticket ID
+      placeholder: P1-T03
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase
+      options: [P0, P1, P2, P3, P4, P5, P6, P7, P8]
+    validations:
+      required: true
+  - type: dropdown
+    id: lane
+    attributes:
+      label: Lane
+      options: ["A · Platform & Backend (Antigravity)", "B · Frontend & UI/UX (Claude)", "C · AI & Content Pipeline (Antigravity)", "R · Review, QC & Integration (Claude + owner)"]
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: ["P0 · Critical", "P1 · High", "P2 · Normal"]
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      placeholder: "P1-T01, P1-T02 (or none)"
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and steps
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkbox per criterion
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: subtasks
+    attributes:
+      label: Sub-tasks
+      value: |
+        - [ ] S1
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate (hours, dev + AI agent)

@@ -1,0 +1,105 @@
+/* WAIMS 2.0 design tokens v0.5 — source of truth (see docs/DESIGN.md).
+   Base: Shopify-admin style. Palette: Charcoal (neutral) + Navy/Blue (brand/accent) + Pink/Orange (gradient-only, fresh accents) + Gold (awards only). Green = success/status only.
+   Light theme on :root, dark theme on [data-theme="dark"]. P0-T10 maps these into the Tailwind preset. */
+
+:root {
+  /* ---------- Ramps ---------- */
+  /* Charcoal (neutrals) */
+  --char-0:#FFFFFF; --char-50:#F6F6F7; --char-100:#F1F1F2; --char-150:#EBEBEC; --char-200:#E3E3E3; --char-300:#CFCFD1;
+  --char-400:#A1A1A1; --char-500:#7A7A7A; --char-600:#616161; --char-700:#3F3F42; --char-800:#303030; --char-900:#1A1A1A; --char-950:#0F0F10;
+  /* Navy / Blue (brand + accent) */
+  --blue-50:#EEF3FF; --blue-100:#DBE6FE; --blue-200:#BFD3FE; --blue-300:#93B4FD; --blue-400:#6090FA; --blue-500:#3B6EF5;
+  --blue-600:#2552E0; --blue-700:#1D41BD; --blue-800:#1A3497; --blue-900:#172B66; --blue-950:#0B1A45;
+  /* Fresh accents (gradients/decoration only) */
+  --pink-400:#F472B6; --pink-600:#DB2777; --orange-400:#FB923C; --orange-500:#F97316; --orange-700:#C2410C;
+  /* Emerald (success + status only) */
+  --green-50:#ECFDF5; --green-100:#D1FAE5; --green-200:#A7F3D0; --green-300:#6EE7B7; --green-400:#34D399; --green-500:#10B981;
+  --green-600:#059669; --green-700:#047857; --green-800:#065F46; --green-900:#064E3B; --green-950:#022C22;
+  --teal-400:#2DD4BF;
+  /* Awards / Qrate A+++ only */
+  --gold-500:#D4A24C; --gold-300:#F5D27A; --gold-700:#9A6B1F;
+  /* Status (charts, tags) — validated: #059669 / #D97706 pass on light and dark */
+  --st-done:#059669; --st-progress:#D97706;
+
+  /* ---------- Theme: light ---------- */
+  --bg:#FFFFFF; --bg-2:#F6F6F7; --surface:#FFFFFF; --surface-2:#F6F6F7;
+  --ink:#1A1A1A; --ink-2:#616161; --line:rgba(26,26,26,.10); --line-strong:rgba(26,26,26,.20);
+  --link:var(--blue-700); --accent-text:var(--blue-700);
+  --tint:var(--blue-50); --track:var(--char-150);
+  --glass:rgba(255,255,255,.66); --glass-brd:rgba(255,255,255,.80);
+  --blob-a:rgba(59,110,245,.20); --blob-b:rgba(244,114,182,.13); --blob-c:rgba(251,146,60,.11);
+  --spot:rgba(59,110,245,.10);
+
+  /* Semantic */
+  --ok:#0F7A5A; --ok-bg:#DFF6EE; --warn:#8A5A00; --warn-bg:#FDF1D6; --danger:#B42318; --danger-bg:#FDE2E2; --info:#0369A1; --info-bg:#E0F2FE;
+  --idle:#616161; --idle-bg:#F1F1F2;
+
+  /* ---------- Gradients (colour only; no white band; loops start = end) ---------- */
+  --grad-cta:linear-gradient(120deg,var(--blue-950),var(--blue-700) 55%,var(--blue-600)); /* white text ≥ 6.2:1 on every stop */
+  --grad-progress:linear-gradient(90deg,var(--blue-600),var(--blue-500),var(--blue-400),var(--blue-600));
+  --grad-heading:linear-gradient(100deg,#172B66 0%,#2552E0 22%,#DB2777 45%,#C2410C 60%,#2552E0 80%,#172B66 100%);
+  --grad-fresh:linear-gradient(120deg,var(--blue-600),var(--pink-600) 55%,var(--orange-500)); /* decoration: logo, event banners, hero art */
+  --grad-hero-glow:radial-gradient(60% 60% at 70% 20%,rgba(59,110,245,.22),transparent 70%);
+  --grad-footer:linear-gradient(135deg,var(--char-950),#111827 55%,var(--blue-950));
+  --grad-side:linear-gradient(180deg,var(--char-950),#10121A);
+  --grad-announce:linear-gradient(100deg,var(--char-950),var(--blue-950),#2A1033,var(--char-950));
+  --grad-gold:linear-gradient(120deg,var(--gold-500),var(--gold-300) 50%,var(--gold-500));
+
+  /* ---------- Typography ---------- */
+  --font-ui:"Inter","Noto Sans Devanagari",system-ui,sans-serif;          /* all UI + headings */
+  --font-read:"Source Serif 4","Noto Serif Devanagari",Georgia,serif;      /* book reading + print */
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --font-display:var(--font-ui); --font-body:var(--font-ui); --font-panel:var(--font-ui); /* aliases */
+
+  /* ---------- Shape, depth, focus ---------- */
+  --radius-xs:6px; --radius-sm:8px; --radius-md:10px; --radius-lg:14px; --radius-xl:18px; --radius-full:999px;
+  --shadow-sm:0 1px 2px rgba(26,26,26,.06);
+  --shadow-md:0 8px 24px -12px rgba(26,26,26,.18);
+  --shadow-lg:0 20px 48px -20px rgba(26,26,26,.28);
+  --focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--blue-600);
+
+  /* ---------- Motion ---------- */
+  --dur-instant:100ms; --dur-fast:150ms; --dur-base:220ms; --dur-slow:400ms; --dur-shine:1400ms;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+
+  /* ---------- Panel UI (DESIGN.md §15) ---------- */
+  --p-frame:#0F0F10; --p-side-text:#E3E3E3; --p-side-muted:#A1A1A1; --p-side-hover:rgba(255,255,255,.06); --p-side-active:rgba(255,255,255,.08);
+  --p-canvas:#F6F6F7; --p-surface:#FFFFFF; --p-surface-2:#F3F3F4; --p-hover:#EBEBEC; --p-border:#E3E3E3;
+  --p-text:#1A1A1A; --p-text-2:#616161;
+  --p-primary:#303030; --p-primary-hover:#1A1A1A; --p-primary-text:#FFFFFF;
+  --p-accent:#1D41BD; --p-accent-2:#2552E0; --p-accent-soft:#EEF3FF; --p-focus:#2552E0;
+  --p-glass:rgba(255,255,255,.78); --p-glass-brd:rgba(26,26,26,.06);
+  --p-shadow-card:0 1px 0 rgba(26,26,26,.05),0 1px 3px rgba(26,26,26,.08);
+  --p-grid-line:rgba(26,26,26,.045); --p-blob-1:rgba(59,110,245,.10); --p-blob-2:rgba(244,114,182,.06);
+
+  /* ---------- Legacy aliases (deprecated, v0.1–0.3 names) ---------- */
+  --navy-950:var(--blue-950); --navy-900:var(--blue-900); --navy-800:var(--blue-800); --navy-700:var(--blue-700); --navy-600:var(--blue-600);
+  --navy-500:var(--blue-600); --navy-400:var(--blue-400); --navy-300:var(--blue-300); --navy-200:var(--blue-200); --navy-100:var(--blue-50); --navy-50:var(--char-50);
+  --indigo-500:var(--blue-500); --indigo-600:var(--blue-700); --cyan-400:var(--blue-400); --violet-400:var(--pink-400);
+}
+
+[data-theme="dark"] {
+  --bg:#0A0A0B; --bg-2:#111113; --surface:#161618; --surface-2:#1B1B1C;
+  --ink:#EDEDED; --ink-2:#A3A3A3; --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.18);
+  --link:var(--blue-300); --accent-text:var(--blue-300);
+  --tint:rgba(59,110,245,.16); --track:rgba(255,255,255,.08);
+  --glass:rgba(24,24,27,.60); --glass-brd:rgba(255,255,255,.08);
+  --blob-a:rgba(59,110,245,.26); --blob-b:rgba(244,114,182,.14); --blob-c:rgba(251,146,60,.10);
+  --spot:rgba(255,255,255,.06);
+  --grad-heading:linear-gradient(100deg,#93B4FD 0%,#6090FA 22%,#F472B6 45%,#FB923C 60%,#6090FA 80%,#93B4FD 100%);
+  --grad-cta:linear-gradient(120deg,var(--blue-900),var(--blue-700) 50%,var(--blue-600));
+  --focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--blue-400);
+  --ok:#34D399; --ok-bg:rgba(52,211,153,.14); --warn:#FBBF24; --warn-bg:rgba(251,191,36,.14); --danger:#FCA5A5; --danger-bg:rgba(248,113,113,.14); --info:#67E8F9; --info-bg:rgba(34,211,238,.12);
+  --idle:#A3A3A3; --idle-bg:rgba(255,255,255,.06);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow-md:0 12px 32px -14px rgba(0,0,0,.7);
+  --shadow-lg:0 24px 60px -22px rgba(0,0,0,.8);
+  --p-frame:#0A0A0B; --p-side-text:#E3E3E3; --p-side-muted:#9A9A9A; --p-side-hover:rgba(255,255,255,.06); --p-side-active:rgba(255,255,255,.08);
+  --p-canvas:#121212; --p-surface:#1B1B1C; --p-surface-2:#222224; --p-hover:#2A2A2C; --p-border:#2E2E30;
+  --p-text:#EDEDED; --p-text-2:#A3A3A3;
+  --p-primary:#FAFAFA; --p-primary-hover:#FFFFFF; --p-primary-text:#111111;
+  --p-accent:#93B4FD; --p-accent-2:#6090FA; --p-accent-soft:rgba(59,110,245,.16); --p-focus:#6090FA;
+  --p-glass:rgba(27,27,28,.72); --p-glass-brd:rgba(255,255,255,.06);
+  --p-shadow-card:0 1px 0 rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.5);
+  --p-grid-line:rgba(255,255,255,.035); --p-blob-1:rgba(59,110,245,.14); --p-blob-2:rgba(244,114,182,.05);
+}

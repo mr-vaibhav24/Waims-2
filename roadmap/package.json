@@ -1,0 +1,9 @@
+{
+  "name": "waims-roadmap-dev",
+  "private": true,
+  "type": "module",
+  "description": "Local development roadmap for WAIMS 2.0 (becomes /admin/dev/roadmap in the app)",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

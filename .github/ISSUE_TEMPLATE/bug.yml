@@ -1,0 +1,37 @@
+name: Bug
+description: Something is broken
+title: "Bug: "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: where
+    attributes:
+      label: Page / URL / branch
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["Critical (data loss, security, payments)", "High (feature broken)", "Normal", "Low (cosmetic)"]
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "⚠️ **Security issue?** Do not file it here (this repo is public). Contact the owner privately."

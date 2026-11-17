@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system · WAIMS 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Noto+Serif+Devanagari:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('waims-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="panel.css">
+<script src="icons.js"></script>
+<script src="panel.js"></script>
+<script src="live.js"></script>
+<style>
+/* ---- Style-guide layout helpers (docs only) ---- */
+.sec{scroll-margin-top:72px;margin-top:40px}
+.sec:first-of-type{margin-top:8px}
+.sec>h2{font:650 18px/1.3 var(--font-ui);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.sec>h2 .n{font:600 12px var(--font-ui);color:var(--p-text-2);background:var(--p-surface-2);border:1px solid var(--p-border);border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.sec>p.lead{color:var(--p-text-2);margin:4px 0 14px;max-width:760px}
+.g{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1000px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ovl{font:600 11px var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--p-text-2);margin:16px 0 8px}
+.ovl:first-child{margin-top:0}
+code{font:500 12px var(--font-mono);background:var(--p-surface-2);border:1px solid var(--p-border);padding:0 5px;border-radius:5px;color:var(--p-text)}
+/* ramps */
+.ramp{display:grid;grid-template-columns:repeat(13,1fr);border-radius:10px;overflow:hidden;border:1px solid var(--p-border)}
+.ramp.g11{grid-template-columns:repeat(11,1fr)}
+.ramp div{height:64px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;font:600 10.5px var(--font-ui);font-variant-numeric:tabular-nums}
+.ramp div span{opacity:.85;font-weight:500}
+@media(max-width:800px){.ramp,.ramp.g11{grid-template-columns:repeat(4,1fr)}}
+.swatch{display:flex;gap:12px;align-items:center}
+.swatch .chip{width:44px;height:44px;border-radius:10px;flex:none;border:1px solid var(--p-border)}
+.swatch b{display:block;font:600 13px var(--font-ui)}
+.swatch small{color:var(--p-text-2);font:500 12px var(--font-mono)}
+.grad{height:72px;border-radius:12px;border:1px solid var(--p-border)}
+.gradname{display:flex;justify-content:space-between;margin-top:8px;font-size:12px}
+.gradname b{font-weight:600}.gradname span{color:var(--p-text-2)}
+/* type specimens */
+.ty{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--p-border)}
+.ty:last-child{border-bottom:0}
+.ty .meta{font:500 12px var(--font-mono);color:var(--p-text-2);line-height:1.5}
+@media(max-width:700px){.ty{grid-template-columns:1fr}}
+/* public showcase sample */
+.show{position:relative;overflow:hidden;border-radius:18px;padding:56px 28px;text-align:center;border:1px solid var(--p-border);background:linear-gradient(160deg,var(--bg),var(--bg-2))}
+.show .blob{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
+.show .b1{width:420px;height:420px;background:var(--blob-a);top:-160px;left:-80px;animation:drift1 22s ease-in-out infinite alternate}
+.show .b2{width:360px;height:360px;background:var(--blob-b);bottom:-160px;right:-60px;animation:drift2 26s ease-in-out infinite alternate}
+.show .b3{width:300px;height:300px;background:var(--blob-c);top:20%;right:30%;animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(120px,60px) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-120px,-40px) scale(.95)}}
+.show h3{position:relative;font:800 clamp(30px,4.6vw,52px)/1.06 var(--font-ui);letter-spacing:-.03em;margin:14px auto 12px;max-width:760px;background:var(--grad-heading);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 14s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+.show p{position:relative;color:var(--ink-2);font-size:16px;max-width:560px;margin:0 auto 22px}
+.eyebrow{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;font:600 12px var(--font-ui);color:var(--accent-text);background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(10px)}
+.pub-btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;font:600 14px var(--font-ui);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s var(--ease-out),box-shadow .2s}
+.pub-btn::after{content:"";position:absolute;top:-50%;left:-75%;width:50%;height:200%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 70%,transparent 100%);transform:skewX(-20deg)}
+.pub-btn:hover::after{animation:p-shine var(--dur-shine) ease-in-out}
+.pub-btn:hover{transform:translateY(-1px)}
+.pub-btn.prim{background:var(--grad-cta);color:#fff;box-shadow:0 10px 24px -10px rgba(37,82,224,.55)}
+.pub-btn.sec2{background:var(--glass);color:var(--ink);border-color:var(--glass-brd);backdrop-filter:blur(10px)}
+.zone{display:flex;flex-direction:column;gap:6px}
+.zone ul{margin:4px 0 0;padding-left:18px;color:var(--p-text-2)}
+/* demo bits */
+.reader{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;box-shadow:var(--p-shadow-card);border:1px solid var(--p-border)}
+.page{background:#FFFDF8;color:#1C1C1C;padding:28px;font:400 15.5px/1.75 var(--font-read);min-height:260px;position:relative}
+.page:first-child{box-shadow:inset -16px 0 28px -18px rgba(0,0,0,.18)}
+.page h4{font:600 19px/1.3 var(--font-read);margin:0 0 10px;color:#172B66}
+.page .pn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:500 11px var(--font-ui);color:#8A8A8A}
+[data-theme="dark"] .page{background:#1C1D1B;color:#DADCD6}[data-theme="dark"] .page h4{color:#BFD3FE}
+@media(max-width:700px){.reader{grid-template-columns:1fr}.page:last-child{display:none}}
+.do,.dont{border-left:3px solid}
+.do{border-color:#2552E0}.dont{border-color:#B42318}
+.do h4,.dont h4{font:650 13px var(--font-ui);display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.do ul,.dont ul{margin:0;padding-left:18px;color:var(--p-text-2);line-height:1.7}
+.tagset .tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 6px;border-radius:999px;font:550 12px var(--font-ui);border:1px solid transparent;white-space:nowrap}
+.t-pend{background:var(--p-surface-2);border-color:var(--p-border)!important;color:var(--p-text-2)}
+.t-prog{background:#FFF6DB;border-color:#F5DFA0!important;color:#7A5200}
+.t-done{background:#E3F6EE;border-color:#B7E6D0!important;color:#0B6B4C}
+.t-ready{background:#E6F0FF;border-color:#C4D8FB!important;color:#1849A9}
+.t-block{background:#FDEEEC;border-color:#F7CFC9!important;color:#A3221A}
+[data-theme="dark"] .t-pend{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)!important;color:#B5B5B5}
+[data-theme="dark"] .t-prog{background:rgba(217,119,6,.14);border-color:rgba(217,119,6,.32)!important;color:#FCD34D}
+[data-theme="dark"] .t-done{background:rgba(5,150,105,.16);border-color:rgba(5,150,105,.36)!important;color:#6EE7B7}
+[data-theme="dark"] .t-ready{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.32)!important;color:#93C5FD}
+[data-theme="dark"] .t-block{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3)!important;color:#FCA5A5}
+.qr{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font:700 12px var(--font-ui);letter-spacing:.01em}
+.q-a3{background:var(--grad-gold);color:#1A1A1A}.q-a2{background:linear-gradient(120deg,#172B66,#1D41BD);color:#fff}.q-a1{background:#1D41BD;color:#fff}.q-a{background:#2552E0;color:#fff}
+.q-b2{background:var(--blue-50);color:#1A3497}.q-b1{background:var(--p-surface-2);color:var(--p-text-2);border:1px solid var(--p-border)}.q-b{background:transparent;color:var(--p-text-2);border:1px dashed var(--p-border)}
+[data-theme="dark"] .q-b2{background:rgba(59,110,245,.16);color:#BFD3FE}
+.icons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.icell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:10px;border:1px solid var(--p-border);background:var(--p-surface);font:500 11.5px var(--font-ui);color:var(--p-text-2)}
+.icell .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--p-accent-soft);color:var(--p-accent)}
+</style>
+</head>
+<body class="panel">
+<div class="p-shell" id="shell">
+  <aside class="p-side" id="nav" aria-label="Design system navigation">
+    <div class="p-side-top">
+      <a class="p-logo" href="/admin/dev/roadmap/"><span class="mark">W</span><span class="name">WAIMS 2.0</span></a>
+      <button class="p-side-btn" id="collapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-icon="sidebar" data-size="18"></i></button>
+    </div>
+    <label class="p-side-search"><i data-icon="search" data-size="18"></i><input id="q" placeholder="Jump to section" autocomplete="off"><kbd>/</kbd></label>
+    <a href="/admin/dev/roadmap/" class="p-item" title="Roadmap"><i data-icon="compass"></i><span class="lbl">Roadmap</span></a>
+    <a href="#overview" class="p-item on" title="Design system"><i data-icon="sparkles"></i><span class="lbl">Design system</span></a>
+    <a href="#colour" class="p-sub">Colour</a>
+    <a href="#gradients" class="p-sub">Gradients</a>
+    <a href="#type" class="p-sub">Typography</a>
+    <a href="#space" class="p-sub">Spacing &amp; layout</a>
+    <a href="#buttons" class="p-sub">Buttons</a>
+    <a href="#forms" class="p-sub">Forms &amp; dropdowns</a>
+    <a href="#tags" class="p-sub">Tags &amp; Qrate</a>
+    <a href="#highlight" class="p-sub">Highlight box</a>
+    <a href="#cards" class="p-sub">Cards, glass &amp; Bento</a>
+    <a href="#data" class="p-sub">Tables &amp; charts</a>
+    <a href="#icons" class="p-sub">Icons</a>
+    <a href="#motion" class="p-sub">Motion &amp; effects</a>
+    <a href="#public" class="p-sub">Public website</a>
+    <a href="#formpage" class="p-sub">Form page pattern</a>
+    <a href="#rules" class="p-sub">Do's &amp; avoid's</a>
+    <div class="p-side-foot">
+      <button class="p-item" id="themeToggle" title="Light / dark mode"><span id="themeIco"></span><span class="lbl" id="themeLbl">Dark mode</span></button>
+      <div class="p-user"><span class="av">SA</span><span class="grow">Super Admin</span></div>
+    </div>
+  </aside>
+
+  <section class="p-sheet">
+    <div class="p-bar-top">
+      <div class="p-crumb"><button class="p-circle p-mobile-top" id="menuBtn" aria-label="Open menu"><i data-icon="dashboard" data-size="16"></i></button><i data-icon="sparkles" data-size="16"></i><span>Development</span><span>/</span><b>Design system</b></div>
+      <div class="p-actions"><span class="p-badge brand">v0.5</span><a class="p-btn" href="/admin/dev/roadmap/"><i data-icon="compass" data-size="16"></i>Roadmap</a></div>
+    </div>
+    <main class="p-main"><div class="p-page">
+
+      <section class="sec" id="overview">
+        <div class="p-head"><div><h1>Design system</h1><div class="sub">WAIMS 2.0 · Shopify-admin base · Charcoal + Navy blue · Inter · light &amp; dark · source of truth: <code>docs/DESIGN.md</code>, <code>design-system/tokens.css</code></div></div></div>
+        <div class="g g3">
+          <div class="p-card zone"><b>Panels</b><span class="p-muted">Author, institution, admin, Super Admin, dev pages</span><ul><li>Dark sidebar + rounded inset sheet</li><li>Glass cards, still icons</li><li>Bento only for dashboards</li></ul></div>
+          <div class="p-card zone"><b>Public website</b><span class="p-muted">Home, catalog, book pages, events</span><ul><li>Aurora light + moving heading gradient</li><li>Glass + hover lift, CTA shine</li><li>One "wow" moment per page</li></ul></div>
+          <div class="p-card zone"><b>Focus surfaces</b><span class="p-muted">Reader, editor, forms, checkout</span><ul><li>No moving backgrounds</li><li>Serif reading type, paper tones</li><li>Subtle transitions only</li></ul></div>
+        </div>
+      </section>
+
+      <section class="sec" id="colour">
+        <h2><span class="n">01</span>Colour</h2>
+        <p class="lead">The theme is built on <b>one colour</b>: charcoal for structure and text, <b>navy/blue</b> for brand, links, focus and progress. <b>Pink → orange</b> is a highlight only (to-dos, up next, assistant panels, announcements, at most one per screen). Green is reserved for success/status, gold for awards and Qrate A+++. Every text pair meets WCAG AA (4.5:1).</p>
+        <div class="p-card">
+          <div class="ovl">Charcoal · neutrals</div>
+          <div class="ramp" id="rampChar"></div>
+          <div class="ovl">Navy / blue · brand &amp; accent</div>
+          <div class="ramp g11" id="rampBlue"></div>
+          <div class="ovl">Highlight accents · gradients only</div>
+          <div class="ramp" style="grid-template-columns:repeat(5,1fr)" id="rampFresh"></div>
+          <div class="ovl">Roles</div>
+          <div class="g g4" id="roles"></div>
+          <div class="ovl">Status (charts &amp; tags, validated for colour-blind safety)</div>
+          <div class="g g4" id="status"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="gradients">
+        <h2><span class="n">02</span>Gradients</h2>
+        <p class="lead">Gradients are colour-only (no white streak) and loop seamlessly. Text on a gradient must keep ≥ 4.5:1 on every stop.</p>
+        <div class="g g3" id="grads"></div>
+      </section>
+
+      <section class="sec" id="type">
+        <h2><span class="n">03</span>Typography</h2>
+        <p class="lead"><b>Inter</b> for all UI and headings · <b>Noto Sans Devanagari</b> for Hindi · <b>Source Serif 4</b> for reading and print · <b>JetBrains Mono</b> for code and IDs. Numbers in stats and tables use tabular figures.</p>
+        <div class="p-card" id="typeSpec"></div>
+      </section>
+
+      <section class="sec" id="space">
+        <h2><span class="n">04</span>Spacing, radius &amp; layout</h2>
+        <p class="lead">4px base grid. Gaps come from the scale only. Containers max 1200px; sheet padding 20/28px; sidebar 248px (68px collapsed).</p>
+        <div class="g g2">
+          <div class="p-card"><div class="ovl">Spacing scale (px)</div><div id="spaceScale" style="display:grid;gap:6px"></div></div>
+          <div class="p-card"><div class="ovl">Radius</div><div class="row" id="radii"></div><div class="ovl">Shadow</div><div class="row"><div class="p-card" style="width:120px;height:64px;padding:8px;font-size:12px">card</div><div style="width:120px;height:64px;border-radius:14px;background:var(--p-surface);box-shadow:var(--shadow-lg);display:grid;place-items:center;font-size:12px">overlay</div></div></div>
+        </div>
+      </section>
+
+      <section class="sec" id="buttons">
+        <h2><span class="n">05</span>Buttons</h2>
+        <p class="lead">Shopify-admin behaviour: bevelled buttons with an inset highlight, darker background on hover, pressed inset on click, no lift. One primary (charcoal) per view, rightmost. 32px in panels, 44px public CTA. The slow shine is used <b>only on public website CTAs</b>.</p>
+        <div class="p-card">
+          <div class="ovl">Panel</div>
+          <div class="row"><button class="p-btn primary"><i data-icon="check" data-size="16"></i>Save</button><button class="p-btn">Secondary</button><button class="p-btn accent">Accent</button><button class="p-btn plain">Plain</button><button class="p-btn sq" aria-label="Settings"><i data-icon="settings" data-size="16"></i></button><button class="p-btn" disabled>Disabled</button></div>
+          <div class="ovl">Public website</div>
+          <div class="row"><a class="pub-btn prim" href="#buttons">Start your project<i data-icon="arrow-right" data-size="18"></i></a><a class="pub-btn sec2" href="#buttons">Explore books</a></div>
+        </div>
+      </section>
+
+      <section class="sec" id="forms">
+        <h2><span class="n">06</span>Forms &amp; dropdowns</h2>
+        <p class="lead">Shopify-style fields: 32px, 8px radius, thin grey border that darkens on hover, crisp 2px blue focus outline (never an inner box), labels always visible, errors in words. Dropdowns open a white popover with grey hover and a check on the selected option.</p>
+        <div class="p-card">
+          <div class="g g3">
+            <label style="display:grid;gap:6px"><b style="font-weight:600">Project title</b><input class="p-input" placeholder="e.g. Water harvesting in Rajasthan"><span class="p-muted" style="font-size:12px">Shown on your book page.</span></label>
+            <label style="display:grid;gap:6px"><b style="font-weight:600">Stream</b><select class="p-select" aria-label="Stream"><option>Engineering &amp; Technology</option><option>Management &amp; Commerce</option><option>Applied Science</option><option>Medical</option><option>Sciences</option><option>Pharmacy</option><option>Education</option><option>Humanities</option></select><span class="p-muted" style="font-size:12px">Used for filters and book matching.</span></label>
+            <label style="display:grid;gap:6px"><b style="font-weight:600">Email</b><input class="p-input" value="author@" style="border-color:#B42318" aria-invalid="true"><span style="font-size:12px;color:#B42318">Enter a full email address, like name@college.edu</span></label>
+          </div>
+          <div class="ovl">Tabs</div>
+          <div class="p-tabs" style="margin:0"><button class="p-tab on">Overview</button><button class="p-tab">Chapters</button><button class="p-tab">Authors</button><button class="p-tab">Reviews</button></div>
+        </div>
+      </section>
+
+      <section class="sec" id="tags">
+        <h2><span class="n">07</span>Tags, badges &amp; Qrate</h2>
+        <p class="lead">Status and readiness are the only coloured tags (with an icon); everything else is quiet metadata. Qrate uses the WAIMS 7-band scale, labelled "internal assessment", never "impact factor".</p>
+        <div class="p-card">
+          <div class="ovl">Status</div><div class="row tagset" id="tagRow"></div>
+          <div class="ovl">Metadata line</div><div class="row" id="metaRow" style="color:var(--p-text-2);font:500 12px var(--font-ui);gap:14px"></div>
+          <div class="ovl">Qrate grades</div><div class="row"><span class="qr q-a3">A+++ Excellent</span><span class="qr q-a2">A++ Trustworthy</span><span class="qr q-a1">A+ Honourable</span><span class="qr q-a">A Loyal</span><span class="qr q-b2">B++ Congenial</span><span class="qr q-b1">B+ Satisfying</span><span class="qr q-b">B Amelioration</span></div>
+        </div>
+      </section>
+
+      <section class="sec" id="highlight">
+        <h2><span class="n">07b</span>Highlight box</h2>
+        <p class="lead">Pink → orange gradient frame. Not part of the core theme, used to draw attention: to-dos, "up next", assistant/AI panels, announcements. Max one per screen.</p>
+        <div class="g g2">
+          <div class="p-hl"><div class="p-hl-h"><span>To-dos</span><span class="cnt">0 / 5</span></div><div class="p-hl-b"><button class="p-hl-item"><i data-icon="circle-half" data-size="16"></i><span>Set up your author profile</span><span class="go">3</span></button><button class="p-hl-item"><i data-icon="circle-dashed" data-size="16"></i><span>Write your first article</span></button></div></div>
+          <div class="p-card"><div class="ovl">Rules</div><ul style="margin:0;padding-left:18px;color:var(--p-text-2);line-height:1.8"><li>2px gradient frame, 16px radius, white inner body</li><li>Header text white 13/650 on the gradient</li><li>Item icons use pink-600 (pink-400 in dark)</li><li>Never for primary buttons, tags or charts</li></ul></div>
+        </div>
+      </section>
+
+      <section class="sec" id="cards">
+        <h2><span class="n">08</span>Cards, glass &amp; Bento</h2>
+        <p class="lead">Every card is glass: white 86→62% gradient (light) or charcoal 72→55% (dark), 18px blur, light top highlight. Cards in a row share one height. Bento grids only for dashboards and analytics.</p>
+        <div class="p-bento">
+          <div class="p-card c6 r2" style="display:flex;flex-direction:column;justify-content:space-between"><div><div class="p-muted" style="font-size:12px">Project progress</div><div style="font:650 32px/1.1 var(--font-ui);margin-top:6px;font-variant-numeric:tabular-nums">68%</div><div class="p-muted" style="font-size:12px;margin-top:2px">6 of 9 checkpoints · next: Choose a book</div></div><div class="p-bar" style="margin-top:16px"><i style="width:68%"></i></div></div>
+          <div class="p-card p-stat c3"><div><div class="k">Reads</div><div class="v">2,418</div><div class="p-muted" style="font-size:12px;margin-top:2px">+12% this week</div></div><span class="ico"><i data-icon="book" data-size="18"></i></span></div>
+          <div class="p-card p-stat c3"><div><div class="k">Listens</div><div class="v">913</div><div class="p-muted" style="font-size:12px;margin-top:2px">18 min average</div></div><span class="ico"><i data-icon="audio" data-size="18"></i></span></div>
+          <div class="p-card p-stat c3"><div><div class="k">Author Qrate</div><div class="v" style="font-size:20px;margin-top:8px"><span class="qr q-a2">A++</span></div><div class="p-muted" style="font-size:12px;margin-top:6px">rolling score 86</div></div><span class="ico"><i data-icon="shield" data-size="18"></i></span></div>
+          <div class="p-card p-stat c3"><div><div class="k">Book capacity</div><div class="v">148<span class="p-muted" style="font-size:14px"> / 200 pages</span></div><div class="p-bar sm" style="margin-top:8px;width:140px"><i style="width:74%"></i></div></div><span class="ico"><i data-icon="layers" data-size="18"></i></span></div>
+        </div>
+      </section>
+
+      <section class="sec" id="data">
+        <h2><span class="n">09</span>Tables &amp; charts</h2>
+        <p class="lead">40px rows, grey header, hover row. Charts: single hue for one series (emerald), validated status pair for parts of a whole, legend + direct labels, tooltip on hover.</p>
+        <div class="g g2">
+          <div class="p-card" style="padding:0;overflow:hidden"><table class="p-table"><tr><th>Ticket</th><th>Status</th><th style="text-align:right">Hours</th></tr><tr><td>P0-T04 Project documents</td><td class="tagset"><span class="tag t-prog" data-ic="circle-half">In progress</span></td><td style="text-align:right" class="num">12</td></tr><tr><td>P0-T10 Design system</td><td class="tagset"><span class="tag t-pend" data-ic="circle-dashed">Pending</span></td><td style="text-align:right" class="num">16</td></tr><tr><td>P1-T06 Home page</td><td class="tagset"><span class="tag t-done" data-ic="circle-check">Done</span></td><td style="text-align:right" class="num">16</td></tr></table></div>
+          <div class="p-card"><div class="ovl">Progress bars</div>
+            <div style="display:grid;gap:10px">
+              <div style="display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center;font-size:12.5px"><span>Phase 0</span><div class="p-bar"><i style="width:42%"></i></div><b class="num" style="text-align:right">42%</b></div>
+              <div style="display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center;font-size:12.5px"><span>Phase 1</span><div class="p-bar"><i style="width:18%"></i></div><b class="num" style="text-align:right">18%</b></div>
+              <div style="display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center;font-size:12.5px"><span>Phase 2</span><div class="p-bar"><i style="width:4%"></i></div><b class="num" style="text-align:right">4%</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="icons">
+        <h2><span class="n">10</span>Icons</h2>
+        <p class="lead">Stroke (outline) icons only, Lucide style, 1.75 stroke, 16/18/20/24px, colour = text colour. Icons stay still in panels; on the public website they draw in on appear (~0.5s).</p>
+        <div class="p-card"><div class="icons-grid" id="iconGrid"></div></div>
+      </section>
+
+      <section class="sec" id="motion">
+        <h2><span class="n">11</span>Motion &amp; effects</h2>
+        <p class="lead">Fast and quiet in panels, richer on the public website. Everything stops under "reduce motion".</p>
+        <div class="p-card" style="padding:0;overflow:hidden"><table class="p-table">
+          <tr><th>Token</th><th>Duration</th><th>Use</th></tr>
+          <tr><td><code>instant</code></td><td class="num">100ms</td><td>Press feedback</td></tr>
+          <tr><td><code>fast</code></td><td class="num">150ms</td><td>Hover colour and border</td></tr>
+          <tr><td><code>base</code></td><td class="num">220ms</td><td>Lift, open/close, sidebar collapse</td></tr>
+          <tr><td><code>slow</code></td><td class="num">400ms</td><td>Reveals, chart fills</td></tr>
+          <tr><td><code>shine</code></td><td class="num">1400ms</td><td>Primary button light sweep (once per hover)</td></tr>
+          <tr><td><code>ambient</code></td><td class="num">14–30s</td><td>Aurora drift, heading gradient flow (public only)</td></tr>
+        </table></div>
+      </section>
+
+      <section class="sec" id="public">
+        <h2><span class="n">12</span>Public website</h2>
+        <p class="lead">Showcase sample: aurora light, moving heading gradient, glass eyebrow, CTA shine. Reader pages stay calm with serif type.</p>
+        <div class="show">
+          <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+          <span class="eyebrow"><i data-icon="sparkles" data-size="14"></i>Pre-launched books are open</span>
+          <h3>Launch your ideas.<br>Publish with credibility.</h3>
+          <p>Write in a real book editor, get an AI-assisted editorial review and a WAIMS Qrate, and launch as a beautiful flip-book with audio.</p>
+          <div class="row" style="justify-content:center;position:relative"><a class="pub-btn prim" href="#public">Start your project<i data-icon="arrow-right" data-size="18"></i></a><a class="pub-btn sec2" href="#public">Explore launched books</a></div>
+        </div>
+        <div class="ovl" style="margin-top:20px">Reader (focus surface)</div>
+        <div class="reader">
+          <div class="page"><h4>Chapter 4 · Water for Every Field</h4>Across the dry districts of western India, small farmers have turned to community-built check dams. The results are measurable: higher groundwater, a second crop season, and fewer families migrating in summer.<span class="pn">28</span></div>
+          <div class="page">This chapter documents three villages over five years, the costs involved, and the governance models that kept the structures maintained.<p lang="hi" style="font-family:'Noto Serif Devanagari',serif;margin:12px 0 0">यह अध्याय तीन गाँवों के पाँच वर्षों के अनुभव को दर्ज करता है।</p><span class="pn">29</span></div>
+        </div>
+      </section>
+
+      <section class="sec" id="formpage">
+        <h2><span class="n">14</span>Form page pattern (Shopify-style)</h2>
+        <p class="lead">Every create/edit screen follows this pattern: contextual save bar, back arrow + title, main column (2/3) with solid cards, side column (1/3) for status and organisation, and a bottom action row (secondary → critical → primary).</p>
+        <div class="p-savebar"><span class="msg"><i data-icon="alert" data-size="16"></i>Unsaved book</span><span class="row"><button class="p-btn">Discard</button><button class="p-btn save" disabled>Save</button></span></div>
+        <div style="height:16px"></div>
+        <div class="p-page-title"><button class="p-back" aria-label="Back"><i data-icon="arrow-left" data-size="18"></i></button><h1>Add book</h1></div>
+        <div class="p-layout">
+          <div class="main">
+            <div class="p-card solid">
+              <div class="p-field"><label for="bk-title">Title</label><input class="p-input" id="bk-title" placeholder="e.g. Agriculture Innovations, Vol. 1"></div>
+              <div class="p-field" style="margin-top:16px"><span class="lab">Description</span>
+                <div class="p-editor">
+                  <div class="p-toolbar" role="toolbar" aria-label="Formatting">
+                    <button class="tb" aria-label="AI suggestions"><i data-icon="sparkles" data-size="16"></i><i data-icon="chevron-down" data-size="14"></i></button><span class="sep"></span>
+                    <button class="tb">Paragraph<i data-icon="chevron-down" data-size="14"></i></button><span class="sep"></span>
+                    <button class="tb" aria-label="Bold"><i data-icon="bold" data-size="16"></i></button><button class="tb" aria-label="Italic"><i data-icon="italic" data-size="16"></i></button><button class="tb" aria-label="Underline"><i data-icon="underline" data-size="16"></i></button><span class="sep"></span>
+                    <button class="tb" aria-label="Align"><i data-icon="align-left" data-size="16"></i><i data-icon="chevron-down" data-size="14"></i></button><span class="sep"></span>
+                    <button class="tb" aria-label="Link"><i data-icon="link" data-size="16"></i></button><button class="tb" aria-label="Image"><i data-icon="image" data-size="16"></i></button><button class="tb" aria-label="More"><i data-icon="more-h" data-size="16"></i></button>
+                    <span class="grow"></span><button class="tb" aria-label="HTML"><i data-icon="code" data-size="16"></i></button>
+                  </div>
+                  <div class="area" contenteditable="true" data-placeholder="What is this book about, who is it for, and what will it include?"></div>
+                </div>
+              </div>
+            </div>
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Cover &amp; media</h3></div>
+              <div class="p-drop"><div class="acts"><button class="p-btn">Upload new</button><button class="p-btn plain">Select existing</button></div><span class="p-help">Accepts JPG, PNG, WebP · cover ratio 2:3 · max 10 MB</span></div>
+            </div>
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Pricing</h3></div>
+              <div class="p-field-row">
+                <div class="p-field"><label>Placement price</label><div class="p-affix"><span class="pre">₹</span><input inputmode="decimal" placeholder="0.00" aria-label="Placement price"></div></div>
+                <div class="p-field"><label>Compare-at price</label><div class="p-affix"><span class="pre">₹</span><input inputmode="decimal" placeholder="0.00" aria-label="Compare-at price"><i data-icon="help-circle" data-size="16"></i></div></div>
+              </div>
+              <div style="margin-top:14px;display:grid;gap:10px">
+                <label class="p-check"><input type="checkbox" checked>Charge GST on this book</label>
+                <label class="p-check"><input type="checkbox">Charge only after the article is accepted</label>
+              </div>
+              <div class="p-card-sep"></div>
+              <button class="p-link"><i data-icon="plus" data-size="14"></i>Add USD price for international authors</button>
+            </div>
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Chapters</h3><span class="p-muted" style="font-size:12px">2 of 50 pages filled</span></div>
+              <div style="display:grid">
+                <div style="display:grid;grid-template-columns:1fr 160px auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--p-border)"><div><b style="font-weight:550">Water for every field</b><div class="p-help">Ravi Sharma · 14 pages</div></div><select class="p-select" aria-label="Chapter status"><option>In review</option><option selected>Approved</option><option>Changes requested</option></select><button class="p-icon-btn" aria-label="Edit chapter"><i data-icon="pencil" data-size="16"></i></button><button class="p-icon-btn danger" aria-label="Remove chapter"><i data-icon="trash" data-size="16"></i></button></div>
+                <div style="display:grid;grid-template-columns:1fr 160px auto auto;gap:12px;align-items:center;padding:10px 0"><div><b style="font-weight:550">Soil health with drip irrigation</b><div class="p-help">Neha Joshi · 12 pages</div></div><select class="p-select" aria-label="Chapter status"><option selected>In review</option><option>Approved</option><option>Changes requested</option></select><button class="p-icon-btn" aria-label="Edit chapter"><i data-icon="pencil" data-size="16"></i></button><button class="p-icon-btn danger" aria-label="Remove chapter"><i data-icon="trash" data-size="16"></i></button></div>
+              </div>
+              <div class="row" style="justify-content:space-between;margin-top:10px"><button class="p-btn">Add chapter</button><span class="p-pager"><button class="pg" disabled aria-label="Previous page"><i data-icon="chevron-left" data-size="16"></i></button><span class="n">1</span><button class="pg" aria-label="Next page"><i data-icon="chevron-right" data-size="16"></i></button></span></div>
+            </div>
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Search engine listing</h3><button class="p-link">Edit</button></div>
+              <p class="p-muted" style="margin:0">Add a description to see how this book might appear in Google and Google Scholar.</p>
+            </div>
+          </div>
+          <div class="aside">
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Status</h3></div>
+              <select class="p-select" aria-label="Status" style="width:100%"><option selected>Open for contributions</option><option>Full</option><option>Launched</option><option>Draft</option></select>
+            </div>
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Publishing</h3><button class="p-icon-btn" aria-label="More publishing options"><i data-icon="more-h" data-size="16"></i></button></div>
+              <div class="ovl" style="margin:0 0 8px">Channels</div>
+              <ul class="p-dotlist"><li><span class="dot on"></span><span>WAIMS website</span><span></span></li><li><span class="dot"></span><span>Google Play Books<div class="p-help" style="margin-top:2px">Distribution starts after launch. <a class="p-link" href="#formpage">Learn more</a></div></span><span></span></li></ul>
+            </div>
+            <div class="p-card solid">
+              <div class="p-card-title"><h3>Book organisation <i data-icon="info" data-size="14"></i></h3></div>
+              <div style="display:grid;gap:14px">
+                <div class="p-field"><label>Stream</label><select class="p-select" aria-label="Stream" style="width:100%"><option>Applied Science</option><option>Engineering &amp; Technology</option><option>Management &amp; Commerce</option><option>Education</option></select><span class="p-help">Used for catalog filters and book matching</span></div>
+                <div class="p-field"><label>Minimum Qrate for premium placement</label><select class="p-select" aria-label="Minimum Qrate" style="width:100%"><option>A+ Honourable</option><option>A Loyal</option><option>None</option></select></div>
+                <div class="p-field"><label>Capacity (pages)</label><input class="p-input" value="50" inputmode="numeric"></div>
+                <div class="p-field"><label>Language</label><div style="display:grid;gap:8px"><label class="p-radio"><input type="radio" name="lang" checked>English</label><label class="p-radio"><input type="radio" name="lang">Hindi</label></div></div>
+                <div class="p-field"><label>ISBN</label><input class="p-input err" value="978-93-12" aria-invalid="true"><span class="p-help err"><i data-icon="alert" data-size="14"></i>ISBN must be 13 digits</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-bottom-actions"><button class="p-btn">Archive book</button><button class="p-btn critical">Delete book</button><button class="p-btn primary" disabled>Save</button></div>
+      </section>
+
+      <section class="sec" id="rules">
+        <h2><span class="n">15</span>Do's &amp; avoid's</h2>
+        <div class="g g2">
+          <div class="p-card do"><h4><i data-icon="circle-check" data-size="16"></i>Do</h4><ul><li>Use tokens only; never hard-code colours</li><li>Keep one primary button per view, rightmost</li><li>Use glass cards; Bento only for dashboards</li><li>Use stroke icons; align with flex/grid and gap</li><li>Check 360 / 768 / 1280px in both themes</li></ul></div>
+          <div class="p-card dont"><h4><i data-icon="x" data-size="16"></i>Avoid</h4><ul><li>Inner focus boxes inside composite fields</li><li>Native select menus, default scrollbars</li><li>White streaks in gradients; gradients behind body text</li><li>Emoji or filled icons; animated icons in panels</li><li>"Impact factor", "peer review", "Dr." from awards</li></ul></div>
+        </div>
+      </section>
+
+    </div></main>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const setTheme=t=>{document.documentElement.dataset.theme=t;$('#themeIco').innerHTML=WIcon(t==='dark'?'sun':'moon',18);$('#themeLbl').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('waims-theme',t)}catch(e){}};
+  setTheme(document.documentElement.dataset.theme||'light');
+  $('#themeToggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  try{if(localStorage.getItem('waims-side')==='collapsed')$('#shell').classList.add('collapsed')}catch(e){}
+  $('#collapseBtn').onclick=()=>{const c=$('#shell').classList.toggle('collapsed');try{localStorage.setItem('waims-side',c?'collapsed':'open')}catch(e){}};
+  $('#menuBtn').onclick=()=>$('#nav').classList.toggle('open');
+
+  const L=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+  const ink=h=>L(h)>.4?'#1A1A1A':'#FFFFFF';
+  const ramp=(el,name,steps)=>{$(el).innerHTML=steps.map(([k,h])=>`<div style="background:${h};color:${ink(h)}" title="--${name}-${k} ${h}">${k}<span>${h.slice(1)}</span></div>`).join('')};
+  ramp('#rampChar','char',[['0','#FFFFFF'],['50','#F6F6F7'],['100','#F1F1F2'],['150','#EBEBEC'],['200','#E3E3E3'],['300','#CFCFD1'],['400','#A1A1A1'],['500','#7A7A7A'],['600','#616161'],['700','#3F3F42'],['800','#303030'],['900','#1A1A1A'],['950','#0F0F10']]);
+  ramp('#rampBlue','blue',[['50','#EEF3FF'],['100','#DBE6FE'],['200','#BFD3FE'],['300','#93B4FD'],['400','#6090FA'],['500','#3B6EF5'],['600','#2552E0'],['700','#1D41BD'],['800','#1A3497'],['900','#172B66'],['950','#0B1A45']]);
+  ramp('#rampFresh','fresh',[['pink-400','#F472B6'],['pink-600','#DB2777'],['orange-400','#FB923C'],['orange-500','#F97316'],['orange-700','#C2410C']]);
+  const sw=(n,v,note)=>`<div class="swatch"><span class="chip" style="background:${v}"></span><div><b>${n}</b><small>${note}</small></div></div>`;
+  $('#roles').innerHTML=[sw('Text','var(--p-text)','char-900 · 17:1'),sw('Text secondary','var(--p-text-2)','char-600 · 6.2:1'),sw('Primary button','var(--p-primary)','char-800 · white 13:1'),sw('Accent / link','var(--p-accent)','blue-700 · 8.3:1'),sw('Canvas','var(--p-canvas)','char-50'),sw('Sidebar frame','var(--p-frame)','char-950'),sw('Focus ring','var(--p-focus)','blue-600 · 2px outline'),sw('Gold (awards)','#D4A24C','text: gold-700')].join('');
+  $('#status').innerHTML=[sw('Done','#059669','#059669'),sw('In progress','#D97706','#D97706'),sw('Pending','var(--p-hover)','neutral track'),sw('Danger','#B42318','5.4:1 on white')].join('');
+  const gr=(n,v,u)=>`<div class="p-card"><div class="grad" style="background:${v};background-size:${n.startsWith('Heading')?'200% 100%':'auto'}"></div><div class="gradname"><b>${n}</b><span>${u}</span></div></div>`;
+  $('#grads').innerHTML=[gr('Primary CTA','var(--grad-cta)','buttons, hero CTA'),gr('Heading flow','var(--grad-heading)','page titles (public)'),gr('Progress','var(--grad-progress)','progress fills'),gr('Highlight','linear-gradient(120deg,#EC4899,#F43F5E 35%,#F97316 75%,#FB923C)','highlight box only'),gr('Fresh (logo, art)','var(--grad-fresh)','decoration'),gr('Footer','var(--grad-footer)','dark zones'),gr('Announcement','var(--grad-announce)','top bar, slides 18s'),gr('Awards','var(--grad-gold)','awards, A+++ only')].join('');
+  const ty=(meta,html)=>`<div class="ty"><div class="meta">${meta}</div><div>${html}</div></div>`;
+  $('#typeSpec').innerHTML=[
+    ty('Display · 48/1.06<br>800 · -0.03em','<div style="font:800 48px/1.06 var(--font-ui);letter-spacing:-.03em">Ideas become books</div>'),
+    ty('H1 · 32/1.2<br>700 · -0.02em','<div style="font:700 32px/1.2 var(--font-ui);letter-spacing:-.02em">Agriculture Innovations, Vol. 1</div>'),
+    ty('H2 · 24/1.25<br>650 · -0.01em','<div style="font:650 24px/1.25 var(--font-ui);letter-spacing:-.01em">Books filling up now</div>'),
+    ty('H3 · 18/1.3<br>650','<div style="font:650 18px/1.3 var(--font-ui)">Your project checkpoints</div>'),
+    ty('H4 / card title · 14/1.4<br>650','<div style="font:650 14px/1.4 var(--font-ui)">Request to contribute</div>'),
+    ty('Body · 14/1.55<br>450 (public 16/1.6)','<div style="font:450 14px/1.55 var(--font-ui)">Pre-launched thematic books let you add your article to a growing, curated anthology instead of guessing where to submit.</div>'),
+    ty('Panel body · 13/1.45<br>450','<div style="font:450 13px/1.45 var(--font-ui)">Every publication is professionally proofread before it goes live.</div>'),
+    ty('Caption · 12/1.4<br>500','<div style="font:500 12px/1.4 var(--font-ui);color:var(--p-text-2)">ISBN 978-93-XXXXX · 214 pages · English</div>'),
+    ty('Overline · 11/1.4<br>600 · +0.04em · caps','<div style="font:600 11px/1.4 var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--p-text-2)">Section label</div>'),
+    ty('Hindi · Noto Sans Devanagari<br>+0.1 line-height, no tracking','<div lang="hi" style="font:600 22px/1.5 \'Noto Sans Devanagari\',sans-serif">अपने विचारों को किताब में बदलें</div><div lang="hi" style="font:400 14px/1.7 \'Noto Sans Devanagari\',sans-serif;margin-top:4px">हर प्रकाशन को लाइव होने से पहले पेशेवर रूप से प्रूफ़रीड किया जाता है।</div>'),
+    ty('Reading · Source Serif 4<br>17/1.75','<div style="font:400 17px/1.75 var(--font-read)">Innovation is the patient work of making an idea useful to the people it serves.</div>'),
+    ty('Code / IDs · JetBrains Mono<br>12/1.5','<code>P0-T04 · ticket-p0-t04-docs</code>')
+  ].join('');
+  $('#spaceScale').innerHTML=[4,8,12,16,20,24,32,40,48,64].map(n=>`<div style="display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;font:500 12px var(--font-mono);color:var(--p-text-2)">${n}<span style="height:10px;width:${n*3}px;border-radius:4px;background:var(--blue-500);opacity:.75"></span></div>`).join('');
+  $('#radii').innerHTML=[['xs',6],['sm',8],['md',10],['lg',14],['xl',18],['full',999]].map(([n,r])=>`<div style="text-align:center;font:500 11.5px var(--font-ui);color:var(--p-text-2)"><div style="width:56px;height:56px;border-radius:${Math.min(r,28)}px;background:var(--p-accent-soft);border:1px solid var(--p-border);margin-bottom:6px"></div>${n} · ${r===999?'pill':r+'px'}</div>`).join('');
+  const tag=(c,i,t)=>`<span class="tag ${c}">${WIcon(i,13)}${t}</span>`;
+  $('#tagRow').innerHTML=tag('t-pend','circle-dashed','Pending')+tag('t-prog','circle-half','In progress')+tag('t-done','circle-check','Done')+tag('t-ready','circle-play','Ready')+tag('t-block','lock','Blocked');
+  $('#metaRow').innerHTML=`<span class="ic-inline" style="color:#B42318;gap:4px">${WIcon('flag',13)}P0 · Critical</span><span class="ic-inline" style="gap:4px">${WIcon('layers',13)}Lane B · UI</span><span class="ic-inline" style="gap:4px">${WIcon('clock',13)}~16 h</span>`;
+  document.querySelectorAll('[data-ic]').forEach(el=>{el.insertAdjacentHTML('afterbegin',WIcon(el.dataset.ic,13));el.removeAttribute('data-ic')});
+  $('#iconGrid').innerHTML=['book','audio','sparkles','video','award','shield','layers','compass','dashboard','pen','search','settings','download','upload','refresh','wrench','sun','moon','sidebar','chevron-left','chevron-down','arrow-right','arrow-up-right','check','x','alert','info','circle-check','circle-half','circle-dashed','circle-play','lock','flag','clock','timer','ticket','zap','ban','radio','hourglass','trending-down'].map(n=>`<div class="icell"><span class="ib">${WIcon(n,20)}</span>${n}</div>`).join('');
+  WIconHydrate(); PanelUI.enhanceSelects();
+  // sidebar: highlight section in view + jump search
+  const subs=[...document.querySelectorAll('.p-side .p-sub')];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){subs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{root:document.querySelector('.p-sheet'),rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('.sec').forEach(s=>io.observe(s));
+  $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.toLowerCase().trim();const a=subs.find(x=>x.textContent.toLowerCase().includes(v));if(a){location.hash=a.getAttribute('href');e.target.value=''}});
+  addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Repository labels (create once; see CONTRIBUTING.md → "Labels").
+- { name: "phase:P0", color: "0B1A45", description: "Foundation, governance & roadmap" }
+- { name: "phase:P1", color: "172B66", description: "Core platform & public site" }
+- { name: "phase:P2", color: "1A3497", description: "Author workspace & publishing" }
+- { name: "phase:P3", color: "1D41BD", description: "Reading, audio, membership" }
+- { name: "phase:P4", color: "2552E0", description: "Institutions & team books" }
+- { name: "phase:P5", color: "3B6EF5", description: "Promotion, broadcasts, awards" }
+- { name: "phase:P6", color: "6090FA", description: "Services" }
+- { name: "phase:P7", color: "93B4FD", description: "AI assistant, API, distribution" }
+- { name: "phase:P8", color: "BFD3FE", description: "Hardening & launch" }
+- { name: "lane:A", color: "303030", description: "Platform & backend (Antigravity)" }
+- { name: "lane:B", color: "616161", description: "Frontend & UI/UX (Claude)" }
+- { name: "lane:C", color: "7A7A7A", description: "AI & content pipeline (Antigravity)" }
+- { name: "lane:R", color: "A1A1A1", description: "Review, QC & integration" }
+- { name: "priority:P0", color: "B42318", description: "Critical / blocking" }
+- { name: "priority:P1", color: "D97706", description: "High" }
+- { name: "priority:P2", color: "E3E3E3", description: "Normal" }
+- { name: "type:feature", color: "2552E0", description: "New functionality" }
+- { name: "type:bug", color: "E51C00", description: "Something is broken" }
+- { name: "type:chore", color: "CFCFD1", description: "Tooling, config, maintenance" }
+- { name: "type:docs", color: "EEF3FF", description: "Documentation" }
+- { name: "type:security", color: "8E0B21", description: "Security fix or hardening" }
+- { name: "status:blocked", color: "F43F5E", description: "Waiting on another ticket or decision" }
+- { name: "suggestion", color: "F97316", description: "Idea or change request" }
+- { name: "qc:needs-fix", color: "EC4899", description: "Claude QC found issues" }
