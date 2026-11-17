@@ -19,6 +19,7 @@ export * from './grammar/index';
 export * from './pagination/index';
 export * from './qrate/index';
 export * from './history/index';
+export * from './workflow/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

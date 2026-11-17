@@ -114,6 +114,8 @@ export * from './scheduling';
 export * from './qrate';
 // Autosave, Yjs Collaboration & Version History (P2-T04)
 export * from './history';
+// Submission & Editorial Review Workflow (P2-T13)
+export * from './workflow';
 
 
 
