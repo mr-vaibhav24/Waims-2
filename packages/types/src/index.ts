@@ -86,5 +86,8 @@ export * from './commerce';
 // Plagiarism & Similarity Detection
 export * from './similarity';
 
+// Notifications & Communications
+export * from './notifications';
+
 
 
