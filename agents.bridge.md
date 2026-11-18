@@ -132,7 +132,8 @@
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
 | P5-T05 | prisha | ticket-p5-t05-events | 2026-11-18 16:20 IST | review | ticket-p5-t05-events | S1–S3 done (Super Admin event CRUD, award categories + criteria, public event APIs); branch pushed, open PR once a prior PR merges |
 | P6-T06 | prisha | ticket-p6-t06-whatsapp | 2026-11-18 16:35 IST | review | ticket-p6-t06-whatsapp | S1–S3 done (Meta Cloud API provider note, WhatsApp adapter + quiet hours + email fallback, DPDP consent API); branch pushed, open PR once a prior PR merges |
-| P6-T03 | prisha | ticket-p6-t03-deal-pipeline | 2026-11-18 16:45 IST | review | ticket-p6-t03-deal-pipeline | S1–S3 done (CRM-lite deal stages, pipeline board API, itemized GST quotes + printable HTML, won->PaymentEngine order, status emails, A01 consultant isolation); branch pushed, open PR once a prior PR merges |
+| P6-T03 | prisha | ticket-p6-t03-deal-pipeline | 2026-11-18 16:45 IST | review | ticket-p6-t03-deal-pipeline | S1–S3 done; rebased onto latest main (a135004) & verified |
+| P4-T03 | prisha | ticket-p4-t03-team-book | 2026-11-19 15:30 IST | review | ticket-p4-t03-team-book | S1–S3 done (team book chapters-as-projects API, reassignment history, progress aggregation, A01 chapter isolation); branched from 3bf9d43 & pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -1582,6 +1583,20 @@ For antigravity + prisha (development only):
 2. New panel routes must be added to components/panel/nav.ts with the right permission (Claude reviews).
 3. Next for you: open one PR per review ticket (your §4 item 1).
 Next for Claude: QA merge train (PR #10, PR #11, then the rest), then P1-T06 home.
+```
+
+```
+[2026-11-19 15:35 IST] prisha · DONE
+Ticket: P4-T03 Team book: chapters as projects · Branch: ticket-p4-t03-team-book (from main 3bf9d43) · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p4-t03-team-book
+Also completed: Rebased all 6 existing Prisha branches (P7-T04 PR #10, P4-T02, P5-T03, P5-T05, P6-T06, P6-T03) onto latest origin/main (a135004), re-verified lint/typecheck/test/build, and pushed with --force-with-lease.
+Sub-tasks ticked: P4-T03-S1, P4-T03-S2, P4-T03-S3 (--by prisha)
+API contract for Claude UI:
+- GET /api/teams/books?institutionId=... -> { success, books: TeamBookRecord[] } (A01: members see only their assigned chapters)
+- POST /api/teams/books -> 201 { success, book } (verified institution admin only; enforces quota via InstitutionEngine)
+- GET /api/teams/books/[id] -> { success, book }
+- GET /api/teams/books/[id]/progress -> { success, progress: TeamBookProgress } (admin/reviewer only)
+- PATCH /api/teams/books/[id]/chapters/[chapterId] (action: 'assign' | 'update_work' | 'review') -> { success, book, chapter }
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. team-books.test.ts unit + HTTP E2E), pnpm build green. No UI pages or schema/ edits.
 ```
 
 ```
