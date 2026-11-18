@@ -184,7 +184,7 @@ Decisions that need the owner are marked **OWNER**.
 Estimated total: about 150 focused hours, split roughly half and half between Claude and Antigravity.
 
 ## Owner decisions needed
-1. Approve the new roles `junior_editor` and `senior_editor` (RBAC change).
+1. ✅ **Approved by owner 2026-11-20:** new roles `junior_editor` and `senior_editor` (RBAC change). P2-T22 may start.
 2. When a stage goes overdue: auto-reassign, or only alert the admin?
 3. ISBN: register WAIMS as the publisher with the Indian ISBN agency? DOI via Crossref (paid)?
 4. Offline flip-book download: yes or no (copy risk)?
