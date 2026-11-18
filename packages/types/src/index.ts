@@ -129,6 +129,10 @@ export * from './public-api';
 
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
+// Membership & Paywall (P3-T06)
+export * from './membership';
+
+
 
 
 
