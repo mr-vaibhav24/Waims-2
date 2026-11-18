@@ -516,3 +516,25 @@ button.p-item:hover{background:var(--p-side-hover)}
 .p-input.err{border-color:#B42318;background:#FFF4F4}
 [data-theme="dark"] .p-input,[data-theme="dark"] .p-textarea{background:#1B1B1C;border-color:#4A4A4D;color:#EDEDED}
 [data-theme="dark"] .p-input:hover,[data-theme="dark"] .p-textarea:hover{background:#1F1F21;border-color:#6B6B6E}
+
+/* =====================================================================
+   v0.8 — Glass where it helps (owner choice): dropdowns/menus/popovers and
+   highlight sections get frosted glass; hover lift on interactive cards.
+   Use .p-glass on a section to opt in. Never on body/page backgrounds.
+   ===================================================================== */
+.p-dd-menu{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(26,26,26,.08),0 12px 28px -10px rgba(26,26,26,.25)}
+[data-theme="dark"] .p-dd-menu{background:rgba(31,31,33,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.08),0 16px 32px -8px rgba(0,0,0,.7)}
+.p-dd-opt{transition:background-color .12s ease}
+.p-dd-opt.active,.p-dd-opt:hover{background:rgba(26,26,26,.06)}
+.p-dd-opt[aria-selected="true"]{background:rgba(26,26,26,.07)}
+[data-theme="dark"] .p-dd-opt.active,[data-theme="dark"] .p-dd-opt:hover,[data-theme="dark"] .p-dd-opt[aria-selected="true"]{background:rgba(255,255,255,.08)}
+
+.p-glass{background:linear-gradient(160deg,rgba(255,255,255,.80),rgba(255,255,255,.58));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(26,26,26,.05),0 10px 28px -14px rgba(26,26,26,.22);border-radius:14px}
+[data-theme="dark"] .p-glass{background:linear-gradient(160deg,rgba(40,40,44,.70),rgba(24,24,27,.55));border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px -14px rgba(0,0,0,.7)}
+
+/* Hover lift for clickable cards (book tiles, stat tiles, links). Not on form cards. */
+.p-lift{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
+.p-lift:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(26,26,26,.05),0 14px 30px -14px rgba(37,82,224,.28)}
+@media (prefers-reduced-motion:reduce){.p-lift,.p-lift:hover{transition:none;transform:none}}

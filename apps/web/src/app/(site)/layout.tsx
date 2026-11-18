@@ -1,0 +1,22 @@
+import { AnnouncementBar } from '../../components/site/announcement-bar';
+import { SiteFooter } from '../../components/site/site-footer';
+import { SiteHeader } from '../../components/site/site-header';
+import { getMessages } from '../../i18n/server';
+
+/*
+ * P1-T05: public website shell (announcement bar, header + mega menu, footer, en/hi).
+ * Every public page goes inside the (site) route group. Look and feel come only from the
+ * style guide (http://localhost:4321/admin/dev/design/): design-system/tokens.css + panel.css.
+ */
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const { locale, t } = await getMessages();
+  return (
+    <div lang={locale} className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 p-btn">{t.skip}</a>
+      <AnnouncementBar text={t.announce} cta={t.announceCta} href="/books?status=open" dismissLabel={t.dismiss} />
+      <SiteHeader t={t} locale={locale} />
+      <main id="main" className="flex-1">{children}</main>
+      <SiteFooter t={t} />
+    </div>
+  );
+}
