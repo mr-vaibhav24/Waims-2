@@ -18,6 +18,7 @@ export * from './provenance/index';
 export * from './grammar/index';
 export * from './pagination/index';
 export * from './certificates/index';
+export * from './team-book-submission/index';
 export * from './qrate/index';
 export * from './history/index';
 export * from './workflow/index';

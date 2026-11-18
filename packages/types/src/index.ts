@@ -112,6 +112,8 @@ export * from './scheduling';
 
 // Verifiable Certificates — Open Badges 3.0 (P5-T08)
 export * from './certificates';
+// Team Book Level-3 Submission to WAIMS (P4-T05)
+export * from './team-book-submission';
 
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
