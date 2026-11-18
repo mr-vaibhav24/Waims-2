@@ -46,6 +46,9 @@ export type AuditActionType =
   | 'team_invite_accepted'
   | 'team_member_updated'
   | 'team_member_deactivated';
+  | 'team_book_created'
+  | 'team_chapter_assigned'
+  | 'team_chapter_status_changed';
 
 export interface AuditPayload {
   actorId?: string;

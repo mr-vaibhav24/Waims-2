@@ -112,6 +112,8 @@ export * from './scheduling';
 
 // Verifiable Certificates — Open Badges 3.0 (P5-T08)
 export * from './certificates';
+// Team Book: Chapters as Projects (P4-T03)
+export * from './team-books';
 
 // Thematic Blank Books & Placement (P1-T12, P2-T16)
 export * from './blank-books';
