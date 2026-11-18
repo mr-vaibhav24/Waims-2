@@ -112,6 +112,13 @@ export const en = {
     sample: 'Sample data: a demo book for development, not a real publication.',
     by: 'by',
   },
+  profile: {
+    works: 'Published works', noWorks: 'No published works yet.', joined: 'Joined', stats: 'At a glance',
+    totalWorks: 'Published works', qrateCount: 'Confirmed Qrates', avgQrate: 'Average Qrate', links: 'Links',
+    phdStream: 'Research area', offlineTitle: 'This profile is being connected', offlineText: 'Profile details appear here as soon as the profile service is live.',
+    sample: 'Sample data: a demo profile for development, not a real person or institution.',
+    members: 'Faculty & authors', verified: 'Verified institution', about: 'About', website: 'Website',
+  },
   footer: {
     tagline: 'Publish, launch and be heard: books, articles and research from India to the world.',
     explore: 'Explore',
@@ -244,6 +251,13 @@ export const hi: Messages = {
     offlineTitle: 'यह पुस्तक पृष्ठ जोड़ा जा रहा है', offlineText: 'कैटलॉग सेवा चालू होते ही पुस्तक विवरण यहाँ दिखेंगे।',
     sample: 'नमूना डेटा: विकास के लिए डेमो पुस्तक, असली प्रकाशन नहीं।',
     by: 'लेखक',
+  },
+  profile: {
+    works: 'प्रकाशित कृतियाँ', noWorks: 'अभी कोई प्रकाशित कृति नहीं।', joined: 'जुड़े', stats: 'एक नज़र में',
+    totalWorks: 'प्रकाशित कृतियाँ', qrateCount: 'पुष्ट Qrate', avgQrate: 'औसत Qrate', links: 'लिंक',
+    phdStream: 'शोध क्षेत्र', offlineTitle: 'यह प्रोफ़ाइल जोड़ी जा रही है', offlineText: 'प्रोफ़ाइल सेवा चालू होते ही विवरण यहाँ दिखेंगे।',
+    sample: 'नमूना डेटा: विकास के लिए डेमो प्रोफ़ाइल, कोई असली व्यक्ति या संस्थान नहीं।',
+    members: 'संकाय और लेखक', verified: 'सत्यापित संस्थान', about: 'परिचय', website: 'वेबसाइट',
   },
   footer: {
     tagline: 'प्रकाशित करें, लॉन्च करें और अपनी बात पहुँचाएँ: भारत से दुनिया तक पुस्तकें, लेख और शोध।',

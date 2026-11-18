@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Dropdown } from '@waims/ui';
 import { BookOpen, Search, SlidersHorizontal } from 'lucide-react';
 import { getMessages } from '../../../i18n/server';
-import { catalogQuery, fetchCatalog, type CatalogItem } from '../../../lib/catalog';
+import { BookCard } from '../../../components/site/book-card';
+import { catalogQuery, fetchCatalog } from '../../../lib/catalog';
 
 /*
  * P1-T07 Catalogue (PLP). Style-guide classes only. Filters are a plain GET form (works without JS,
@@ -11,17 +12,6 @@ import { catalogQuery, fetchCatalog, type CatalogItem } from '../../../lib/catal
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
-function Cover({ item }: { item: CatalogItem }) {
-  if (item.coverUrl) {
-    return <img src={item.coverUrl} alt="" className="aspect-[3/4] w-full rounded-[10px] object-cover" loading="lazy" />;
-  }
-  return (
-    <div className="relative grid aspect-[3/4] w-full place-items-end overflow-hidden rounded-[10px] p-3 text-left text-white" style={{ background: 'var(--grad-fresh)' }} aria-hidden="true">
-      <span className="absolute inset-y-0 left-0 w-2 bg-black/20" />
-      <span className="line-clamp-4 text-[13px] font-semibold leading-snug">{item.title}</span>
-    </div>
-  );
-}
 
 export default async function CatalogPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -30,10 +20,6 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   const query = catalogQuery(sp);
   const { connected, data } = await fetchCatalog(query);
 
-  const statusLabel: Record<CatalogItem['status'], string> = {
-    published: c.statusPublished, accepting_chapters: c.statusOpen, pre_launch: c.statusPre,
-  };
-  const statusTone: Record<CatalogItem['status'], string> = { published: 'ok', accepting_chapters: 'brand', pre_launch: 'info' };
   const pageHref = (p: number) => { const q = new URLSearchParams(query); q.delete('limit'); q.set('page', String(p)); return `/books?${q.toString()}`; };
 
   // Style-guide glass dropdown (same as panel.js on the style guide); a hidden input submits the value.
@@ -93,29 +79,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
             <>
               <p className="mb-3 text-[13px] text-ink-2">{data.pagination.total} {c.results}</p>
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
-                {data.items.map((it) => {
-                  const pct = it.capacityPages && it.currentPages != null ? Math.min(100, Math.round((it.currentPages / it.capacityPages) * 100)) : null;
-                  return (
-                    <li key={it.id}>
-                      <Link href={`/books/${encodeURIComponent(it.slug)}`} className="p-card p-lift flex h-full flex-col gap-2 !p-3 text-inherit no-underline">
-                        <Cover item={it} />
-                        <div className="flex flex-wrap gap-1">
-                          <span className={`p-badge ${statusTone[it.status]}`}>{statusLabel[it.status]}</span>
-                          {it.qrate && <span className="p-badge brand">Qrate {it.qrate.overallGrade}</span>}
-                          {it.isSample && <span className="p-badge warn">Sample</span>}
-                        </div>
-                        <h2 className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{it.title}</h2>
-                        {it.authors.length > 0 && <p className="line-clamp-1 text-[12.5px] text-ink-2">{c.by} {it.authors.map((a) => a.name).join(', ')}</p>}
-                        {it.status === 'accepting_chapters' && pct != null && it.capacityPages && (
-                          <div className="mt-auto pt-1">
-                            <div className="p-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}%`}><i style={{ width: `${pct}%` }} /></div>
-                            <p className="mt-1 text-[11.5px] text-ink-2">{it.capacityPages - (it.currentPages ?? 0)} {c.pagesLeft}</p>
-                          </div>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
+                {data.items.map((it) => <li key={it.id}><BookCard item={it} t={t} /></li>)}
               </ul>
 
               {data.pagination.totalPages > 1 && (

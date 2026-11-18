@@ -109,3 +109,28 @@ export async function fetchBook(slug: string): Promise<{ state: 'ok'; data: Cata
     return { state: 'offline' };
   }
 }
+
+/* ---------- Shared public JSON fetch (P1-T10+) ---------- */
+export type Fetched<T> = { state: 'ok'; data: T } | { state: 'missing' | 'offline' };
+
+/** GET a same-site public API. 'missing' = JSON 404; 'offline' = route not deployed / unreachable. */
+export async function fetchPublic<T>(path: string): Promise<Fetched<T>> {
+  const h = await headers();
+  const host = h.get('host');
+  if (!host || !path.startsWith('/api/')) return { state: 'offline' };
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https');
+  try {
+    const res = await fetch(`${proto}://${host}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const isJson = (res.headers.get('content-type') || '').includes('application/json');
+    if (res.status === 404) return { state: isJson ? 'missing' : 'offline' };
+    if (!res.ok || !isJson) return { state: 'offline' };
+    const json = (await res.json()) as { success?: boolean } & T;
+    if (json.success === false) return { state: 'missing' };
+    return { state: 'ok', data: json };
+  } catch {
+    return { state: 'offline' };
+  }
+}
+
+export const SAFE_ID = /^[a-z0-9][a-z0-9_-]{0,159}$/i;
+export const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
