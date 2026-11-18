@@ -187,6 +187,9 @@ export * from './crossref';
 // Multi-channel Distribution: POD India, Ebooks, Audio (P7-T08)
 export * from './distribution';
 
+// Performance & Load Testing (P8-T02)
+export * from './performance';
+
 
 
 
