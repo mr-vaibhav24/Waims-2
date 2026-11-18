@@ -12,7 +12,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: browser extensions add attributes to <html> before React loads
+    <html lang="en" suppressHydrationWarning>
       <body className="antialiased bg-[#F6F6F7] text-[#303030]">
         {children}
       </body>
