@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { can, assertCan, UserContext, ResourceContext } from './rbac';
+import { can, assertCan, ROLE_PERMISSIONS, UserContext, ResourceContext } from './rbac';
+import { normalizeEditorTier, isEditorialReviewerRole } from './roles';
 
 describe('P1-T03 Roles & Permissions (RBAC) Matrix Tests', () => {
   const author1: UserContext = { id: 'user-author-1', role: 'author' };
@@ -160,6 +161,167 @@ describe('P1-T03 Roles & Permissions (RBAC) Matrix Tests', () => {
       expect(can(mediaUser, 'api_keys.manage.own')).toBe(true);
       expect(can(admin, 'api_keys.manage.any')).toBe(true);
       expect(can(superAdmin, 'api_keys.manage.any')).toBe(true);
+    });
+  });
+
+  describe('P2-T22 Junior & Senior Editor Roles + Zero Regression Guarantee', () => {
+    const juniorEditor: UserContext = { id: 'user-junior-1', role: 'junior_editor' };
+    const seniorEditor: UserContext = { id: 'user-senior-1', role: 'senior_editor' };
+
+    it('maps proofreader cleanly to junior_editor with identical editorial permissions', () => {
+      expect(normalizeEditorTier('proofreader')).toBe('junior');
+      expect(normalizeEditorTier('junior_editor')).toBe('junior');
+      expect(normalizeEditorTier('senior_editor')).toBe('senior');
+      expect(normalizeEditorTier('author')).toBeNull();
+      expect(isEditorialReviewerRole('proofreader')).toBe(true);
+      expect(isEditorialReviewerRole('junior_editor')).toBe(true);
+      expect(isEditorialReviewerRole('senior_editor')).toBe(true);
+      expect(isEditorialReviewerRole('reader')).toBe(false);
+
+      expect(ROLE_PERMISSIONS.proofreader).toEqual(ROLE_PERMISSIONS.junior_editor);
+    });
+
+    it('enforces tier-scoped assigned editorial review for junior_editor and senior_editor', () => {
+      const assignedJunior: ResourceContext = { assignedReviewerId: 'user-junior-1' };
+      const assignedSenior: ResourceContext = { assignedReviewerId: 'user-senior-1' };
+
+      // Junior can review assigned junior tasks only; never senior or unassigned
+      expect(can(juniorEditor, 'editorial.review.junior', assignedJunior)).toBe(true);
+      expect(can(juniorEditor, 'editorial.review.junior', assignedSenior)).toBe(false);
+      expect(can(juniorEditor, 'editorial.review.senior', assignedJunior)).toBe(false);
+      expect(can(juniorEditor, 'editorial.reassign')).toBe(false);
+      expect(can(juniorEditor, 'admin.roles.manage')).toBe(false);
+
+      // Senior can review both junior and senior assigned tasks, never unassigned
+      expect(can(seniorEditor, 'editorial.review.junior', assignedSenior)).toBe(true);
+      expect(can(seniorEditor, 'editorial.review.senior', assignedSenior)).toBe(true);
+      expect(can(seniorEditor, 'editorial.review.senior', assignedJunior)).toBe(false);
+      expect(can(seniorEditor, 'admin.roles.manage')).toBe(false);
+
+      // Admin can assign/reassign/manage profiles, super_admin can manage roles
+      expect(can(admin, 'editorial.assign')).toBe(true);
+      expect(can(admin, 'editorial.reassign')).toBe(true);
+      expect(can(admin, 'editorial.profile.manage')).toBe(true);
+      expect(can(admin, 'admin.roles.manage')).toBe(false);
+      expect(can(superAdmin, 'admin.roles.manage')).toBe(true);
+    });
+
+    it('guarantees no pre-existing role lost any baseline permission', () => {
+      const baseline: Record<string, string[]> = {
+        reader: ['publication.read.published', 'commerce.purchase'],
+        author: [
+          'publication.read.published',
+          'publication.read.draft',
+          'publication.create',
+          'publication.edit.own',
+          'publication.delete.own',
+          'submission.create',
+          'commerce.purchase',
+          'commerce.sales.own.view',
+          'api_keys.manage.own',
+        ],
+        institution_member: [
+          'publication.read.published',
+          'publication.read.draft',
+          'publication.create',
+          'publication.edit.own',
+          'submission.create',
+          'commerce.purchase',
+        ],
+        institution_admin: [
+          'publication.read.published',
+          'publication.read.draft',
+          'publication.create',
+          'publication.edit.own',
+          'submission.create',
+          'institution.members.manage',
+          'institution.analytics.view',
+          'institution.billing.manage',
+          'commerce.purchase',
+          'api_keys.manage.own',
+        ],
+        proofreader: [
+          'publication.read.published',
+          'publication.read.draft',
+          'submission.review.assigned',
+          'commerce.purchase',
+        ],
+        qrate_assessor: [
+          'publication.read.published',
+          'publication.read.draft',
+          'submission.review.assigned',
+          'qrate.assess',
+          'commerce.purchase',
+        ],
+        broadcast_media: [
+          'publication.read.published',
+          'media.embargo.read',
+          'media.press_kit.download',
+          'commerce.purchase',
+          'api_keys.manage.own',
+        ],
+        admin: [
+          'publication.read.published',
+          'publication.read.draft',
+          'publication.create',
+          'publication.edit.own',
+          'publication.edit.any',
+          'publication.delete.own',
+          'publication.delete.any',
+          'publication.publish',
+          'submission.create',
+          'submission.review.assigned',
+          'submission.review.any',
+          'qrate.assess',
+          'qrate.override',
+          'media.embargo.read',
+          'media.press_kit.download',
+          'institution.members.manage',
+          'institution.analytics.view',
+          'commerce.purchase',
+          'commerce.sales.own.view',
+          'commerce.refund.process',
+          'api_keys.manage.own',
+          'api_keys.manage.any',
+          'admin.audit.view',
+        ],
+        super_admin: [
+          'publication.read.published',
+          'publication.read.draft',
+          'publication.create',
+          'publication.edit.own',
+          'publication.edit.any',
+          'publication.delete.own',
+          'publication.delete.any',
+          'publication.publish',
+          'submission.create',
+          'submission.review.assigned',
+          'submission.review.any',
+          'qrate.assess',
+          'qrate.override',
+          'media.embargo.read',
+          'media.press_kit.download',
+          'institution.members.manage',
+          'institution.analytics.view',
+          'institution.billing.manage',
+          'commerce.purchase',
+          'commerce.sales.own.view',
+          'commerce.refund.process',
+          'commerce.payouts.manage',
+          'api_keys.manage.own',
+          'api_keys.manage.any',
+          'admin.audit.view',
+          'admin.roles.manage',
+          'admin.settings.manage',
+        ],
+      };
+
+      for (const [role, expectedPerms] of Object.entries(baseline)) {
+        const granted = ROLE_PERMISSIONS[role as keyof typeof ROLE_PERMISSIONS];
+        for (const perm of expectedPerms) {
+          expect(granted, `Role '${role}' must retain permission '${perm}'`).toContain(perm);
+        }
+      }
     });
   });
 });

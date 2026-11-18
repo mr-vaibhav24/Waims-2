@@ -201,3 +201,7 @@ export * from './redirects';
 
 // Studio Drafts Server API (Queue v6 #6)
 export * from './studio-drafts';
+// Editor Roles & Profiles (P2-T22)
+export { normalizeEditorTier, isEditorialReviewerRole } from './roles';
+export type { EditorTier } from './roles';
+export * from './editor-profiles';

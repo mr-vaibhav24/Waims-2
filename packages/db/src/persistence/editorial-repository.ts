@@ -172,7 +172,7 @@ export class PostgresEditorialRepository {
     if (EDITORIAL_STAFF.has(actor.role)) {
       return all;
     }
-    if (actor.role === 'proofreader') {
+    if (actor.role === 'proofreader' || actor.role === 'junior_editor' || actor.role === 'senior_editor') {
       const assigned = await this.driver.listAssignmentsByReviewer(actor.id);
       const allowedIds = new Set(assigned.map((a) => a.submissionId));
       return all.filter((s) => allowedIds.has(s.id));
@@ -188,7 +188,7 @@ export class PostgresEditorialRepository {
     if (EDITORIAL_STAFF.has(actor.role) || sub.authorId === actor.id) {
       return sub;
     }
-    if (actor.role === 'proofreader') {
+    if (actor.role === 'proofreader' || actor.role === 'junior_editor' || actor.role === 'senior_editor') {
       const assignments = await this.driver.listAssignmentsBySubmission(submissionId);
       if (assignments.some((a) => a.reviewerId === actor.id)) {
         return sub;
