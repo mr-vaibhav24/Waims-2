@@ -1,0 +1,74 @@
+name: Automated Audits (Playwright + axe-core + Lighthouse CI)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  playwright-axe-and-lighthouse:
+    name: Production Build · Playwright + axe-core · Lighthouse CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      STORAGE_SIGNING_SECRET: ci-audit-signing-secret-32-bytes-minimum
+      WAIMS_API_KEY_PEPPER: ci-audit-api-key-pepper-32-bytes-minimum
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.9.1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production web app
+        run: pnpm --filter web build
+
+      - name: Install pinned Playwright & axe-core runners
+        run: |
+          npm install --no-save @playwright/test@1.51.1 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright + axe-core WCAG 2.2 AA audit across Lane B pages
+        run: |
+          pnpm --filter web start &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/robots.txt > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          npx playwright test --config=apps/web/playwright.config.ts apps/web/e2e/audits-lane-b.spec.ts
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-axe-report
+          path: apps/web/playwright-report
+          retention-days: 14
+
+      - name: Run Lighthouse CI on production build
+        run: npx --yes @lhci/cli@0.14.0 autorun --config=lighthouserc.json
+
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-ci-reports
+          path: .lighthouseci
+          retention-days: 14
