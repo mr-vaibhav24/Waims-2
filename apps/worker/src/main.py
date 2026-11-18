@@ -12,6 +12,7 @@ from src.routes.pagination import router as pagination_router
 from src.routes.qrate import router as qrate_router
 from src.routes.handwriting import router as handwriting_router
 from src.routes.audio_pipeline import router as audio_pipeline_router
+from src.routes.alignment import router as alignment_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -35,6 +36,7 @@ app.include_router(pagination_router)
 app.include_router(qrate_router)
 app.include_router(handwriting_router)
 app.include_router(audio_pipeline_router)
+app.include_router(alignment_router)
 
 
 @app.get("/")

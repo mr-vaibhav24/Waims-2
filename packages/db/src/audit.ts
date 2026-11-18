@@ -32,6 +32,8 @@ export type AuditActionType =
   | 'audio_generation_started'
   | 'audio_generation_completed'
   | 'audio_generation_cancelled';
+  | 'alignment_completed'
+  | 'alignment_flagged';
 
 export interface AuditPayload {
   actorId?: string;

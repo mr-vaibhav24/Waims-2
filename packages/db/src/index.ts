@@ -35,6 +35,7 @@ export * from './seed/index';
 export * from './github/index';
 export * from './placement/index';
 export * from './audio/index';
+export * from './alignment/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

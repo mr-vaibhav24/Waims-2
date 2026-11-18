@@ -150,6 +150,9 @@ export * from './studio-earnings';
 // GitHub Sync Service (P0-T11)
 export * from './github_sync';
 
+// Forced Alignment & Word-Level Timings (P3-T03)
+export * from './alignment';
+
 
 
 
