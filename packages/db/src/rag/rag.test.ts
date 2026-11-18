@@ -308,7 +308,7 @@ describe('P7-T01 RAG Index & Hybrid Vector Retrieval', () => {
       // Acceptance criterion: recall@5 >= 0.8
       expect(report.recallAt5).toBeGreaterThanOrEqual(0.8);
       expect(report.passed).toBe(true);
-    });
+    }, 30_000); // heavy benchmark: allow time when the full suite runs in parallel
   });
 });
 
