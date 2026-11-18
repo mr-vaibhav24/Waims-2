@@ -1978,6 +1978,22 @@ Sensitive: none (WAIMS_CERT_ED25519_PRIVATE_KEY / PUBLIC_KEY documented empty in
 Fixed during self-QC: none needed (post-merge code on main passes all 10 checks; ticked P5-T08-S1..S3).
 ```
 
+```
+[2026-11-20 12:35 IST] prisha · QC REPORT P4-T02 (Queue v5 Item 2)
+QC REPORT P4-T02 · branch ticket-p4-t02-team-invites (16e0d3d) · rebased on c9eeef3
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p4-t02-team-invites
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (teams.test.ts db + web E2E passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes:
+- GET/POST /api/teams/invites — signed-in institution_admin/admin scoped to own institution — rate-limited, hashed single-use expiring tokens
+- GET/DELETE /api/teams/invites/[id] & POST .../resend — institution_admin scoped to invite's institution (tenant isolated)
+- POST /api/teams/invites/bulk-csv — institution_admin scoped — RFC-4180 CSV parser + seat cap validation
+- POST /api/teams/invites/accept — public token acceptance — constant-time SHA-256 token verification, single-use expiry check
+- GET/PATCH/DELETE /api/teams/members & [memberId] — institution_admin scoped to own institution
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none
+Fixed during self-QC: rebased cleanly onto c9eeef3 (append-only conflict resolution in audit.ts, db/index.ts, types/index.ts); verified zero leaks/fakes/pages.
+```
+
 ---
 
 ## 6. Templates
