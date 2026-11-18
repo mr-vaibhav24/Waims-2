@@ -1726,6 +1726,23 @@ Starting Queue v4 top-to-bottom on clean branches from origin/main (3c023ee):
 6. Playwright E2E specs for home + panel
 ```
 
+```
+[2026-11-19 21:16 IST] prisha · DONE (Queue v4 Item 3 — Page Data APIs)
+Branch: ticket-page-data-apis (from main 3c023ee) · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-page-data-apis
+API contracts for Claude screens (P1-T07 catalog, P1-T09 PDP, P1-T10 profiles, admin dashboard):
+- GET /api/catalog?type=book|article|white_paper&stream=&language=en|hi|bilingual&status=published|accepting_chapters|pre_launch&sort=newest|oldest|title_asc|title_desc|qrate_desc&q=&page=1&limit=12
+  -> 200 { success: true, items: CatalogPageItem[], pagination: { page, limit, total, totalPages, hasNext, hasPrev }, filters: { streams: string[], languages: string[] }, sampleDataActive: boolean }
+  (Published/public statuses only; drafts/review/archived never returned; confirmed Qrate only; rate-limited 120/min)
+- GET /api/catalog/[slug]
+  -> 200 { success: true, item: CatalogPageItem, chapters: CatalogChapterPublicSummary[], authors: CatalogAuthorBrief[], qrate: PublicQrateCard | null, sampleDataActive: boolean } (404 on drafts/unpublished)
+- GET /api/authors/[id]
+  -> 200 { success: true, author: { id, name, title, designation, institution, photoUrl, phdStream, academicSummary, orcidId, googleScholarId, websiteUrl, joinedAt, isSample }, works: CatalogPageItem[], stats: { totalPublishedWorks, confirmedQrateCount, averageQrateScore }, sampleDataActive: boolean } (zero private email/phone/role)
+- GET /api/admin/stats
+  -> 200 { success: true, stats: { publications: { total, published, acceptingChapters, preLaunch, inReview, draft }, authors: { total }, institutions: { total, verified, pending }, qrate: { confirmedCards }, submissions: { total, pending }, sampleDataActive, generatedAt } } (401 unauth, 403 non-admin, Cache-Control: no-store)
+HEADS-UP for Claude: packages/db/src/export/store.ts:19 evaluates STORAGE_SIGNING_SECRET eagerly at import time without skipping NEXT_PHASE === 'phase-production-build', which causes `turbo build` to fail unless STORAGE_SIGNING_SECRET is passed through. Adding a NEXT_PHASE check (like apps/web/src/env.ts) will fix `turbo build` on main cleanly.
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. page-data.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
+```
+
 ---
 
 ## 6. Templates
