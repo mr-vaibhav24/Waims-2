@@ -75,7 +75,7 @@ export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: str
     const evs = (e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) as PointerEvent[];
     const pts = evs.map(at);
     const a = live.pts[live.pts.length - 1]!, b = pts[pts.length - 1]!;
-    penMove(Math.hypot(b[0] - a[0], b[1] - a[1]), b[2]);
+    penMove(b[0] - a[0], b[1] - a[1], b[2]);
     setLive({ ...live, pts: [...live.pts, ...pts] });
   };
   const up = () => {

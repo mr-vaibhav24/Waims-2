@@ -43,49 +43,81 @@ export function keyClick(kind: 'key' | 'space' | 'delete' = 'key') {
 }
 
 /*
- * Pen on paper: one continuous, soft "brushed" texture that follows the pen. Pink-ish noise through
- * gentle filters; loudness glides with pen speed (and a little with pressure), so it sounds like a
- * ball-pen gliding on paper rather than clicks. Very low volume.
+ * Pen on paper (ball-pen): a dry, soft friction texture that follows the pen.
+ *  - friction: noise through a band around 3 kHz (paper fibres) + a little low "body"
+ *  - paper grain: a slow random modulator wobbles the level, so it never sounds like hiss
+ *  - touch-down: a tiny soft tap when the pen meets the paper
+ *  - turns: a faint tick on sharp direction changes (letters have corners)
+ * Loudness glides with speed and pressure; silent when the pen stops. Very low volume.
  */
-let pen: { src: AudioBufferSourceNode; gain: GainNode; band: BiquadFilterNode } | null = null;
+let pen: { src: AudioBufferSourceNode; grain: AudioBufferSourceNode; gain: GainNode; band: BiquadFilterNode } | null = null;
+let lastAngle: number | null = null;
+let lastTick = 0;
 
-function pinkNoise(c: AudioContext, seconds: number): AudioBuffer {
+function noiseBuffer(c: AudioContext, seconds: number, colour: 'white' | 'pink' | 'slow'): AudioBuffer {
   const len = Math.floor(c.sampleRate * seconds), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-  let b0 = 0, b1 = 0, b2 = 0;
+  let b0 = 0, b1 = 0, b2 = 0, v = 0;
   for (let i = 0; i < len; i++) {
     const w = Math.random() * 2 - 1;
-    b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526;
-    d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+    if (colour === 'white') d[i] = w;
+    else if (colour === 'pink') { b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; }
+    else { if (i % 700 === 0) v = Math.random(); d[i] = v; } // stepped random, smoothed later: paper grain
   }
   return buf;
 }
 
-export function penDown() {
-  const c = audio(); if (!c || pen) return;
-  const src = c.createBufferSource(); src.buffer = pinkNoise(c, 2); src.loop = true;
-  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 700;
-  const band = c.createBiquadFilter(); band.type = 'peaking'; band.frequency.value = 2200; band.Q.value = 0.7; band.gain.value = 4;
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
-  const gain = c.createGain(); gain.gain.value = 0;
-  src.connect(hp).connect(band).connect(lp).connect(gain).connect(c.destination);
-  src.start(0, Math.random() * 1.5);
-  pen = { src, gain, band };
+function tap(c: AudioContext, hz: number, level: number, ms: number) {
+  const src = c.createBufferSource(); src.buffer = noiseBuffer(c, ms / 1000, 'white');
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 1.6;
+  const g = c.createGain(); const t = c.currentTime;
+  g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+  src.connect(f).connect(g).connect(c.destination); src.start();
 }
 
-/** distance: px moved since the last event; pressure: 0..1 */
-export function penMove(distance: number, pressure = 0.5) {
+export function penDown() {
+  const c = audio(); if (!c || pen) return;
+  lastAngle = null;
+  tap(c, 1800, 0.035, 18); // touch-down
+  const src = c.createBufferSource(); src.buffer = noiseBuffer(c, 2, 'pink'); src.loop = true;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+  const band = c.createBiquadFilter(); band.type = 'peaking'; band.frequency.value = 3000; band.Q.value = 1.1; band.gain.value = 6;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000;
+  const gain = c.createGain(); gain.gain.value = 0;
+  // paper grain: slow random modulator on a second gain stage (±35%)
+  const grain = c.createBufferSource(); grain.buffer = noiseBuffer(c, 1.3, 'slow'); grain.loop = true;
+  const smooth = c.createBiquadFilter(); smooth.type = 'lowpass'; smooth.frequency.value = 40;
+  const depth = c.createGain(); depth.gain.value = 0.35;
+  const texture = c.createGain(); texture.gain.value = 0.65;
+  grain.connect(smooth).connect(depth).connect(texture.gain);
+  src.connect(hp).connect(band).connect(lp).connect(texture).connect(gain).connect(c.destination);
+  src.start(0, Math.random() * 1.5); grain.start();
+  pen = { src, grain, gain, band };
+}
+
+/** dx, dy: pen movement since the last event (px); pressure 0..1 */
+export function penMove(dx: number, dy: number, pressure = 0.5) {
   if (!pen || !ctx) return;
-  const speed = Math.min(1, distance / 9);
-  const target = speed < 0.05 ? 0 : 0.008 + speed * 0.03 * (0.7 + pressure * 0.6);
-  pen.gain.gain.setTargetAtTime(target, ctx.currentTime, 0.035);
-  pen.band.frequency.setTargetAtTime(1800 + speed * 1400, ctx.currentTime, 0.05);
+  const dist = Math.hypot(dx, dy);
+  const speed = Math.min(1, dist / 8);
+  const target = speed < 0.06 ? 0 : (0.006 + speed * 0.022) * (0.75 + pressure * 0.5);
+  pen.gain.gain.setTargetAtTime(target, ctx.currentTime, 0.025);
+  pen.band.frequency.setTargetAtTime(2600 + speed * 1200, ctx.currentTime, 0.04);
+  if (dist > 2) {
+    const a = Math.atan2(dy, dx);
+    if (lastAngle !== null) {
+      let turn = Math.abs(a - lastAngle); if (turn > Math.PI) turn = 2 * Math.PI - turn;
+      const now = performance.now();
+      if (turn > 1.6 && now - lastTick > 70) { lastTick = now; tap(ctx, 2400, 0.012, 10); } // corner tick
+    }
+    lastAngle = a;
+  }
 }
 
 export function penUp() {
   if (!pen || !ctx) return;
   const p = pen; pen = null;
-  p.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
-  p.src.stop(ctx.currentTime + 0.2);
+  p.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+  p.src.stop(ctx.currentTime + 0.15); p.grain.stop(ctx.currentTime + 0.15);
 }
 
 /** Paper page turn: a soft rising-then-falling rustle. */
