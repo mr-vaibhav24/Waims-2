@@ -46,7 +46,7 @@ Stay inside your own folders. If you must touch someone else's, say so in `.stat
 | 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
 | 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
 | 8 | **Editorial desk & print (2026-11-20), each starts when its Antigravity half is merged:** P2-T22b editor team screens → P2-T21b desk board → P2-T23 tracked edits UI → P2-T24b certificate design + seal → P2-T25 Cover Studio → P2-T26b download & preflight screens |
-| 9 | **Upload published books (2026-11-21):** P2-T28b upload wizard → P2-T29b image-page flip-book → P2-T30b listing UI → P2-T31 catalogue publisher filter; plus P2-T27 pen strip v2 |
+| 9 | **Manuscript upload & publishing (2026-11-21):** P2-T28b Write-or-Upload + upload + declaration → P2-T29b publish step (plans after approval, agreement, checkout); plus P2-T27 pen strip v2 |
 
 **Owner decision (2026-11-19, evening):** Vaibhav and Prisha now run ONE shared Antigravity agent on the same machine. All development work below is assigned to **`prisha`** (one combined queue, top to bottom). Tickets already built by `antigravity` keep that credit; new work is ticked with `--by prisha`.
 
@@ -107,17 +107,16 @@ Claude QC of queues v5–v6 (merged together in a scratch tree): typecheck clean
 | 23 | **Queue v7** (P2-T22 → P2-T21 → P2-T23b, P2-T24, P2-T25b, P2-T26) | as listed |
 | 24 | **P2-T27b** handwriting engine: word-level Hindi + English, top-3 suggestions, Hunspell auto-correct, IndicXlit transliteration, *measured* 50-line benchmark | contract + benchmark in docs |
 
-### Antigravity (`prisha`) — queue v9: upload already-published books (2026-11-21)
+### Antigravity (`prisha`) — queue v9: manuscript upload & pay-after-approval publishing (owner decision 2026-11-21)
 
-Plan: `docs/plans/UPLOAD-PUBLISHED-BOOKS.md` (market research, flow, guardrails). Owner decisions marked there are still open: build the parts that do not depend on them first (pipeline, preview jobs with the share as a config value, review type, takedown) and keep listing price / preview visibility configurable.
+**Model:** everything on WAIMS is published by WAIMS. No already-published books. Authors write or upload an unpublished manuscript, an editor approves, then they choose a plan, accept the publishing agreement and pay. Copyright stays with the author. Plan: `docs/plans/MANUSCRIPT-UPLOAD-AND-PUBLISHING.md`.
 
 | # | Ticket | Claude builds after it |
 |---|---|---|
-| 25 | **P2-T28** upload pipeline: scan, page images, text/OCR, chapters, ISBN check, duplicates, rights record | P2-T28b upload wizard, P2-T31 catalogue filter |
-| 26 | **P2-T29** preview & narration jobs (needs P3-T03 for aligned timings; label `estimated` before) | P2-T29b image-page flip-book |
-| 27 | **P2-T30** listing review type, paid listing plans, takedown flow | P2-T30b listing UI |
+| 25 | **P2-T28** manuscript upload (.docx/PDF → editor chapters, OCR), ISBN detection, original-work declaration, similarity on submit | P2-T28b |
+| 26 | **P2-T29** publishing agreement (versioned) + click-accept record, plans unlock only after acceptance, payment → ISBN + publish hook, cancellation on breach | P2-T29b |
 
-Order: after queue v8 items 20–22 and P2-T22/P2-T21 (P2-T30 needs the editorial desk). P2-T28 can start in parallel with P2-T21 (different files).
+Order: after queue v8 items 20–22 and P2-T22/P2-T21 (P2-T29 needs the editorial desk). P2-T28 can run in parallel with P2-T21. Agreement text comes from the owner's lawyer: store a placeholder flagged `NOT FOR PRODUCTION` until then.
 
 
 #### Self-QC checklist (run on EVERY branch, paste results into the PR)

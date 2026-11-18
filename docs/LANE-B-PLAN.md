@@ -85,4 +85,6 @@ Every page has one primary CTA, and every empty state points to the next step.
 | Read-along with the server voice (fallback to the browser voice) | ⏳ waits for the worker TTS model on a server |
 | Removed agent-built off-design pages under admin/books/[id] (AI assist, grammar, import, preview) | ✅ (features return inside the studio editor) |
 
-Next (when Antigravity's APIs land): P2-T22b editor team → P2-T21b desk board → P2-T23 tracked edits → P2-T24b certificate → P2-T25 Cover Studio → P2-T26b downloads → P2-T28b upload wizard → P2-T29b image flip-book → P2-T30b listing UI → P2-T31 publisher filter → P2-T27 pen strip v2.
+Next (when Antigravity's APIs land): P2-T22b editor team → P2-T21b desk board → P2-T23 tracked edits → P2-T24b certificate → P2-T25 Cover Studio → P2-T26b downloads → P2-T28b Write-or-Upload + manuscript upload → P2-T29b publish step (pay after approval, agreement) → P2-T27 pen strip v2.
+
+Publishing model (owner, 2026-11-21): everything on WAIMS is published by WAIMS; no already-published books. See docs/plans/MANUSCRIPT-UPLOAD-AND-PUBLISHING.md.
