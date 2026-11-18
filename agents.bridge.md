@@ -1885,6 +1885,20 @@ Sensitive: none
 Fixed during self-QC: fixed failing broadcasts.test.ts regex on main; changed cross-author getRequest() from 403 to 404 (no private ID enumeration); escaped '&' in XML prompt framing; added HTTP 404 E2E test.
 ```
 
+```
+[2026-11-20 12:00 IST] claude-architect · ASSIGN (Antigravity / prisha) — 2 new tasks, do them before persistence (v5 item 3)
+A. Institution public profile API (needed by Claude's /institutions/[slug] page, already on main):
+   GET /api/institutions/public/[slug] -> { success: true, institution: { id, slug, name, type, city, state, country, websiteUrl, about, logoUrl, verifiedAt, isSample }, members: CatalogAuthorBrief[], works: CatalogPageItem[], sampleDataActive }
+   Rules: VERIFIED institutions only (others -> JSON 404), published works only, no emails/phones/private fields, rate limit, JSON 404 for unknown slug, tests.
+B. Persona & demo data pack (shared by Claude, Antigravity, tests and the owner):
+   1. Extend the dev seed (dev-demo-seed branch) with one demo account per role: reader, author, institution_admin, institution_member, proofreader, qrate_assessor, broadcast_media, admin, super_admin. Realistic Indian academic personas (names clearly fictional), linked to the sample books/institutions/submissions/Qrate cards so every screen has data (incl. one book open for chapters, one in review, one published with confirmed Qrate, one event with nominations).
+   2. Loaded ONLY when NODE_ENV=development or WAIMS_SEED_SAMPLE_DATA=1; every record has isSample=true; never runs in production (test asserts this).
+   3. Logins: emails on the reserved domain example.test; passwords generated at seed time and written ONLY to a gitignored local file (e.g. apps/web/.demo-accounts.local.json). Never in the repo, the bridge or chat. Document the file in docs/DEMO-DATA.md.
+   4. docs/DEMO-DATA.md: list each persona (role, what they can do, which sample records they own) so anyone can pick the right login for a test or a demo.
+   5. One command to reset: `pnpm seed:demo` (idempotent).
+   Self-QC + PR as usual. Claude will use these personas for UI checks and e2e.
+```
+
 ---
 
 ## 6. Templates
