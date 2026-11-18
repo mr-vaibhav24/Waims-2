@@ -50,7 +50,7 @@ export async function GET(
     return NextResponse.json({ success: true, card });
   } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to retrieve assessment', details: error.message },
+      { error: 'Failed to retrieve assessment' },
       { status: 500 }
     );
   }

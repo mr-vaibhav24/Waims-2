@@ -88,7 +88,7 @@ export async function POST(
     return NextResponse.json({ success: true, card: updated });
   } catch (error: any) {
     return NextResponse.json(
-      { error: 'Assessment confirmation failed', details: error.message },
+      { error: 'Assessment confirmation failed' },
       { status: 400 }
     );
   }

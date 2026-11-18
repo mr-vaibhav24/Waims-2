@@ -96,7 +96,10 @@ export class BlindedQrateEvaluator {
   }
 
   /**
-   * Evaluates manuscript text across all 8 dimensions with 3-run median aggregation and anchored evidence.
+   * TEST FIXTURE ONLY (Claude QC, P2-T15). Builds a deterministic, keyword-based sample assessment so
+   * unit tests can exercise the checklist, confirmation, author score and appeal flows. It is NOT an
+   * AI assessment and must never produce a real Qrate: real drafts come from the worker's AI gateway
+   * scorer (apps/worker/src/ai/qrate/scorer.py, 3 runs, median, fails closed). Throws in production.
    */
   public evaluateManuscript(
     bookId: string,
@@ -106,6 +109,9 @@ export class BlindedQrateEvaluator {
     contributorCredibilityScore?: number,
     authorId?: string
   ): QrateCardData {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('evaluateManuscript is a test fixture; Qrate drafts must come from the AI worker');
+    }
     // Step 1: Blind the text
     const { blindedText } = this.stripAuthorMetadata(rawText);
 
@@ -259,7 +265,7 @@ export class BlindedQrateEvaluator {
       credibilityScore: contributorCredibilityScore,
       dimensions: evaluatedDimensions,
       unSdgAlignments: sdgs,
-      summaryStatement: `Manuscript demonstrates high academic rigor resulting in a composite Qrate of ${overallQualityScore} (${gradeBand}). Evaluated across double-blind methodology.`,
+      summaryStatement: `[TEST FIXTURE] Keyword-based sample score ${overallQualityScore} (${gradeBand}); not an AI or human assessment.`,
       keyStrengths: [
         'Exemplary empirical foundation with reproducible methodology',
         'Structured theoretical coherence addressing modern scholarly debates',

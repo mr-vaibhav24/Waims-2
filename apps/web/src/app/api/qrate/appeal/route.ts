@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result);
   } catch (error: any) {
     return NextResponse.json(
-      { error: 'Appeal submission failed', details: error.message },
+      { error: 'Appeal submission failed' },
       { status: 400 }
     );
   }

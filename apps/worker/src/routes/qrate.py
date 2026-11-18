@@ -36,11 +36,11 @@ async def generate_qrate_draft(payload: QrateDraftRequest):
         )
         return card
     except ProviderUnavailable as e:
-        raise HTTPException(status_code=503, detail=f"AI scoring service unavailable: {e}")
+        raise HTTPException(status_code=503, detail="AI scoring service unavailable")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Qrate scoring failed")
 
 
 @router.get("/rubric")
