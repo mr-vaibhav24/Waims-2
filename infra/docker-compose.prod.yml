@@ -1,0 +1,106 @@
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: waims_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - caddy_net
+    depends_on:
+      - web
+
+  web:
+    image: ghcr.io/mr-vaibhav24/waims-web:${WAIMS_IMAGE_TAG:?set WAIMS_IMAGE_TAG}
+    container_name: waims_web
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-waims_prod}
+      - WORKER_URL=http://worker:8000
+      - WORKER_INTERNAL_TOKEN=${WORKER_INTERNAL_TOKEN:?set WORKER_INTERNAL_TOKEN}
+      - STORAGE_SIGNING_SECRET=${STORAGE_SIGNING_SECRET:?set STORAGE_SIGNING_SECRET}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET}
+      - NEXTAUTH_URL=https://waims.org
+    deploy:
+      resources:
+        limits:
+          cpus: "1.50"
+          memory: 2048M
+    networks:
+      - caddy_net
+      - backend_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    image: ghcr.io/mr-vaibhav24/waims-worker:${WAIMS_IMAGE_TAG:?set WAIMS_IMAGE_TAG}
+    container_name: waims_worker
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-waims_prod}
+      - WORKER_INTERNAL_TOKEN=${WORKER_INTERNAL_TOKEN:?set WORKER_INTERNAL_TOKEN}
+      - AI_GATEWAY_TOKEN=${AI_GATEWAY_TOKEN:-}
+    deploy:
+      resources:
+        limits:
+          cpus: "1.50"
+          memory: 2560M
+    networks:
+      - backend_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: waims_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-waims_prod}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4096M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-waims_admin} -d ${POSTGRES_DB:-waims_prod}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend_net
+
+volumes:
+  postgres_data:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+
+networks:
+  caddy_net:
+    driver: bridge
+  backend_net:
+    driver: bridge
+    internal: true # Strict internal network isolation (zero host port binding)
+

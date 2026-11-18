@@ -1,0 +1,69 @@
+# ==============================================================================
+# WAIMS 2.0 Production Caddyfile Reverse Proxy
+# Subtasks: P0-T08-S3 & P8-T06-S2
+# ==============================================================================
+
+{
+  email admin@waims.org
+  servers {
+    protocols h1 h2 h3
+  }
+}
+
+# 1. Legacy Domain 301 Redirection (waims.co.in -> waims.org)
+waims.co.in, www.waims.co.in {
+  tls {
+    protocols tls1.2 tls1.3
+  }
+  header Cache-Control "public, max-age=31536000, immutable"
+  redir https://waims.org{uri} permanent
+}
+
+# 2. Canonical Production Domain (waims.org)
+waims.org, www.waims.org {
+  tls {
+    protocols tls1.2 tls1.3
+  }
+
+  encode zstd gzip
+
+  # Security Headers (OWASP Top 10)
+  header {
+    Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  }
+
+  # Static assets immutable caching
+  @static {
+    path /_next/static/* /fonts/* /images/* *.svg *.png *.jpg *.webp *.avif
+  }
+  header @static Cache-Control "public, max-age=31536000, immutable"
+
+  # Proxy Next.js Web App
+  reverse_proxy web:3000 {
+    header_up Host {host}
+    header_up X-Real-IP {remote_host}
+    header_up X-Forwarded-For {remote_host}
+    header_up X-Forwarded-Proto {scheme}
+  }
+}
+
+# 3. Staging Domain (staging.waims.org)
+staging.waims.org {
+  tls {
+    protocols tls1.2 tls1.3
+  }
+
+  encode zstd gzip
+
+  reverse_proxy web:3000 {
+    header_up Host {host}
+    header_up X-Real-IP {remote_host}
+    header_up X-Forwarded-For {remote_host}
+    header_up X-Forwarded-Proto {scheme}
+  }
+}
+
