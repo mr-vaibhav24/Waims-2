@@ -62,6 +62,11 @@ export type AuditActionType =
   | 'rtf_work_updated'
   | 'rtf_deliverable_uploaded'
   | 'rtf_handed_off_publishing';
+  | 'deal_created'
+  | 'deal_assigned'
+  | 'deal_quote_created'
+  | 'deal_stage_changed'
+  | 'deal_won_order_created';
 
 export interface AuditPayload {
   actorId?: string;

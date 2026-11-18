@@ -168,6 +168,8 @@ export * from './teams';
 export * from './linkedin';
 // Raw to Fine Service Flow (P6-T02)
 export * from './raw-to-fine';
+// Deal Pipeline / CRM-lite (P6-T03)
+export * from './deals';
 
 
 
