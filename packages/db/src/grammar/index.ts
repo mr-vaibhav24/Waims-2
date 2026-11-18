@@ -5,8 +5,10 @@ import {
 } from '@waims/types';
 import { randomUUID } from 'node:crypto';
 import { defaultHunspellHindi } from './hunspell';
+import { defaultHunspellEnglish } from './hunspell-en';
 
 export * from './hunspell';
+export * from './hunspell-en';
 
 
 // In-memory per-user ignore dictionary
@@ -200,7 +202,50 @@ export class GrammarService {
         }
       }
     } else {
-      // English rules
+      // 1. English Spelling check (Hunspell en_IN / en_US in-process fallback)
+      const englishWordRegex = /\b[A-Za-z]{3,}\b/g;
+      let wMatch: RegExpExecArray | null;
+      while ((wMatch = englishWordRegex.exec(req.text)) !== null) {
+        const word = wMatch[0];
+        if (
+          userIgnores.has(word) ||
+          userIgnores.has(word.toLowerCase()) ||
+          requestIgnores.has(word) ||
+          requestIgnores.has(word.toLowerCase())
+        ) {
+          continue;
+        }
+        // Skip ALL-CAPS acronyms (e.g., WAIMS, ISBN, PDF)
+        if (word === word.toUpperCase() && word.length >= 2) continue;
+
+        const suggestions = defaultHunspellEnglish.checkMisspelling(word);
+        if (suggestions && suggestions.length > 0) {
+          const offset = wMatch.index;
+          const length = word.length;
+          issues.push({
+            id: `sp_en_${randomUUID().slice(0, 8)}`,
+            message: `Possible spelling mistake: '${word}'. Did you mean '${suggestions[0]}'?`,
+            shortMessage: 'Spelling mistake',
+            offset,
+            length,
+            type: 'spelling',
+            severity: 'error',
+            ruleId: 'EN_HUNSPELL_SPELLING',
+            replacements: suggestions,
+            context: {
+              text: req.text.slice(
+                Math.max(0, offset - 15),
+                Math.min(req.text.length, offset + length + 15)
+              ),
+              offset,
+              length,
+            },
+            language: 'en',
+          });
+        }
+      }
+
+      // 2. English grammar & typography rules
       const englishRules = [
         {
           regex: /\b([a-zA-Z]+)\s+\1\b/gi,
