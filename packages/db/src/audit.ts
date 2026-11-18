@@ -21,6 +21,9 @@ export type AuditActionType =
   | 'broadcast_stage_changed'
   | 'broadcast_questions_updated'
   | 'site_settings_updated';
+  | 'github.issue_created'
+  | 'github.workflow_dispatched'
+  | 'github.pr_merged';
 
 export interface AuditPayload {
   actorId?: string;

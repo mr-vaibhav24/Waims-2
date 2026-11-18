@@ -141,6 +141,8 @@ export * from './public-events';
 export * from './contact';
 // Author Earnings & Site Settings (Queue v6 #13)
 export * from './studio-earnings';
+// GitHub Sync Service (P0-T11)
+export * from './github_sync';
 
 
 
