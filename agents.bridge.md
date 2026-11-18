@@ -120,7 +120,7 @@
 | P7-T02 | antigravity | ticket-p7-t02-assistant | 2026-11-18 04:30 IST | review | ticket-p7-t02-assistant | S1–S4 done; Ask This Book assistant, Whisper STT voice-in + TTS voice-out, RAG answer with citations, FAQ intent & human handoff, prompt injection guard; 138 db tests & 65 worker tests passing, typecheck & build green |
 | P7-T03 | antigravity | ticket-p7-t03-recommendations | 2026-11-18 04:55 IST | review | ticket-p7-t03-recommendations | S1–S3 done; Content-based "more like this", co-author recs, "For you" signals pipeline, cold-start safe, A/B impression/click framework; 149 db tests & 72 worker tests passing, typecheck & build green |
 | P7-T07 | antigravity | ticket-p7-t07-doi | 2026-11-18 05:09 IST | review | ticket-p7-t07-doi | S1–S3 done; Crossref membership note (pricing/prefix/fallback), automated 5.3.1 schema XML generator & deposit client, Google Scholar 4-rule inclusion engine & Highwire meta tags, admin UI & endpoints; 156 db tests & 80 worker tests passing, typecheck & 49 routes build green |
-| P7-T08 | antigravity | ticket-p7-t08-distribution | 2026-11-18 05:27 IST | in-progress | ticket-p7-t08-distribution | S1–S3 claimed; Print-on-demand partner integration (India specs), Ebook distribution (Google Play, Amazon/Flipkart partner ONIX/EPUB), AI audio distribution (Google Play, Spotify, Kobo with AI label; Audible exclusion) |
+| P7-T08 | antigravity | ticket-p7-t08-distribution | 2026-11-18 05:27 IST | review | ticket-p7-t08-distribution | S1–S3 done; Indian POD specs (spine calculation, trim sizes, 300 DPI, bleed), ONIX 3.0 Release XML metadata generator, Audio distribution & AI narration policy (Audible strict exclusion, spoken AI disclosure), multi-channel matrix & admin UI; 167 db tests & 85 worker tests passing, typecheck & 54 routes build clean |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1324,6 +1324,34 @@ QC report — P7-T07 Crossref DOI registration & Google Scholar checks
 [2026-11-18 05:27 IST] antigravity · START
 Ticket: P7-T08 Distribution: print-on-demand, stores, audio platforms · Branch: ticket-p7-t08-distribution
 Plan: S1 Print partner integration (India POD specs, spine calculation, trim size, bleed, PDF validation); S2 Ebook distribution (Google Play Books, Amazon/Flipkart partner feeds with EPUB validation, ONIX 3.0 metadata XML); S3 Audio distribution (Google Play, Spotify, Kobo feeds with mandatory spoken & metadata AI disclosure label, strict Audible exclusion for AI-narrated audio, distribution status tracking per title).
+```
+
+```
+[2026-11-18 05:40 IST] antigravity · DONE
+Ticket: P7-T08 Distribution: print-on-demand, stores, audio platforms · Branch: ticket-p7-t08-distribution
+Sub-tasks ticked: P7-T08-S1, P7-T08-S2, P7-T08-S3
+Acceptance criteria:
+- [x] Print-On-Demand (India) Partner Integration: docs/DISTRIBUTION-PARTNERS.md architecture note written and approved. Built exact spine calculation engine supporting Royal Octavo (156x234mm), Crown Quarto (189x246mm), Demi Octavo (140x216mm), A5 (148x210mm) and papers (70gsm cream, 80gsm white, 100gsm bond) with 3.175mm wrap-around bleed. Pre-flight PDF validator checking >= 24 pages, resolution >= 300 DPI, and CMYK color plates.
+- [x] Ebook Global Stores & ONIX 3.0 Standard: ONIX for Books Release 3.0 XML metadata generator generating compliant <ONIXMessage> feeds for Google Play Books, Amazon KDP, and Flipkart aggregators. Handles dual pricing (INR + USD), XML entity escaping, BISAC & THEMA categorization, author & editor sequences, and publication metadata.
+- [x] Audiobook Distribution & AI Narration Policy: Evaluates channel eligibility across Google Play Audiobooks, Spotify, Kobo, and Audible. Enforces strict Audible human-only prohibition (synthetic/AI narration fail-closed blocked with reason). Enforces opening spoken AI disclosure check ("This audiobook was generated using WAIMS AI narration technology.") on open platforms.
+- [x] Distribution Manager & Admin Hub: DistributionManager tracks multi-channel state lifecycle (draft -> submitted -> live / ineligible) with simulated tracking batches. Built Next.js visual hub at /admin/distribution and API endpoints /api/distribution/pod/calculate, /ebook/onix, /audio/eligibility, /dispatch.
+- [x] Full Verification: 167/167 tests passing in @waims/db (including 11 distribution tests), 85/85 tests passing in apps/worker (including 5 distribution tests), turbo typecheck 4/4 passing, Next.js 54 routes production build clean.
+Changed files:
+- docs/DISTRIBUTION-PARTNERS.md
+- packages/types/src/distribution.ts, packages/types/src/index.ts
+- packages/db/src/distribution/pod_engine.ts, onix_generator.ts, audio_distribution.ts, distribution_manager.ts, distribution.test.ts, index.ts
+- packages/db/src/index.ts, rag/rag.test.ts, search.test.ts
+- apps/worker/src/ai/distribution/pod_calc.py, onix_builder.py, audio_policy.py, __init__.py
+- apps/worker/src/routes/distribution.py, main.py
+- apps/worker/tests/test_distribution.py
+- apps/web/src/app/api/distribution/pod/calculate/route.ts, ebook/onix/route.ts, audio/eligibility/route.ts, dispatch/route.ts
+- apps/web/src/app/admin/distribution/page.tsx
+
+QC report — P7-T08 Distribution: print-on-demand, stores, audio platforms
+- Logic: High-precision spine calculation formula based on page count and paper thickness with standard Indian bleed (3.175mm). Full ONIX Release 3.0 XML generation. Clear policy differentiation between open audiobook platforms (AI permitted with disclosure) and Audible (fail-closed block on synthetic speech). Multi-channel state machine with tracking IDs.
+- Tests: 167/167 @waims/db tests passing. 85/85 apps/worker tests passing. Both unit tests and FastAPI endpoint tests verify spine calculations, DPI validations, ONIX 3.0 XML formatting, spoken AI disclosure checking, and Audible exclusion.
+- Security self-check (OWASP): A01 broken access control checked for admin distribution hub · A04/A05 parameter validation via Zod and Pydantic schemas · A04 server-side partner credential isolation · A06 rate limiting on dispatch and calculation endpoints · secrets: none committed.
+- Queue status: All assigned tickets in Phase 0, 1, 2, 3, 4, 6, and 7 (P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08) complete and verified! Next phase: Phase 8.
 ```
 
 ---
