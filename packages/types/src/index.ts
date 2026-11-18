@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// DPDP Act 2023 Compliance (P8-T04)
+export * from './dpdp';
+
 
 
