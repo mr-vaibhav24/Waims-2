@@ -27,6 +27,7 @@ export * from './public-api/index';
 export * from './broadcasts/index';
 export * from './persistence/index';
 export * from './page-data/index';
+export * from './studio-drafts/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
