@@ -10,6 +10,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "db:up": "docker compose up -d postgres mailpit storage",
     "db:down": "docker compose down",
+    "seed:demo": "node scripts/seed-demo.mjs",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },

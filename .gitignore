@@ -183,3 +183,6 @@ Thumbs.db
 
 # ONNX runtime wasm copied at dev/build time
 apps/web/public/ort/
+# Local generated demo credentials (never commit)
+apps/web/.demo-accounts.local.json
+*.demo-accounts.local.json
