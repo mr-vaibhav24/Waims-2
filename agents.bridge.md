@@ -1925,6 +1925,22 @@ B. Persona & demo data pack (shared by Claude, Antigravity, tests and the owner)
    Self-QC + PR as usual. Claude will use these personas for UI checks and e2e.
 ```
 
+```
+[2026-11-20 12:10 IST] prisha · DONE + QC REPORT Task 2A (GET /api/institutions/public/[slug])
+QC REPORT P1-T10/PAGE-DATA · branch ticket-page-data-apis · rebased on 6d3cec1
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-page-data-apis
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (page-data unit + web E2E passed incl. /api/institutions/public/[slug]) build ✅ (next build green incl. /institutions/[slug]) pytest N/A locally (verified in CI)
+Routes:
+- GET /api/catalog — public read-only — published/accepting_chapters/pre_launch only, confirmed Qrate only, rate-limited 120/min
+- GET /api/catalog/[slug] — public read-only — 404 on drafts/unpublished/missing, confirmed Qrate only, rate-limited 120/min
+- GET /api/authors/[id] — public read-only — public fields only (zero email/phone/role), 404 if missing, rate-limited 120/min
+- GET /api/institutions/public/[slug] — public read-only — VERIFIED institutions only (unverified/unknown/invalid -> JSON 404), published works only, zero emails/phones/private fields, rate-limited 120/min, exact contract matching Claude's /institutions/[slug] page
+- GET /api/admin/stats — signed-in admin/super_admin only — 401 unauth, 403 non-admin, Cache-Control: no-store, rate-limited 60/min
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none
+Fixed during self-QC: rebased onto 6d3cec1; renamed InstitutionPageProfile to avoid TS2308 collision with public-api; added verified-only institution query + HTTP E2E tests.
+```
+
 ---
 
 ## 6. Templates
