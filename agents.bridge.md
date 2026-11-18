@@ -1806,6 +1806,22 @@ API contract for Claude UI:
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (linkedin.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
+```
+[2026-11-19 21:53 IST] prisha · DONE
+Ticket: P6-T02 Raw to Fine service flow · Branch: ticket-p6-t02-raw-to-fine · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p6-t02-raw-to-fine
+Sub-tasks ticked: P6-T02-S1, P6-T02-S2, P6-T02-S3, P6-T02-S4 (--by prisha)
+API contract for Claude UI:
+- GET /api/services/raw-to-fine?priceList=1 -> 200 { success: true, priceList: RawToFinePriceTier[] } (public published fixed price list: beginner/mid/ready in INR & USD)
+- GET /api/services/raw-to-fine -> 200 { success: true, orders: RawToFineOrder[], priceList } (customer sees own orders only; staff sees all)
+- POST /api/services/raw-to-fine -> 201 { success: true, order } (virus-scanned DOCX/PDF intake, optional bookingId, DPDP private storage key)
+- GET /api/services/raw-to-fine/[id] -> 200 { success: true, order } (always includes status & expectedDeliveryDate; 403 cross-customer)
+- PATCH /api/services/raw-to-fine/[id] -> action='pre_assess' (fail-closed 503 AI Gateway), action='confirm_level' (staff confirms level+pages -> deterministic fixed-price GST quote + customer notification), action='track' (status/expectedDeliveryDate/note/incrementRevision), action='handoff' (delivered -> handed_off_to_publishing)
+- POST /api/services/raw-to-fine/[id]/accept -> 200 { success: true, order, paymentOrderId, checkoutUrl } (creates real PaymentEngine checkout order)
+- POST /api/services/raw-to-fine/[id]/deliverables -> 201 { success: true, order, deliverable } (staff attaches PDF/DOCX/HTML deliverable)
+- GET /api/services/raw-to-fine/[id]/deliverables -> 200 { success: true, deliverables: SignedDeliverableLink[] } (HMAC-SHA256 15-min signed URLs; ?deliverableId=&expires=&token= verifies constant-time signature)
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (raw-to-fine.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
+```
+
 ---
 
 ## 6. Templates
