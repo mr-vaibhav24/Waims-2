@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Page Data APIs for Public Storefront & Admin Dashboard
+export * from './page-data';
+
 
 
