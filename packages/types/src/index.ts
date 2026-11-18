@@ -201,3 +201,5 @@ export * from './redirects';
 
 // Studio Drafts Server API (Queue v6 #6)
 export * from './studio-drafts';
+// Edit Log & Suggestion Trail API (P2-T23b)
+export * from './edit-log';
