@@ -9,8 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function DeveloperPage() {
   const access = await getPanelAccess();
   const user = { id: access.user.id, role: access.user.role as UserRole };
-  let keys: ReturnType<typeof defaultApiKeyManager.listKeys> = [];
-  try { keys = defaultApiKeyManager.listKeys(user); } catch { keys = []; }
+  const keys = (() => { try { return defaultApiKeyManager.listKeys(user); } catch { return []; } })();
   const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
   const TONE: Record<string, string> = { active: 'ok', revoked: 'danger', expired: '' };
 

@@ -11,6 +11,11 @@ const AREA: Record<string, string> = {
   editorial_decision: 'Editorial', qrate_override: 'Editorial', chapter_admin_edit: 'Editorial',
 };
 
+function metaKeys(json: string | null): string {
+  if (!json) return '';
+  try { return Object.keys(JSON.parse(json) as object).join(', '); } catch { return ''; }
+}
+
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string; page?: string }> }) {
   const { action, page } = await searchParams;
   const all = defaultAuditStore.query().slice().reverse();
@@ -49,8 +54,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <table className="p-table">
             <thead><tr><th>When</th><th>Action</th><th>Area</th><th>Entity</th><th>Actor</th><th>Details</th></tr></thead>
             <tbody>{view.map((l) => {
-              let keys = '';
-              try { keys = l.metadataJson ? Object.keys(JSON.parse(l.metadataJson) as object).join(', ') : ''; } catch { keys = ''; }
+              const keys = metaKeys(l.metadataJson);
               return (
                 <tr key={l.id}>
                   <td className="whitespace-nowrap text-ink-2">{l.createdAt.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td>

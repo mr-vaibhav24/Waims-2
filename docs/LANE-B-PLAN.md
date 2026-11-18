@@ -1,6 +1,6 @@
 # Lane B · Frontend & UI/UX: implementation plan
 
-Owner: Claude. Updated: 2026-11-18 (evening). 14 of 17 done.
+Owner: Claude. Updated: 2026-11-18 (night). 17 of 17 done (first pass).
 
 ## Rules for every screen
 
@@ -41,12 +41,12 @@ Every page has one primary CTA, and every empty state points to the next step.
 | 9 | Panel | Qrate assessor checklist screen | ✅ Done |
 | 10 | Author | Author studio `/studio`: dashboard, funnel tracker, submissions | ✅ Done (earnings waits for royalties API) |
 | 11 | Reader | Flip-book reader (P2-T11): 3D page turn, shading, paper sound, chapter jump | ✅ Done (author preview) |
-| 12 | Author | Book editor (P2-T02): outline, autosave, fonts incl. blue-pen handwriting, writing sound | ✅ Done (saves on device until books API) |
+| 12 | Author | Book editor (P2-T02): outline, autosave, 5 fonts, ink colours, Pen mode (on-device handwriting to text), key/pen sounds | ✅ Done (saves on device until books API) |
 | 13 | Author | Publish flow: details → cover → pricing → review → submit | ✅ Done |
 | 14 | Panel | Books, orders, audit log, developer API portal | ✅ Done (settings waits for a settings store) |
-| 15 | Reader | Read-along audio player | 🔄 Next |
-| 16 | Public | Events, bookings, services, team-book pages | ⏳ |
-| 17 | QA | P8 audits: accessibility, performance, SEO, security | ⏳ |
+| 15 | Reader | Read-along: word highlight, auto page turn, speed, voice | ✅ Done (browser voices; worker TTS later) |
+| 16 | Public | Services ×4 (incl. team books), Qrate, about, events, contact + admin inbox | ✅ Done (events/bookings wait for a scheduling store) |
+| 17 | QA | Audits: 20 pages a11y/SEO basics, mobile overflow, lint, tests | ✅ First pass (see below) |
 
 \* Policies have `[TO CONFIRM]` items that need the owner: legal entity, contact, retention, refunds, jurisdiction.
 
@@ -61,3 +61,11 @@ Every page has one primary CTA, and every empty state points to the next step.
 
 - `admin/users` and `admin/institutions` pages (built by an agent) contain hard-coded sample people. They must read from the stores; rebuild pending.
 - Drafts live in the browser until Lane A ships a books/drafts API.
+
+## Audit results (2026-11-18)
+
+- Accessibility/SEO basics on 20 public, studio and panel pages: one H1, title, lang, meta description, labelled controls, named links/buttons, image alt, unique ids. All pass.
+- Mobile (375 px): no horizontal scroll on home, services, Qrate, contact, studio.
+- Lint: 0 errors. Typecheck: clean. Web tests: 17/17. Packages: all pass except the known `broadcasts.test.ts` failure (Antigravity queue item 0).
+- Security fix found by tests: the Developer API menu let authors into the staff panel; it now needs `api_keys.manage.any`.
+- Not yet done: Lighthouse/Core Web Vitals on a production build, colour-contrast tooling (axe), screen-reader pass. Recommended for Antigravity (Playwright + axe in CI).

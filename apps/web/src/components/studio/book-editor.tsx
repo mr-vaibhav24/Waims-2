@@ -124,7 +124,6 @@ export function BookEditor({ draftId }: { draftId: string }) {
   React.useEffect(() => {
     activeRef.current = active;
     if (editor && draft) editor.commands.setContent(draft.chapters[active]?.html ?? '', false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, active, draft?.id]);
 
   if (!draft) return <div className="p-card solid h-64 animate-pulse" aria-busy="true" />;

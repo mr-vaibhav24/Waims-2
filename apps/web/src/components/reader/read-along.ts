@@ -88,7 +88,6 @@ export function useReadAlong(opts: { root: React.RefObject<HTMLElement | null>; 
     u.onend = () => { if (live.current.playing && live.current.page === i) speakPage(i + 1); };
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stop]);
 
   const restart = () => { if (live.current.playing && live.current.page != null) speakPage(live.current.page); };

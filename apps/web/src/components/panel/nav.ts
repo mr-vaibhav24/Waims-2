@@ -37,7 +37,7 @@ export const PANEL_NAV: NavGroup[] = [
       { href: '/admin/users', label: 'Users & roles', icon: 'users', any: ['admin.roles.manage'] },
       { href: '/admin/inbox', label: 'Inbox', icon: 'mail', any: ['admin.settings.manage'] },
       { href: '/admin/audit', label: 'Audit log', icon: 'scroll', any: ['admin.audit.view'] },
-      { href: '/admin/developer', label: 'Developer API', icon: 'key', any: ['api_keys.manage.own', 'api_keys.manage.any'] },
+      { href: '/admin/developer', label: 'Developer API', icon: 'key', any: ['api_keys.manage.any'] },
       { href: '/admin/settings', label: 'Settings', icon: 'settings', any: ['admin.settings.manage'] },
     ],
   },
