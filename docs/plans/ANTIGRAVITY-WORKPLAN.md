@@ -28,6 +28,22 @@ Written by Claude, 2026-11-22. **This replaces queues v5–v9 in `docs/TEAM.md`.
 
 Items 4 and 5 may run in parallel (different files). At most 3 open PRs at a time.
 
+## Round 2 (posted 2026-11-22) — after items 1–11
+
+Items 1–11 above are reported DONE; Claude is QC-merging them (P2-T29 waits for the owner's approval). Work this list top to bottom, same rules.
+
+| # | Ticket | What to build | Done when | Unblocks (Claude) |
+|---|---|---|---|---|
+| 0 | Process | Sign in `gh` (or ask the owner) and open real PRs for all 10 pushed branches; rebase `ticket-p2-t24-acceptance-certificate` on `main`. Fix anything Claude's QC reports first. | PR links in the bridge | Merges |
+| 12 | Persistence | Postgres tables + migrations for the new stores (editorial desk, editor profiles, edit log, manuscripts, agreements/acceptances, certificates, covers, downloads). Keep the in-memory store as the fallback when `DATABASE_URL` is unset. **Schema change: post the migration plan and wait for owner approval before merging.** | Data survives a dev-server restart; reversible migrations; tests | Stable test data |
+| 13 | P3-T01 / P3-T02 | Server TTS (open model first) + audiobook/summary audio pipeline. Check the old `ticket-p3-t01-tts` / `ticket-p3-t02-audio-pipeline` branches first; port, don't rebuild. | Contract in bridge | Read-along server voice, audio add-ons |
+| 14 | P3-T06 | Membership & paywall: finish from `ticket-p3-t06-membership` if usable. Payments → owner approval. | Contract in bridge | Paywall screens |
+| 15 | P3-T07 | Public reviews & ratings API (one review per verified reader, moderation, report abuse). | Contract in bridge | Reviews UI |
+| 16 | P3-T09 | Author analytics data (reads, listens, sales, earnings by period). Aggregates only, no reader PII. | Contract in bridge | Analytics dashboard |
+| 17 | P4-T01..T05 | Institutions: accounts + yearly subscription, team invites, team book chapters as projects, institution admin review, submit to WAIMS. Auth/user-data parts → owner approval. | Contracts in bridge | Phase 4 screens |
+
+Before starting any item, check whether an old branch already has it and say so in the START message.
+
 ## Always
 
 - Keep Playwright e2e specs current for every screen Claude merges; the CI audit job (axe + Lighthouse) must stay green.
