@@ -119,6 +119,30 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* FAQ (AEO: direct answers + FAQPage schema) */}
+      <section className="pub-sec" aria-labelledby="faq">
+        <h2 id="faq">{h.faqTitle}</h2>
+        <p className="lead">{h.faqLead}</p>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {h.faq.map((f) => (
+            <details key={f.q} className="p-card p-faq group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14.5px] font-semibold text-ink">
+                {f.q}
+                <span className="grid h-7 w-7 flex-none place-items-center rounded-[8px] bg-accent-soft text-accent transition-transform duration-base group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-ink-2">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([
+            { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: h.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+            { '@context': 'https://schema.org', '@type': 'Organization', name: 'WAIMS', url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000', logo: '/icon.svg' },
+          ]).replace(/</g, '\\u003c') }}
+        />
+      </section>
+
       {/* Closing CTA */}
       <section className="pub-sec">
         <div className="relative overflow-hidden rounded-[18px] px-6 py-12 text-center text-white sm:px-12" style={{ background: 'var(--grad-announce)' }}>

@@ -81,6 +81,16 @@ export const en = {
     ctaTitle: 'Have an idea worth a book?',
     ctaLead: 'Start your own project, or contribute a chapter to a themed book that is already open.',
     ctaContribute: 'Contribute to a book',
+    faqTitle: 'Questions authors ask',
+    faqLead: 'Short answers about publishing with WAIMS.',
+    faq: [
+      { q: 'How do I publish a book on WAIMS?', a: 'Create an account, start a project and write in the WAIMS editor or import Word/PDF. Submit it for review; after the AI-assisted editorial review and an editor’s approval, your book is formatted and launched as a flip-book with ISBN/DOI.' },
+      { q: 'Who owns the copyright?', a: 'You do. Authors keep the copyright of their work; WAIMS gets a licence to host, format and distribute it as described in your publishing plan.' },
+      { q: 'What is the WAIMS Qrate?', a: 'Qrate is an assessment of research depth, innovation, social benefit and UN SDG alignment. An AI prepares a draft, a WAIMS assessor confirms it, and only confirmed Qrates are shown. It cannot be bought.' },
+      { q: 'Can I write in Hindi?', a: 'Yes. You can write and publish in Hindi, English or both, with Hindi spell-check and Devanagari typesetting.' },
+      { q: 'Can I contribute just one chapter?', a: 'Yes. Pre-launched themed books are open for chapters. Pick a book with seats left, check the eligibility and submit your chapter.' },
+      { q: 'Do books get audio?', a: 'Launched books can have an audio summary and a full audiobook with read-along highlighting, in natural Hindi and English voices.' },
+    ],
   },
   catalog: {
     title: 'Books & publications',
@@ -227,6 +237,16 @@ export const hi: Messages = {
     ctaTitle: 'क्या आपके पास पुस्तक लायक विचार है?',
     ctaLead: 'अपना प्रोजेक्ट शुरू करें, या पहले से खुली थीम आधारित पुस्तक में एक अध्याय दें।',
     ctaContribute: 'पुस्तक में योगदान दें',
+    faqTitle: 'लेखकों के सामान्य प्रश्न',
+    faqLead: 'WAIMS के साथ प्रकाशन के बारे में संक्षिप्त उत्तर।',
+    faq: [
+      { q: 'WAIMS पर पुस्तक कैसे प्रकाशित करें?', a: 'खाता बनाएँ, प्रोजेक्ट शुरू करें और WAIMS एडिटर में लिखें या Word/PDF आयात करें। समीक्षा के लिए जमा करें; AI-सहायित संपादकीय समीक्षा और संपादक की स्वीकृति के बाद आपकी पुस्तक ISBN/DOI के साथ फ़्लिप-बुक के रूप में लॉन्च होती है।' },
+      { q: 'कॉपीराइट किसका होता है?', a: 'आपका। लेखक अपने कार्य का कॉपीराइट रखते हैं; WAIMS को आपकी प्रकाशन योजना के अनुसार इसे होस्ट, फ़ॉर्मेट और वितरित करने का लाइसेंस मिलता है।' },
+      { q: 'WAIMS Qrate क्या है?', a: 'Qrate शोध की गहराई, नवाचार, सामाजिक लाभ और UN SDG संरेखण का मूल्यांकन है। AI एक ड्राफ़्ट तैयार करता है, WAIMS मूल्यांकनकर्ता उसकी पुष्टि करता है और केवल पुष्ट Qrate दिखाए जाते हैं। इसे ख़रीदा नहीं जा सकता।' },
+      { q: 'क्या मैं हिन्दी में लिख सकता/सकती हूँ?', a: 'हाँ। आप हिन्दी, अंग्रेज़ी या दोनों में लिख और प्रकाशित कर सकते हैं, हिन्दी वर्तनी जाँच और देवनागरी टाइपसेटिंग के साथ।' },
+      { q: 'क्या मैं केवल एक अध्याय दे सकता/सकती हूँ?', a: 'हाँ। प्री-लॉन्च थीम आधारित पुस्तकें अध्यायों के लिए खुली हैं। शेष सीटों वाली पुस्तक चुनें, पात्रता जाँचें और अपना अध्याय जमा करें।' },
+      { q: 'क्या पुस्तकों का ऑडियो मिलता है?', a: 'लॉन्च हुई पुस्तकों का ऑडियो सारांश और रीड-अलॉन्ग हाइलाइटिंग के साथ पूर्ण ऑडियोबुक, स्वाभाविक हिन्दी और अंग्रेज़ी आवाज़ों में, उपलब्ध हो सकता है।' },
+    ],
   },
   catalog: {
     title: 'पुस्तकें और प्रकाशन',
