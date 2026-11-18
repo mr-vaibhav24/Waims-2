@@ -121,6 +121,7 @@
 | P7-T03 | antigravity | ticket-p7-t03-recommendations | 2026-11-18 04:55 IST | review | ticket-p7-t03-recommendations | S1–S3 done; Content-based "more like this", co-author recs, "For you" signals pipeline, cold-start safe, A/B impression/click framework; 149 db tests & 72 worker tests passing, typecheck & build green |
 | P7-T07 | antigravity | ticket-p7-t07-doi | 2026-11-18 05:09 IST | review | ticket-p7-t07-doi | S1–S3 done; Crossref membership note (pricing/prefix/fallback), automated 5.3.1 schema XML generator & deposit client, Google Scholar 4-rule inclusion engine & Highwire meta tags, admin UI & endpoints; 156 db tests & 80 worker tests passing, typecheck & 49 routes build green |
 | P7-T08 | antigravity | ticket-p7-t08-distribution | 2026-11-18 05:27 IST | review | ticket-p7-t08-distribution | S1–S3 done; Indian POD specs (spine calculation, trim sizes, 300 DPI, bleed), ONIX 3.0 Release XML metadata generator, Audio distribution & AI narration policy (Audible strict exclusion, spoken AI disclosure), multi-channel matrix & admin UI; 167 db tests & 85 worker tests passing, typecheck & 54 routes build clean |
+| P8-T04 | antigravity | ticket-p8-t04-dpdp | 2026-11-18 05:43 IST | in-progress | ticket-p8-t04-dpdp | S1–S3 claimed; DPDP compliance pass (notices & consent manager, data principal rights access/correction/erasure & pg-boss retention jobs, 72-hour breach runbook & DPO grievance portal) |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1352,6 +1353,12 @@ QC report — P7-T08 Distribution: print-on-demand, stores, audio platforms
 - Tests: 167/167 @waims/db tests passing. 85/85 apps/worker tests passing. Both unit tests and FastAPI endpoint tests verify spine calculations, DPI validations, ONIX 3.0 XML formatting, spoken AI disclosure checking, and Audible exclusion.
 - Security self-check (OWASP): A01 broken access control checked for admin distribution hub · A04/A05 parameter validation via Zod and Pydantic schemas · A04 server-side partner credential isolation · A06 rate limiting on dispatch and calculation endpoints · secrets: none committed.
 - Queue status: All assigned tickets in Phase 0, 1, 2, 3, 4, 6, and 7 (P2-T15, P2-T04, P2-T13, P2-T12, P1-T12, P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08) complete and verified! Next phase: Phase 8.
+```
+
+```
+[2026-11-18 05:43 IST] antigravity · START
+Ticket: P8-T04 DPDP compliance pass (May 2027 obligations) · Branch: ticket-p8-t04-dpdp
+Plan: S1 DPDP gap review & consent manager (itemized notices, verifiable consent records with timestamp, purpose limitation, parent consent for minors); S2 Data-principal rights engine (right to access, correction, and erasure / right to be forgotten with retention jobs and audit trails); S3 72-hour data breach response runbook, incident notification payload generator, and DPO grievance redressal portal.
 ```
 
 ---
