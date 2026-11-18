@@ -137,6 +137,8 @@ export * from './page-data';
 export * from './studio-drafts';
 // Public Events & Scheduling APIs (Queue v6 #7)
 export * from './public-events';
+// Contact Inbox Schemas (Queue v6 #8)
+export * from './contact';
 
 
 

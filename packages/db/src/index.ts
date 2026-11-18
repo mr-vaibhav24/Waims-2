@@ -29,6 +29,7 @@ export * from './persistence/index';
 export * from './page-data/index';
 export * from './studio-drafts/index';
 export * from './scheduling-store/index';
+export * from './contact-inbox/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

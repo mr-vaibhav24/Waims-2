@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers';
 import { z } from 'zod';
+import { notifyAdminOfContactMessage } from '@waims/db';
 import { contactInbox } from '../../../lib/contact-inbox';
 
 export interface ContactState { ok: boolean; message: string }
@@ -25,6 +26,7 @@ export async function sendContactAction(_: ContactState, form: FormData): Promis
     organisation: String(form.get('organisation') ?? '') || undefined, message: form.get('message'),
   });
   if (!parsed.success) return { ok: false, message: 'Please add your name, a valid email and a message of at least 10 characters.' };
-  contactInbox.add(parsed.data);
+  const saved = contactInbox.add(parsed.data);
+  try { await notifyAdminOfContactMessage(saved); } catch { /* best-effort admin email notice */ }
   return { ok: true, message: 'Thanks, we have your message and will reply by email.' };
 }
