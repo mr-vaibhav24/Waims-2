@@ -7,7 +7,7 @@ window.ROADMAP.phases.push({
   exit: 'Authors share generated LinkedIn posts; broadcasts can be requested, scheduled and published; the yearly award event runs with free nominations, a named jury, open ticketing and verifiable certificates.',
   tickets: [
     {
-      id: 'P5-T01', title: 'LinkedIn post generator + 1-click share', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 8,
+      id: 'P5-T01', title: 'LinkedIn post generator + 1-click share', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 8,
       dependsOn: ['P2-T19', 'P2-T07'], branch: 'ticket-p5-t01-linkedin', skills: [],
       goal: 'After publishing, authors get a ready LinkedIn post (text + image card) they can edit and share in one click, without giving WAIMS their LinkedIn password.',
       scope: ['AI gateway writes 2–3 post variants from the publication (hook, summary, link, hashtags) in the author\'s language', 'Share card image (Open Graph) with cover, title, author, Qrate badge', 'Author edits and clicks share (LinkedIn share URL with the PDP link)', 'Checkpoint "LinkedIn post" marked when shared (self-reported)'],
@@ -20,7 +20,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P5-T01', ['Post generation', 'Share card image', 'Share flow'])
     },
     {
-      id: 'P5-T02', title: 'Broadcast requests, Qrate gating & question generation', priority: 'P1', lane: 'C', assignee: 'antigravity', estimateHours: 12,
+      id: 'P5-T02', title: 'Broadcast requests, Qrate gating & question generation', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P2-T15'], branch: 'ticket-p5-t02-broadcast-requests', skills: [],
       goal: 'Eligible authors request an interview broadcast; WAIMS auto-prepares interview questions from their work.',
       scope: ['Eligibility: author Qrate ≥ configured band (e.g. A); otherwise show how to improve', 'Request form: topic, preferred format (studio / location / online), availability', 'AI-generated question set (10–15) from the publication + author profile; media team edits', 'Request pipeline for the media team (new → prep meeting → scheduled → recorded → published)'],
