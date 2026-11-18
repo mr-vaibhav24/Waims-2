@@ -146,6 +146,7 @@
 | P5-T07 | prisha | ticket-p5-t07-ticketing | 2026-11-19 15:45 IST | review | ticket-p5-t07-ticketing | S1–S3 done (open event ticketing, concurrency seat lock, GST checkout, HMAC-SHA256 signed QR passes & staff one-time check-in API); pushed |
 | P5-T06 | prisha | ticket-p5-t06-nominations | 2026-11-19 15:52 IST | review | ticket-p5-t06-nominations | S1–S4 done (free Qrate nominations, named jury COI recusal, A01 category isolation, deterministic tie-breaking & public transparency API); pushed |
 | P7-T05 | prisha | ticket-p7-t05-webhooks | 2026-11-19 21:22 IST | review | ticket-p7-t05-webhooks | S1–S3 done (partner webhooks event catalogue, SSRF guard, HMAC-SHA256 X-WAIMS-Signature, retries/DLQ & replay API); pushed |
+| P7-T06 | prisha | ticket-p7-t06-mcp-server | 2026-11-19 21:29 IST | review | ticket-p7-t06-mcp-server | S1–S3 done (read-only WAIMS MCP JSON-RPC 2.0 server, 4 public tools, P7-T04 API key scope & rate-limit auth, docs/WAIMS-MCP-SERVER.md); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -1763,6 +1764,17 @@ API contract for Claude UI:
 - GET /api/webhooks/[id]/deliveries?status=delivered|dead_letter|retrying|pending -> delivery attempts log
 - POST /api/webhooks/[id]/replay ({ deliveryId }) -> replays failed/dead-lettered delivery with fresh HMAC-SHA256 X-WAIMS-Signature
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (webhooks.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
+```
+
+```
+[2026-11-19 21:30 IST] prisha · DONE
+Ticket: P7-T06 MCP server · Branch: ticket-p7-t06-mcp-server · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t06-mcp-server
+Sub-tasks ticked: P7-T06-S1, P7-T06-S2, P7-T06-S3 (--by prisha)
+API contract:
+- POST /api/mcp (JSON-RPC 2.0, X-API-Key / Bearer P7-T04 key, rate-limited 60/min): methods initialize, ping, tools/list, tools/call
+- Read-only tools: search_publications (search:read|catalog:read), get_publication (catalog:read), get_author (authors:read), get_qrate_card (qrate:read); zero write tools
+- Docs: docs/WAIMS-MCP-SERVER.md
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (mcp.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
 ---
