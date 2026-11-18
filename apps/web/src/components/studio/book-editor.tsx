@@ -11,6 +11,7 @@ import { Dropdown } from '@waims/ui';
 import { isMuted, keyClick, setMuted } from './sounds';
 import { PenStrip } from './pen-strip';
 import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
+import { GrammarPanel } from './grammar-panel';
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, CloudOff, AlertTriangle,
 } from 'lucide-react';
@@ -213,6 +214,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
           )}
           <span className="tabular-nums">{words.toLocaleString('en-IN')} words in this chapter</span>
         </div>
+        <GrammarPanel editor={editor} />
       </aside>
 
       <div className="grid content-start gap-3">
