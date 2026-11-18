@@ -9,9 +9,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "predev": "node scripts/copy-ort.mjs",
+    "prebuild": "node scripts/copy-ort.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "3.2.4",
     "@tiptap/extension-character-count": "2.11.5",
     "@tiptap/extension-placeholder": "2.11.5",
     "@tiptap/pm": "2.11.5",

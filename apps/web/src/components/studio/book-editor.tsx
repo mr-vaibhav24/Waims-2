@@ -7,9 +7,9 @@ import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
 import { Dropdown } from '@waims/ui';
 import { isMuted, keyClick, setMuted } from './sounds';
-import { InkPad, type InkStroke, type InkTool } from './ink-pad';
+import { PenStrip } from './pen-strip';
 import {
-  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, Eraser, Move,
+  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool,
 } from 'lucide-react';
 
 /*
@@ -17,7 +17,7 @@ import {
  * Drafts are saved on this device (localStorage) until the books API lands (Lane A); the storage
  * layer is isolated in `draftStore` so it can be swapped for the server without UI changes.
  */
-export interface Chapter { id: string; title: string; html: string; ink?: InkStroke[] }
+export interface Chapter { id: string; title: string; html: string }
 export type WritingFont = 'serif' | 'sans' | 'hand' | 'hand2' | 'hand3';
 export type InkColor = 'black' | 'blue' | 'red';
 export interface Draft { id: string; title: string; chapters: Chapter[]; updatedAt: string; font?: WritingFont; ink?: InkColor }
@@ -53,8 +53,8 @@ function Tool({ on, label, onClick, children, disabled }: { on?: boolean; label:
   );
 }
 
-interface ToolbarProps { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; ink: InkColor; onInk: (c: InkColor) => void; muted: boolean; onMute: () => void; mode: 'type' | 'pen'; onMode: (m: 'type' | 'pen') => void; tool: InkTool; onTool: (t: InkTool) => void; onClearInk: () => void }
-function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode, tool, onTool, onClearInk }: ToolbarProps) {
+interface ToolbarProps { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; ink: InkColor; onInk: (c: InkColor) => void; muted: boolean; onMute: () => void; mode: 'type' | 'pen'; onMode: (m: 'type' | 'pen') => void }
+function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode }: ToolbarProps) {
   if (!editor) return null;
   const c = () => editor.chain().focus();
   const s = { size: 16, strokeWidth: 1.75 } as const;
@@ -65,7 +65,6 @@ function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode
           <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => onMode(m)} className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-all ${mode === m ? 'bg-[var(--p-surface)] text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}><I size={14} strokeWidth={1.75} aria-hidden="true" />{l}</button>
         ))}
       </div>
-      {mode === 'type' ? <>
         <Tool label="Heading" on={editor.isActive('heading', { level: 2 })} onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 {...s} /></Tool>
         <Tool label="Subheading" on={editor.isActive('heading', { level: 3 })} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading3 {...s} /></Tool>
         <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
@@ -76,20 +75,14 @@ function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode
         <Tool label="Bulleted list" on={editor.isActive('bulletList')} onClick={() => c().toggleBulletList().run()}><List {...s} /></Tool>
         <Tool label="Numbered list" on={editor.isActive('orderedList')} onClick={() => c().toggleOrderedList().run()}><ListOrdered {...s} /></Tool>
         <Tool label="Quote" on={editor.isActive('blockquote')} onClick={() => c().toggleBlockquote().run()}><Quote {...s} /></Tool>
-      </> : <>
-        <Tool label="Pen" on={tool === 'pen'} onClick={() => onTool('pen')}><PenTool {...s} /></Tool>
-        <Tool label="Eraser" on={tool === 'erase'} onClick={() => onTool('erase')}><Eraser {...s} /></Tool>
-        <Tool label="Move a written line" on={tool === 'move'} onClick={() => onTool('move')}><Move {...s} /></Tool>
-        <button type="button" onClick={onClearInk} className="p-btn plain slim">Clear page</button>
-      </>}
       <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
-      {mode === 'type' && <div className="w-[210px]"><Dropdown aria-label="Writing font" value={font} onChange={(v) => onFont(v as WritingFont)} options={FONT_OPTIONS} /></div>}
+      {<div className="w-[210px]"><Dropdown aria-label="Writing font" value={font} onChange={(v) => onFont(v as WritingFont)} options={FONT_OPTIONS} /></div>}
       <div className="ml-1 flex items-center gap-0.5" role="radiogroup" aria-label="Ink colour">
         {(Object.keys(INK) as InkColor[]).map((c) => <button key={c} type="button" className="waims-ink" role="radio" aria-checked={ink === c} aria-pressed={ink === c} aria-label={INK[c].label} title={INK[c].label} onClick={() => onInk(c)} style={{ ['--c' as string]: INK[c].hex }}><span /></button>)}
       </div>
       <span className="ml-auto" />
       <Tool label={muted ? 'Turn typing and pen sounds on' : 'Mute typing and pen sounds'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
-      {mode === 'type' && <><Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
+      {<><Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
       <Tool label="Redo (Ctrl+Shift+Z)" disabled={!editor.can().redo()} onClick={() => c().redo().run()}><Redo2 {...s} /></Tool></>}
     </div>
   );
@@ -104,7 +97,6 @@ export function BookEditor({ draftId }: { draftId: string }) {
   React.useEffect(() => setMutedState(isMuted()), []);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const [mode, setMode] = React.useState<'type' | 'pen'>('type');
-  const [tool, setTool] = React.useState<InkTool>('pen');
 
   React.useEffect(() => { setDraft(draftStore.load(draftId) ?? blank(draftId)); }, [draftId]);
 
@@ -140,8 +132,13 @@ export function BookEditor({ draftId }: { draftId: string }) {
   const words = editor?.storage.characterCount?.words?.() ?? 0;
   const font: WritingFont = draft.font ?? 'serif';
   const ink: InkColor = draft.ink ?? (isHand(font) ? 'blue' : 'black');
-  const chapter = draft.chapters[active];
-  const setInk = (strokes: InkStroke[]) => setDraft((d) => { if (!d) return d; const next = { ...d, chapters: d.chapters.map((c, i) => (i === active ? { ...c, ink: strokes } : c)) }; persist(next); return next; });
+  // Pen strip result: insert at the cursor as normal text (same layer as typing), with a space between words
+  const insertWritten = (text: string) => {
+    if (!editor) return;
+    const { from } = editor.state.selection;
+    const before = from > 1 ? editor.state.doc.textBetween(from - 1, from, ' ', ' ') : '';
+    editor.chain().focus().insertContent((before && !/\s/.test(before) ? ' ' : '') + text).run();
+  };
   const setChapters = (chapters: Chapter[]) => persist({ ...draft, chapters });
   const addChapter = () => { setChapters([...draft.chapters, { id: uid(), title: `Chapter ${draft.chapters.length + 1}`, html: '' }]); setActive(draft.chapters.length); };
   const removeChapter = (i: number) => {
@@ -179,18 +176,11 @@ export function BookEditor({ draftId }: { draftId: string }) {
         <input value={draft.chapters[active]?.title ?? ''} onChange={(e) => setChapters(draft.chapters.map((c, i) => (i === active ? { ...c, title: e.target.value } : c)))} placeholder="Chapter title" aria-label="Chapter title" maxLength={200}
           className="w-full bg-transparent text-[17px] font-semibold text-ink-2 outline-none" />
         <Toolbar editor={editor} font={font} onFont={(f) => persist({ ...draft, font: f })} ink={ink} onInk={(c) => persist({ ...draft, ink: c })}
-          muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} mode={mode} onMode={setMode} tool={tool} onTool={setTool}
-          onClearInk={() => { if ((chapter?.ink?.length ?? 0) && confirm('Clear all handwriting on this chapter?')) setInk([]); }} />
+          muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} mode={mode} onMode={(m) => { setMode(m); if (m === 'pen' && !isHand(font)) persist({ ...draft, font: 'hand' }); }} />
         <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`} style={{ ['--ink' as string]: INK[ink].hex }}>
-          <div className="relative">
-            <div className={`waims-prose ${FONT_CLASS[font]} ${mode === 'pen' ? 'pointer-events-none select-none' : ''}`}><EditorContent editor={editor} /></div>
-            {(mode === 'pen' || (chapter?.ink?.length ?? 0) > 0) && (
-              <div className={mode === 'pen' ? '' : 'pointer-events-none'}>
-                <InkPad strokes={chapter?.ink ?? []} onChange={setInk} tool={tool} color={INK[ink].hex} width={ink === 'black' ? 3.4 : 3.2} showRules={mode === 'pen' && !isHand(font)} />
-              </div>
-            )}
-          </div>
+          <div className={`waims-prose ${FONT_CLASS[font]}`}><EditorContent editor={editor} /></div>
         </div>
+        {mode === 'pen' && <PenStrip ink={INK[ink].hex} onText={insertWritten} onUndo={() => editor?.chain().focus().undo().run()} />}
       </div>
     </div>
   );

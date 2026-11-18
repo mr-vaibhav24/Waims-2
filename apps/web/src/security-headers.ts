@@ -9,11 +9,13 @@
 export function buildCsp(isProd: boolean): string {
   return [
     "default-src 'self'",
-    isProd ? "script-src 'self' 'unsafe-inline'" : "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+    // 'wasm-unsafe-eval' allows WebAssembly only (on-device handwriting recognition), not JS eval
+    isProd ? "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'" : "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' blob: data: https:",
     "font-src 'self' https://fonts.gstatic.com",
-    isProd ? "connect-src 'self'" : "connect-src 'self' http://localhost:* ws://localhost:*",
+    // Hugging Face hosts the open-source handwriting model files (downloaded once, then cached)
+    isProd ? "connect-src 'self' https://huggingface.co https://*.hf.co" : "connect-src 'self' http://localhost:* ws://localhost:* https://huggingface.co https://*.hf.co",
     "media-src 'self' blob:",
     "object-src 'none'",
     "frame-ancestors 'none'",

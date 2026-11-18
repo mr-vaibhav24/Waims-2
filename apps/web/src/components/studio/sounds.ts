@@ -3,13 +3,13 @@
 /*
  * Tiny synthesized sounds (Web Audio, no files, nothing downloaded):
  *  - keyClick: a very soft, short "tick" like a phone keyboard (three variants: key, space/enter, delete)
- *  - penStroke: a light pen-on-paper grain while writing with a pen/stylus
+ *  - penDown/penMove/penUp: a soft continuous pen-on-paper glide while writing
  *  - pageTurn: paper rustle for the flip-book
  * Muted state is remembered per browser. Audio starts only after a user gesture (browser rule).
  */
 const KEY = 'waims_sound_muted';
 let ctx: AudioContext | null = null;
-let lastKey = 0, lastPen = 0;
+let lastKey = 0;
 
 export function isMuted(): boolean { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } }
 export function setMuted(m: boolean) { try { localStorage.setItem(KEY, m ? '1' : '0'); } catch { /* ignore */ } }
@@ -42,11 +42,50 @@ export function keyClick(kind: 'key' | 'space' | 'delete' = 'key') {
   o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.035);
 }
 
-/** Pen-on-paper grain; call while the pen moves (throttled). Louder for faster strokes. */
-export function penStroke(speed = 1) {
-  const now = performance.now(); if (now - lastPen < 38) return; lastPen = now;
-  const c = audio(); if (!c) return;
-  grain(c, 0.045, (t) => Math.sin(Math.PI * t), 'bandpass', 3200 + Math.random() * 1200, Math.min(0.06, 0.02 + speed * 0.012), 1.1);
+/*
+ * Pen on paper: one continuous, soft "brushed" texture that follows the pen. Pink-ish noise through
+ * gentle filters; loudness glides with pen speed (and a little with pressure), so it sounds like a
+ * ball-pen gliding on paper rather than clicks. Very low volume.
+ */
+let pen: { src: AudioBufferSourceNode; gain: GainNode; band: BiquadFilterNode } | null = null;
+
+function pinkNoise(c: AudioContext, seconds: number): AudioBuffer {
+  const len = Math.floor(c.sampleRate * seconds), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526;
+    d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+  }
+  return buf;
+}
+
+export function penDown() {
+  const c = audio(); if (!c || pen) return;
+  const src = c.createBufferSource(); src.buffer = pinkNoise(c, 2); src.loop = true;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 700;
+  const band = c.createBiquadFilter(); band.type = 'peaking'; band.frequency.value = 2200; band.Q.value = 0.7; band.gain.value = 4;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
+  const gain = c.createGain(); gain.gain.value = 0;
+  src.connect(hp).connect(band).connect(lp).connect(gain).connect(c.destination);
+  src.start(0, Math.random() * 1.5);
+  pen = { src, gain, band };
+}
+
+/** distance: px moved since the last event; pressure: 0..1 */
+export function penMove(distance: number, pressure = 0.5) {
+  if (!pen || !ctx) return;
+  const speed = Math.min(1, distance / 9);
+  const target = speed < 0.05 ? 0 : 0.008 + speed * 0.03 * (0.7 + pressure * 0.6);
+  pen.gain.gain.setTargetAtTime(target, ctx.currentTime, 0.035);
+  pen.band.frequency.setTargetAtTime(1800 + speed * 1400, ctx.currentTime, 0.05);
+}
+
+export function penUp() {
+  if (!pen || !ctx) return;
+  const p = pen; pen = null;
+  p.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+  p.src.stop(ctx.currentTime + 0.2);
 }
 
 /** Paper page turn: a soft rising-then-falling rustle. */

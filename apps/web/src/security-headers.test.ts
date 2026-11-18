@@ -4,7 +4,7 @@ import { buildCsp, securityHeaders } from './security-headers';
 describe('security headers', () => {
   it('production CSP has no unsafe-eval or localhost sources', () => {
     const csp = buildCsp(true);
-    expect(csp).not.toContain('unsafe-eval');
+    expect(csp).not.toMatch(/'unsafe-eval'/);
     expect(csp).not.toContain('localhost');
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");

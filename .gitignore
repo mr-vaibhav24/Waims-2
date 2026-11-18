@@ -180,3 +180,6 @@ Thumbs.db
 
 # Shared team status worktree (status branch, auto-synced by roadmap/status-sync.mjs)
 .status/
+
+# ONNX runtime wasm copied at dev/build time
+apps/web/public/ort/
