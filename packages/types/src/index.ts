@@ -199,6 +199,9 @@ export * from './redirects';
 // Manuscript Upload & Originality Checks (P2-T28)
 export * from './manuscript-upload';
 
+// Cover Design Storage & Render API (P2-T25b)
+export * from './cover-studio';
+
 
 
 
