@@ -51,8 +51,8 @@ export default async function StudioHome() {
       </section>
 
       <div className="p-bento">
-        {[['In review', inReview, 'info'], ['Needs your changes', revisions, revisions ? 'warn' : ''], ['Accepted', accepted, 'ok']].map(([k, v, t]) => (
-          <div key={k as string} className="p-card solid p-lift">
+        {([['In review', inReview], ['Needs your changes', revisions], ['Accepted', accepted]] as const).map(([k, v]) => (
+          <div key={k} className="p-card solid p-lift">
             <p className="text-[12.5px] text-ink-2">{k}</p>
             <p className="mt-1 flex items-center gap-2 text-[26px] font-bold tabular-nums text-ink">{v}{k === 'Needs your changes' && Number(v) > 0 && <span className="p-badge warn">Action needed</span>}</p>
           </div>

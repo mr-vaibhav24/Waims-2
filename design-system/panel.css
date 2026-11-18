@@ -654,3 +654,10 @@ button.p-item:hover{background:var(--p-side-hover)}
 .waims-prose ul{list-style:disc}.waims-prose ol{list-style:decimal}
 .waims-prose blockquote{border-left:3px solid var(--p-accent,#2563EB);padding-left:1em;color:#4A4A4A;font-style:italic;margin:1em 0}
 .waims-prose p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:#A1A1AA;float:left;height:0;pointer-events:none}
+
+/* ===== v1.2 Flip-book reader ===== */
+@keyframes waims-turn-next{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes waims-turn-prev{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+.waims-page{max-width:none;line-height:1.7}
+.waims-page h1,.waims-page h2{text-align:center;margin-top:.4em}
+@media (prefers-reduced-motion:reduce){[style*="waims-turn"]{animation:none!important}}

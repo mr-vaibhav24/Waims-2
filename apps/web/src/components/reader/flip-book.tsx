@@ -1,0 +1,126 @@
+'use client';
+
+import * as React from 'react';
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Type } from 'lucide-react';
+import { Dropdown } from '@waims/ui';
+import type { ReaderPage } from './actions';
+
+/*
+ * P2-T11 flip-book reader. Two-page spread on wide screens, one page on narrow screens.
+ * Page turn: a 3D leaf rotates around the spine (CSS, GPU transform); instant when the user
+ * prefers reduced motion. Keyboard (←/→, Home/End), swipe, chapter jump, page slider, font size.
+ * Page HTML is sanitised on the server before it reaches this component.
+ */
+export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPage[]; toc: { title: string; page: number }[] }) {
+  const [wide, setWide] = React.useState(true);
+  const [idx, setIdx] = React.useState(0); // index of the left (or only) page
+  const [turning, setTurning] = React.useState<null | 'next' | 'prev'>(null);
+  const [scale, setScale] = React.useState(1);
+  const [full, setFull] = React.useState(false);
+  const root = React.useRef<HTMLDivElement>(null);
+  const touch = React.useRef<number | null>(null);
+  const reduce = React.useRef(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia('(min-width: 900px)');
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => { setWide(mq.matches); reduce.current = rm.matches; };
+    on(); mq.addEventListener('change', on);
+    try { const s = Number(localStorage.getItem('waims_reader_scale')); if (s) setScale(s); } catch { /* ignore */ }
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  React.useEffect(() => { if (wide) setIdx((i) => i - (i % 2)); }, [wide]);
+
+  const step = wide ? 2 : 1;
+  const last = Math.max(0, pages.length - 1);
+  const go = React.useCallback((to: number, dir?: 'next' | 'prev') => {
+    const t = Math.min(Math.max(0, wide ? to - (to % 2) : to), wide ? last - (last % 2) : last);
+    if (t === idx) return;
+    if (reduce.current || !dir || !wide) { setIdx(t); return; }
+    setTurning(dir);
+    setTimeout(() => { setIdx(t); setTurning(null); }, 520);
+  }, [idx, last, wide]);
+  const next = () => go(idx + step, 'next');
+  const prev = () => go(idx - step, 'prev');
+
+  React.useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest?.('input,textarea,[role=listbox]')) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+      if (e.key === 'Home') go(0); if (e.key === 'End') go(last);
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+
+  const setFont = (s: number) => { setScale(s); try { localStorage.setItem('waims_reader_scale', String(s)); } catch { /* ignore */ } };
+  const toggleFull = async () => {
+    try { if (!document.fullscreenElement) { await root.current?.requestFullscreen(); setFull(true); } else { await document.exitFullscreen(); setFull(false); } } catch { /* unsupported */ }
+  };
+
+  const Page = ({ p, side }: { p?: ReaderPage; side: 'l' | 'r' | 'one' }) => (
+    <div className={`relative flex h-full flex-col overflow-hidden bg-[#FFFDF8] px-8 pb-6 pt-5 ${side === 'l' ? 'rounded-l-[6px] shadow-[inset_-18px_0_24px_-20px_rgba(0,0,0,.25)]' : side === 'r' ? 'rounded-r-[6px] shadow-[inset_18px_0_24px_-20px_rgba(0,0,0,.25)]' : 'rounded-[6px]'}`}>
+      {p ? <>
+        <div className="mb-3 truncate text-center text-[10.5px] uppercase tracking-[.14em] text-[#8A8A8A]">{p.chapterStart ? ' ' : p.header}</div>
+        <div className="waims-prose waims-page min-h-0 flex-1 overflow-y-auto" style={{ fontSize: `${15 * scale}px` }} dangerouslySetInnerHTML={{ __html: p.html }} />
+        <div className="mt-3 text-center text-[11px] tabular-nums text-[#8A8A8A]">{p.label}</div>
+      </> : <div className="flex-1" />}
+    </div>
+  );
+
+  // Fit text to the page: shrink the font step by step (to 78% of the chosen size) if a page overflows
+  React.useLayoutEffect(() => {
+    root.current?.querySelectorAll<HTMLElement>('.waims-page').forEach((el) => {
+      let size = 15 * scale; el.style.fontSize = `${size}px`;
+      while (el.scrollHeight > el.clientHeight + 1 && size > 15 * scale * 0.78) { size -= 0.5; el.style.fontSize = `${size}px`; }
+    });
+  });
+
+  const left = pages[idx], right = wide ? pages[idx + 1] : undefined;
+  const pct = pages.length ? Math.round(((idx + (wide ? 2 : 1)) / pages.length) * 100) : 0;
+  const curChapter = [...toc].reverse().find((c) => c.page <= (left?.n ?? 1));
+
+  return (
+    <div ref={root} className={`grid gap-3 ${full ? 'h-screen content-center bg-[#1B1B1C] p-6' : ''}`}>
+      <div className="p-glass flex flex-wrap items-center gap-2 rounded-[12px] px-3 py-2">
+        <b className="mr-2 truncate text-[13.5px] text-ink">{title || 'Untitled'}</b>
+        {toc.length > 1 && <div className="w-56"><Dropdown aria-label="Jump to chapter" value={String(curChapter?.page ?? 1)} onChange={(v) => go(Number(v) - 1)} options={toc.map((c) => ({ value: String(c.page), label: c.title }))} /></div>}
+        <span className="ml-auto flex items-center gap-1">
+          <Type size={14} className="text-ink-2" aria-hidden="true" />
+          {[0.9, 1, 1.15, 1.3].map((s) => <button key={s} type="button" onClick={() => setFont(s)} aria-pressed={scale === s} aria-label={`Text size ${Math.round(s * 100)}%`} className={`h-7 min-w-7 rounded-[6px] px-1.5 text-[12px] ${scale === s ? 'bg-ink text-white' : 'text-ink-2 hover:bg-[var(--p-surface-2)]'}`} style={{ fontSize: `${10 + s * 3}px` }}>A</button>)}
+          <button type="button" onClick={toggleFull} className="ml-1 grid h-7 w-7 place-items-center rounded-[6px] text-ink-2 hover:bg-[var(--p-surface-2)]" aria-label={full ? 'Exit full screen' : 'Full screen'}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+        </span>
+      </div>
+
+      <div className="relative mx-auto w-full" style={{ maxWidth: wide ? 1040 : 520, perspective: '2200px' }}
+        onTouchStart={(e) => { touch.current = e.touches[0]!.clientX; }}
+        onTouchEnd={(e) => { const s = touch.current; touch.current = null; if (s == null) return; const d = e.changedTouches[0]!.clientX - s; if (d < -40) next(); if (d > 40) prev(); }}>
+        <div className={`relative grid ${wide ? 'grid-cols-2' : 'grid-cols-1'} aspect-[1.333] rounded-[8px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.45),0_0_0_1px_rgba(0,0,0,.06)] ${wide ? '' : '!aspect-[0.667]'}`} aria-live="polite" aria-label={`Page ${left?.label ?? ''}${right ? ` and ${right.label}` : ''} of ${pages.length}`}>
+          <Page p={turning === 'prev' ? pages[idx - 2] : left} side={wide ? 'l' : 'one'} />
+          {wide && <Page p={turning === 'next' ? pages[idx + 3] : right} side="r" />}
+          {wide && <span className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-black/10" aria-hidden="true" />}
+
+          {turning && wide && (
+            <div className="absolute inset-y-0 w-1/2 [transform-style:preserve-3d]" style={{
+              left: '50%', transformOrigin: 'left center',
+              animation: `${turning === 'next' ? 'waims-turn-next' : 'waims-turn-prev'} 520ms cubic-bezier(.45,.05,.3,1) forwards`,
+            }} aria-hidden="true">
+              <div className="absolute inset-0 [backface-visibility:hidden]"><Page p={turning === 'next' ? right : pages[idx - 1]} side="r" /></div>
+              <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"><Page p={turning === 'next' ? pages[idx + 2] : left} side="l" /></div>
+            </div>
+          )}
+        </div>
+
+        <button type="button" onClick={prev} disabled={idx === 0} aria-label="Previous page" className="p-glass absolute left-0 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-0"><ChevronLeft size={18} /></button>
+        <button type="button" onClick={next} disabled={idx + step > last} aria-label="Next page" className="p-glass absolute right-0 top-1/2 grid h-10 w-10 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-0"><ChevronRight size={18} /></button>
+      </div>
+
+      <div className="mx-auto flex w-full max-w-[1040px] items-center gap-3 text-[12px] text-ink-2">
+        <span className="tabular-nums">{left?.label ?? 0}{right ? `–${right.label}` : ''} / {pages.length}</span>
+        <input type="range" min={0} max={last} value={idx} onChange={(e) => go(Number(e.target.value))} aria-label="Go to page" className="flex-1 accent-[var(--p-accent)]" />
+        <span className="tabular-nums">{Math.min(pct, 100)}%</span>
+      </div>
+    </div>
+  );
+}
