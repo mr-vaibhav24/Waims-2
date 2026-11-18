@@ -154,6 +154,8 @@ export * from './github_sync';
 export * from './alignment';
 // Membership & Paywall (P3-T06)
 export * from './membership';
+// Team Invites & Member Logins (P4-T02)
+export * from './teams';
 
 
 
