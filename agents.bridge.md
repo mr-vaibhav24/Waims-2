@@ -125,6 +125,7 @@
 | P8-T06 | antigravity | ticket-p8-t06-redirects | 2026-11-18 05:55 IST | review | ticket-p8-t06-redirects | S1–S3 done; Canonical top 50 301 redirect map, Next.js middleware & Caddy reverse proxy rules, OWASP A01 open redirect guard, 404 telemetry logger & admin UI, Google Search Console migration manual; 185 db tests & 94 worker tests passing, typecheck & 61 routes build clean |
 | P8-T02 | antigravity | ticket-p8-t02-performance | 2026-11-18 06:18 IST | review | ticket-p8-t02-performance | S1–S3 done; k6 load tests for catalog, PDP, reader, search, checkout; Postgres query tuning & indexes, connection pooling, in-memory LRU cache; Core Web Vitals audit & docs/CAPACITY-PLANNING.md runbook; 200 db tests & 94 worker tests passing, typecheck & 63 routes build clean |
 | P0-T11 | antigravity | ticket-p0-t11-github-sync | 2026-11-18 06:42 IST | review | ticket-p0-t11-github-sync | S1–S7 done; GitHub App setup manual, read sync for issues/PRs/checks with LRU cache, HMAC-SHA256 webhook verifier, write actions (suggestions to issues, workflow_dispatch triggers, gated PR merges with CI green requirement), audit logging & admin UI; 214 db tests & 94 worker tests passing, typecheck & 69 routes build clean |
+| P0-T08 | antigravity | ticket-p0-t08-infra | 2026-11-18 06:55 IST | in-progress | ticket-p0-t08-infra | S1–S5 claimed; Provision & harden the Hostinger VPS (Hostinger KVM 4 plan cost note, Ubuntu LTS hardening script with UFW/fail2ban/non-root deploy user, production docker-compose.prod.yml, Caddyfile reverse proxy, DNS records, and infra/RUNBOOK.md) |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1499,6 +1500,12 @@ QC report — P0-T11 GitHub sync service
 - Logic: High-performance server-side GitHub synchronization prevents client token exposure. FastLruCache ensures low latency and protects against GitHub API rate-limiting. Webhook receiver invalidates cached states immediately upon remote push or PR updates.
 - Tests: 14/14 Vitest tests in @waims/db/src/github/github.test.ts covering HMAC signature validation, tampered body rejection, cache invalidation, gated merge checks, role authorization, and audit logging. Total db test count increased to 214/214 passing.
 - Security self-check (OWASP): A01 Broken Access Control mitigated via Super Admin RBAC checks on write endpoints · A02 Cryptographic Failure prevented via crypto.timingSafeEqual on HMAC-SHA256 headers · A04 Insecure Design prevented by keeping all GitHub secrets server-side only · A08 Software Integrity ensured by refusing PR merges unless CI is 100% green and review is approved · secrets: zero committed.
+`
+
+`
+[2026-11-18 06:55 IST] antigravity · START
+Ticket: P0-T08 Provision & harden the Hostinger VPS · Branch: ticket-p0-t08-infra
+Plan: S1 Confirm VPS plan (Hostinger KVM 4: 4 vCPU, 8-16GB RAM, ~Rs. 899/mo) and document hardware sizing; S2 Automated OS hardening script (infra/scripts/setup-server.sh) configuring deploy user, disabling root/password SSH, UFW firewall (22/80/443), fail2ban, and unattended security upgrades; S3 Production Docker Compose (infra/docker-compose.prod.yml) and Caddy reverse proxy with automatic Let's Encrypt TLS (infra/Caddyfile); S4 DNS records guide (infra/DNS-RECORDS.md); S5 Operational deployment and server recovery runbook (infra/RUNBOOK.md).
 `
 
 ---
