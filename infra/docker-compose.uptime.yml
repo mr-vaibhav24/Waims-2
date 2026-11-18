@@ -1,0 +1,35 @@
+version: '3.8'
+
+# ==============================================================================
+# WAIMS 2.0 Uptime Kuma Monitoring Stack
+# Subtask P0-T09-S7: Isolated heartbeat checks & alerting
+# ==============================================================================
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1.23.13-alpine
+    container_name: waims_uptime_kuma
+    restart: unless-stopped
+    volumes:
+      - uptime_data:/app/data
+    networks:
+      - caddy_net
+      - backend_net
+    expose:
+      - "3001"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+volumes:
+  uptime_data:
+    driver: local
+
+networks:
+  caddy_net:
+    external: true
+  backend_net:
+    external: true
+
