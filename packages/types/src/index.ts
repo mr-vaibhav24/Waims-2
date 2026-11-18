@@ -196,6 +196,9 @@ export * from './dpdp';
 // Old Site Retirement & 301 Redirects (P8-T06)
 export * from './redirects';
 
+// Manuscript Upload & Originality Checks (P2-T28)
+export * from './manuscript-upload';
+
 
 
 
