@@ -94,6 +94,19 @@ Plan and owner decisions: `docs/plans/EDITORIAL-DESK-COVER-PRINT.md`. Each item 
 
 Order: after v5 persistence PRs. 14 → 15 first (they unblock the desk); 16–19 can follow in any order, at most 3 open PRs.
 
+### Antigravity (`prisha`) — queue v8: finish properly, then build (Claude QC 2026-11-21)
+
+Claude QC of queues v5–v6 (merged together in a scratch tree): typecheck clean, web 34/34, types 27/27, db 197/198. The code is real and access control looks right. Gaps: **no PRs were opened** (reports link to "new PR"), **nothing is merged**, every branch is 3–13 commits behind `main`, and two reports overstate (read-along timings are estimated, the handwriting benchmark is not measured).
+
+| # | Task | Done when |
+|---|---|---|
+| 20 | **Open real PRs** for every finished branch (about 45), or post `BLOCKED: gh not signed in` so the owner can sign in. Rebase each on the latest `main` first. | PR list posted in the bridge |
+| 21 | **Merge order helper**: post one list in the bridge with each branch → depends on → touches schema? (yes/no) → needs owner approval? Mark duplicates: `ticket-p5-t03-scheduling` and `ticket-p5-t05-events` vs `ticket-v6-scheduling-apis` (say which one wins and close the other). | Claude can merge top to bottom |
+| 22 | **Read-along honesty fix**: label timings `estimated` in the API until real forced alignment exists; then build **P3-T03** forced alignment with an open-source aligner whose licence allows commercial use. | `timingSource: 'estimated'|'aligned'` in the contract |
+| 23 | **Queue v7** (P2-T22 → P2-T21 → P2-T23b, P2-T24, P2-T25b, P2-T26) | as listed |
+| 24 | **P2-T27b** handwriting engine: word-level Hindi + English, top-3 suggestions, Hunspell auto-correct, IndicXlit transliteration, *measured* 50-line benchmark | contract + benchmark in docs |
+
+
 #### Self-QC checklist (run on EVERY branch, paste results into the PR)
 1. `pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm --filter web build` and `cd apps/worker && python -m pytest -q`: all green (paste the summary lines).
 2. **Access control** (for every new/changed route): needs a session unless intentionally public; checks ownership or a specific permission for the RESOURCE; deny by default; "not allowed" answers 404 for private items. `can(user, perm)` without the resource is NOT enough. List each route with its rule.

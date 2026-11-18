@@ -425,6 +425,33 @@ window.ROADMAP.phases.push({
       security: ['UI never exposes print links to the public'],
       refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §5–6'],
       subtickets: RM_sub('P2-T26b', ['Download menu', 'Allow-download toggle', 'Print preflight screen', 'QC'])
+    },
+    /* ---- Added 2026-11-21 (owner idea): smarter pen writing, mixed Hindi + English, auto-correct ---- */
+    {
+      id: 'P2-T27b', title: 'Handwriting engine: word-level Hindi + English, n-best, auto-correct, transliteration', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 20,
+      dependsOn: ['P2-T25b'], branch: 'ticket-p2-t27b-handwriting-mixed', skills: [],
+      goal: 'Understand what the writer means, even when one line mixes Hindi and English, and fix small mistakes automatically.',
+      scope: ['Worker POST /handwriting/recognize-words: input = one PNG per word (from the strip), output = top 3 candidates per word for BOTH scripts with confidence; pick by confidence + script detection', 'Hindi: open-source Devanagari handwriting model (licence must allow commercial use); English: TrOCR handwritten; self-hosted, no images stored', 'Auto-correct: Hunspell en_IN + hi_IN (reuse P2-T09b) to rescore candidates; never change a word with high confidence', 'Transliteration: AI4Bharat IndicXlit (MIT) so Roman-letter Hindi ("main jaana chahta hoon") can be offered in Devanagari', 'Measured benchmark: 50 real handwritten lines (20 Hindi, 15 English, 15 mixed) with word accuracy and latency in docs/', 'Contract in bridge'],
+      tech: ['FastAPI worker', 'TrOCR (MIT)', 'Hunspell (MPL/LGPL dictionaries)', 'IndicXlit (MIT)'],
+      steps: ['Word endpoint + n-best', 'Hindi model selection + licence check', 'Hunspell rescoring', 'Transliteration endpoint', 'Measured benchmark', 'Contract'],
+      acceptance: ['A mixed line like "मैं यहाँ जाना चाहता हूँ in Jaipur" comes back with both scripts correct', 'Word accuracy measured and published, not estimated', 'Fails closed (503) when a model is missing'],
+      testing: ['pytest for segmentation input, scoring, fail-closed', 'Benchmark script in repo'],
+      security: ['Rate limit; images in memory only; no third-party API', 'Signed-in users only'],
+      refs: ['Owner request 2026-11-21', 'Azure AI Vision / Windows Ink rejected: cloud + paid, no Hindi handwriting, or not available to web pages'],
+      subtickets: RM_sub('P2-T27b', ['Word endpoint + n-best', 'Hindi model + licence', 'Hunspell rescoring', 'Transliteration', 'Measured benchmark', 'Tests + contract'])
+    },
+    {
+      id: 'P2-T27', title: 'Pen strip v2: word segmentation, suggestion bar, mixed-language insert', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 12,
+      dependsOn: ['P2-T27b'], branch: 'ticket-p2-t27-pen-strip-v2', skills: ['frontend-design'],
+      goal: 'Writing with a pen feels like a phone handwriting keyboard: it understands mixed Hindi and English and offers corrections.',
+      scope: ['Split the written line into words by stroke gaps (on the device)', 'Send words to the engine (P2-T27b); English-only fallback in the browser', 'Suggestion bar above the strip: best word plus 2 alternatives, tap to replace; Devanagari / Roman toggle for transliterated words', 'Insert in the chosen ink and font; undo per insert', 'Language hint: Auto / Hindi / English'],
+      tech: ['Pen strip', 'transformers.js (English fallback)'],
+      steps: ['Word segmentation', 'Engine client + fallback', 'Suggestion bar', 'Language hint', 'Browser QC'],
+      acceptance: ['Mixed line inserts with both scripts', 'Wrong word fixed with one tap', 'Works with keyboard and screen readers'],
+      testing: ['Playwright with recorded strokes', 'Accessibility check'],
+      security: ['Strokes and images never stored'],
+      refs: ['Owner request 2026-11-21'],
+      subtickets: RM_sub('P2-T27', ['Word segmentation', 'Engine client + fallback', 'Suggestion bar', 'Language hint', 'QC'])
     }
   ]
 });
