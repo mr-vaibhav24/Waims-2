@@ -2758,6 +2758,26 @@ Branch Triage Reconciliation Table:
 | `ticket-p6-t04-translation` | Work already on main (`packages/db/src/translation/`) | On main, deleted |
 | `ticket-p7-t04-public-api` | Work already on main (`packages/types/src/public-api.ts`) | On main, deleted |
 
+[2026-11-19 00:51 IST] prisha · PROGRESS
+Ticket: F4 Postgres persistence for in-memory stores · Branch: main
+SCHEMA CHANGE PROPOSAL (Reversible Migration Plan) — WAITING FOR OWNER APPROVAL:
+Migration File: `packages/db/src/schema/persistence_stores.sql`
+Stores & Tables Planned:
+1. `editorial_desk_tickets` (id, ticket_number, submission_id, column_stage, assigned_editor_id, sla_due_at, history jsonb)
+2. `editor_profiles` (extended in packages/db/src/schema/editor-profiles.ts)
+3. `edit_logs` (id, manuscript_id, author_id, editor_id, action, diff_payload jsonb, status)
+4. `manuscripts` (id, title, author_id, file_path, sha256_hash, originality_score)
+5. `publishing_agreements` (id, submission_id, author_id, version, terms_text, accepted_at, payment_status)
+6. `acceptance_certificates` (id, registration_no, submission_id, title, author_name, sha256_digest, pdf_url, svg_url)
+7. `cover_designs` (id, book_id, variant_name, front_image_url, spine_width_mm, bleed_mm)
+8. `reader_downloads` (id, book_id, user_id, format, entitlement_type, download_count, watermarked_pdf_path)
+9. `scheduling_events` (id, host_user_id, client_id, title, event_type, start_time, end_time, timezone, meet_link, ics_data)
+
+Fallback Guarantee:
+- Strict in-memory singleton fallback preserved across all stores when `DATABASE_URL` is empty.
+- Down migration provided for 100% reversible rollbacks.
+- Status: Proposed & documented. Waiting for Owner Approval before running migration against production Postgres.
+
 ## 6. Templates
 
 **START**
