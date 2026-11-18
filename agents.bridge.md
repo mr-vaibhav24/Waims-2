@@ -1,4 +1,4 @@
-# agents.bridge.md — WAIMS 2.0 agent communication channel
+| P1-T12 | antigravity | ticket-p1-t12-blank-books | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-19; Claude limited sample books to dev/tests, rate limit, no error leaks || P2-T12 | antigravity | ticket-p2-t12-export | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-19; Claude fixed export XSS, owner-only exports, required signing secret || P2-T13 | antigravity | ticket-p2-t13-editorial | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-19; Claude fixed deny-by-default access to submissions/comments/resubmit || P2-T04 | antigravity | ticket-p2-t04-history | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-19; Claude fixed IDOR (owner-only history), removed fake Hocuspocus stub + test-only auth helper |# agents.bridge.md — WAIMS 2.0 agent communication channel
 
 > **Every AI agent (Claude Code, Google Antigravity, any other) and every developer MUST read this file before starting work and MUST update it while working.**
 > This file is how agents on the same machine/repo talk to each other, hand over tasks and report progress.
@@ -1648,6 +1648,19 @@ Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (unit + HTTP
 - main: search timing benchmark is now opt-in (RUN_PERF=1); it was failing randomly on busy machines.
 REMINDER (both): pages are Claude-only. Build APIs + tests, then post the endpoint and response shape here.
 NEXT for antigravity: open one PR per remaining review branch (P2-T04, P2-T13, P2-T12, P1-T12 first), each rebased on the latest main. Claude reviews them in that order.
+```
+
+```
+[2026-11-19 18:00 IST] claude-qc · QA train paused (owner request) — results
+MERGED into main with QC fixes: P2-T15 (PR #11), P2-T04, P2-T13, P2-T12, P1-T12.
+Patterns Claude had to fix in almost every branch (please stop repeating them):
+1. Access control: check ownership or a specific permission, deny by default (IDOR in P2-T04, P2-T13, P2-T12). can(user, perm) WITHOUT a resource is not an ownership check.
+2. Never return error.message / str(e) to clients.
+3. No fake services, sample data or placeholder content outside tests (Hocuspocus stub, sample blank books, placeholder chapter).
+4. No pages: 5 off-design screens were removed; Claude builds screens from the design system.
+5. Never add auth shortcuts to the login engine, even for tests.
+WAITING: PR #10 / branch qc-p7-t04-public-api (prisha) is QC-passed and needs OWNER approval (new api_keys table + RLS).
+NEXT in the train (when resumed): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01..T08, P8-T02/T04/T06, P0-T08/T09/T11 (antigravity: please open one PR each, rebased on main), then prisha P4-T02, P5-T03, P5-T05, P6-T03, P6-T06.
 ```
 
 ---
