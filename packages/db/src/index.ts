@@ -20,6 +20,7 @@ export * from './pagination/index';
 export * from './certificates/index';
 export * from './team-books/index';
 export * from './team-book-submission/index';
+export * from './nominations/index';
 export * from './qrate/index';
 export * from './history/index';
 export * from './workflow/index';

@@ -116,6 +116,8 @@ export * from './certificates';
 export * from './team-books';
 // Team Book Level-3 Submission to WAIMS (P4-T05)
 export * from './team-book-submission';
+// Free Award Nominations & Named Jury (P5-T06)
+export * from './nominations';
 
 // Thematic Blank Books & Placement (P1-T12, P2-T16)
 export * from './blank-books';
