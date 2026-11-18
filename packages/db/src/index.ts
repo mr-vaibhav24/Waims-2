@@ -47,6 +47,7 @@ export * from './raw-to-fine/index';
 export * from './deals/index';
 export * from './rag/index';
 export * from './assistant/index';
+export * from './recommendations/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

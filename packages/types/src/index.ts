@@ -174,6 +174,9 @@ export * from './deals';
 export * from './rag';
 export * from './assistant';
 
+// Academic Recommendations Engine & A/B Testing (P7-T03)
+export * from './recommendations';
+
 
 
 
