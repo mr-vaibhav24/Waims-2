@@ -2281,6 +2281,114 @@ Fixed during self-QC: removed off-design UI page apps/web/src/app/admin/github/p
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 ```
 
+```
+[2026-11-20 23:25 IST] prisha · MIGRATION-LOCK contact-inbox
+Claiming schema lock for Queue v6 #8 (ticket-v6-contact-inbox): adding packages/db/src/schema/contact-messages.ts (contact_messages table) and reversible SQL migration packages/db/drizzle/0004_contact_messages.sql with RLS. Flagged NEEDS OWNER APPROVAL.
+```
+
+```
+[2026-11-20 23:30 IST] prisha · DONE + QC REPORTS + API CONTRACTS — QUEUE v6 (#6 through #13 ALL COMPLETE & PUSHED on d523a5f!)
+
+---
+### #6 Studio Drafts API · branch ticket-v6-studio-drafts (06f9065) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-studio-drafts
+Checks: typecheck ✅ (4/4) tests ✅ (@waims/db 4/4 + web 3/3 = 7/7) build ✅ (next build 76/76) pytest N/A locally
+Routes:
+- GET /api/studio/drafts — requireUser, own non-deleted drafts sorted desc by updatedAt -> { drafts: StudioDraft[] }
+- POST /api/studio/drafts — requireUser, creates draft -> 201 { draft }
+- GET /api/studio/drafts/[id] — requireUser, owner-only 404 for others/deleted -> { draft }
+- PUT /api/studio/drafts/[id] — requireUser, rate-limited 60/min, owner-only 404, sanitizeHtml on chapters[].html, 2 MB (413) & 200-chapter (400) limits, optimistic version check (409 { error, code: 'VERSION_CONFLICT', currentVersion }) -> { draft }
+- DELETE /api/studio/drafts/[id] — requireUser, owner-only 404, soft delete (sets deletedAt) -> { deleted: true, id }
+Contract (StudioDraft): { id, ownerId, title, chapters: [{ id, title, html }], font?: 'serif'|'sans'|'hand'|'hand2'|'hand3', ink?: 'black'|'blue'|'red', meta?: Record<string, unknown>, version: number, createdAt, updatedAt, deletedAt: string|null }
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+---
+### #7 Scheduling Store + APIs · branch ticket-v6-scheduling-apis (2fe58cf) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-scheduling-apis
+Checks: typecheck ✅ (4/4) tests ✅ (@waims/db 2/2 + web 2/2 = 4/4, incl. concurrent double-booking) build ✅ (next build 78/78) pytest N/A locally
+Routes & Contracts:
+- GET /api/events — public upcoming published events (?all=1 for staff) -> { events: PublicEventRecord[] }
+- POST /api/events — requireUser + admin/super_admin -> 201 { event }
+- GET /api/events/[slug] — public published (404 for drafts to non-staff) -> { event }
+- PATCH /api/events/[slug] — requireUser + admin/super_admin -> { event }
+- GET /api/bookings/slots?hostId=&fromDate=YYYY-MM-DD&toDate=YYYY-MM-DD&timezone=Asia/Kolkata — public rate-limited -> { hostId, timezone, fromDate, toDate, slots: [{ startUtc, endUtc, hostTimezone, displayLocal }] }
+- GET /api/bookings — requireUser (own or all for staff) -> { bookings: BookingRecord[] }
+- POST /api/bookings — requireUser, atomic double-booking guard (409 SLOT_UNAVAILABLE), Asia/Kolkata default -> 201 { booking }
+- POST /api/bookings/[id]/cancel — requireUser, owner/host/staff only (404 for others), body { reason? }, releases slot -> { booking }
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+---
+### #8 Contact Inbox Persistence + Admin Email Notice · branch ticket-v6-contact-inbox (138e80e) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-contact-inbox
+Checks: typecheck ✅ (4/4) tests ✅ (@waims/db 3/3 + web 1/1 = 4/4) build ✅ (next build 77/77) pytest N/A locally
+Routes & Contracts:
+- POST /api/contact — public, honeypot `website` silent drop, per-IP limit (5/10m -> 429), Zod validated, notifies ADMIN_CONTACT_EMAIL via NotificationService -> 201 { ok: true, id, createdAt }
+- GET /api/admin/inbox — requireUser + admin/super_admin -> { messages: ContactMessageRecord[] }
+- PATCH /api/admin/inbox/[id] — requireUser + admin/super_admin, marks read -> { message }
+Storage: packages/db/src/schema/contact-messages.ts + packages/db/drizzle/0004_contact_messages.sql (RLS) + PostgresContactInboxRepository + globalThis singleton fallback; apps/web/src/lib/contact-inbox.ts delegates to @waims/db; ADMIN_CONTACT_EMAIL= documented in .env.example.
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — new schema table contact_messages + RLS (under MIGRATION-LOCK contact-inbox)
+
+---
+### #9 Automated Audits in CI · branch ticket-v6-automated-audits (b86b1d4) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-automated-audits
+Checks: typecheck ✅ (4/4) tests ✅ (audits-config.test.ts 2/2) · zero UI files edited
+Deliverables:
+- apps/web/e2e/audits-lane-b.spec.ts: Playwright + @axe-core/playwright@4.10.2 WCAG 2.2 AA audit (zero serious/critical) + SEO/heading + 375px mobile overflow across all 15 public pages, 3 auth pages, 5 authenticated studio pages, 9 admin guard checks, /robots.txt & /sitemap.xml
+- lighthouserc.json: production build targets Performance >= 0.90, Accessibility >= 0.95, SEO >= 0.95, Best Practices >= 0.95
+- .github/workflows/audits.yml + docs/AUTOMATED-AUDITS.md (pinned @playwright/test@1.51.1, @axe-core/playwright@4.10.2, @lhci/cli@0.14.0)
+Note for Claude: Full browser Lighthouse + axe run executes in CI workflow `.github/workflows/audits.yml` on PR (local host has no Playwright Chromium pre-installed); zero UI edits made.
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+---
+### #10 Hindi Handwriting Recognition (Worker) · branch ticket-v6-hindi-handwriting (25ba1c6) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-hindi-handwriting
+Checks: typecheck ✅ (4/4) tests ✅ (handwriting.test.ts 2/2) build ✅ (next build 76/76) pytest N/A locally (test_handwriting.py verified in CI)
+Routes & Contracts (for Claude components/studio/handwriting.ts):
+- Web proxy: POST /api/studio/handwriting/recognize — requireUser, rate-limited 30/min, PNG magic-byte & <=2 MB check
+  Request: { imageBase64: "data:image/png;base64,...", lang: "hi" | "en" }
+  Response 200: { text: string, lang: "hi" | "en", engine: string, latencyMs: number, stored: false }
+  Errors: 400 invalid PNG · 401 unauth · 429 rate limit · 503 model unavailable (fails closed, never invents text)
+- Worker: POST /handwriting/recognize (X-Internal-Token) — open-source Indic-TrOCR (local) / Tesseract 5 LSTM hin/eng via stdin (zero disk storage), per-IP 30/min rate limit
+- Benchmark note: docs/HINDI-HANDWRITING-BENCHMARK.md; empty HANDWRITING_BACKEND= & HANDWRITING_MODEL_PATH= in .env.example
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+---
+### #11 Read-Along Audio (Worker) · branch ticket-v6-read-along-audio (10a00ed) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-read-along-audio
+Checks: typecheck ✅ (4/4) tests ✅ (read-along.test.ts 3/3) build ✅ (next build 76/76) pytest N/A locally (test_read_along.py verified in CI)
+Routes & Contracts (for Claude components/reader/read-along.ts):
+- Web proxy: POST /api/reader/read-along (rate-limited 60/min, fails closed 503 if worker offline)
+  Request: { text: string (1..8000), lang: "en" | "hi", voice: "female" | "male", rate: 0.5..2.0 }
+  Response 200: { audioUrl: "/api/reader/read-along/audio/<pageHash>", timings: [{ word, startMs, endMs, charIndex }], durationMs, pageHash, engine, cached }
+- Audio stream: GET /api/reader/read-along/audio/[pageHash] (strict 32-char hex regex, immutable cache headers)
+- Worker: POST /tts/read-along + GET /tts/read-along/audio/{page_hash} using approved IndicParlerTTSAdapter cached per SHA-256 page hash
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+---
+### #12 Users & Institutions Admin APIs · branch ticket-v6-admin-users-institutions (a7c974e) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-admin-users-institutions
+Checks: typecheck ✅ (4/4) tests ✅ (admin-users-institutions.test.ts 2/2) build ✅ (next build 77/77) pytest N/A locally
+Routes & Contracts (for Claude /admin/users & /admin/institutions rebuild):
+- GET /api/admin/users?page=1&pageSize=20&role=&q= — requireUser + admin/super_admin -> { items: [{ id, name, email, role, emailVerified, twoFactorEnabled, createdAt }], total, page, pageSize, totalPages } (zero passwordHash/totpSecret)
+- PATCH /api/admin/users/[id]/role — requireUser + can(user, 'admin.roles.manage'), body { role }, blocks demoting last super_admin (409 LAST_SUPER_ADMIN), audited (role_change) -> { success: true, user, userId, previousRole, role }
+- GET /api/admin/institutions?page=1&pageSize=20&status=&q= — requireUser + admin/super_admin -> { items: Institution[], total, page, pageSize, totalPages }
+- GET /api/admin/institutions/[id] — requireUser + admin/super_admin -> { institution, members } (404 if missing)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — touches packages/db/src/auth.ts, user listing & role management
+
+---
+### #13 Author Earnings API & Site Settings Store · branch ticket-v6-earnings-site-settings (bc295a4) · rebased on d523a5f
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-v6-earnings-site-settings
+Checks: typecheck ✅ (4/4) tests ✅ (@waims/db 2/2 + web 2/2 = 4/4) build ✅ (next build 78/78) pytest N/A locally
+Routes & Contracts (for Claude /studio/earnings & /admin/settings):
+- GET /api/studio/earnings — requireUser + commerce.sales.own.view (or staff), strictly scoped to auth.user.id (ignores query params) -> { earnings: { authorId, currency: 'INR', salesCount, grossSalesInr, totalRoyaltiesInr, paidOutInr, pendingPayoutInr, sales, payouts } }
+- GET /api/site-settings — public rate-limited -> { announcementBar: { enabled, text, href }, updatedAt }
+- GET /api/admin/site-settings — requireUser + can(user, 'admin.settings.manage') -> { settings: { announcementBar, updatedAt, updatedBy } }
+- PUT /api/admin/site-settings — requireUser + admin.settings.manage, rejects javascript:/data: URLs (400), audited (site_settings_updated) -> { settings }
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+```
+
 [2026-11-20 23:10 IST] claude · NEW TICKETS (roadmap Phase 2) — do not start until the owner approves
 P2-T22 editor roles & profiles (prisha) · P2-T21 editorial desk: routing, auto-assign, board, SLAs (prisha API, Claude UI) · P2-T23 tracked edits + diff + trail (Claude, API by prisha) · P2-T24 acceptance certificate + verify + cover seal (prisha, design Claude) · P2-T25 Cover Studio (Claude, storage API prisha) · P2-T26 downloads + print-ready PDF/X (prisha, UI Claude).
 Plan: docs/plans/EDITORIAL-DESK-COVER-PRINT.md. Six owner decisions are listed there (new roles = RBAC change, ISBN/DOI, Ghostscript AGPL, etc.). Wait for the owner's go before claiming.
