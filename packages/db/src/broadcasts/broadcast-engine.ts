@@ -47,7 +47,7 @@ function isMediaTeam(role: UserRole): boolean {
 }
 
 function escapeXmlData(text: string): string {
-  return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export type BroadcastAiGatewayCaller = (prompt: {
@@ -277,11 +277,8 @@ export class BroadcastRequestEngine {
 
   public getRequest(actor: BroadcastActor, id: string): BroadcastRequestRecord {
     const req = this.requests.get(id);
-    if (!req) {
-      throw new AppError(`Broadcast request '${id}' not found.`, 404, 'BROADCAST_NOT_FOUND');
-    }
-    if (!isMediaTeam(actor.role) && req.authorId !== actor.id) {
-      throw new AppError('You do not have permission to view this broadcast request.', 403, 'FORBIDDEN');
+    if (!req || (!isMediaTeam(actor.role) && req.authorId !== actor.id)) {
+      throw new AppError('Broadcast request not found.', 404, 'BROADCAST_NOT_FOUND');
     }
     return structuredClone(req);
   }

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { defaultAuthEngine, defaultBroadcastEngine, EmailChannelAdapter } from '@waims/db';
 import { POST as createRequest } from './route';
-import { PATCH as advanceStage } from './[id]/route';
+import { GET as getRequest, PATCH as advanceStage } from './[id]/route';
 import { POST as genQuestions, PUT as editQuestions } from './[id]/questions/route';
 
 function makeReq(url: string, method: string, options?: { cookie?: string; body?: unknown }): NextRequest {
@@ -88,6 +88,21 @@ describe('API /api/broadcasts (P5-T02 E2E)', () => {
       { params: Promise.resolve({ id: bcReq.id }) }
     );
     expect(badGen.status).toBe(403);
+
+    // Unrelated author gets 404 on private broadcast request (A01)
+    const otherEmail = `bc-other-${Date.now()}@uni.edu`;
+    await defaultAuthEngine.register({
+      email: otherEmail,
+      password: 'Password123!',
+      name: 'Other Author',
+      role: 'author'
+    });
+    const otherLogin = await defaultAuthEngine.login({ email: otherEmail, password: 'Password123!' });
+    const otherGet = await getRequest(
+      makeReq(`http://localhost:3000/api/broadcasts/${bcReq.id}`, 'GET', { cookie: otherLogin.sessionToken! }),
+      { params: Promise.resolve({ id: bcReq.id }) }
+    );
+    expect(otherGet.status).toBe(404);
 
     // Media team generates 10 questions via AI Gateway mock
     defaultBroadcastEngine.setAiGatewayCaller(async () =>
