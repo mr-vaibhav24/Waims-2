@@ -143,4 +143,6 @@ export class QrateStore {
   }
 }
 
-export const defaultQrateStore = new QrateStore();
+// One instance per server process (Next.js dev bundles routes separately; in-memory until Postgres).
+const g = globalThis as unknown as { __defaultQrateStore?: QrateStore };
+export const defaultQrateStore: QrateStore = (g.__defaultQrateStore ??= new QrateStore());

@@ -407,4 +407,6 @@ export class EditorialWorkflowStore {
   }
 }
 
-export const defaultEditorialStore = new EditorialWorkflowStore();
+// One instance per server process (Next.js dev bundles routes separately; in-memory until Postgres).
+const g = globalThis as unknown as { __defaultEditorialStore?: EditorialWorkflowStore };
+export const defaultEditorialStore: EditorialWorkflowStore = (g.__defaultEditorialStore ??= new EditorialWorkflowStore());

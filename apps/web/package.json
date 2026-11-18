@@ -12,6 +12,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@tiptap/extension-character-count": "2.11.5",
+    "@tiptap/extension-placeholder": "2.11.5",
+    "@tiptap/pm": "2.11.5",
+    "@tiptap/react": "2.11.5",
+    "@tiptap/starter-kit": "2.11.5",
     "@waims/db": "workspace:*",
     "@waims/types": "workspace:*",
     "@waims/ui": "workspace:*",
@@ -35,4 +40,3 @@
     "vitest": "^3.0.5"
   }
 }
-

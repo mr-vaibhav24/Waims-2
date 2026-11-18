@@ -26,7 +26,7 @@ export interface PanelUser { name: string; role: string }
  * classes: .panel .p-shell .p-side .p-item .p-sheet .p-bar-top .p-main, so it always matches
  * http://localhost:4321/admin/dev/design/.
  */
-export function PanelShell({ nav, user, devPreview, children }: { nav: NavGroup[]; user: PanelUser; devPreview: boolean; children: React.ReactNode }) {
+export function PanelShell({ nav, user, devPreview, children, area = 'Panel', devNote = 'Dev preview: no login on this machine, so you see the panel as Super Admin. In production every panel page needs a signed-in staff account.' }: { nav: NavGroup[]; user: PanelUser; devPreview: boolean; children: React.ReactNode; area?: string; devNote?: string }) {
   const path = usePathname() || '/admin';
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -96,14 +96,14 @@ export function PanelShell({ nav, user, devPreview, children }: { nav: NavGroup[
               <button type="button" className="p-icon-btn min-[901px]:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
                 <Menu size={18} strokeWidth={1.75} />
               </button>
-              <span>Panel</span><span aria-hidden="true">/</span><b>{current?.label ?? 'Dashboard'}</b>
+              <span>{area}</span><span aria-hidden="true">/</span><b>{current?.label ?? 'Dashboard'}</b>
             </div>
             <Link href="/" className="p-btn">View site</Link>
           </header>
           {devPreview && (
             <div className="mx-auto mt-3 max-w-[1200px] px-7">
               <p className="rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] text-warn">
-                Dev preview: no login on this machine, so you see the panel as Super Admin. In production every panel page needs a signed-in staff account.
+                {devNote}
               </p>
             </div>
           )}
