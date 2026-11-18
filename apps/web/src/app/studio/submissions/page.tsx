@@ -26,7 +26,7 @@ export default async function StudioSubmissions() {
           <table className="p-table">
             <thead><tr><th>Title</th><th>Type</th><th>Submitted</th><th>Status</th></tr></thead>
             <tbody>{subs.map((s) => { const [t, l] = STATUS_BADGE[s.status]; return (
-              <tr key={s.id}><td className="font-semibold text-ink">{s.title}</td><td className="capitalize">{s.publicationType}</td><td className="text-ink-2">{fmt(s.submittedAt)}</td><td><span className={`p-badge ${t}`}>{l}</span></td></tr>
+              <tr key={s.id}><td className="font-semibold text-ink"><Link href={`/studio/submissions/${s.id}`} className="text-ink hover:text-accent">{s.title}</Link></td><td className="capitalize">{s.publicationType}</td><td className="text-ink-2">{fmt(s.submittedAt)}</td><td><span className={`p-badge ${t}`}>{l}</span></td></tr>
             ); })}</tbody>
           </table>
         </div>

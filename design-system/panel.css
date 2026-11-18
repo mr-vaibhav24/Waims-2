@@ -696,3 +696,8 @@ button.p-item:hover{background:var(--p-side-hover)}
 
 /* ===== v1.5 Read-along highlight (CSS Custom Highlight API) ===== */
 ::highlight(waims-read){background-color:rgba(37,99,235,.22);color:inherit}
+
+/* ===== v0.9 — progress gradient (success steps, connectors) ===== */
+.p-grad-ok{background:linear-gradient(135deg,#34D399 0%,#10B981 45%,#047857 100%);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px rgba(16,185,129,.55)}
+.p-line-ok{background:linear-gradient(90deg,#10B981,#34D399)}
+.p-line-todo{background:repeating-linear-gradient(90deg,var(--p-border) 0 6px,transparent 6px 10px)}

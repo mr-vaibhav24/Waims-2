@@ -394,4 +394,5 @@ export class DocumentHistoryStore {
   }
 }
 
-export const defaultDocumentHistoryStore = new DocumentHistoryStore();
+const g_history = globalThis as unknown as { __waimsDocumentHistoryStore?: DocumentHistoryStore };
+export const defaultDocumentHistoryStore: DocumentHistoryStore = (g_history.__waimsDocumentHistoryStore ??= new DocumentHistoryStore());

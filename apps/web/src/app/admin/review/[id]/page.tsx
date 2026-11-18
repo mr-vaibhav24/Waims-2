@@ -5,6 +5,8 @@ import { can, type UserRole } from '@waims/types';
 import { ArrowLeft, CheckCircle2, MessageSquare } from 'lucide-react';
 import { getPanelAccess } from '../../../../components/panel/guard';
 import { STATUS_BADGE } from '../shared';
+import { loadTracked } from '../../../../lib/tracked-edits';
+import { TrackedEdits } from '../../../../components/review/tracked-edits';
 import { AssignButton, CommentForm, DecisionForm } from '../review-forms';
 
 /*
@@ -44,12 +46,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
 
       <div className="p-layout">
         <div className="main">
-          <section className="p-card solid">
-            <div className="p-card-title"><h3>Manuscript · version {sub.lockedVersion}</h3><span className="text-[12px] text-ink-2">Submitted {fmt(sub.submittedAt)}</span></div>
-            <div className="max-h-[520px] overflow-y-auto rounded-[10px] bg-[#FFFDF8] p-5 font-read text-[15px] leading-[1.75] text-[#1C1C1C] whitespace-pre-line">
-              {sub.lockedContentText || 'No text content.'}
-            </div>
-          </section>
+          <TrackedEdits scope="panel" submissionId={sub.id} initial={loadTracked({ id: access.user.id, name: access.user.name ?? 'Staff', role: String(access.user.role) }, sub.id)} canSuggest={canComment} canDecide={user.role === 'admin' || user.role === 'super_admin'} />
 
           <section className="p-card solid">
             <div className="p-card-title"><h3><MessageSquare size={16} strokeWidth={1.75} aria-hidden="true" />Comments</h3><span className="text-[12px] text-ink-2">{comments.length}</span></div>
