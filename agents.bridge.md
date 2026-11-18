@@ -124,6 +124,7 @@
 | P8-T04 | antigravity | ticket-p8-t04-dpdp | 2026-11-18 05:43 IST | review | ticket-p8-t04-dpdp | S1–S3 done; DPDP Act 2023 compliance manual & 72-hour breach runbook, ConsentManager with salted IP hash & minor protection, DataPrincipalRightsEngine (access, correction, erasure with SHA-256 tombstones, grievance SLA), retention policies, Next.js /admin/dpdp hub & API routes; 175 db tests & 89 worker tests passing, typecheck & 58 routes build clean |
 | P8-T06 | antigravity | ticket-p8-t06-redirects | 2026-11-18 05:55 IST | review | ticket-p8-t06-redirects | S1–S3 done; Canonical top 50 301 redirect map, Next.js middleware & Caddy reverse proxy rules, OWASP A01 open redirect guard, 404 telemetry logger & admin UI, Google Search Console migration manual; 185 db tests & 94 worker tests passing, typecheck & 61 routes build clean |
 | P8-T02 | antigravity | ticket-p8-t02-performance | 2026-11-18 06:18 IST | review | ticket-p8-t02-performance | S1–S3 done; k6 load tests for catalog, PDP, reader, search, checkout; Postgres query tuning & indexes, connection pooling, in-memory LRU cache; Core Web Vitals audit & docs/CAPACITY-PLANNING.md runbook; 200 db tests & 94 worker tests passing, typecheck & 63 routes build clean |
+| P0-T11 | antigravity | ticket-p0-t11-github-sync | 2026-11-18 06:42 IST | in-progress | ticket-p0-t11-github-sync | S1–S7 claimed; GitHub sync service (GitHub App setup doc, read sync for issues/PRs/checks, HMAC-SHA256 webhook receiver, write actions for suggestions, workflow_dispatch triggers, PR merge gates, and audit logging) |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1465,6 +1466,12 @@ QC report — P8-T02 Performance & load testing
 - Tests: 15/15 Vitest tests in @waims/db/src/performance/performance.test.ts covering LRU caching, pool sizing per RAM tier, pool saturation health warnings, quantile statistics, SLA budget verification, and Core Web Vitals rating logic. Total db test count increased to 200/200 passing.
 - Security self-check (OWASP): A06 Rate Limiting verification under load · Connection pool isolation prevents connection starvation DoS · Parameterized queries and prepared statement caching · secrets: zero committed.
 - Capacity readiness: docs/CAPACITY-PLANNING.md provides production operations team with clear alert thresholds and upgrade paths for Hostinger VPS.
+`
+
+`
+[2026-11-18 06:42 IST] antigravity · START
+Ticket: P0-T11 GitHub sync service · Branch: ticket-p0-t11-github-sync
+Plan: S1 GitHub App configuration & docs/GITHUB-APP-SETUP.md; S2 Read sync client for repository issues, Project v2 fields, branches, PRs, and CI check runs with in-memory caching; S3 Webhook receiver with HMAC-SHA256 signature verification (X-Hub-Signature-256) and replay protection; S4-S6 Write action endpoints (suggestion -> issue, workflow_dispatch build triggers, PR create/merge gates with CI green requirements); S7 Comprehensive Vitest suite with mocked Octokit and audit logging.
 `
 
 ---
