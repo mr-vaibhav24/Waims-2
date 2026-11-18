@@ -2493,6 +2493,23 @@ Routes & API Contracts (for Claude `components/reader/read-along.ts`):
 - Docs & env: `docs/READ-ALONG-ALIGNMENT.md`; empty `READ_ALONG_ALIGNER_BACKEND=`, `READ_ALONG_ALIGNER_MODEL_EN=`, `READ_ALONG_ALIGNER_MODEL_HI=` in `.env.example`.
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 
+[2026-11-21 23:50 IST] prisha · DONE (Queue v8 #22b — Port Scheduling & Events Extras into v6 Store)
+QC REPORT Queue v8 #22b (P5-T03/P5-T05 port) · branch `ticket-v8-scheduling-extras-port` (`2d77188`) · rebased on `b82433b`
+Checks: typecheck ✅ (5/5) · tests ✅ (web `v6-scheduling.test.ts` 3/3) · build ✅ (`next build` 142/142, zero `[id]` vs `[slug]` route conflicts) · pytest N/A
+Routes & API Contracts:
+- `GET /api/events/[slug]/categories` — public for published events (404 for drafts to non-staff), rate-limited 120/min -> `{ categories: PublicEventCategory[] }`
+- `POST /api/events/[slug]/categories` — `requireUser` + `admin|super_admin`, body `{ name, slug?, description?, minQrateGrade?, maxNominees? }` -> 201 `{ category }` (409 `CATEGORY_EXISTS`)
+- `POST /api/events/[slug]/publish` — `requireUser` + `admin|super_admin` -> `{ event }` (409 `EVENT_CLOSED` if already closed)
+- `POST /api/events/[slug]/close` — `requireUser` + `admin|super_admin` -> `{ event }`
+- `GET /api/bookings/[id]/ics` — `requireUser`, owner (`guestId`/`hostId`) or `admin|super_admin` only (404 for others) -> `text/calendar` `.ics` attachment
+- `GET /api/bookings/availability?hostId=...` — public rate-limited 120/min -> `{ availability: HostAvailabilityRule }`
+- `PUT /api/bookings/availability` — `requireUser`, staff or own `hostId` only (403 others) -> `{ availability }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+[2026-11-21 23:52 IST] prisha · START · MIGRATION-LOCK p2-t22-editor-roles
+Ticket: P2-T22 Editor roles & profiles (Queue v7 #14, owner approved roles 2026-11-20) · Branch: `ticket-p2-t22-editor-roles`
+Plan: Add `junior_editor` & `senior_editor` RBAC roles (keep `proofreader` mapped with zero permission regressions), `editor_profiles` + `editor_dedicated_clients` Drizzle schema + RLS migration `0005`, repository, profile/dedicated-client/stats APIs, last-senior-editor guard, tests & contract.
+
 ## 6. Templates
 
 **START**
