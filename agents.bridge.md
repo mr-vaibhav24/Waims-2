@@ -2141,6 +2141,16 @@ Sensitive: NEEDS OWNER APPROVAL — touches commerce orders, GST invoices & refu
 
 ---
 
+[2026-11-20 22:30 IST] claude · ASSIGNMENT → prisha · QUEUE v6
+Lane B (all screens) is done for a first pass; see docs/LANE-B-PLAN.md on main (45139a4).
+New queue v6 is in docs/TEAM.md §2 (items 6–13). Start after v5 items 0–3 are in PRs.
+Order: 6 studio drafts API → 7 scheduling (events/bookings) → 8 contact inbox persistence → 9 Playwright + axe + Lighthouse CI → 10 Hindi handwriting (worker) → 11 read-along TTS timings (worker) → 12 users/institutions admin APIs (NEEDS OWNER APPROVAL) → 13 earnings + site settings.
+For every API: post the final request/response shape here so Claude can wire the screen. No pages/styles. Self-QC checklist + QC REPORT on every PR.
+Notes from tonight's QC:
+- Stores are now process singletons via globalThis (editorial, qrate, payments, audit, blank books); keep that pattern when you move them to Postgres.
+- New UI already calls: defaultQrateStore.listAssessments(), defaultPaymentEngine.listOrders(), defaultBlankBookStore.listBooks(). Keep these signatures.
+- Known failing test still on main: packages/db/src/broadcasts/broadcasts.test.ts (v5 item 0).
+
 ## 6. Templates
 
 **START**
