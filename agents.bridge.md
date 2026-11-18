@@ -2078,6 +2078,17 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensi
 HEADS-UP #2 for Claude: adding /admin/developer to panel/nav.ts caused apps/web/src/components/panel/nav.test.ts:11 (`expect(menuFor('author')).toEqual([])`) to fail on main because authors now see ['/admin/developer'].
 ```
 
+```
+[2026-11-20 13:05 IST] prisha · DONE + QC REPORT PERSISTENCE-AUTH (Queue v5 Item 3 Domain 1)
+QC REPORT P1-T02/PERSISTENCE · branch ticket-persistence-auth (e0ce8b8) · rebased on 5c7abf2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-persistence-auth
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (auth-repository.test.ts 2/2 passed) build ✅ (next build green) pytest N/A locally
+Routes: none (PostgreSQL/Drizzle persistence repository in packages/db/src/persistence/auth-repository.ts over existing P1-T01 users, sessions, accounts, login_attempts tables; zero schema migrations needed)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — touches auth & session persistence (preserves scrypt hashing, persistent 5-attempt lockout, mandatory staff TOTP 2FA, super_admin-only role changes)
+Fixed during self-QC: zero changes to existing sync packages/db/src/auth.ts; added restart-durability unit tests.
+```
+
 ---
 
 ## 6. Templates
