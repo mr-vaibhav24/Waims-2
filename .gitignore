@@ -180,3 +180,7 @@ Thumbs.db
 
 # Shared team status worktree (status branch, auto-synced by roadmap/status-sync.mjs)
 .status/
+
+# Local generated demo credentials (never commit)
+apps/web/.demo-accounts.local.json
+*.demo-accounts.local.json
