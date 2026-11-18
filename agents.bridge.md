@@ -1994,6 +1994,36 @@ Sensitive: none
 Fixed during self-QC: rebased cleanly onto c9eeef3 (append-only conflict resolution in audit.ts, db/index.ts, types/index.ts); verified zero leaks/fakes/pages.
 ```
 
+```
+[2026-11-20 12:40 IST] prisha · QC REPORTS P4-T03, P4-T05, P5-T03, P5-T05 (Queue v5 Item 2)
+
+QC REPORT P4-T03 · branch ticket-p4-t03-team-book (54c837a) · rebased on ff48817
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p4-t03-team-book
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (team-books unit + web E2E passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: GET/POST /api/teams/books, GET/PATCH /api/teams/books/[id], PATCH /api/teams/books/[id]/chapters/[chapterId], GET /api/teams/books/[id]/progress — all requireUser, A01 institution/chapter-assignee scoped, rate-limited
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P4-T05 · branch ticket-p4-t05-book-submission (dc49035) · rebased on ff48817
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p4-t05-book-submission
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (book-submission unit + web E2E passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: POST/GET /api/teams/books/[id]/submit, POST /api/teams/books/[id]/submit/decision — requireUser, institution_admin submit/resubmit, editorial/admin decision only, Level-3 readiness gate, rate-limited
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P5-T03 · branch ticket-p5-t03-scheduling (8b6ebba) · rebased on ff48817
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t03-scheduling
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (scheduling unit + web E2E passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: GET/PUT /api/scheduling/availability, GET /api/scheduling/slots, GET/POST /api/scheduling/bookings, GET/PATCH/DELETE /api/scheduling/bookings/[id] — requireUser (slots public), A01 host/customer isolation, concurrency lock, rate-limited
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P5-T05 · branch ticket-p5-t05-events (dbd6969) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t05-events
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (events unit + web E2E passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: GET /api/events & /api/events/[id] (public published only), POST/PATCH/DELETE /api/admin/events & [id] & categories — super_admin/admin only, rate-limited
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+HEADS-UP for Claude: apps/web/src/components/studio/book-editor.tsx:97 on main has an eslint-disable comment for 'react-hooks/exhaustive-deps', which is not loaded in eslint.config.mjs and causes `pnpm lint` to exit 1.
+```
+
 ---
 
 ## 6. Templates
