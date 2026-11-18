@@ -131,6 +131,7 @@ export * from './public-api';
 export * from './broadcasts';
 // RAG Engine, Vector Retrieval & Embeddings (P7-T01)
 export * from './rag';
+export * from './assistant';
 
 
 

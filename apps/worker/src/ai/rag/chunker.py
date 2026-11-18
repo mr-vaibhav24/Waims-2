@@ -5,6 +5,7 @@ from typing import List, Dict, Optional
 def build_contextual_header(
     book_title: str,
     author_name: str,
+    hindi_title: Optional[str] = None,
     chapter_number: Optional[int] = None,
     chapter_title: Optional[str] = None,
     section_title: Optional[str] = None,
@@ -14,7 +15,8 @@ def build_contextual_header(
     Generates an Anthropic-style contextual retrieval header.
     Embeds global document hierarchy into the chunk text for accurate vector embeddings.
     """
-    is_hindi = language == "hi" or bool(re.search(r"[\u0900-\u097F]", book_title))
+    is_hindi = language == "hi" or bool(re.search(r"[\u0900-\u097F]", book_title)) or bool(hindi_title)
+    title_display = f"{book_title} ({hindi_title})" if hindi_title else book_title
 
     if is_hindi:
         ch_part = (
@@ -24,7 +26,7 @@ def build_contextual_header(
         )
         sec_part = f" | अनुभाग: \"{section_title}\"" if section_title else ""
         ch_str = f" | {ch_part}" if ch_part else ""
-        return f"[पुस्तक: \"{book_title}\"{ch_str} | लेखक: {author_name}{sec_part}]"
+        return f"[पुस्तक: \"{title_display}\"{ch_str} | लेखक: {author_name}{sec_part}]"
 
     ch_part = (
         f"Chapter {chapter_number}: {chapter_title or 'General'}"
@@ -43,6 +45,7 @@ def chunk_document(
     author_id: str,
     author_name: str,
     content: str,
+    hindi_title: Optional[str] = None,
     entity_type: str = "chapter",
     chapter_id: Optional[str] = None,
     chapter_number: Optional[int] = None,
@@ -96,6 +99,7 @@ def chunk_document(
 
             header = build_contextual_header(
                 book_title=book_title,
+                hindi_title=hindi_title,
                 author_name=author_name,
                 chapter_number=chapter_number,
                 chapter_title=chapter_title,

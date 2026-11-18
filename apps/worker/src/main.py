@@ -11,6 +11,7 @@ from src.routes.grammar import router as grammar_router
 from src.routes.pagination import router as pagination_router
 from src.routes.qrate import router as qrate_router
 from src.routes.rag import router as rag_router
+from src.routes.assistant import router as assistant_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -33,6 +34,7 @@ app.include_router(grammar_router)
 app.include_router(pagination_router)
 app.include_router(qrate_router)
 app.include_router(rag_router)
+app.include_router(assistant_router)
 
 
 @app.get("/")

@@ -383,6 +383,7 @@ SEED_BOOKS = [
     {
         "book_id": "book-ayurvedic-medicine",
         "book_title": "Principles of Charaka Samhita & Healing",
+        "hindi_title": "चरक संहिता के आधारभूत सिद्धांत",
         "author_id": "auth-02",
         "author_name": "Dr. Priya Namboodiri",
         "chapters": [
@@ -871,6 +872,7 @@ def seed_evaluation_corpus(retriever: RagHybridRetriever) -> int:
                 entity_id=ch["chapter_id"],
                 book_id=book["book_id"],
                 book_title=book["book_title"],
+                hindi_title=book.get("hindi_title"),
                 chapter_id=ch["chapter_id"],
                 chapter_number=ch.get("chapter_number"),
                 chapter_title=ch.get("chapter_title"),

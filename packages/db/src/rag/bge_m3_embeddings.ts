@@ -23,16 +23,22 @@ const STOPWORDS = new Set([
 ]);
 
 /**
- * Compute reproducible dense vector representation for a token/n-gram.
+ * Compute reproducible dense vector representation for a token using block salting.
+ * Generates 1024 distinct orthogonal dimensions across 32 SHA-256 blocks.
  */
 function tokenToVector(token: string, dim: number): number[] {
-  const hash = crypto.createHash('sha256').update(token.toLowerCase().trim()).digest();
+  const clean = token.toLowerCase().trim();
   const vec = new Array(dim);
-  for (let i = 0; i < dim; i++) {
-    const byte = hash[i % hash.length];
-    // Map byte [0, 255] to [-1.0, 1.0] with signed modulation
-    const sign = (hash[(i + 7) % hash.length] & 1) === 1 ? 1 : -1;
-    vec[i] = ((byte / 127.5) - 1.0) * sign;
+  const blocks = Math.ceil(dim / 32);
+
+  for (let b = 0; b < blocks; b++) {
+    const hash = crypto.createHash('sha256').update(`${clean}_block_${b}`).digest();
+    for (let i = 0; i < 32 && (b * 32 + i) < dim; i++) {
+      const idx = b * 32 + i;
+      const byte = hash[i];
+      const sign = (hash[(i + 7) % 32] & 1) === 1 ? 1 : -1;
+      vec[idx] = ((byte / 127.5) - 1.0) * sign;
+    }
   }
   return vec;
 }
@@ -42,7 +48,6 @@ function tokenToVector(token: string, dim: number): number[] {
  */
 export function tokenizeText(text: string): string[] {
   if (!text) return [];
-  // Match Latin words or Devanagari words (excluding dandas and punctuation)
   const matches = text.match(/[A-Za-z0-9]+|[\u0900-\u0963\u0970-\u097F]+/g);
   return matches ? matches.map(w => w.toLowerCase()) : [];
 }
@@ -122,9 +127,8 @@ export function computeSparseWeights(text: string): Record<string, number> {
   const sparse: Record<string, number> = {};
   for (const [token, count] of Object.entries(counts)) {
     const isStop = STOPWORDS.has(token);
-    if (isStop && count < 2) continue; // Skip rare stopwords
+    if (isStop && count < 2) continue;
 
-    // Sublinear term frequency: 1 + ln(count)
     const tf = 1 + Math.log(count);
     const idfWeight = isStop ? 0.2 : 1.0;
     sparse[token] = parseFloat((tf * idfWeight).toFixed(3));
@@ -169,4 +173,3 @@ export function sparseLexicalSimilarity(w1: Record<string, number>, w2: Record<s
   }
   return score;
 }
-

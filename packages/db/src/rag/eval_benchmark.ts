@@ -831,6 +831,7 @@ export function seedEvaluationCorpus(retriever: RagHybridRetriever): number {
         entityId: ch.chapterId,
         bookId: book.bookId,
         bookTitle: book.bookTitle,
+        hindiTitle: book.hindiTitle,
         chapterId: ch.chapterId,
         chapterNumber: ch.chapterNumber,
         chapterTitle: ch.chapterTitle,
