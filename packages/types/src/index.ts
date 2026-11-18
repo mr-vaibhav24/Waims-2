@@ -199,6 +199,9 @@ export * from './redirects';
 // Manuscript Upload & Originality Checks (P2-T28)
 export * from './manuscript-upload';
 
+// Downloads & Print-Ready PDF/X Pipeline (P2-T26)
+export * from './downloads-print';
+
 
 
 

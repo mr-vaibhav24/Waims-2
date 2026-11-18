@@ -21,6 +21,7 @@ from src.routes.crossref import router as crossref_router
 from src.routes.distribution import router as distribution_router
 from src.routes.redirects import router as redirects_router
 from src.routes.dpdp import router as dpdp_router
+from src.routes.print_pipeline import router as print_pipeline_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -53,6 +54,7 @@ app.include_router(crossref_router)
 app.include_router(distribution_router)
 app.include_router(redirects_router)
 app.include_router(dpdp_router)
+app.include_router(print_pipeline_router)
 
 
 @app.get("/")
