@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Author Earnings & Site Settings (Queue v6 #13)
+export * from './studio-earnings';
+
 
 
