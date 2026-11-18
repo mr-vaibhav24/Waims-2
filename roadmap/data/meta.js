@@ -2,7 +2,7 @@
    Each phase file pushes into window.ROADMAP.phases. Edit tickets there. */
 Object.assign(window.ROADMAP.meta, {
   version: '0.2 (all phases detailed)',
-  updated: '2026-11-17',
+  updated: '2026-11-20',
   subtitle: 'Phase-wise implementation plan for the WAIMS 2.0 publishing portal. All 9 phases in full detail, with agent attribution (Claude / Antigravity) and QC status.',
   announce: 'WAIMS 2.0 · Implementation Roadmap v0.1 · Open source first · OWASP Top 10:2025 baseline',
   guideHTML: `

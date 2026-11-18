@@ -266,6 +266,85 @@ window.ROADMAP.phases.push({
       security: ['ZAP, IDOR, webhook-forgery and prompt-injection tests before release', 'No high-severity findings open at sign-off'],
       refs: ['Notes: Comment 19, 31'],
       subtickets: RM_sub('P2-T20', ['E2E journeys', 'Security test pass', 'UX/visual/motion audits', 'Real-author pilot', 'Release v0.2 + sign-off'])
+    },
+    /* ---- Added 2026-11-20 (owner idea): editorial desk, certificates, cover studio, print. Plan: docs/plans/EDITORIAL-DESK-COVER-PRINT.md ---- */
+    {
+      id: 'P2-T22', title: 'Editor roles & profiles (junior / senior, capacity, availability)', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 10,
+      dependsOn: ['P1-T03'], branch: 'ticket-p2-t22-editor-roles', skills: [],
+      goal: 'Split editing into junior and senior editor roles with profiles that drive automatic routing.',
+      scope: ['New roles junior_editor and senior_editor in RBAC (proofreader maps to junior_editor); OWNER approval required', 'Editor profile: tier, languages, streams, weekly capacity (weighted points), status available / busy / on leave until date', 'Dedicated clients (institutions / enterprise accounts) with primary and backup editor', 'Performance stats: average turnaround, approvals vs changes requested', 'Admin screens (Claude): editor list, profile, capacity and leave'],
+      tech: ['packages/types rbac', 'Drizzle', 'Next.js panel'],
+      steps: ['Add roles + permissions + tests', 'Editor profile schema + API', 'Dedicated-client mapping', 'Admin UI (Claude)'],
+      acceptance: ['Roles enforced on every editorial route', 'Admin can set tier, capacity and leave', 'Editors on leave never receive new work'],
+      testing: ['RBAC unit tests per role', 'API access tests (deny by default)'],
+      security: ['A01: only admin.roles.manage can change tiers; every change audited', 'Cannot remove the last senior editor'],
+      refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §1'],
+      subtickets: RM_sub('P2-T22', ['Roles + permissions', 'Editor profile API', 'Dedicated client mapping', 'Admin UI (Claude)', 'Tests + audit'])
+    },
+    {
+      id: 'P2-T21', title: 'Editorial desk: tiered routing, auto-assign, admin board & SLAs', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 28,
+      dependsOn: ['P2-T13', 'P2-T22'], branch: 'ticket-p2-t21-editorial-desk', skills: ['frontend-design'],
+      goal: 'Every approval request becomes a ticket that is routed automatically to the right available editor, with a Jira-like board where admins see and reassign work.',
+      scope: ['Review ticket per submission (ED-YYYY-NNNNNN) with stages', 'Routing rules as data: article / research / white paper / chapter → junior; book → junior then senior (admin-editable)', 'Auto-assign: eligible pool (tier, available, language, stream) minus conflict of interest (author, same institution); least weighted load, then round-robin', 'Dedicated editor for enterprise clients first, pool as fallback', 'Admin board (Claude): columns New → Junior → Senior → Changes requested → Approved / Rejected; filters; drag or menu to reassign with reason (audited); workload view per editor', 'SLA per stage with reminder at 80% and overdue alert; optional auto-reassign (OWNER)', 'Notifications to editor, author and admin on assign, reassign, decision'],
+      tech: ['Editorial store (P2-T13)', 'Notifications', 'Next.js panel', 'dnd for board'],
+      steps: ['Ticket + stage model', 'Routing rules + assignment algorithm', 'Reassign + audit', 'SLA timers job', 'Board + workload UI (Claude)'],
+      acceptance: ['A book passes junior then senior automatically', 'Busy / on-leave editors are skipped', 'Admin can move a ticket from one editor to another; the history shows who moved it and why', 'COI editors are never assigned'],
+      testing: ['Unit tests for the assignment algorithm (load, ties, COI, dedicated)', 'E2E submit → assigned → reassigned → approved'],
+      security: ['A01: editors see only their tickets; admins see all', 'Reassign requires permission + reason; audited'],
+      refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §1'],
+      subtickets: RM_sub('P2-T21', ['Ticket + stages', 'Routing rules', 'Auto-assign algorithm', 'Reassign + audit', 'SLA + escalation', 'Board + workload UI (Claude)', 'Tests'])
+    },
+    {
+      id: 'P2-T23', title: 'Tracked edits, version diff & suggestion trail', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 22,
+      dependsOn: ['P2-T04', 'P2-T21'], branch: 'ticket-p2-t23-tracked-edits', skills: ['frontend-design'],
+      goal: 'Editors suggest changes instead of overwriting; authors see exactly what changed, accept or reject, and reply in one trail.',
+      scope: ['Suggestion mode in the editor (insert / delete marks) for editors', 'Author accept / reject per change and all at once', 'Edit log: who, when, stage, reason', 'Compare any two versions: side-by-side and inline word diff with jump links', 'Ticket trail: comments, suggestions, decisions and author counter-suggestions in one thread; assigned editor notified'],
+      tech: ['Tiptap / ProseMirror suggestion marks', 'diff (MIT) for word diff', 'Version history (P2-T04)'],
+      steps: ['Suggestion marks + accept/reject', 'Edit log API (Antigravity)', 'Diff view', 'Trail UI + notifications'],
+      acceptance: ['Author sees before / after for every change', 'Accepted changes become a new version; rejected ones are kept in the log', 'Author suggestions reach the assigned editor'],
+      testing: ['Unit tests for diff and accept/reject', 'E2E editor suggests → author accepts'],
+      security: ['A01: only the author and assigned editors / admins see the trail', 'All HTML sanitised'],
+      refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §2'],
+      subtickets: RM_sub('P2-T23', ['Suggestion mode', 'Accept / reject', 'Edit log API', 'Diff view', 'Trail + notifications', 'Tests'])
+    },
+    {
+      id: 'P2-T24', title: 'Acceptance certificate, verify page & cover seal', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 14,
+      dependsOn: ['P2-T21', 'P5-T08'], branch: 'ticket-p2-t24-acceptance-certificate', skills: ['frontend-design'],
+      goal: 'When a work is approved, the author automatically receives a shareable, verifiable acceptance certificate by email.',
+      scope: ['Certificate on final approval: PDF + share images (1200×627, 1080×1080) + public verify page with QR (reuse P5-T08)', 'Fields: title, authors, type, acceptance date, approving role, WAIMS registration no. (non-guessable), ISBN / DOI only when assigned, Qrate band if confirmed', 'Email to every author / contributor; download + share in the studio', 'Optional cover seal (Accepted by WAIMS · Reg. No. + QR) for the Cover Studio', 'Revocation shows "revoked" on the verify page'],
+      tech: ['Certificates (P5-T08)', 'Notifications / email', 'pdf-lib'],
+      steps: ['Registration number generator', 'Certificate render (PDF + images)', 'Email + studio download', 'Seal asset for Cover Studio', 'Design (Claude)'],
+      acceptance: ['Approval triggers certificate + email within a minute', 'Verify page confirms or shows revoked', 'No ISBN printed unless assigned'],
+      testing: ['Unit tests for numbering + revocation', 'E2E approve → email → verify'],
+      security: ['Registration numbers not enumerable', 'Verify page shows no private data', 'Wording does not claim peer review unless done'],
+      refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §3', 'OWNER: ISBN agency registration, DOI via Crossref'],
+      subtickets: RM_sub('P2-T24', ['Reg. number', 'Certificate render', 'Email + download', 'Cover seal', 'Verify + revoke', 'Tests'])
+    },
+    {
+      id: 'P2-T25', title: 'Cover Studio: multiple designs, focal point, spine, 3D preview', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 30,
+      dependsOn: ['P2-T19'], branch: 'ticket-p2-t25-cover-studio', skills: ['frontend-design', 'taste-skill'],
+      goal: 'A dedicated studio to design front, spine and back covers, keep several designs and choose one active cover.',
+      scope: ['Many named cover designs per book, one active; duplicate and compare', 'Drag-and-drop upload; drag to move, zoom, rotate, focal point; filters', 'Templates using the style guide; text layers with safe areas', 'Back cover: blurb, author photo / bio, price, EAN-13 ISBN barcode (bwip-js)', 'Spine width from page count + paper; 3 mm bleed guides; ≥ 300 DPI check', '3D book preview; flip-book first page and catalogue card use the active cover', 'Exports: e-book cover 1600×2560, print cover wrap PDF (with P2-T26)'],
+      tech: ['Konva or Fabric.js (MIT)', 'CSS 3D / three.js (MIT)', 'bwip-js (MIT)', 'Media storage API (Antigravity)'],
+      steps: ['Design model + storage API (Antigravity)', 'Canvas editor', 'Spine / bleed geometry', '3D preview', 'Exports'],
+      acceptance: ['Author can create 4 designs and activate any one', 'Focal point keeps the subject visible in every crop', 'Spine width matches page count', 'Low-DPI images are flagged before export'],
+      testing: ['Unit tests for spine and DPI maths', 'Visual regression on templates', 'E2E upload → adjust → activate'],
+      security: ['Uploads type / size checked, stripped of metadata, stored privately until published'],
+      refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §4'],
+      subtickets: RM_sub('P2-T25', ['Design model + storage', 'Canvas editor + layers', 'Focal point / zoom', 'Spine + bleed + DPI', 'Barcode + back cover', '3D + flip-book preview', 'Exports'])
+    },
+    {
+      id: 'P2-T26', title: 'Reader downloads & print-ready PDF/X (bleed, marks, CMYK, preflight)', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 30,
+      dependsOn: ['P2-T12', 'P2-T25'], branch: 'ticket-p2-t26-downloads-print', skills: [],
+      goal: 'Readers can download allowed books in good digital formats, and authors / printers get print-ready files.',
+      scope: ['Per-book "allow download" toggle; free books for signed-in users, paid for buyers / members; personal watermark on paid', 'Digital PDF (RGB): single page or landscape spread, clickable TOC; EPUB (P2-T12); flip-book stays online (OWNER)', 'Print PDF/X-4 (X-1a on request): trim, 3 mm bleed, crop / registration marks, colour bars, slug line, CMYK via ICC (FOGRA39 default), ink limit, fonts embedded', 'Separate interior and cover-wrap PDFs', 'Preflight report (DPI, RGB left, fonts, bleed, spine) gates the download', 'Articles: A4 / Letter print option', 'Download UI + preflight UI (Claude)'],
+      tech: ['Paged.js (MIT)', 'Ghostscript (AGPL, separate process; OWNER/legal OK)', 'pdf-lib (MIT)', 'Worker jobs'],
+      steps: ['Entitlements + toggle', 'Digital PDF variants', 'PDF/X + CMYK job', 'Marks + slug', 'Preflight', 'UI (Claude)'],
+      acceptance: ['Printer accepts the files without changes (test with one partner)', 'Preflight catches low-DPI and RGB images', 'Public users can never get print files'],
+      testing: ['PDF/X validation (veraPDF)', 'Unit tests for bleed / marks geometry', 'E2E download per entitlement'],
+      security: ['A01: entitlement check per download; signed short-lived links', 'Watermark on paid copies'],
+      refs: ['docs/plans/EDITORIAL-DESK-COVER-PRINT.md §5–6', 'P7-T08 print-on-demand'],
+      subtickets: RM_sub('P2-T26', ['Entitlements + toggle', 'Digital PDF variants', 'PDF/X + CMYK', 'Marks + slug', 'Preflight', 'Download + preflight UI (Claude)', 'Tests'])
     }
   ]
 });
