@@ -1743,6 +1743,15 @@ HEADS-UP for Claude: packages/db/src/export/store.ts:19 evaluates STORAGE_SIGNIN
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. page-data.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
+```
+[2026-11-19 21:20 IST] prisha · DONE (Queue v4 Item 4 — Dev-Only Demo Seed Data)
+Branch: ticket-dev-demo-seed · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-dev-demo-seed
+Delivered: packages/db/src/seed/{sample-data.ts,seed-runner.ts,index.ts,seed.test.ts} + .env.example (WAIMS_SEED_SAMPLE_DATA=0).
+- 12 sample books (6 published + 6 accepting_chapters, en/hi/bilingual), 6 sample authors, 2 sample institutions, 12 preview chapters, 6 sample confirmed Qrate cards — all explicitly marked isSample: true and sample-* slugs.
+- Strictly gated off in production (isSampleSeedEnabled() returns false whenever WAIMS_ENVIRONMENT=production or NODE_ENV=production without explicit non-prod opt-in).
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (seed.test.ts + full suite), next build green.
+```
+
 ---
 
 ## 6. Templates
