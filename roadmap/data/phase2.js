@@ -452,6 +452,98 @@ window.ROADMAP.phases.push({
       security: ['Strokes and images never stored'],
       refs: ['Owner request 2026-11-21'],
       subtickets: RM_sub('P2-T27', ['Word segmentation', 'Engine client + fallback', 'Suggestion bar', 'Language hint', 'QC'])
+    },
+    /* ---- Added 2026-11-21 (owner idea): upload already-published books. Plan: docs/plans/UPLOAD-PUBLISHED-BOOKS.md ---- */
+    {
+      id: 'P2-T28', title: 'Published-book upload pipeline: scan, pages, text/OCR, chapters, ISBN, duplicates, rights', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 24,
+      dependsOn: ['P2-T06'], branch: 'ticket-p2-t28-upload-pipeline', skills: [],
+      goal: 'Turn an uploaded PDF of a book published elsewhere into pages, text and chapters that WAIMS can preview, narrate and sell.',
+      scope: ['Upload API (PDF up to 200 MB, resumable), type/size check, ClamAV scan, PDF sanitised (no JS / embedded files)', 'Render every page to WebP (screen + zoom) with pdf.js / pdfium; private storage', 'Text layer extraction; OCR fallback with Tesseract (hin + eng) for scanned pages', 'Chapters from PDF outline or detected headings; table of contents', 'ISBN-10/13 checksum validation; publisher, year, rights choice (publisher / permission letter / rights reverted), optional proof file, narration consent', 'Duplicate check: text fingerprint + ISBN against the catalogue', 'Book record kind = external, publisherName, source = upload; API contract in bridge'],
+      tech: ['Worker jobs', 'pdf.js / pdfium', 'Tesseract', 'ClamAV', 'Drizzle'],
+      steps: ['Upload + scan', 'Render pages', 'Text + OCR', 'Chapters', 'ISBN + rights record', 'Duplicate check', 'Contract'],
+      acceptance: ['A 300-page PDF is processed with pages, text and chapters', 'Invalid ISBN and duplicate uploads are flagged', 'Nothing is public before review'],
+      testing: ['Fixtures: text PDF, scanned PDF, Hindi PDF, malicious PDF', 'Access tests (owner only until approved)'],
+      security: ['Virus scan + sanitising; signed short-lived page links; files never served raw', 'Rights declaration stored and audited'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T28', ['Upload + scan', 'Page render', 'Text + OCR', 'Chapters', 'ISBN + rights', 'Duplicate check', 'Tests + contract'])
+    },
+    {
+      id: 'P2-T28b', title: 'Upload wizard: Write or Upload choice, details, rights, consent', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 10,
+      dependsOn: ['P2-T28'], branch: 'ticket-p2-t28b-upload-wizard', skills: ['frontend-design'],
+      goal: 'A clear, guided flow for authors bringing a book they already published.',
+      scope: ['"New book" asks: Write a new book / Upload a published book', 'Drag-and-drop PDF with progress and processing steps', 'Details form with live ISBN check; rights choice with proof upload; narration consent', 'Pricing (free / paid); link to Cover Studio'],
+      tech: ['Next.js studio', '@waims/ui'],
+      steps: ['Choice screen', 'Upload + progress', 'Details + rights', 'Pricing', 'QC'],
+      acceptance: ['An author can upload and reach the preview in one flow', 'Rights wording is plain and required'],
+      testing: ['Playwright upload journey', 'Accessibility check'],
+      security: ['Client checks mirror server checks; no file is trusted client-side'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T28b', ['Choice screen', 'Upload + progress', 'Details + rights', 'Pricing', 'QC'])
+    },
+    {
+      id: 'P2-T29', title: 'Preview & narration jobs for uploaded books', priority: 'P1', lane: 'C', assignee: 'prisha', estimateHours: 14,
+      dependsOn: ['P2-T28', 'P3-T03'], branch: 'ticket-p2-t29-upload-preview', skills: [],
+      goal: 'An instant preview with narration, then the full book after review.',
+      scope: ['Preview selection: first pages up to the owner-approved share (default 10 %, min 5, max 15) or the first chapter', 'Page manifest for the flip-book (images + text layer + chapter map)', 'Narration with Indic Parler-TTS per page + word timings (aligned when P3-T03 is ready, labelled estimated before); preview first, rest after approval; only with consent', 'Entitlements: preview visibility per owner decision; full book for buyers / free readers after listing'],
+      tech: ['Worker jobs', 'TTS (P3-T01)', 'Alignment (P3-T03)'],
+      steps: ['Preview selection', 'Manifest', 'Narration jobs', 'Entitlements', 'Contract'],
+      acceptance: ['Preview ready within minutes of upload', 'Narration labelled AI-narrated', 'No full pages served without entitlement'],
+      testing: ['Job tests', 'Entitlement tests per role'],
+      security: ['Signed links; preview limits enforced server-side'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T29', ['Preview selection', 'Manifest', 'Narration jobs', 'Entitlements', 'Tests + contract'])
+    },
+    {
+      id: 'P2-T29b', title: 'Image-page flip-book with narration highlight', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 12,
+      dependsOn: ['P2-T29'], branch: 'ticket-p2-t29b-image-flipbook', skills: ['frontend-design', 'taste-skill'],
+      goal: 'Uploaded books look exactly like their PDF in the 3D flip-book, with sound and read-along.',
+      scope: ['Flip-book mode for page images (reuse the 3D turn, depth, shadows, paper sound)', 'Invisible text layer for selection, search and screen readers', 'Read-along highlight on the text layer from narration timings', 'Preview end card: "Buy / read free" or "Preview only"'],
+      tech: ['Flip-book (P2-T11)', 'Read-along (P3-T04)'],
+      steps: ['Image page mode', 'Text layer', 'Narration highlight', 'Preview end card', 'QC'],
+      acceptance: ['Pages are sharp on phone and desktop', 'Narration highlight follows the words'],
+      testing: ['Playwright reader spec', 'Accessibility check'],
+      security: ['Only signed page URLs; no right-click download of originals'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T29b', ['Image page mode', 'Text layer', 'Narration highlight', 'Preview end card', 'QC'])
+    },
+    {
+      id: 'P2-T30', title: 'Listing review, paid listing plans & takedown process', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 14,
+      dependsOn: ['P2-T21', 'P2-T17', 'P2-T28'], branch: 'ticket-p2-t30-external-listing', skills: [],
+      goal: 'Uploaded books go live only after a rights review and a paid listing plan, with a clear takedown path.',
+      scope: ['Listing plans (owner sets model and price) through the payment adapter with GST invoice', 'Review ticket type "External listing" in the editorial desk with a rights checklist (ISBN/publisher match, duplicates, proof on request)', 'Publish to catalogue with kind = external on approval', 'Takedown: report form API, hide while checked, decision recorded, audited', 'Contract in bridge'],
+      tech: ['Payments (P2-T17)', 'Editorial desk (P2-T21)', 'Audit'],
+      steps: ['Plans + payment', 'Review type + checklist', 'Publish on approval', 'Takedown flow', 'Contract'],
+      acceptance: ['No external book is public without approval', 'Takedown hides a listing within minutes and is audited', 'Payment never changes the review outcome'],
+      testing: ['Integration: pay → review → live', 'Takedown tests'],
+      security: ['A01 on every listing route; reporter details private'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T30', ['Plans + payment', 'Review type + checklist', 'Publish on approval', 'Takedown flow', 'Tests + contract'])
+    },
+    {
+      id: 'P2-T30b', title: 'Listing plans, checkout, author listing dashboard & takedown form', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 8,
+      dependsOn: ['P2-T30'], branch: 'ticket-p2-t30b-listing-ui', skills: ['frontend-design'],
+      goal: 'Authors understand the plans, pay, and track their listings.',
+      scope: ['Plan cards + checkout', 'Studio: My listings with status (processing, in review, live, changes requested, taken down)', 'Public "Report a rights issue" form on book pages'],
+      tech: ['Next.js', '@waims/ui'],
+      steps: ['Plan cards + checkout', 'Listings dashboard', 'Report form', 'QC'],
+      acceptance: ['Status always matches the review ticket', 'Report form is reachable from every external book page'],
+      testing: ['Playwright journey', 'Accessibility check'],
+      security: ['Server re-checks every action'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T30b', ['Plan cards + checkout', 'Listings dashboard', 'Report form', 'QC'])
+    },
+    {
+      id: 'P2-T31', title: 'Catalogue: "Published by WAIMS / Other publishers" filter, badges, PDP', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 6,
+      dependsOn: ['P2-T28'], branch: 'ticket-p2-t31-publisher-filter', skills: ['frontend-design'],
+      goal: 'Readers can tell WAIMS books from listed books and filter by either.',
+      scope: ['Catalogue filter: All (default) / Published by WAIMS / Other publishers', 'Badge on cards and book page; original publisher shown', 'Book page sections for external books (publisher, ISBN, preview, AI-narrated label)', 'JSON-LD Book.publisher set correctly'],
+      tech: ['Catalogue (P1-T07)', 'PDP (P1-T09)'],
+      steps: ['Filter', 'Badges', 'PDP sections', 'Structured data', 'QC'],
+      acceptance: ['Default shows all books', 'Filter state is in the URL (shareable, SEO-safe)'],
+      testing: ['Playwright filter spec', 'Rich results test'],
+      security: ['No private rights documents ever shown'],
+      refs: ['docs/plans/UPLOAD-PUBLISHED-BOOKS.md'],
+      subtickets: RM_sub('P2-T31', ['Filter', 'Badges', 'PDP sections', 'Structured data', 'QC'])
     }
   ]
 });
