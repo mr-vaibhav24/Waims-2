@@ -170,18 +170,19 @@ Decisions that need the owner are marked **OWNER**.
 
 ---
 
-## Build order and owners
+## Build order and owners (one owner per ticket)
 
-| Ticket | What | UI | API/logic | Depends on |
-|---|---|---|---|---|
-| P2-T22 | Editor roles & profiles | Claude | Antigravity | P1-T03 (**OWNER** RBAC) |
-| P2-T21 | Editorial desk: routing, auto-assign, board, SLA, dedicated editors | Claude | Antigravity | P2-T13, P2-T22 |
-| P2-T23 | Tracked edits, diff, suggestion trail | Claude | Antigravity | P2-T04, P2-T21 |
-| P2-T24 | Acceptance certificate + verify + cover seal | Claude | Antigravity | P2-T21, P5-T08 |
-| P2-T25 | Cover Studio | Claude | Antigravity (storage, renders) | P2-T19 |
-| P2-T26 | Reader downloads + print-ready PDF/X | Claude (download UI, preflight UI) | Antigravity (pipeline) | P2-T12, P2-T25 |
+| Feature | Antigravity ticket (data, logic, jobs) | Claude ticket (screens) |
+|---|---|---|
+| Editor roles | P2-T22 · 8 h | P2-T22b editor team screens · 6 h |
+| Editorial desk | P2-T21 engine: routing, auto-assign, SLA · 20 h | P2-T21b board, workload, reassign · 12 h |
+| Tracked edits | P2-T23b edit log, trail, diff API · 8 h | P2-T23 suggestion mode, compare, trail · 16 h |
+| Acceptance certificate | P2-T24 numbering, render, email, verify · 10 h | P2-T24b design, share screen, cover seal · 6 h |
+| Cover Studio | P2-T25b storage, spine/DPI, render · 10 h | P2-T25 canvas editor, templates, 3D · 22 h |
+| Downloads & print | P2-T26 entitlements, PDF, PDF/X, CMYK, preflight · 24 h | P2-T26b download menu, preflight screen · 6 h |
+| **Total** | **80 h** | **68 h** |
 
-Estimated total: about 150 focused hours, split roughly half and half between Claude and Antigravity.
+Each Claude ticket starts when its Antigravity ticket is merged and the API contract is in the bridge. Antigravity queue v7 and Claude queue item 8 in `docs/TEAM.md` list the order.
 
 ## Owner decisions (all answered 2026-11-20)
 1. ✅ New roles `junior_editor` and `senior_editor` approved. P2-T22 may start.

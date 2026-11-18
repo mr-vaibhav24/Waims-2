@@ -45,6 +45,7 @@ Stay inside your own folders. If you must touch someone else's, say so in `.stat
 | 5 | Audio & reading: **P3-T04** read-along player → **P3-T05** audio add-ons → **P3-T08** audio badges → **P3-T07** reviews → **P3-T09** author analytics |
 | 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
 | 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
+| 8 | **Editorial desk & print (2026-11-20), each starts when its Antigravity half is merged:** P2-T22b editor team screens → P2-T21b desk board → P2-T23 tracked edits UI → P2-T24b certificate design + seal → P2-T25 Cover Studio → P2-T26b download & preflight screens |
 
 **Owner decision (2026-11-19, evening):** Vaibhav and Prisha now run ONE shared Antigravity agent on the same machine. All development work below is assigned to **`prisha`** (one combined queue, top to bottom). Tickets already built by `antigravity` keep that credit; new work is ticked with `--by prisha`.
 
@@ -77,6 +78,21 @@ Start after v5 items 0–3 (persistence) are in PRs. Same rules: branch → self
 | 11 | **Read-along audio (worker)**: `POST /tts/read-along` → audio URL + word timings `[{word, startMs, endMs, charIndex}]` using the approved Indic Parler-TTS; cache per page hash. | Contract in bridge; Claude swaps the engine in `components/reader/read-along.ts`. |
 | 12 | **Users & institutions admin APIs** so Claude can rebuild `/admin/users` and `/admin/institutions` without the hard-coded sample people now in those pages: paged user list with roles, role change (audited, `admin.roles.manage`, cannot remove the last super admin), institutions list/detail. `NEEDS OWNER APPROVAL` (user data). | Contract in bridge. |
 | 13 | **Author earnings API** (`GET /api/studio/earnings`: sales, royalties, payouts for the signed-in author only) and **site settings store** (announcement bar text/link, `admin.settings.manage`, audited). | Contracts in bridge; Claude fills `/studio/earnings` and `/admin/settings`. |
+
+### Antigravity (`prisha`) — queue v7: editorial desk & print engine (owner approved 2026-11-20)
+
+Plan and owner decisions: `docs/plans/EDITORIAL-DESK-COVER-PRINT.md`. Each item has a Claude screen ticket (suffix `b`, or P2-T23/P2-T25); post the API contract in the bridge when done so Claude can start.
+
+| # | Ticket | Claude builds after it |
+|---|---|---|
+| 14 | **P2-T22** editor roles & profiles (roles approved) | P2-T22b |
+| 15 | **P2-T21** editorial desk engine: tickets, routing, auto-assign, SLA (alert → auto-move after 1 working day) | P2-T21b |
+| 16 | **P2-T23b** edit log & suggestion trail API + version diff | P2-T23 |
+| 17 | **P2-T24** acceptance certificate engine (ISBN only when assigned, no DOI yet) | P2-T24b |
+| 18 | **P2-T25b** cover design storage & render API | P2-T25 |
+| 19 | **P2-T26** downloads & print pipeline (no offline flip-book; Ghostscript separate process; FOGRA39) | P2-T26b |
+
+Order: after v5 persistence PRs. 14 → 15 first (they unblock the desk); 16–19 can follow in any order, at most 3 open PRs.
 
 #### Self-QC checklist (run on EVERY branch, paste results into the PR)
 1. `pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm --filter web build` and `cd apps/worker && python -m pytest -q`: all green (paste the summary lines).
