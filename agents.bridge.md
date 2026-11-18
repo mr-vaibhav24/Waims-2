@@ -134,6 +134,7 @@
 | P6-T06 | prisha | ticket-p6-t06-whatsapp | 2026-11-18 16:35 IST | review | ticket-p6-t06-whatsapp | S1–S3 done (Meta Cloud API provider note, WhatsApp adapter + quiet hours + email fallback, DPDP consent API); branch pushed, open PR once a prior PR merges |
 | P6-T03 | prisha | ticket-p6-t03-deal-pipeline | 2026-11-18 16:45 IST | review | ticket-p6-t03-deal-pipeline | S1–S3 done; rebased onto latest main (a135004) & verified |
 | P4-T03 | prisha | ticket-p4-t03-team-book | 2026-11-19 15:30 IST | review | ticket-p4-t03-team-book | S1–S3 done (team book chapters-as-projects API, reassignment history, progress aggregation, A01 chapter isolation); branched from 3bf9d43 & pushed |
+| P4-T05 | prisha | ticket-p4-t05-book-submission | 2026-11-19 15:40 IST | review | ticket-p4-t05-book-submission | S1–S2 done (Level-3 submission readiness gate, proofreadingIncluded, WAIMS decision flow-back & v2 resubmission API); branched from 3bf9d43 & pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -1597,6 +1598,18 @@ API contract for Claude UI:
 - GET /api/teams/books/[id]/progress -> { success, progress: TeamBookProgress } (admin/reviewer only)
 - PATCH /api/teams/books/[id]/chapters/[chapterId] (action: 'assign' | 'update_work' | 'review') -> { success, book, chapter }
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. team-books.test.ts unit + HTTP E2E), pnpm build green. No UI pages or schema/ edits.
+```
+
+```
+[2026-11-19 15:42 IST] prisha · DONE
+Ticket: P4-T05 Submit team book to WAIMS (Level 3) · Branch: ticket-p4-t05-book-submission · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p4-t05-book-submission
+Sub-tasks ticked: P4-T05-S1, P4-T05-S2 (--by prisha)
+API contract for Claude UI:
+- GET /api/teams/book-submissions?institutionId=&status= -> { success, submissions: TeamBookSubmissionRecord[] }
+- POST /api/teams/book-submissions -> 201 { success, submission } (409 UNAPPROVED_CHAPTERS if any chapter unapproved; institution admin only; proofreadingIncluded: true)
+- GET /api/teams/book-submissions/[id] -> { success, submission }
+- PATCH /api/teams/book-submissions/[id]/decision -> { success, submission } (WAIMS editorial/admin only; supports chapterFeedback & chapterQrateUpdates)
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing incl. submission.test.ts unit + HTTP E2E), pnpm build green. No UI pages or schema/ edits.
 ```
 
 ```
