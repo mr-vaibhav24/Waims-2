@@ -3,7 +3,11 @@ import type { NextRequest } from 'next/server';
 import { verifyGitHubWebhookSignature, defaultGitHubSyncClient } from '@waims/db';
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.GITHUB_WEBHOOK_SECRET || 'waims-dev-webhook-secret';
+  const configuredSecret = process.env.GITHUB_WEBHOOK_SECRET?.trim();
+  if (!configuredSecret && process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ error: 'GitHub webhook secret not configured' }, { status: 503 });
+  }
+  const secret = configuredSecret || 'dev-github-webhook-secret';
   const signature = request.headers.get('x-hub-signature-256');
   const event = request.headers.get('x-github-event') || 'ping';
 

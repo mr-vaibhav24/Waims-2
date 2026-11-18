@@ -4,7 +4,29 @@ import type {
   GitHubBranch,
   GitHubSyncState,
 } from '@waims/types';
-import { FastLruCache } from '../performance/lru_cache';
+
+class SimpleTtlCache<T> {
+  private readonly entries = new Map<string, { value: T; expiresAt: number }>();
+  private readonly ttlMs: number;
+
+  constructor(options: { maxItems?: number; defaultTtlMs: number }) {
+    this.ttlMs = options.defaultTtlMs;
+  }
+
+  async getOrSet(key: string, loader: () => Promise<T>): Promise<T> {
+    const hit = this.entries.get(key);
+    if (hit && hit.expiresAt > Date.now()) {
+      return hit.value;
+    }
+    const value = await loader();
+    this.entries.set(key, { value, expiresAt: Date.now() + this.ttlMs });
+    return value;
+  }
+
+  clear(): void {
+    this.entries.clear();
+  }
+}
 
 export interface GitHubSyncOptions {
   token?: string;
@@ -17,7 +39,7 @@ export class GitHubSyncClient {
   private token: string;
   private owner: string;
   private repo: string;
-  private cache: FastLruCache<GitHubSyncState>;
+  private cache: SimpleTtlCache<GitHubSyncState>;
 
   // Mock / In-memory state store for sandbox / tests
   private mockIssues: GitHubIssue[] = [
@@ -89,7 +111,7 @@ export class GitHubSyncClient {
     this.token = options.token || process.env.GITHUB_TOKEN || '';
     this.owner = options.owner || process.env.GITHUB_REPO_OWNER || 'mr-vaibhav24';
     this.repo = options.repo || process.env.GITHUB_REPO_NAME || 'Waims-2';
-    this.cache = new FastLruCache<GitHubSyncState>({
+    this.cache = new SimpleTtlCache<GitHubSyncState>({
       maxItems: 10,
       defaultTtlMs: options.cacheTtlMs || 60_000, // 60s cache
     });

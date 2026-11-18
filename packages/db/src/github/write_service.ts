@@ -31,13 +31,12 @@ export class GitHubWriteService {
       author: context.userId,
     });
 
-    logAuditEvent({
+    void logAuditEvent({
       userId: context.userId,
-      userRole: context.userRole,
       action: 'github.issue_created',
       resourceType: 'github_issue',
       resourceId: String(issue.number),
-      metadata: { title: issue.title, labels: issue.labels },
+      details: { userRole: context.userRole, title: issue.title, labels: issue.labels },
       ipAddress: context.ipAddress,
     });
 
@@ -56,13 +55,12 @@ export class GitHubWriteService {
       throw new Error('Forbidden: Only Super Admins can trigger workflow runs');
     }
 
-    logAuditEvent({
+    void logAuditEvent({
       userId: context.userId,
-      userRole: context.userRole,
       action: 'github.workflow_dispatched',
       resourceType: 'github_workflow',
       resourceId: input.workflowId,
-      metadata: { ref: input.ref, inputs: input.inputs },
+      details: { userRole: context.userRole, ref: input.ref, inputs: input.inputs },
       ipAddress: context.ipAddress,
     });
 
@@ -117,13 +115,13 @@ export class GitHubWriteService {
       throw new Error('Failed to update PR merge state');
     }
 
-    logAuditEvent({
+    void logAuditEvent({
       userId: context.userId,
-      userRole: context.userRole,
       action: 'github.pr_merged',
       resourceType: 'github_pr',
       resourceId: String(input.pullNumber),
-      metadata: {
+      details: {
+        userRole: context.userRole,
         mergeMethod: input.mergeMethod,
         headBranch: pr.headBranch,
         baseBranch: pr.baseBranch,
