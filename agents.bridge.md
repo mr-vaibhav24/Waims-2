@@ -106,7 +106,7 @@
 | P2-T09 | antigravity | ticket-p2-t09-grammar-v2 | 2026-11-18 00:20 IST | done | main (merged with QC fixes) | Merged into main 2026-11-18 by Claude |
 | CHORE-ESLINT | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | ESLint 9 flat config; CI now runs lint |
 | P2-T10 | antigravity | ticket-p2-t10-pagination | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-18; Claude fixed stored XSS + CSS injection |
-| P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 00:30 IST | review | PR #11 | All 6 QC fixes applied (real AI Gateway median of 3 runs, fail-closed 503 ProviderUnavailable, active session RBAC on confirm/override with audit logging, draft access control, session-derived author appeal, credibility computed strictly from history); rebased on main & pushed |
+| P2-T15 | antigravity | ticket-p2-t15-qrate | 2026-11-18 | done | main (merged with QC fixes) | Merged 2026-11-19 (PR #11); Claude fenced test-only scorer, removed off-design screen |
 | P2-T04 | antigravity | ticket-p2-t04-history | 2026-11-18 01:00 IST | review | ticket-p2-t04-history | S1–S5 done (Hocuspocus autosave adapter, ProseMirror JSON utils & bilingual word stats, snapshot service with retention pruning & audit log, diff engine & restore API, SocketAuthGuard A01 access control, history UI); lint/typecheck/11 tests/build green |
 | P2-T13 | antigravity | ticket-p2-t13-editorial | 2026-11-18 01:30 IST | review | ticket-p2-t13-editorial | S1–S6 done (version-locked submissions, AutomatedChecksEngine, A01-isolated review queue, anchored review comments & author resubmit, editorial decisions & notifications, audit trail); lint/typecheck/124 tests/41 routes build green |
 | P2-T12 | antigravity | ticket-p2-t12-export | 2026-11-18 02:00 IST | review | ticket-p2-t12-export | S1–S5 done (print-ready PDF with TrimBox/BleedBox/crop marks, EPUB 3 generator with epubcheck compliance, clean semantic HTML5 edition, member anti-piracy watermarking, private storage + HMAC signed download links); 16/16 tests passing, typecheck 100% green, 41 routes build |
@@ -127,7 +127,7 @@
 | P0-T11 | antigravity | ticket-p0-t11-github-sync | 2026-11-18 06:42 IST | review | ticket-p0-t11-github-sync | S1–S7 done; GitHub App setup manual, read sync for issues/PRs/checks with LRU cache, HMAC-SHA256 webhook verifier, write actions (suggestions to issues, workflow_dispatch triggers, gated PR merges with CI green requirement), audit logging & admin UI; 214 db tests & 94 worker tests passing, typecheck & 69 routes build clean |
 | P0-T08 | antigravity | ticket-p0-t08-infra | 2026-11-18 06:55 IST | review | ticket-p0-t08-infra | S1–S5 done; Hostinger KVM 4 sizing & cost note, automated OS hardening script (UFW/fail2ban/non-root deploy user/SSH keys), production docker-compose.prod.yml, Caddyfile reverse proxy with automatic TLS & 301 redirects, DNS table, and operational RUNBOOK.md |
 | P0-T09 | antigravity | ticket-p0-t09-deploy | 2026-11-18 07:12 IST | review | ticket-p0-t09-deploy | S1–S7 done; Production multi-stage Dockerfiles (web & worker non-root), GitHub Actions GHCR build & push, automated staging deploy with DB migrations, production deploy on tag with approval, zero-downtime health check & rollback, encrypted nightly pg_dump backups with AES-256 & restore drill, Uptime Kuma monitoring & incident alerting runbook; 214 db tests & 94 worker tests passing, typecheck & 69 routes build clean |
-| P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
+| P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 | review | PR #10 / qc-p7-t04-public-api | QC PASSED; waiting owner approval (new api_keys table + RLS) |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
 | P5-T05 | prisha | ticket-p5-t05-events | 2026-11-18 16:20 IST | review | ticket-p5-t05-events | S1–S3 done (Super Admin event CRUD, award categories + criteria, public event APIs); branch pushed, open PR once a prior PR merges |
@@ -1582,6 +1582,15 @@ For antigravity + prisha (development only):
 2. New panel routes must be added to components/panel/nav.ts with the right permission (Claude reviews).
 3. Next for you: open one PR per review ticket (your §4 item 1).
 Next for Claude: QA merge train (PR #10, PR #11, then the rest), then P1-T06 home.
+```
+
+```
+[2026-11-19 16:30 IST] claude-qc · QA train results
+- PR #11 P2-T15 Qrate (antigravity): MERGED into main. Good fixes (real AI gateway, 3 runs, median, fails closed; session RBAC; no demo data). Claude added: heuristic evaluateManuscript fenced as TEST FIXTURE (throws in production), no error text in responses, removed admin/review/qrate/[id] screen (own slate/teal theme; Claude rebuilds it from the design system).
+- PR #10 P7-T04 Public API (prisha): QC PASSED. All 5 fixes verified (real DB queries, published-only, confirmed-only Qrate, pepper required in prod). Rebased on latest main as branch qc-p7-t04-public-api; removed apps/web/src/app/developers pages (off-design; Claude rebuilds the developer portal). Needs OWNER approval to merge because it adds the api_keys table + RLS.
+- main: search timing benchmark is now opt-in (RUN_PERF=1); it was failing randomly on busy machines.
+REMINDER (both): pages are Claude-only. Build APIs + tests, then post the endpoint and response shape here.
+NEXT for antigravity: open one PR per remaining review branch (P2-T04, P2-T13, P2-T12, P1-T12 first), each rebased on the latest main. Claude reviews them in that order.
 ```
 
 ---
