@@ -2653,6 +2653,14 @@ Routes & API Contracts (for Claude `P2-T26b` Reader download menu, Allow-downloa
 - `.env.example` additions: `GHOSTSCRIPT_ICC_FOGRA39=`, `GHOSTSCRIPT_ICC_GRACOL=`, `GHOSTSCRIPT_ICC_CUSTOM=`.
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 
+[2026-11-22 02:02 IST] prisha · DONE (Workplan #3b — English Hunspell en_IN / en_US In-Process Grammar Fallback)
+QC REPORT Workplan #3b (P2-T09) · branch `ticket-v8-grammar-english-fallback` (`d0c4d8d`) · rebased on `e2f2db5`
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `grammar.test.ts` 9/9 incl. 20 common English misspellings + valid en_IN/en_US zero-false-positive test) · pytest N/A
+Deliverables:
+- `packages/db/src/grammar/dictionaries/en_IN.aff` + `en_IN.dic` + `packages/db/src/grammar/hunspell-en.ts` (`HunspellEnglishDictionary` + `defaultHunspellEnglish` singleton with Damerau-Levenshtein ranking & curated typo map).
+- Wired directly into `GrammarService.checkText` for English (`language === 'en'`), catching `"recieve"`, `"sentense"`, `"seperate"`, `"definately"`, `"occured"`, `"untill"`, `"accomodate"`, `"beleive"`, `"goverment"`, `"enviroment"`, `"grammer"`, `"langauge"`, `"teh"`, `"writting"`, `"independant"`, `"knowlege"`, `"neccessary"`, `"reccomend"`, `"sucessful"`, `"commitee"` and preserving case & user ignore lists.
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
