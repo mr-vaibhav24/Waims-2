@@ -8,6 +8,7 @@ export type AuditActionType =
   | 'payment_refunded'
   | 'chapter_admin_edit'
   | 'roadmap_write_action'
+  | 'export_generated'
   | 'nomination_shortlisted'
   | 'jury_assigned'
   | 'jury_coi_declared'
