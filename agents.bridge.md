@@ -2640,6 +2640,19 @@ Routes & API Contracts (for Claude `P2-T25` Cover Studio canvas editor, focal po
 - `POST /api/studio/books/[id]/covers/[designId]/render` — `requireUser` (rate-limited 15/min) -> `{ render: { ebookCover (1600x2560), catalogueThumbnail (400x640), printWrap: { widthMm, heightMm, spineWidthMm, bleedMm, dpiPassed, format: 'pdf', pdfBase64 } } }`
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 
+[2026-11-22 01:55 IST] prisha · DONE (Workplan #9 — P2-T26 Downloads & Print-Ready PDF/X Pipeline) · UNBLOCKS Claude `P2-T26b`
+QC REPORT P2-T26 · branch `ticket-p2-t26-downloads-print` (`4c623ca`) · rebased on `e2f2db5`
+Sub-tasks ticked: `P2-T26-S1`..`P2-T26-S6` (`--by prisha`)
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `downloads-print.test.ts` 2/2 + `web` `downloads-print.test.ts` 1/1) · build ✅ (`next build` 148/148) · pytest N/A locally
+Routes & API Contracts (for Claude `P2-T26b` Reader download menu, Allow-download toggle & Print preflight screen):
+- `GET /api/books/[id]/downloads/options` — `requireUser` (rate-limited 60/min): checks `allowDownload` (403 `DOWNLOAD_DISABLED`) + free (any signed-in user) vs paid (buyer / member / owner / admin, 403 `ENTITLEMENT_REQUIRED`). Returns `{ bookId, options: [{ format: 'pdf_single'|'pdf_spread'|'epub', label, watermarked, downloadUrl, expiresAt }] }` (short-lived HMAC signed URLs; NO offline flip-book per owner decision).
+- `GET /api/books/[id]/downloads/[format]?token=...` — `requireUser` (rate-limited 20/min): rejects invalid formats (400), verifies short-lived HMAC token (403), re-checks entitlement, streams watermarked (on paid copies with buyer name + orderId) PDF or EPUB (`X-WAIMS-Watermarked: true|false`).
+- `PATCH /api/studio/books/[id]/download-settings` — `requireUser`, owner/admin only (404 others), body `{ allowDownload: boolean }` -> `{ bookId, allowDownload }`
+- `POST /api/studio/books/[id]/print/preflight` — `requireUser`, author/admin ONLY (404 for public/readers), body `{ workFormat: 'book_interior'|'book_cover_wrap'|'article_a4'|'article_letter', standard: 'PDF/X-4'|'PDF/X-1a', iccProfile: 'FOGRA39'|'GRACoL'|'ISOcoated_v2'|'custom', trimWidthMm, trimHeightMm, bleedMm, pageCount, expectedSpineWidthMm?, actualSpineWidthMm?, fontsEmbedded, hasRgbElements, maxInkCoveragePct, images }` -> `{ bookId, report: PrintPreflightReport }` (checks bleed >=3mm for books, embedded fonts, CMYK/no-RGB, ink <=300%, DPI >=300, spine width match, with per-item `fixHint`).
+- `POST /api/studio/books/[id]/print/generate` — `requireUser`, author/admin ONLY (404 for public/readers); blocks on failed preflight (409 `PREFLIGHT_FAILED`) unless `overridePreflight: true` (audited `print_preflight_overridden`); emits `%PDF-1.7` with `TrimBox`, `BleedBox`, crop marks, registration crosshairs, CMYK colour bars & slug line; optional `requireGhostscriptCmyk: true` calls worker `POST /print/cmyk-pdfx` (separate unmodified Ghostscript CLI subprocess with FOGRA39 default ICC; fails closed 503 if `gs` unavailable).
+- `.env.example` additions: `GHOSTSCRIPT_ICC_FOGRA39=`, `GHOSTSCRIPT_ICC_GRACOL=`, `GHOSTSCRIPT_ICC_CUSTOM=`.
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
