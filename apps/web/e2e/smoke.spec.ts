@@ -1,21 +1,21 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('WAIMS 2.0 Web Smoke Test', () => {
-  test('home page renders with heading and active status badges', async ({ page }) => {
+  test('home page renders WAIMS 2.0 hero, navigation, and search entry', async ({ page }) => {
     await page.goto('/');
 
-    // Verify main title renders
-    const title = page.locator('h1');
-    await expect(title).toBeVisible();
-    await expect(title).toContainText('World Academic Publishing');
+    // Main WAIMS 2.0 brand logo in header
+    await expect(page.getByRole('link', { name: 'WAIMS 2.0 home' })).toBeVisible();
 
-    // Verify active status badge
-    const badge = page.getByText('WAIMS 2.0 Monorepo Active');
-    await expect(badge).toBeVisible();
+    // Hero headline (P1-T06)
+    const heroHeading = page.getByRole('heading', { level: 1 });
+    await expect(heroHeading).toBeVisible();
+    await expect(heroHeading).toContainText('Launch your ideas.');
+    await expect(heroHeading).toContainText('Publish with credibility.');
 
-    // Verify cards render
-    await expect(page.getByText('Next.js Web')).toBeVisible();
-    await expect(page.getByText('Python Worker')).toBeVisible();
-    await expect(page.getByText('Shared Packages')).toBeVisible();
+    // Primary search input and CTA buttons
+    await expect(page.getByRole('searchbox', { name: 'Search the catalogue' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start your project' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Explore books' })).toBeVisible();
   });
 });
