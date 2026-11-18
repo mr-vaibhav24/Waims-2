@@ -1789,6 +1789,21 @@ API contract for Claude UI:
 - POST /api/broadcasts/[id]/questions -> AI Gateway 10-15 questions (fails closed 503 if unavailable; media team only)
 - PUT /api/broadcasts/[id]/questions -> saves versioned media-edited questions
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (broadcasts.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
+Note: User's editor auto-pushed commit 3f1f788 to main during local test run; PR ticket-p5-t02-broadcast-requests (16a3658) contains the 1-line test regex fix on top of 3f1f788.
+```
+
+```
+[2026-11-19 21:47 IST] prisha · DONE
+Ticket: P5-T01 LinkedIn post generator + 1-click share · Branch: ticket-p5-t01-linkedin (bde72a5) · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t01-linkedin
+Sub-tasks ticked: P5-T01-S1, P5-T01-S2, P5-T01-S3 (--by prisha)
+API contract for Claude UI:
+- GET /api/linkedin/posts -> 200 { success: true, posts: LinkedInPostDraft[] } (owner-scoped; admin sees all; Cache-Control: no-store)
+- POST /api/linkedin/posts -> 201 { success: true, post: LinkedInPostDraft } (generates 2-3 variants <= 3000 chars via AI Gateway with OWASP A05 XML <publication_data> framing; fails closed 503 AI_GATEWAY_UNAVAILABLE; builds public /books/<slug> PDP URL + 1-click https://www.linkedin.com/sharing/share-offsite/?url=...; zero LinkedIn credentials/tokens)
+- GET /api/linkedin/posts/[id] -> 200 { success: true, post } (403 cross-author)
+- PATCH /api/linkedin/posts/[id] ({ editedText, selectedVariantIndex? }) -> 200 { success: true, post }
+- POST /api/linkedin/posts/[id] ({ selectedVariantIndex?, note? }) -> 200 { success: true, post } (marks self-reported "LinkedIn post shared" checkpoint + audit event)
+- GET /api/linkedin/posts/[id]/card -> 200 image/svg+xml 1200x630 Open Graph share card (XML-escaped, English & Devanagari Hindi titles, confirmed-only Qrate badge, strict CSP)
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (linkedin.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
 ---
