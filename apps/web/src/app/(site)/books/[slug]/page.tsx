@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import { ArrowLeft, BadgeCheck, BookOpen, FileText, PenLine, ShoppingBag } from 'lucide-react';
 import { getMessages } from '../../../../i18n/server';
 import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
@@ -10,6 +11,21 @@ import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
  * 404 when the book does not exist, "being connected" when the catalogue API is not live yet.
  */
 type Params = Promise<{ slug: string }>;
+
+/** P1-T14: per-book title, description, canonical URL and share preview (sample books are noindex). */
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const res = await fetchBook((await params).slug);
+  if (res.state !== 'ok') return { title: 'Book' };
+  const { item, authors } = res.data;
+  const description = (item.description || item.subtitle || `${item.title} on WAIMS`).slice(0, 300);
+  return {
+    title: item.title,
+    description,
+    alternates: { canonical: `/books/${item.slug}` },
+    robots: item.isSample ? { index: false, follow: false } : undefined,
+    openGraph: { type: 'book', title: item.title, description, images: item.coverUrl ? [item.coverUrl] : undefined, authors: authors.map((a) => a.name) },
+  };
+}
 
 export default async function BookPage({ params }: { params: Params }) {
   const { slug } = await params;
@@ -50,6 +66,23 @@ export default async function BookPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {!item.isSample && (
+        <script
+          type="application/ld+json"
+          // JSON-LD for search engines; '<' escaped so text can never close the script tag
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': item.type === 'book' ? 'Book' : 'ScholarlyArticle',
+            name: item.title,
+            description: description ?? undefined,
+            inLanguage: item.language === 'hi' ? 'hi' : item.language === 'bilingual' ? ['en', 'hi'] : 'en',
+            isbn: item.isbn ?? undefined,
+            identifier: item.doi ? `https://doi.org/${item.doi}` : undefined,
+            author: authors.map((a) => ({ '@type': 'Person', name: a.name })),
+            publisher: { '@type': 'Organization', name: 'WAIMS' },
+          }).replace(/</g, '\\u003c') }}
+        />
+      )}
       <Link href="/books" className="p-link mb-5"><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />{b.back}</Link>
       {(sampleDataActive || item.isSample) && <p className="mb-5 rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] text-warn">{b.sample}</p>}
 

@@ -9,6 +9,8 @@ import { BookCard, NoticeCard } from '../../../../components/site/book-card';
  * P1-T10 Author profile. Data: GET /api/authors/[id] (page-data-apis contract). Public, published
  * works only. External links are rendered only for https URLs / known ID formats.
  */
+export const metadata = { robots: { index: true, follow: true } };
+
 interface AuthorProfile {
   author: CatalogAuthor & {
     designation: string | null; photoUrl: string | null; phdStream: string | null; academicSummary: string | null;

@@ -9,6 +9,8 @@ import { catalogQuery, fetchCatalog } from '../../../lib/catalog';
  * P1-T07 Catalogue (PLP). Style-guide classes only. Filters are a plain GET form (works without JS,
  * shareable URLs). Data from GET /api/catalog; honest states when not connected or empty.
  */
+export const metadata = { title: 'Books & publications', description: 'Browse launched books, articles and white papers on WAIMS, or join a book that is open for chapters.', alternates: { canonical: '/books' } };
+
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 

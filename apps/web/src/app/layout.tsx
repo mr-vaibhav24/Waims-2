@@ -6,9 +6,19 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const devanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], weight: ['400', '500', '600', '700'], variable: '--font-devanagari', display: 'swap' });
 
+// P1-T14 SEO defaults. Pages add their own title/description; the template adds the brand.
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+const SITE_DESC = 'Write, review and launch books, articles and research with WAIMS: AI-assisted editorial review, the WAIMS Qrate, flip-book reading with audio, ISBN/DOI and launch events.';
+
 export const metadata: Metadata = {
-  title: 'WAIMS 2.0 — World Academic Publishing & Book Launch Portal',
-  description: 'Open source first academic publishing platform with AI gateway, Qrate review, and commerce.'
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'WAIMS 2.0 — Book & Article Launch and Publishing Portal', template: '%s · WAIMS 2.0' },
+  description: SITE_DESC,
+  applicationName: 'WAIMS 2.0',
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', siteName: 'WAIMS 2.0', locale: 'en_IN', title: 'WAIMS 2.0', description: SITE_DESC, url: '/' },
+  twitter: { card: 'summary_large_image', title: 'WAIMS 2.0', description: SITE_DESC },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({

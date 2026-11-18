@@ -10,7 +10,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = policyBySlug((await params).slug);
-  return p ? { title: `${p.title} · WAIMS 2.0`, description: p.summary, alternates: { canonical: `/policies/${p.slug}` } } : {};
+  return p ? { title: p.title, openGraph: { title: p.title, description: p.summary }, description: p.summary, alternates: { canonical: `/policies/${p.slug}` } } : {};
 }
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
