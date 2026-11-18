@@ -36,7 +36,8 @@ Object.assign(window.ROADMAP.meta, {
     <li><b>Known gaps:</b> no GitHub PRs yet (<code>gh</code> not signed in on Prisha's machine); AI writing assistant needs AI gateway keys; read-along server voice needs the worker voice model.</li>
   </ul>
 
-  <h4>4. Next for Antigravity (round 2, in order)</h4>
+  <h4>4. Next for Antigravity (FINAL, round 3 — see ANTIGRAVITY-WORKPLAN.md)</h4>
+  <p>F0 GitHub PRs · F1 rebase the 6 current branches (clean up the mixed P2-T27b commit) · F2 triage the 25 old branches · F3 P2-T21 last sub-task · F4 Postgres persistence (owner approval) · F5 API contracts for the remaining screens · F6 CI + release support. Earlier round-2 list kept below for history.</p>
   <ol>
     <li>Sign in <code>gh</code>, open PRs for all pushed branches, rebase P2-T24 on main, fix anything Claude's QC finds.</li>
     <li>Postgres persistence for the new stores (desk, editors, edit log, manuscripts, agreements, certificates, covers, downloads). Schema change: migration plan first, owner approval before merge.</li>
@@ -56,7 +57,9 @@ Object.assign(window.ROADMAP.meta, {
     <li>Desk filters + search (P2-T21b), then the deferred testing pass.</li>
   </ol>
 
-  <h4>6. Waiting on the owner</h4>
+  <h4>6. Automatic download</h4>
+  <p>Every 15 minutes this machine downloads all branches from GitHub, updates <code>main</code> when it is clean, and removes local copies of branches already merged (<code>scripts/sync-branches.ps1</code>, Windows task "WAIMS branch sync").</p>
+  <h4>7. Waiting on the owner</h4>
   <ul>
     <li>Publishing agreement text from the lawyer · plan prices · WAIMS registration with the Indian ISBN agency.</li>
     <li>Approval to merge P2-T29 (payments) and, later, the Postgres migration.</li>

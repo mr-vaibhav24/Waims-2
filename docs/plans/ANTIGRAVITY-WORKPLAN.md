@@ -44,6 +44,22 @@ Items 1–11 above are reported DONE; Claude is QC-merging them (P2-T29 waits fo
 
 Before starting any item, check whether an old branch already has it and say so in the START message.
 
+## Round 3 — FINAL assignment (posted 2026-11-19) · replaces the Round 2 order
+
+The roadmap shows almost every Antigravity ticket as done. What is left is getting that work **into `main`**, then persistence, then backend support for Claude's remaining screens. Work top to bottom.
+
+| # | Task | What to do | Done when |
+|---|---|---|---|
+| F0 | GitHub PRs | Sign in `gh` (or post `BLOCKED: gh` for the owner). Every branch below gets a real PR. Max 3 open at a time. | PR links in the bridge |
+| F1 | Rebase the 6 current branches | `ticket-p2-t24-acceptance-certificate`, `ticket-p2-t25b-cover-api`, `ticket-p2-t26-downloads-print`, `ticket-p2-t27b-handwriting-mixed`, `ticket-p2-t29-publishing-agreement`, `ticket-v8-scheduling-extras-port`: rebase on `main`, re-run typecheck + tests, QC report. **P2-T27b:** its latest commit mixes scheduling tests, read-along routes and grammar changes that belong to other branches: remove them so the branch only holds handwriting work. | Each branch 0 behind `main`, green, PR open |
+| F2 | Triage the 25 old branches | For each old branch (p0-t03, p0-t06, p0-t14, p1-t01, p1-t02, p1-t03, p1-t04, p1-t08, p1-t12, p1-t15, p1-t16, p2-t04, p2-t05, p2-t06, p2-t07, p2-t08, p2-t09, p2-t09-grammar-v2, p2-t10, p2-t12, p2-t13, p2-t14, p2-t15, p2-t17, p2-t18, p3-t01, p4-t01, p5-t03, p5-t05, p6-t04, p7-t04): compare with `main`. If everything is already on `main` → say so in the bridge and delete the branch on GitHub. If something is missing → port only that into a fresh branch from `main` + PR. `p5-t03` and `p5-t05` are replaced by `scheduling-extras-port`: delete. | One bridge table: branch → "on main, deleted" or "ported in PR #" |
+| F3 | P2-T21 last sub-task | Finish the open sub-task on the editorial desk engine. | Ticked + Claude verifies |
+| F4 | Postgres persistence | Tables + reversible migrations for the in-memory stores (desk, editors, edit log, manuscripts, agreements, certificates, covers, downloads, scheduling). In-memory fallback when `DATABASE_URL` is empty. **Schema change: post the plan, wait for owner approval before merge.** | Data survives a dev-server restart |
+| F5 | APIs for Claude's remaining screens | For each screen ticket, confirm the API exists on `main` and post its contract, or build what is missing: P3-T05 audio add-ons · P3-T07 reviews & ratings · P3-T08 audio badges · P3-T09 author analytics · P4-T04 institution review · P4-T06 profile builder data · P4-T07 research exports · P5-T04 broadcast publishing · P5-T09 press release · P6-T01 unified booking · P6-T05 copyright add-on · P7-T09 journal & magazine types. | One contract per ticket in the bridge |
+| F6 | Release support | Keep CI green; unit + integration tests for every merged store; help Claude with P8-T01 security checklist (backend items) and phase QA tickets. | CI green on `main` |
+
+Automatic download: the owner's machine downloads every branch every 15 minutes (`scripts/sync-branches.ps1`). Just push your branch; no need to tell anyone to fetch.
+
 ## Always
 
 - Keep Playwright e2e specs current for every screen Claude merges; the CI audit job (axe + Lighthouse) must stay green.
