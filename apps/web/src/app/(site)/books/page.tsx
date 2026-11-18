@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Dropdown } from '@waims/ui';
 import { BookOpen, Search, SlidersHorizontal } from 'lucide-react';
 import { getMessages } from '../../../i18n/server';
 import { catalogQuery, fetchCatalog, type CatalogItem } from '../../../lib/catalog';
@@ -35,12 +36,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
   const statusTone: Record<CatalogItem['status'], string> = { published: 'ok', accepting_chapters: 'brand', pre_launch: 'info' };
   const pageHref = (p: number) => { const q = new URLSearchParams(query); q.delete('limit'); q.set('page', String(p)); return `/books?${q.toString()}`; };
 
+  // Style-guide glass dropdown (same as panel.js on the style guide); a hidden input submits the value.
   const select = (name: string, label: string, options: [string, string][]) => (
     <div className="p-field">
       <label htmlFor={`f-${name}`}>{label}</label>
-      <select id={`f-${name}`} name={name} defaultValue={one(sp[name])} className="p-select w-full">
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
+      <Dropdown id={`f-${name}`} name={name} defaultValue={one(sp[name]) || options[0]![0]} options={options.map(([value, l]) => ({ value, label: l }))} />
     </div>
   );
 
