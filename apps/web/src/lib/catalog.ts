@@ -69,3 +69,43 @@ export async function fetchCatalog(query: URLSearchParams): Promise<{ connected:
     return { connected: false, data: null };
   }
 }
+
+/* ---------- P1-T09 book detail (GET /api/catalog/[slug]) ---------- */
+export interface CatalogChapter {
+  id: string;
+  chapterNumber: number;
+  title: string;
+  abstract: string | null;
+  pageCount: number;
+  author: CatalogAuthor | null;
+  isPreviewFree: boolean;
+}
+export interface CatalogDetail {
+  item: CatalogItem & { isbn: string | null; doi: string | null; pageCount: number; keywords: string[]; hindiDescription: string | null; publishedAt: string };
+  chapters: CatalogChapter[];
+  authors: CatalogAuthor[];
+  sampleDataActive: boolean;
+}
+
+/** 'missing' = API answered 404 for this slug; 'offline' = API not connected yet. */
+export async function fetchBook(slug: string): Promise<{ state: 'ok'; data: CatalogDetail } | { state: 'missing' | 'offline' }> {
+  if (!/^[a-z0-9][a-z0-9-]{0,159}$/i.test(slug)) return { state: 'missing' };
+  const h = await headers();
+  const host = h.get('host');
+  if (!host) return { state: 'offline' };
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https');
+  try {
+    const res = await fetch(`${proto}://${host}/api/catalog/${encodeURIComponent(slug)}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (res.status === 404) {
+      // Distinguish "route not deployed" (HTML 404) from "book not found" (JSON 404)
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      return { state: isJson ? 'missing' : 'offline' };
+    }
+    if (!res.ok) return { state: 'offline' };
+    const json = (await res.json()) as { success?: boolean } & Partial<CatalogDetail>;
+    if (!json.success || !json.item) return { state: 'missing' };
+    return { state: 'ok', data: { item: json.item, chapters: json.chapters ?? [], authors: json.authors ?? [], sampleDataActive: Boolean(json.sampleDataActive) } as CatalogDetail };
+  } catch {
+    return { state: 'offline' };
+  }
+}

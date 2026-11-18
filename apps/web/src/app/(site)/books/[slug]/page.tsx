@@ -1,0 +1,177 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, BadgeCheck, BookOpen, FileText, PenLine, ShoppingBag } from 'lucide-react';
+import { getMessages } from '../../../../i18n/server';
+import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
+
+/*
+ * P1-T09 Book page (PDP). Style-guide classes only (.p-card, .p-btn, .pub-btn, .p-badge, .p-bar, .p-lift).
+ * Data: GET /api/catalog/[slug] (published items only, confirmed Qrate only). Honest states:
+ * 404 when the book does not exist, "being connected" when the catalogue API is not live yet.
+ */
+type Params = Promise<{ slug: string }>;
+
+export default async function BookPage({ params }: { params: Params }) {
+  const { slug } = await params;
+  const { t, locale } = await getMessages();
+  const b = t.book;
+  const c = t.catalog;
+  const res = await fetchBook(slug);
+
+  if (res.state === 'missing') notFound();
+
+  if (res.state === 'offline') {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <Link href="/books" className="p-link mb-4"><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />{b.back}</Link>
+        <div className="p-card solid flex flex-col items-center gap-2 py-14 text-center">
+          <BookOpen size={28} strokeWidth={1.5} className="text-ink-2" aria-hidden="true" />
+          <h1 className="text-[15px] font-semibold text-ink">{b.offlineTitle}</h1>
+          <p className="max-w-sm text-[13px] text-ink-2">{b.offlineText}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (res.state !== 'ok') return notFound();
+  const { item, chapters, authors, sampleDataActive } = res.data;
+  const statusLabel: Record<CatalogItem['status'], string> = { published: c.statusPublished, accepting_chapters: c.statusOpen, pre_launch: c.statusPre };
+  const statusTone: Record<CatalogItem['status'], string> = { published: 'ok', accepting_chapters: 'brand', pre_launch: 'info' };
+  const langLabel = { en: c.langEn, hi: c.langHi, bilingual: c.langBi }[item.language];
+  const description = locale === 'hi' && item.hindiDescription ? item.hindiDescription : item.description;
+  const pct = item.capacityPages && item.currentPages != null ? Math.min(100, Math.round((item.currentPages / item.capacityPages) * 100)) : null;
+  const meta: [string, string | null][] = [
+    [b.language, langLabel],
+    [b.pages, item.pageCount ? String(item.pageCount) : null],
+    [b.subject, item.stream],
+    [b.isbn, item.isbn],
+    [b.doi, item.doi],
+  ];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <Link href="/books" className="p-link mb-5"><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />{b.back}</Link>
+      {(sampleDataActive || item.isSample) && <p className="mb-5 rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] text-warn">{b.sample}</p>}
+
+      <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
+        {/* Cover */}
+        <div className="lg:sticky lg:top-20 lg:self-start">
+          {item.coverUrl ? (
+            <img src={item.coverUrl} alt={item.title} className="aspect-[3/4] w-full rounded-[14px] object-cover shadow-lg" />
+          ) : (
+            <div className="relative grid aspect-[3/4] w-full place-items-end overflow-hidden rounded-[14px] p-5 text-white shadow-lg" style={{ background: 'var(--grad-fresh)' }} aria-hidden="true">
+              <span className="absolute inset-y-0 left-0 w-3 bg-black/20" />
+              <span className="text-[20px] font-bold leading-snug">{item.title}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Main */}
+        <div className="flex min-w-0 flex-col gap-6">
+          <header className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              <span className={`p-badge ${statusTone[item.status]}`}>{statusLabel[item.status]}</span>
+              {item.qrate && <span className="p-badge brand">Qrate {item.qrate.overallGrade}</span>}
+            </div>
+            <h1 className="text-[clamp(24px,3vw,34px)] font-bold leading-tight tracking-tight text-ink">{item.title}</h1>
+            {item.hindiTitle && <p lang="hi" className="text-[17px] text-ink-2">{item.hindiTitle}</p>}
+            {item.subtitle && <p className="text-[16px] text-ink-2">{item.subtitle}</p>}
+            {authors.length > 0 && (
+              <p className="text-[14px] text-ink-2">{b.by}{' '}
+                {authors.map((a, i) => (
+                  <span key={a.id}>{i > 0 && ', '}<Link href={`/authors/${encodeURIComponent(a.id)}`} className="p-link">{a.name}</Link></span>
+                ))}
+              </p>
+            )}
+            <div className="mt-1 flex flex-wrap gap-3">
+              {item.status === 'published' && <Link href={`/read/${encodeURIComponent(item.slug)}`} className="pub-btn prim"><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />{b.read}</Link>}
+              {item.status === 'accepting_chapters' && <Link href={`/register?next=${encodeURIComponent(`/books/${item.slug}`)}`} className="pub-btn prim"><PenLine size={18} strokeWidth={1.75} aria-hidden="true" />{b.contribute}</Link>}
+              {item.status === 'published' && <Link href="/pricing" className="pub-btn sec2"><ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />{b.buy}</Link>}
+            </div>
+          </header>
+
+          {item.status === 'accepting_chapters' && pct != null && item.capacityPages && (
+            <section className="p-card" aria-label={b.capacity}>
+              <div className="mb-2 flex items-center justify-between text-[13px]"><b className="text-ink">{b.capacity}</b><span className="text-ink-2">{pct}%</span></div>
+              <div className="p-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={b.capacity}><i style={{ width: `${pct}%` }} /></div>
+              <p className="mt-2 text-[12.5px] text-ink-2">{item.currentPages} {b.pagesFilled} · {item.capacityPages - (item.currentPages ?? 0)} {b.pagesLeft}</p>
+            </section>
+          )}
+
+          <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
+            <div className="flex min-w-0 flex-col gap-6">
+              {description && (
+                <section className="p-card solid">
+                  <h2 className="mb-2 text-[15px] font-semibold text-ink">{b.about}</h2>
+                  <p className="whitespace-pre-line text-[14px] leading-relaxed text-ink">{description}</p>
+                  {item.keywords?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">{item.keywords.map((k) => <span key={k} className="p-badge">{k}</span>)}</div>
+                  )}
+                </section>
+              )}
+
+              <section className="p-card solid">
+                <h2 className="mb-3 text-[15px] font-semibold text-ink">{b.chapters}</h2>
+                {chapters.length === 0 ? (
+                  <p className="text-[13px] text-ink-2">{b.noChapters}</p>
+                ) : (
+                  <ol className="divide-y divide-[var(--p-border)]">
+                    {chapters.map((ch) => (
+                      <li key={ch.id} className="flex gap-3 py-3">
+                        <span className="grid h-8 w-8 flex-none place-items-center rounded-[9px] bg-accent-soft text-[12px] font-semibold text-accent">{ch.chapterNumber}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-[14px] font-semibold text-ink">{ch.title}</h3>
+                            {ch.isPreviewFree && <span className="p-badge ok">{b.preview}</span>}
+                          </div>
+                          {ch.author && <p className="text-[12.5px] text-ink-2">{ch.author.name}{ch.pageCount ? ` · ${ch.pageCount} ${b.pages.toLowerCase()}` : ''}</p>}
+                          {ch.abstract && <p className="mt-1 line-clamp-2 text-[13px] text-ink-2">{ch.abstract}</p>}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
+            </div>
+
+            <aside className="flex flex-col gap-6">
+              <section className="p-card solid">
+                <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-ink"><FileText size={16} strokeWidth={1.75} aria-hidden="true" />{b.details}</h2>
+                <dl className="grid gap-2 text-[13px]">
+                  {meta.filter(([, v]) => v).map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-3"><dt className="text-ink-2">{k}</dt><dd className="text-right font-medium text-ink break-all">{v}</dd></div>
+                  ))}
+                </dl>
+              </section>
+
+              {item.qrate && (
+                <section className="p-glass p-5">
+                  <h2 className="mb-2 flex items-center gap-2 text-[15px] font-semibold text-ink"><BadgeCheck size={16} strokeWidth={1.75} className="text-accent" aria-hidden="true" />{b.qrateTitle}</h2>
+                  <p className="text-[34px] font-bold leading-none tracking-tight text-ink">{item.qrate.overallGrade}</p>
+                  <p className="mt-1 text-[13px] text-ink-2">{b.qrateScore} {item.qrate.overallScore}/100</p>
+                  <p className="mt-2 text-[12px] text-ink-2">{b.qrateNote}</p>
+                </section>
+              )}
+
+              {authors.length > 0 && (
+                <section className="p-card solid">
+                  <h2 className="mb-3 text-[15px] font-semibold text-ink">{b.authors}</h2>
+                  <ul className="grid gap-2">
+                    {authors.map((a) => (
+                      <li key={a.id}>
+                        <Link href={`/authors/${encodeURIComponent(a.id)}`} className="flex items-center gap-3 rounded-[10px] p-1.5 hover:bg-[var(--p-hover)]">
+                          <span className="grid h-9 w-9 flex-none place-items-center rounded-[9px] bg-[#2E2E30] text-[12px] font-semibold text-white">{a.name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase()}</span>
+                          <span className="min-w-0"><span className="block truncate text-[13px] font-semibold text-ink">{a.name}</span>{a.institution && <span className="block truncate text-[12px] text-ink-2">{a.institution}</span>}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
