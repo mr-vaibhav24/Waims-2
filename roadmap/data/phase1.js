@@ -87,7 +87,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T05', ['Public/dashboard/admin layouts', 'Announcement bar + header + mega menu', 'Side panels (navy gradient)', 'Footer (navy) + trust badges', 'i18n en/hi + switcher', 'PWA manifest', 'A11y + responsive pass'])
     },
     {
-      id: 'P1-T06', title: 'Home page v1', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 16,
+      id: 'P1-T06', title: 'Home page v1', priority: 'P0', lane: 'B', assignee: 'prisha', estimateHours: 16,
       dependsOn: ['P1-T05', 'P1-T08'], branch: 'ticket-p1-t06-home', skills: ['frontend-design', 'ui-ux-pro-max', 'taste-skill', 'emil-design-eng', 'react-view-transitions'],
       goal: 'A modern, premium home page that explains WAIMS and showcases launched books.',
       scope: ['Hero with the signature moment: scroll-driven "article flows into a book and gets published" animation (v1 can be a high-quality 2D/CSS version; 3D later)', 'WAIMS / WAIMS Society promotion: launch your idea, how publishing works, services', 'Bento sections: newly launched books, books filling up (capacity progress), top Qrate authors, audio summaries, upcoming events', 'Trust strip: ISBN/ISSN, MSME, years of experience, editorial board link', 'Search panel entry into the catalog', 'CTA: Start your project / Contribute to a book'],
@@ -100,7 +100,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T06', ['Wireframe + owner approval', 'Hero scroll animation (+ reduced motion)', 'WAIMS promo / how it works', 'Bento content sections', 'Trust strip', 'Performance + a11y pass'])
     },
     {
-      id: 'P1-T07', title: 'Catalog listing pages (PLP) with filters', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 12,
+      id: 'P1-T07', title: 'Catalog listing pages (PLP) with filters', priority: 'P0', lane: 'B', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P1-T05', 'P1-T08'], branch: 'ticket-p1-t07-catalog', skills: ['frontend-design', 'web-design-guidelines', 'react-best-practices'],
       goal: 'Browse all products (books, articles, research, white papers) with a left filter panel and rich cards.',
       scope: ['Left filter panel: type, stream (8 streams), language, Qrate grade, format availability (book/audio/summary), free/paid, institution', 'Sort: newest, popular (reads/listens), Qrate', 'Cards: cover, title, authors, Qrate badge, format icons, capacity bar for open books', 'URL-synced filters, pagination/infinite scroll, empty states', 'New services auto-appear as filter options (from DB)'],
@@ -126,7 +126,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T08', ['tsvector + GIN + trigram indexes', 'Search API', 'Hindi query tests', 'Benchmark'])
     },
     {
-      id: 'P1-T09', title: 'Publication detail page (PDP)', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 14,
+      id: 'P1-T09', title: 'Publication detail page (PDP)', priority: 'P0', lane: 'B', assignee: 'prisha', estimateHours: 14,
       dependsOn: ['P1-T07'], branch: 'ticket-p1-t09-pdp', skills: ['frontend-design', 'taste-skill', 'web-design-guidelines'],
       goal: 'A rich page for each book/article: details, "cast & crew", availability, progress and calls to action.',
       scope: ['Cover, title, description, identifiers (ISBN/ISSN/DOI), language, stream', '"Cast & crew": authors/contributors with photos linking to their profiles', 'For open common books: capacity progress bar, sections with space, "Request to contribute" CTA', 'Availability badges: book, audio summary, audiobook, broadcast; Qrate card summary', 'Read CTA (opens reader in Phase 2/3); live read/listen counters (placeholder until P1-T16)', 'Reviews section placeholder (built in Phase 3)', '"Cite this" (APA/MLA/BibTeX) for articles/research'],
@@ -139,7 +139,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T09', ['Layout per publication type', 'Cast & crew section', 'Capacity bar + request to contribute', 'Availability + Qrate badges', 'Cite this', 'Tests'])
     },
     {
-      id: 'P1-T10', title: 'Author & institution public profiles v1', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 12,
+      id: 'P1-T10', title: 'Author & institution public profiles v1', priority: 'P1', lane: 'B', assignee: 'prisha', estimateHours: 12,
       dependsOn: ['P1-T09', 'P1-T03'], branch: 'ticket-p1-t10-profiles', skills: ['frontend-design', 'taste-skill'],
       goal: 'Auto-generated public profiles that owners can curate.',
       scope: ['Author profile: photo, title, designation, institution, summary, books, articles, Qrate (when available), links', 'Curation: author picks featured works (e.g. top 5), hides/archives others, orders sections', 'Institution profile: books launched, registered scholars, stats (fixed template; SDUI page builder comes in Phase 4)', 'Follow button (stores follow; notifications later)'],
@@ -178,7 +178,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T12', ['CRUD API + validation', 'Admin forms', 'Capacity service', 'Status workflow + acceptance rate', 'Seed sample themes', 'Tests'])
     },
     {
-      id: 'P1-T13', title: 'Trust, policy & information pages', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 10,
+      id: 'P1-T13', title: 'Trust, policy & information pages', priority: 'P0', lane: 'B', assignee: 'prisha', estimateHours: 10,
       dependsOn: ['P1-T05'], branch: 'ticket-p1-t13-trust-pages', skills: ['frontend-design'],
       goal: 'The pages that make WAIMS credible to academics and comply with Indian law.',
       scope: ['About WAIMS (history, MSME/Udyam, ISBN/ISSN)', 'Editorial & advisory board', 'Publication ethics (COPE-style)', 'AI-assisted editorial review process (not "peer review")', 'Plagiarism policy', 'AI use & disclosure policy (incl. no training on authors\' works, per-title opt-in)', 'Copyright & licensing (author keeps copyright)', 'Corrections/retractions', 'Pricing & fees transparency (fixed price list, fee only after acceptance)', 'Qrate methodology (public rubric)', 'Awards rules (free nomination, named jury)', 'Privacy (DPDP), Terms, Refunds, Contact', 'Other services page (legal, tax, accreditation, kids coding, education) with booking form link'],
@@ -191,7 +191,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T13', ['Collect facts from owner', 'Draft all policy texts', 'Build MDX pages', 'Other services page', 'Owner approval', 'Link check'])
     },
     {
-      id: 'P1-T14', title: 'SEO & AEO foundation', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 8,
+      id: 'P1-T14', title: 'SEO & AEO foundation', priority: 'P1', lane: 'B', assignee: 'prisha', estimateHours: 8,
       dependsOn: ['P1-T09'], branch: 'ticket-p1-t14-seo', skills: ['web-design-guidelines'],
       goal: 'Make every page perfectly discoverable by Google, Google Scholar and AI answer engines.',
       scope: ['Metadata API per page, canonical URLs, hreflang en/hi', 'JSON-LD: Organization, Book, ScholarlyArticle, Person, Event, FAQPage, BreadcrumbList, AggregateRating (when reviews exist)', 'Google Scholar Highwire tags (citation_title, citation_author, citation_pdf_url…) on articles/research', 'Auto XML sitemaps (split by type) + robots.txt + llms.txt', 'Dynamic Open Graph images', 'Core Web Vitals budget in CI'],
@@ -230,7 +230,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P1-T16', ['Umami deployment', 'Event API + client helper', 'Aggregation job', 'Public counters', 'Bot filtering + consent'])
     },
     {
-      id: 'P1-T17', title: 'Privacy & DPDP basics', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 6,
+      id: 'P1-T17', title: 'Privacy & DPDP basics', priority: 'P1', lane: 'B', assignee: 'prisha', estimateHours: 6,
       dependsOn: ['P1-T13', 'P1-T02'], branch: 'ticket-p1-t17-privacy', skills: [],
       goal: 'Consent and data-rights features needed under India\'s DPDP Act.',
       scope: ['Cookie/consent banner (privacy-preserving defaults)', 'Consent records stored', 'User data export (JSON) and account deletion request flow', 'Privacy notice linked at every data collection point'],

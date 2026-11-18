@@ -7,7 +7,7 @@ window.ROADMAP.phases.push({
   exit: 'A real author can complete Write → AI checks → Submit → Editorial review + Qrate → Choose book → Pay → Published → Readable in the flip-book, on staging, with invoices and audit trails.',
   tickets: [
     {
-      id: 'P2-T01', title: 'Author dashboard: projects & checkpoints', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 12,
+      id: 'P2-T01', title: 'Author dashboard: projects & checkpoints', priority: 'P0', lane: 'B', assignee: 'antigravity', estimateHours: 12,
       dependsOn: ['P1-T11', 'P1-T03'], branch: 'ticket-p2-t01-author-dashboard', skills: ['frontend-design', 'taste-skill', 'emil-design-eng'],
       goal: 'The author\'s home: create and manage multiple projects and see each project\'s checkpoints.',
       scope: ['Create project (type: article, research paper, white paper, chapter, individual book) with title and stream', 'Project cards in a Bento grid with status and progress', 'Checkpoint tracker per project: Write → AI check → Submit → Review → Qrate → Choose book → Pay → Published → (later) LinkedIn post, Audio, Broadcast', 'Next-best-action CTA per project', 'Market-standard guidance per type (e.g. recommended article length)'],
@@ -20,7 +20,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T01', ['Project CRUD API', 'Dashboard Bento grid', 'Checkpoint tracker', 'Guidance per type', 'Tests'])
     },
     {
-      id: 'P2-T02', title: 'Book editor core with locked typography', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 20,
+      id: 'P2-T02', title: 'Book editor core with locked typography', priority: 'P0', lane: 'B', assignee: 'antigravity', estimateHours: 20,
       dependsOn: ['P2-T01', 'P0-T10'], branch: 'ticket-p2-t02-editor-core', skills: ['frontend-design', 'web-design-guidelines', 'react-best-practices'],
       goal: 'A rich-text editor where authors control structure but never break the book\'s typography.',
       scope: ['TipTap 3 core (MIT) with a custom schema: H1–H6, paragraph, bold, italic, lists, quotes, images, tables, footnotes/citations', 'Allowed marks only: size (3–5 fixed steps), colour (book palette tokens only), alignment/justify', 'Paste cleaning: strips foreign fonts/colours/styles', 'Toolbar + slash commands + keyboard shortcuts', 'Word/character/page estimate counter', 'Hindi (Devanagari) input works correctly'],
@@ -34,7 +34,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T02', ['Schema + allowed marks', 'Toolbar + slash commands', 'Paste sanitisation', 'Counters', 'Hindi input tests', 'Server-side validation'])
     },
     {
-      id: 'P2-T03', title: 'Paper-feel writing mode & delightful UX', priority: 'P2', lane: 'B', assignee: 'claude', estimateHours: 8,
+      id: 'P2-T03', title: 'Paper-feel writing mode & delightful UX', priority: 'P2', lane: 'B', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P2-T02'], branch: 'ticket-p2-t03-paper-mode', skills: ['emil-design-eng', 'review-animations'],
       goal: 'An optional writing surface that looks like paper with blue ball-pen handwriting, while saving normal book text.',
       scope: ['Toggle "Paper mode": paper texture, handwriting-style font in blue ink (only for display while writing)', 'Subtle typing animations; calm, distraction-free', 'Switching modes never changes saved content'],
@@ -138,7 +138,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T10', ['LiquidJS template system + settings schema', 'Starter templates (2)', 'Pagination job (Paged.js)', 'Pagination manifest', 'Hindi rendering tests', 'Render caching'])
     },
     {
-      id: 'P2-T11', title: 'Flip-book preview & reader v1', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 14,
+      id: 'P2-T11', title: 'Flip-book preview & reader v1', priority: 'P0', lane: 'B', assignee: 'antigravity', estimateHours: 14,
       dependsOn: ['P2-T10'], branch: 'ticket-p2-t11-flipbook', skills: ['emil-design-eng', 'react-view-transitions', 'web-design-guidelines'],
       goal: 'A beautiful flip-book that shows exactly how the book will look, used by authors (preview) and readers.',
       scope: ['Maintained fork of StPageFlip/react-pageflip (MIT) fed with pre-rendered pages', 'Page-turn animation + optional sound, zoom, full screen, thumbnails, table of contents/index', 'Deep link to a page (e.g. /read/<book>#page-28) opens there; author\'s own article first', 'Mobile: single-page mode with swipe', 'Keyboard + screen-reader accessible text layer'],
@@ -242,7 +242,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P2-T18', ['Plans + add-ons model + admin', 'Pricing page', 'Checkout UI', 'GST invoice PDF', 'Subscriptions + quotas', 'Coupons + refunds', 'Tests'])
     },
     {
-      id: 'P2-T19', title: 'Publish flow & public reading v1', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 10,
+      id: 'P2-T19', title: 'Publish flow & public reading v1', priority: 'P0', lane: 'B', assignee: 'antigravity', estimateHours: 10,
       dependsOn: ['P2-T16', 'P2-T18', 'P2-T11', 'P2-T12'], branch: 'ticket-p2-t19-publish', skills: ['frontend-design'],
       goal: 'Approved, placed and paid work appears publicly and can be read in the flip-book.',
       scope: ['Publish job: render pages, update book capacity/manifest, PDP, profiles, search index, sitemap', 'ISBN/DOI fields (manual entry now; Crossref automation later)', 'AI-use statement shown on the publication (from AI-assisted %)', 'Free vs paid flag (paywall built in Phase 3)', 'Author notified with links + share card'],

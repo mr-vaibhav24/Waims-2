@@ -63,7 +63,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P3-T03', ['Alignment job', 'Timing format keyed to text IDs', 'Accuracy check + flags'])
     },
     {
-      id: 'P3-T04', title: 'Read-along player in the flip-book', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 14,
+      id: 'P3-T04', title: 'Read-along player in the flip-book', priority: 'P0', lane: 'B', assignee: 'antigravity', estimateHours: 14,
       dependsOn: ['P3-T03', 'P2-T11'], branch: 'ticket-p3-t04-read-along', skills: ['frontend-design', 'emil-design-eng', 'web-design-guidelines'],
       goal: 'Readers listen while the flip-book highlights the text being read, turning pages automatically, like lyrics following a song.',
       scope: ['Player bar: play/pause, ±15s, chapter list, speed 0.5–2x (client-side), narrator and language switch', 'Sentence highlight + current-word underline synced to timings', 'Auto page-turn with sound when narration reaches the next page; manual page-turn re-syncs audio', 'Resume where you left off (per user)', 'Media Session API (lock-screen controls), keyboard shortcuts, screen-reader labels'],
@@ -76,7 +76,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P3-T04', ['Player UI', 'Highlight sync', 'Auto page-turn', 'Speed/narrator/language controls'])
     },
     {
-      id: 'P3-T05', title: 'Audio add-ons in the author dashboard', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 8,
+      id: 'P3-T05', title: 'Audio add-ons in the author dashboard', priority: 'P1', lane: 'B', assignee: 'antigravity', estimateHours: 8,
       dependsOn: ['P3-T02', 'P2-T18'], branch: 'ticket-p3-t05-audio-addons', skills: ['frontend-design'],
       goal: 'Authors order an audiobook or audio summary for their published work, choose voice options, pay, and track progress.',
       scope: ['Order flow: choose type (full audiobook / summary), language, narrator, base speed; price from the add-on catalogue', 'Summary script preview + approve before generation', 'Job status (queued / generating x% / ready / failed) and the 2-per-day cap shown', 'Checkpoint "Audio" on the project tracker updates when ready'],
@@ -115,7 +115,7 @@ window.ROADMAP.phases.push({
       subtickets: RM_sub('P3-T07', ['Review model + API', 'Review UI', 'Verified reader logic', 'Moderation queue', 'SEO markup'])
     },
     {
-      id: 'P3-T08', title: 'Audio panel & availability badges', priority: 'P2', lane: 'B', assignee: 'claude', estimateHours: 6,
+      id: 'P3-T08', title: 'Audio panel & availability badges', priority: 'P2', lane: 'B', assignee: 'antigravity', estimateHours: 6,
       dependsOn: ['P3-T02'], branch: 'ticket-p3-t08-audio-panel', skills: ['frontend-design'],
       goal: 'Listeners find all audio content in one place and see at a glance which formats each item has.',
       scope: ['Audio listing page (filters: language, length, stream)', 'Format icons on every catalog card: book / audiobook / summary / broadcast', 'Mini player to preview a summary from the list'],
