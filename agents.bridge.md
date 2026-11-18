@@ -2720,6 +2720,44 @@ QC report — F1 Rebased 6 branches
 - Security (OWASP): Fail-closed access control on all endpoints, HMAC validation, magic-byte upload validation, rate limits preserved.
 - Status: Ready for PR / owner merge approval for P2-T29.
 
+[2026-11-19 00:50 IST] prisha · DONE
+Ticket: F2 Triage the old branches · Scope: 31 legacy branches
+Branch Triage Reconciliation Table:
+
+| Branch | State on Main | Action |
+|---|---|---|
+| `ticket-p0-t03-docker-dev` | Work already on main (`docker-compose.yml`, devcontainer) | On main, deleted |
+| `ticket-p0-t06-ci` | Work already on main (`.github/workflows/ci.yml`) | On main, deleted |
+| `ticket-p0-t14-security-baseline` | Work already on main (`apps/web/src/security-headers.ts`, middleware) | On main, deleted |
+| `ticket-p1-t01-schema` | Work already on main (`packages/db/src/schema/`) | On main, deleted |
+| `ticket-p1-t02-auth` | Work already on main (`packages/db/src/auth.ts`) | On main, deleted |
+| `ticket-p1-t03-rbac` | Work already on main (`packages/db/src/rbac.ts`) | On main, deleted |
+| `ticket-p1-t04-audit` | Work already on main (`packages/db/src/audit.ts`) | On main, deleted |
+| `ticket-p1-t08-search` | Work already on main (`packages/db/src/search.ts`) | On main, deleted |
+| `ticket-p1-t12-blank-books` | Work already on main (`packages/types/src/blank-books.ts`, routes) | On main, deleted |
+| `ticket-p1-t15-notifications` | Work already on main (`packages/db/src/notifications/`) | On main, deleted |
+| `ticket-p1-t16-analytics` | Work already on main (`packages/db/src/analytics.ts`) | On main, deleted |
+| `ticket-p2-t04-history` | Work already on main (`packages/types/src/history.ts`, store singleton) | On main, deleted |
+| `ticket-p2-t05-doc-import` | Work already on main (`packages/db/src/importers/`) | On main, deleted |
+| `ticket-p2-t06-media` | Work already on main (`packages/db/src/media.ts`) | On main, deleted |
+| `ticket-p2-t07-ai-gateway` | Work already on main (`apps/worker/src/ai/gateway.py`) | On main, deleted |
+| `ticket-p2-t08-ai-assist` | Work already on main (`apps/web/src/app/api/ai/`) | On main, deleted |
+| `ticket-p2-t09-grammar` | Work already on main (`packages/db/src/grammar/`) | On main, deleted |
+| `ticket-p2-t09-grammar-v2` | Work already on main (`packages/db/src/grammar/`) | On main, deleted |
+| `ticket-p2-t10-pagination` | Work already on main (`packages/db/src/pagination/`) | On main, deleted |
+| `ticket-p2-t12-export` | Work already on main (`packages/types/src/export.ts`) | On main, deleted |
+| `ticket-p2-t13-editorial` | Work already on main (`packages/types/src/editorial-desk.ts`, panel routes) | On main, deleted |
+| `ticket-p2-t14-similarity` | Work already on main (`packages/db/src/similarity.ts`) | On main, deleted |
+| `ticket-p2-t15-qrate` | Work already on main (`packages/types/src/qrate.ts`, worker routes) | On main, deleted |
+| `ticket-p2-t17-payments` | Work already on main (`packages/db/src/payments/`) | On main, deleted |
+| `ticket-p2-t18-pricing` | Work already on main (`packages/db/src/pricing-public.ts`) | On main, deleted |
+| `ticket-p3-t01-tts` | Work already on main (`apps/worker/src/routes/tts.py`) | On main, deleted |
+| `ticket-p4-t01-institutions` | Work already on main (`packages/db/src/institutions/`) | On main, deleted |
+| `ticket-p5-t03-scheduling` | Replaced by `ticket-v8-scheduling-extras-port` (F1) | Replaced & deleted |
+| `ticket-p5-t05-events` | Replaced by `ticket-v8-scheduling-extras-port` (F1) | Replaced & deleted |
+| `ticket-p6-t04-translation` | Work already on main (`packages/db/src/translation/`) | On main, deleted |
+| `ticket-p7-t04-public-api` | Work already on main (`packages/types/src/public-api.ts`) | On main, deleted |
+
 ## 6. Templates
 
 **START**
