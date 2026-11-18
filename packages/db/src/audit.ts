@@ -19,7 +19,10 @@ export type AuditActionType =
   | 'api_key_rotated'
   | 'broadcast_request_created'
   | 'broadcast_stage_changed'
-  | 'broadcast_questions_updated';
+  | 'broadcast_questions_updated'
+  | 'webhook_subscription_created'
+  | 'webhook_subscription_deleted'
+  | 'webhook_delivery_replayed';
 
 export interface AuditPayload {
   actorId?: string;

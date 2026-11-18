@@ -129,6 +129,8 @@ export * from './public-api';
 
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
+// Partner Webhooks (P7-T05)
+export * from './webhooks';
 
 
 
