@@ -2089,6 +2089,20 @@ Sensitive: NEEDS OWNER APPROVAL — touches auth & session persistence (preserve
 Fixed during self-QC: zero changes to existing sync packages/db/src/auth.ts; added restart-durability unit tests.
 ```
 
+```
+[2026-11-20 13:15 IST] prisha · DONE + QC REPORT PERSISTENCE-EDITORIAL (Queue v5 Item 3 Domain 2)
+QC REPORT P2-T13/PERSISTENCE · branch ticket-persistence-editorial (67d3b20) · rebased on 5c7abf2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-persistence-editorial
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (editorial-repository.test.ts passed) build ✅ (next build green) pytest N/A locally
+Routes: none (PostgreSQL/Drizzle persistence repository in packages/db/src/persistence/editorial-repository.ts over existing P1-T01 workflow tables; strict OWASP A01 404 isolation for non-owners & unassigned proofreaders)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+```
+
+```
+[2026-11-20 13:16 IST] prisha · MIGRATION-LOCK persistence-history
+Claiming schema lock for Queue v5 Item 3 Domain 3 (ticket-persistence-history): adding packages/db/src/schema/history.ts (document_states + document_snapshots) and reversible SQL migration packages/db/drizzle/0003_document_history.sql. Flagged NEEDS OWNER APPROVAL.
+```
+
 ---
 
 ## 6. Templates
