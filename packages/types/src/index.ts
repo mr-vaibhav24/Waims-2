@@ -112,6 +112,8 @@ export * from './scheduling';
 
 // Verifiable Certificates — Open Badges 3.0 (P5-T08)
 export * from './certificates';
+// Event Ticketing & QR Check-in (P5-T07)
+export * from './ticketing';
 
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
