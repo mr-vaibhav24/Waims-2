@@ -124,7 +124,7 @@
 | P8-T04 | antigravity | ticket-p8-t04-dpdp | 2026-11-18 05:43 IST | review | ticket-p8-t04-dpdp | S1–S3 done; DPDP Act 2023 compliance manual & 72-hour breach runbook, ConsentManager with salted IP hash & minor protection, DataPrincipalRightsEngine (access, correction, erasure with SHA-256 tombstones, grievance SLA), retention policies, Next.js /admin/dpdp hub & API routes; 175 db tests & 89 worker tests passing, typecheck & 58 routes build clean |
 | P8-T06 | antigravity | ticket-p8-t06-redirects | 2026-11-18 05:55 IST | review | ticket-p8-t06-redirects | S1–S3 done; Canonical top 50 301 redirect map, Next.js middleware & Caddy reverse proxy rules, OWASP A01 open redirect guard, 404 telemetry logger & admin UI, Google Search Console migration manual; 185 db tests & 94 worker tests passing, typecheck & 61 routes build clean |
 | P8-T02 | antigravity | ticket-p8-t02-performance | 2026-11-18 06:18 IST | review | ticket-p8-t02-performance | S1–S3 done; k6 load tests for catalog, PDP, reader, search, checkout; Postgres query tuning & indexes, connection pooling, in-memory LRU cache; Core Web Vitals audit & docs/CAPACITY-PLANNING.md runbook; 200 db tests & 94 worker tests passing, typecheck & 63 routes build clean |
-| P0-T11 | antigravity | ticket-p0-t11-github-sync | 2026-11-18 06:42 IST | in-progress | ticket-p0-t11-github-sync | S1–S7 claimed; GitHub sync service (GitHub App setup doc, read sync for issues/PRs/checks, HMAC-SHA256 webhook receiver, write actions for suggestions, workflow_dispatch triggers, PR merge gates, and audit logging) |
+| P0-T11 | antigravity | ticket-p0-t11-github-sync | 2026-11-18 06:42 IST | review | ticket-p0-t11-github-sync | S1–S7 done; GitHub App setup manual, read sync for issues/PRs/checks with LRU cache, HMAC-SHA256 webhook verifier, write actions (suggestions to issues, workflow_dispatch triggers, gated PR merges with CI green requirement), audit logging & admin UI; 214 db tests & 94 worker tests passing, typecheck & 69 routes build clean |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1472,6 +1472,33 @@ QC report — P8-T02 Performance & load testing
 [2026-11-18 06:42 IST] antigravity · START
 Ticket: P0-T11 GitHub sync service · Branch: ticket-p0-t11-github-sync
 Plan: S1 GitHub App configuration & docs/GITHUB-APP-SETUP.md; S2 Read sync client for repository issues, Project v2 fields, branches, PRs, and CI check runs with in-memory caching; S3 Webhook receiver with HMAC-SHA256 signature verification (X-Hub-Signature-256) and replay protection; S4-S6 Write action endpoints (suggestion -> issue, workflow_dispatch build triggers, PR create/merge gates with CI green requirements); S7 Comprehensive Vitest suite with mocked Octokit and audit logging.
+`
+
+`
+[2026-11-18 06:52 IST] antigravity · DONE
+Ticket: P0-T11 GitHub sync service · Branch: ticket-p0-t11-github-sync · PR: ticket-p0-t11-github-sync
+Sub-tasks ticked: S1, S2, S3, S4, S5, S6, S7
+Acceptance criteria:
+- [x] GitHub App Configuration: Created docs/GITHUB-APP-SETUP.md defining least-privilege permission matrix, webhook secret, private key server-side isolation, and branch protection compliance (protect-main).
+- [x] Read Synchronization Service: Implemented GitHubSyncClient in packages/db/src/github/sync_client.ts reading repository issues, Project v2 metadata, branches, PRs, and CI check runs with in-memory caching (FastLruCache) and webhook invalidation.
+- [x] Webhook Receiver with HMAC Verification: Implemented packages/db/src/github/webhook_verifier.ts and Next.js route apps/web/src/app/api/github/webhook/route.ts validating X-Hub-Signature-256 via timing-safe HMAC-SHA256 comparison.
+- [x] Suggestion to Issue Pipeline: Implemented /api/github/issues transforming roadmap ideas into tagged GitHub issues with audit log tracking.
+- [x] Workflow Dispatch Trigger: Implemented /api/github/workflows/trigger allowing Super Admins to dispatch GitHub Actions CI/deploy runs.
+- [x] Gated Pull Request Merge Engine: Implemented /api/github/pulls/merge strictly enforcing branch protection, review status (approved), and CI checks status (success) before executing squash merges; unapproved or failing PRs are fail-closed rejected.
+- [x] Audit Logging & Admin Panel: Every mutation creates an immutable record in audit_logs. Built /admin/github management dashboard displaying live stats, open PR gates, active branches, and trigger controls.
+- [x] Full Verification: 214/214 tests passing in @waims/db (including 14 GitHub sync tests), 94/94 tests passing in apps/worker, turbo typecheck 4/4 passing, Next.js 69 routes production build clean.
+Changed files:
+- docs/GITHUB-APP-SETUP.md
+- packages/types/src/github_sync.ts, packages/types/src/index.ts
+- packages/db/src/github/webhook_verifier.ts, sync_client.ts, write_service.ts, index.ts, github.test.ts
+- packages/db/src/audit.ts, packages/db/src/index.ts
+- apps/web/src/app/api/github/webhook/route.ts, sync/route.ts, issues/route.ts, workflows/trigger/route.ts, pulls/merge/route.ts
+- apps/web/src/app/admin/github/page.tsx
+
+QC report — P0-T11 GitHub sync service
+- Logic: High-performance server-side GitHub synchronization prevents client token exposure. FastLruCache ensures low latency and protects against GitHub API rate-limiting. Webhook receiver invalidates cached states immediately upon remote push or PR updates.
+- Tests: 14/14 Vitest tests in @waims/db/src/github/github.test.ts covering HMAC signature validation, tampered body rejection, cache invalidation, gated merge checks, role authorization, and audit logging. Total db test count increased to 214/214 passing.
+- Security self-check (OWASP): A01 Broken Access Control mitigated via Super Admin RBAC checks on write endpoints · A02 Cryptographic Failure prevented via crypto.timingSafeEqual on HMAC-SHA256 headers · A04 Insecure Design prevented by keeping all GitHub secrets server-side only · A08 Software Integrity ensured by refusing PR merges unless CI is 100% green and review is approved · secrets: zero committed.
 `
 
 ---
