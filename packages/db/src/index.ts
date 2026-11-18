@@ -50,6 +50,7 @@ export * from './assistant/index';
 export * from './recommendations/index';
 export * from './webhooks/index';
 export * from './mcp/index';
+export * from './crossref/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

@@ -181,6 +181,9 @@ export * from './webhooks';
 // Official WAIMS MCP Server (P7-T06)
 export * from './mcp';
 
+// Crossref DOI Registration & Google Scholar Compliance (P7-T07)
+export * from './crossref';
+
 
 
 
