@@ -1952,6 +1952,17 @@ Sensitive: none (.gitignore updated for apps/web/.demo-accounts.local.json; .env
 Fixed during self-QC: added NODE_ENV=production hard-block to isSampleSeedEnabled(); added 9 @example.test role personas + in-review book + submissions + event/nominations + idempotent pnpm seed:demo + docs/DEMO-DATA.md.
 ```
 
+```
+[2026-11-20 12:25 IST] prisha · QC REPORT E2E-HOME-PANEL (Queue v5 Item 2 Tail + Item 5)
+QC REPORT P0-T06/E2E · branch ticket-e2e-home-panel · rebased on c9eeef3
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-e2e-home-panel
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (locale.test.ts + panel/nav.test.ts + web suite passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: test-only specs covering /, /books, /policies/*, /robots.txt, /sitemap.xml, /api/locale, /admin, /admin/review (zero production route changes)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none
+Fixed during self-QC: rebased onto c9eeef3; added apps/web/e2e/public-pages.spec.ts covering Claude's newly merged /books (P1-T07), /policies/* (P1-T13), /robots.txt & /sitemap.xml (P1-T14), and /admin/review (P2-T13).
+```
+
 ---
 
 ## 6. Templates
