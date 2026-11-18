@@ -24,6 +24,25 @@ describe('panel navigation is role-based (P1-T11)', () => {
     for (const href of ['/admin', '/admin/review', '/admin/users', '/admin/settings', '/admin/audit']) expect(m).toContain(href);
   });
 
+  it('proofreader sees assigned submissions but not Qrate, users, settings, or refunds', () => {
+    const m = menuFor('proofreader');
+    expect(m).toContain('/admin');
+    expect(m).toContain('/admin/review');
+    expect(m).not.toContain('/admin/review/qrate');
+    expect(m).not.toContain('/admin/users');
+    expect(m).not.toContain('/admin/settings');
+    expect(m).not.toContain('/admin/commerce');
+  });
+
+  it('institution roles and broadcast team do not see super-admin system controls', () => {
+    for (const role of ['institution_admin', 'institution_member', 'broadcast_media'] as const) {
+      const m = menuFor(role);
+      expect(m).not.toContain('/admin/users');
+      expect(m).not.toContain('/admin/settings');
+      expect(m).not.toContain('/admin/audit');
+    }
+  });
+
   it('maps deep paths to the most specific menu item', () => {
     expect(itemForPath('/admin/review/qrate/123')?.href).toBe('/admin/review/qrate');
     expect(itemForPath('/admin/review/abc')?.href).toBe('/admin/review');
