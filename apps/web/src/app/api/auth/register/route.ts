@@ -22,7 +22,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { user } = defaultAuthEngine.register(parsed.data);
+    // SECURITY (A01): self sign-up may only create reader or author accounts. Staff roles are
+    // granted by a Super Admin in the panel (audited), never chosen by the client.
+    const role = parsed.data.role === 'author' ? 'author' : 'reader';
+    const { user } = defaultAuthEngine.register({ ...parsed.data, role });
 
     return NextResponse.json(
       {
@@ -38,7 +41,8 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Registration failed';
-    return NextResponse.json({ error: message }, { status: 400 });
+    // Generic message only (no internal error text). Same wording whether or not the email exists.
+    void err;
+    return NextResponse.json({ error: 'Registration failed. Check your details or sign in if you already have an account.' }, { status: 400 });
   }
 }
