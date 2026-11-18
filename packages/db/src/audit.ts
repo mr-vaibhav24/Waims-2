@@ -16,7 +16,10 @@ export type AuditActionType =
   | 'nomination_winner_derived'
   | 'api_key_created'
   | 'api_key_revoked'
-  | 'api_key_rotated';
+  | 'api_key_rotated'
+  | 'broadcast_request_created'
+  | 'broadcast_stage_changed'
+  | 'broadcast_questions_updated';
 
 export interface AuditPayload {
   actorId?: string;
