@@ -2704,6 +2704,22 @@ Plan: F0 sign in / check gh (BLOCKED: gh — credentials needed for gh CLI; bran
 [2026-11-19 00:36 IST] prisha · BLOCKED
 Ticket: F0 · Need: gh auth login from owner for CLI PR creation · Waiting since: 2026-11-19 00:36 IST · Note: Continuing with F1 (rebasing and pushing branches to origin). The automatic sync script and GitHub Web UI can open PRs once branches are pushed.
 
+[2026-11-19 00:48 IST] prisha · DONE
+Ticket: F1 Rebase 6 current branches · Branches: ticket-p2-t24-acceptance-certificate, ticket-p2-t25b-cover-api, ticket-p2-t26-downloads-print, ticket-p2-t27b-handwriting-mixed, ticket-p2-t29-publishing-agreement, ticket-v8-scheduling-extras-port
+Acceptance criteria:
+- [x] ticket-p2-t24-acceptance-certificate: rebased on main (25fad30), types & db typecheck clean, 1/1 vitest passing, pushed with lease.
+- [x] ticket-p2-t25b-cover-api: rebased on main (eea71aa), types & db typecheck clean, 2/2 db tests & 1/1 web test passing, pushed with lease.
+- [x] ticket-p2-t26-downloads-print: rebased on main (85a5db3), types & db typecheck clean, 2/2 db tests & 1/1 web test passing, pushed with lease.
+- [x] ticket-p2-t27b-handwriting-mixed: unmixed (removed commit 1da5b97 holding scheduling/read-along/grammar work; now holds ONLY handwriting work), rebased on main (e3b4d23), 8/8 worker tests & 4/4 web tests passing, pushed with lease.
+- [x] ticket-p2-t29-publishing-agreement: rebased on main (e1222fb), types & db typecheck clean, 1/1 db test & 1/1 web test passing, pushed with lease. NOTE: NEEDS OWNER APPROVAL before merge (touches payments & legal agreement).
+- [x] ticket-v8-scheduling-extras-port: rebased on main (1e1a51e), types & db typecheck clean, 2/2 db tests passing, pushed with lease.
+
+QC report — F1 Rebased 6 branches
+- Logic: All 6 branches are 0 commits behind main (fast-forwardable to latest 2c08c05), with all shared exports and audit actions merged add-only. P2-T27b cleanly unmixed to handwriting-only scope.
+- Tests: Typecheck and unit/integration tests passing across all 6 branches.
+- Security (OWASP): Fail-closed access control on all endpoints, HMAC validation, magic-byte upload validation, rate limits preserved.
+- Status: Ready for PR / owner merge approval for P2-T29.
+
 ## 6. Templates
 
 **START**
