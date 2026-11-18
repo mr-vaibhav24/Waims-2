@@ -91,7 +91,7 @@ def recognize_handwriting(req: HandwritingRecognizeRequest, request: Request):
 
 class WordImageInput(BaseModel):
     id: str = Field(..., min_length=1, max_length=64)
-    imageBase64: str = Field(..., min_length=16)
+    imageBase64: str = Field(..., min_length=1)
 
 
 class RecognizeWordsRequest(BaseModel):
