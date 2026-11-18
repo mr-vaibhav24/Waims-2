@@ -2510,6 +2510,29 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensi
 Ticket: P2-T22 Editor roles & profiles (Queue v7 #14, owner approved roles 2026-11-20) · Branch: `ticket-p2-t22-editor-roles`
 Plan: Add `junior_editor` & `senior_editor` RBAC roles (keep `proofreader` mapped with zero permission regressions), `editor_profiles` + `editor_dedicated_clients` Drizzle schema + RLS migration `0005`, repository, profile/dedicated-client/stats APIs, last-senior-editor guard, tests & contract.
 
+[2026-11-22 00:05 IST] prisha · DONE (Queue v7 #14 — P2-T22 Editor Roles & Profiles) · UNBLOCKS Claude `P2-T22b`
+QC REPORT P2-T22 · branch `ticket-p2-t22-editor-roles` (`30709ff`) · rebased on `c1bbf12`
+Sub-tasks ticked: `P2-T22-S1`..`P2-T22-S5` (`--by prisha`)
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/types` `rbac.test.ts` 16/16 incl. zero-regression across all 9 legacy roles + `@waims/db` `editor-profiles.test.ts` 2/2 + `web` `editors.test.ts` 1/1) · build ✅ (`next build` 143/143) · pytest N/A
+RBAC & Migration:
+- Added `junior_editor` & `senior_editor` to `UserRoleSchema` & `ADMIN_ROLES_REQUIRING_2FA`; `proofreader` keeps working and maps identically to `junior_editor` (`normalizeEditorTier`, `isEditorialReviewerRole`).
+- Added permissions: `editorial.review.junior`, `editorial.review.senior`, `editorial.assign`, `editorial.reassign`, `editorial.profile.manage`.
+- Schema & reversible migration: `packages/db/src/schema/editor-profiles.ts` + `packages/db/drizzle/0005_editor_profiles.sql` (`editor_profiles` & `editor_dedicated_clients`, RLS enabled).
+Routes & API Contracts (for Claude `P2-T22b` Editor team screens):
+- `GET /api/admin/editors?tier=junior|senior&status=available|busy|on_leave&language=&stream=&availableOnly=1` — `requireUser` + `editorial.profile.manage` or `admin.roles.manage` -> `{ editors: EditorProfileRecord[], dedicatedClients: DedicatedClientMapping[] }`
+- `POST /api/admin/editors` — `requireUser` + `admin.roles.manage` (rate-limited 30/min), body `{ userId, displayName, email, tier: 'junior'|'senior', languages: string[], streams?: string[], weeklyCapacityPoints?: number, status?, leaveUntil?: ISO|null, institutionId?: string|null }` -> 201 `{ editor }` (409 `LAST_SENIOR_EDITOR` if demoting last senior editor)
+- `GET /api/admin/editors/[userId]` — `requireUser`, staff manager or self only (404 for others) -> `{ editor, dedicatedClients }`
+- `PATCH /api/admin/editors/[userId]` — `requireUser` (rate-limited 30/min): `tier` changes strictly require `admin.roles.manage` (403 otherwise) + 409 `LAST_SENIOR_EDITOR` guard; managers edit capacity/languages/streams/status/leave; editors may update only their own `status`/`leaveUntil`; all changes audited (`editor_tier_changed` / `editor_profile_updated`) -> `{ editor }`
+- `GET /api/admin/editors/dedicated-clients` — `requireUser` + `editorial.profile.manage` -> `{ mappings: DedicatedClientMapping[] }`
+- `PUT /api/admin/editors/dedicated-clients/[clientId]` — `requireUser` + `editorial.profile.manage`, body `{ clientName, clientType: 'institution'|'enterprise', primaryEditorId, backupEditorId?: string|null }`, audited (`dedicated_client_assigned`) -> `{ mapping }`
+- `DELETE /api/admin/editors/dedicated-clients/[clientId]` — `requireUser` + `editorial.profile.manage`, audited (`dedicated_client_removed`) -> `{ deleted: true, clientId }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — touches RBAC (`junior_editor`/`senior_editor`, roles pre-approved 2026-11-20) and adds `editor_profiles` / `editor_dedicated_clients` schema + RLS migration `0005` (under `MIGRATION-LOCK p2-t22-editor-roles`).
+
+[2026-11-22 00:06 IST] prisha · START (Queue v7 #15 — P2-T21 Editorial Desk Engine)
+Ticket: P2-T21 Editorial desk engine · Branch: `ticket-p2-t21-editorial-desk` (based on `ticket-p2-t22-editor-roles` `30709ff` — merge `P2-T22` first, then `P2-T21`).
+Plan: Review tickets (`ED-YYYY-NNNNNN`), data-driven routing rules, weighted auto-assign (dedicated POC -> COI guard -> least weighted load -> round-robin), audited reassign with mandatory reason, working-day SLA engine (80% warning -> overdue alert -> 1-working-day auto-move + admin override), board/workload/my-queue APIs, tests & contract.
+
 ## 6. Templates
 
 **START**
