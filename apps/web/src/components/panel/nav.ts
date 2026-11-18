@@ -15,6 +15,7 @@ export const PANEL_NAV: NavGroup[] = [
     title: 'Review',
     items: [
       { href: '/admin/review', label: 'Submissions', icon: 'inbox', any: ['submission.review.assigned', 'submission.review.any'] },
+      { href: '/admin/editors', label: 'Editors', icon: 'users', any: ['editorial.profile.manage', 'admin.roles.manage'] },
       { href: '/admin/review/qrate', label: 'Qrate assessments', icon: 'star', any: ['qrate.assess'] },
       { href: '/admin/review/similarity', label: 'Similarity checks', icon: 'shield', any: ['submission.review.any'] },
       { href: '/admin/review/translation/demo-book', label: 'Translations', icon: 'languages', any: ['submission.review.any'] },
