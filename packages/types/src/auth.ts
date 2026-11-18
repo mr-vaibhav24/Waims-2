@@ -6,6 +6,8 @@ export type { UserRole };
 
 export const ADMIN_ROLES_REQUIRING_2FA = [
   'proofreader',
+  'junior_editor',
+  'senior_editor',
   'qrate_assessor',
   'broadcast_media',
   'admin',

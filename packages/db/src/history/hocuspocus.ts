@@ -51,7 +51,12 @@ export class SocketAuthGuard {
     }
 
     // Proofreaders / institution admins collaborating on manuscripts
-    if (user.role === 'proofreader' || user.role === 'institution_admin') {
+    if (
+      user.role === 'proofreader' ||
+      user.role === 'junior_editor' ||
+      user.role === 'senior_editor' ||
+      user.role === 'institution_admin'
+    ) {
       return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
     }
 

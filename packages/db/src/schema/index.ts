@@ -11,3 +11,4 @@ export * from './analytics';
 export * from './api-keys';
 export * from './history';
 export * from './contact-messages';
+export * from './editor-profiles';

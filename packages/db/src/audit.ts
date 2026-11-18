@@ -71,7 +71,11 @@ export type AuditActionType =
   | 'whatsapp_consent_withdrawn'
   | 'webhook_subscription_created'
   | 'webhook_subscription_deleted'
-  | 'webhook_delivery_replayed';
+  | 'webhook_delivery_replayed'
+  | 'editor_profile_updated'
+  | 'editor_tier_changed'
+  | 'dedicated_client_assigned'
+  | 'dedicated_client_removed';
 
 export interface AuditPayload {
   actorId?: string;

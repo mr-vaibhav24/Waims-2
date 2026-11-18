@@ -16,6 +16,11 @@ export const PermissionSchema = z.enum([
   'submission.create',
   'submission.review.assigned',
   'submission.review.any',
+  'editorial.review.junior',
+  'editorial.review.senior',
+  'editorial.assign',
+  'editorial.reassign',
+  'editorial.profile.manage',
 
   // Qrate Quality Assessment
   'qrate.assess',
@@ -46,6 +51,14 @@ export const PermissionSchema = z.enum([
   'admin.settings.manage'
 ]);
 export type Permission = z.infer<typeof PermissionSchema>;
+
+const JUNIOR_EDITOR_PERMISSIONS: readonly Permission[] = [
+  'publication.read.published',
+  'publication.read.draft',
+  'submission.review.assigned',
+  'editorial.review.junior',
+  'commerce.purchase'
+];
 
 // Baseline role to permissions grant mapping (Deny-by-default)
 export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
@@ -88,10 +101,17 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'api_keys.manage.own'
   ],
 
-  proofreader: [
+  // Legacy role mapped seamlessly to junior_editor (zero permissions removed)
+  proofreader: JUNIOR_EDITOR_PERMISSIONS,
+
+  junior_editor: JUNIOR_EDITOR_PERMISSIONS,
+
+  senior_editor: [
     'publication.read.published',
     'publication.read.draft',
     'submission.review.assigned',
+    'editorial.review.junior',
+    'editorial.review.senior',
     'commerce.purchase'
   ],
 
@@ -123,6 +143,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'submission.create',
     'submission.review.assigned',
     'submission.review.any',
+    'editorial.review.junior',
+    'editorial.review.senior',
+    'editorial.assign',
+    'editorial.reassign',
+    'editorial.profile.manage',
     'qrate.assess',
     'qrate.override',
     'media.embargo.read',
@@ -149,6 +174,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'submission.create',
     'submission.review.assigned',
     'submission.review.any',
+    'editorial.review.junior',
+    'editorial.review.senior',
+    'editorial.assign',
+    'editorial.reassign',
+    'editorial.profile.manage',
     'qrate.assess',
     'qrate.override',
     'media.embargo.read',
@@ -234,8 +264,12 @@ export function can(
       }
     }
 
-    // Assigned review check
-    if (permission === 'submission.review.assigned') {
+    // Assigned review check (includes junior/senior editorial review scoping)
+    if (
+      permission === 'submission.review.assigned' ||
+      permission === 'editorial.review.junior' ||
+      permission === 'editorial.review.senior'
+    ) {
       if (user.role !== 'admin' && resource.assignedReviewerId && resource.assignedReviewerId !== user.id) {
         return false;
       }
