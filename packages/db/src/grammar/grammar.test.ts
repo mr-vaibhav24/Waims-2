@@ -94,6 +94,52 @@ describe('Bilingual Grammar & Spell Checker (English + Hindi)', () => {
       expect(spellErrors.length).toBe(0);
     });
   });
+
+  describe('Workplan 3b: Hunspell en_IN / en_US In-Process English Spelling Fallback', () => {
+    it('catches 20 common English misspellings with accurate corrections when worker is offline', () => {
+      const cases: Array<[string, string]> = [
+        ['recieve', 'receive'],
+        ['sentense', 'sentence'],
+        ['seperate', 'separate'],
+        ['definately', 'definitely'],
+        ['occured', 'occurred'],
+        ['untill', 'until'],
+        ['accomodate', 'accommodate'],
+        ['beleive', 'believe'],
+        ['goverment', 'government'],
+        ['enviroment', 'environment'],
+        ['grammer', 'grammar'],
+        ['langauge', 'language'],
+        ['teh', 'the'],
+        ['writting', 'writing'],
+        ['independant', 'independent'],
+        ['knowlege', 'knowledge'],
+        ['neccessary', 'necessary'],
+        ['reccomend', 'recommend'],
+        ['sucessful', 'successful'],
+        ['commitee', 'committee'],
+      ];
+
+      for (const [typo, expected] of cases) {
+        const report = GrammarService.checkText({
+          text: `This academic text contains ${typo} here.`,
+          language: 'en',
+        });
+        const match = report.issues.find(
+          (i) => i.type === 'spelling' && i.replacements.includes(expected)
+        );
+        expect(match, `Expected '${typo}' to suggest '${expected}'`).toBeDefined();
+      }
+    });
+
+    it('accepts valid en_IN and en_US spellings without false positives', () => {
+      const text =
+        'The committee will analyse and analyze colour and color behaviour in this academic monograph.';
+      const report = GrammarService.checkText({ text, language: 'en' });
+      const spellErrors = report.issues.filter((i) => i.type === 'spelling');
+      expect(spellErrors).toHaveLength(0);
+    });
+  });
 });
 
 

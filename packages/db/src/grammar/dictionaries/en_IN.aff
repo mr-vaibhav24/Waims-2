@@ -1,0 +1,32 @@
+SET UTF-8
+TRY esianrtolcdugmphbyfvkwzESIANRTOLCDUGMPHBYFVKWZ'
+
+SFX S Y 3
+SFX S   0     s        [^sxzhy]
+SFX S   0     es       [sxz]
+SFX S   y     ies      [^aeiou]y
+
+SFX D Y 4
+SFX D   0     d        e
+SFX D   0     ed       [^ey]
+SFX D   y     ied      [^aeiou]y
+SFX D   0     ed       [aeiou]y
+
+SFX G Y 3
+SFX G   e     ing      [^e]e
+SFX G   0     ing      [^e]
+SFX G   0     ing      ee
+
+SFX R Y 4
+SFX R   0     r        e
+SFX R   0     er       [^ey]
+SFX R   y     ier      [^aeiou]y
+SFX R   0     er       [aeiou]y
+
+SFX Y Y 2
+SFX Y   0     ly       [^y]
+SFX Y   y     ily      [^aeiou]y
+
+SFX N Y 2
+SFX N   0     ness     [^y]
+SFX N   y     iness    [^aeiou]y
