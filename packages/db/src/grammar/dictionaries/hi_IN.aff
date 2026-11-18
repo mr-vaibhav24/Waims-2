@@ -1,0 +1,40 @@
+# Hunspell Affix File for Hindi (hi_IN)
+# Character encoding: UTF-8
+# Licence: LGPL / MPL / GPL tri-license
+
+SET UTF-8
+TRY अआइईउऊऋएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहऽािीुूृॄेैोौ्ँंः़ॅॉ
+
+# Nouns: Plural and oblique inflection suffixes
+SFX N Y 8
+SFX N 0 ों [^ाी]
+SFX N 0 ें [^ाी]
+SFX N ा े ा
+SFX N ा ों ा
+SFX N ी ियाँ ी
+SFX N ी ियों ी
+SFX N 0 ओं .
+SFX N 0 एं .
+
+# Adjectives: Agreement inflections (Masculine Oblique/Plural & Feminine)
+SFX A Y 2
+SFX A ा े ा
+SFX A ा ी ा
+
+# Verbs: Finite and non-finite verbal inflections
+SFX V Y 15
+SFX V ना ता ना
+SFX V ना ती ना
+SFX V ना ते ना
+SFX V ना या ना
+SFX V ना यी ना
+SFX V ना ये ना
+SFX V ना ेगा ना
+SFX V ना ेगी ना
+SFX V ना ेंगे ना
+SFX V ना एगा ना
+SFX V ना एगी ना
+SFX V ना एंगे ना
+SFX V ना कर ना
+SFX V ना ने ना
+SFX V ना वना ना
