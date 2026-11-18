@@ -2626,6 +2626,20 @@ Routes & API Contracts (for Claude `P2-T24b` Certificate template, Studio share 
 - `POST /api/admin/certificates/acceptance/[regNo]/revoke` — `requireUser` + `admin|super_admin`, body `{ reason (min 5) }`, audited `acceptance_certificate_revoked` -> `{ certificate }`
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 
+[2026-11-22 01:42 IST] prisha · DONE (Workplan #8 — P2-T25b Cover Design Storage & Render API) · UNBLOCKS Claude `P2-T25`
+QC REPORT P2-T25b · branch `ticket-p2-t25b-cover-api` (`3544ff2`) · rebased on `e2f2db5`
+Sub-tasks ticked: `P2-T25b-S1`..`P2-T25b-S5` (`--by prisha`)
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `cover-studio.test.ts` 2/2 + `web` `cover-studio.test.ts` 1/1) · build ✅ (`next build` 148/148) · pytest N/A
+Routes & API Contracts (for Claude `P2-T25` Cover Studio canvas editor, focal point, templates & 3D preview):
+- `GET /api/studio/books/[id]/covers` — `requireUser`, owner/staff only (404 others) -> `{ designs: CoverDesignRecord[], activeDesignId: string|null, assets: CoverAssetRecord[] }`
+- `POST /api/studio/books/[id]/covers` — `requireUser` (rate-limited 30/min), body `{ name, templateId?, trimWidthMm?, trimHeightMm?, pageCount?, paperStock: 'cream_80gsm'|'white_80gsm'|'matte_100gsm'|'coated_130gsm', bindingType: 'paperback'|'hardcover', bleedMm?, focalPoint: { x, y }, layers: CoverLayer[], activate? }` -> 201 `{ design }` (includes exact `geometry: { trimWidthMm, trimHeightMm, bleedMm, spineWidthMm, fullWrapWidthMm, fullWrapHeightMm, safeMarginMm, spineSafeMarginMm }` + `dpiReport: { minRequiredDpi: 300, passed, warnings, images }`)
+- `GET/PATCH/DELETE /api/studio/books/[id]/covers/[designId]` — `requireUser`, owner/staff only (404 others) -> `{ design }` / `{ deleted: true, designId }`
+- `POST /api/studio/books/[id]/covers/[designId]/activate` — `requireUser`, owner/staff only -> sets single active design for the book `{ design }`
+- `POST /api/studio/books/[id]/covers/[designId]/duplicate` — `requireUser`, owner/staff only, optional `{ name }` -> 201 `{ design }`
+- `POST /api/studio/books/[id]/covers/upload` — `requireUser` (rate-limited 20/min), magic-byte validates JPG/PNG/WebP/PDF (<=20 MB), parses real PNG dimensions, flags `metadataStripped: true` & `isPublic: false`, evaluates print DPI -> 201 `{ asset }`
+- `POST /api/studio/books/[id]/covers/[designId]/render` — `requireUser` (rate-limited 15/min) -> `{ render: { ebookCover (1600x2560), catalogueThumbnail (400x640), printWrap: { widthMm, heightMm, spineWidthMm, bleedMm, dpiPassed, format: 'pdf', pdfBase64 } } }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
