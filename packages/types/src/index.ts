@@ -135,6 +135,8 @@ export * from './page-data';
 
 // Studio Drafts Server API (Queue v6 #6)
 export * from './studio-drafts';
+// Public Events & Scheduling APIs (Queue v6 #7)
+export * from './public-events';
 
 
 
