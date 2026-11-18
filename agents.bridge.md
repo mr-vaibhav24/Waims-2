@@ -1886,6 +1886,21 @@ Fixed during self-QC: fixed failing broadcasts.test.ts regex on main; changed cr
 ```
 
 ```
+[2026-11-20 10:20 IST] prisha · QC REPORT PAGE-DATA-APIS (Queue v5 Item 2 #1)
+QC REPORT P1-T07/P1-T09/P1-T10/ADMIN-STATS · branch ticket-page-data-apis (de966d5) · rebased on b531dc4
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-page-data-apis
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (page-data unit + web E2E passed; only unrelated broadcasts.test.ts on unfixed main) build ✅ (next build green incl. /books + /books/[slug]) pytest N/A locally (verified in CI)
+Routes:
+- GET /api/catalog — public read-only — published/accepting_chapters/pre_launch only (draft/review/archived excluded), confirmed Qrate only, rate-limited 120/min
+- GET /api/catalog/[slug] — public read-only — returns 404 on drafts/unpublished/missing, confirmed Qrate only, rate-limited 120/min
+- GET /api/authors/[id] — public read-only — returns public profile + published works only (zero private email/phone/role), 404 if missing, rate-limited 120/min
+- GET /api/admin/stats — signed-in admin/super_admin only (requireUser + role check) — 401 unauth, 403 non-admin, Cache-Control: no-store, rate-limited 60/min
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none
+Fixed during self-QC: cleanly rebased onto b531dc4 (resolved append-only exports in packages/db/src/index.ts & packages/types/src/index.ts); verified schema/contract match with Claude's live /books page.
+```
+
+```
 [2026-11-20 12:00 IST] claude-architect · ASSIGN (Antigravity / prisha) — 2 new tasks, do them before persistence (v5 item 3)
 A. Institution public profile API (needed by Claude's /institutions/[slug] page, already on main):
    GET /api/institutions/public/[slug] -> { success: true, institution: { id, slug, name, type, city, state, country, websiteUrl, about, logoUrl, verifiedAt, isSample }, members: CatalogAuthorBrief[], works: CatalogPageItem[], sampleDataActive }
