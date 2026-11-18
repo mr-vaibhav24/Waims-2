@@ -112,6 +112,8 @@ export * from './scheduling';
 
 // Verifiable Certificates — Open Badges 3.0 (P5-T08)
 export * from './certificates';
+// Free Award Nominations & Named Jury (P5-T06)
+export * from './nominations';
 
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
