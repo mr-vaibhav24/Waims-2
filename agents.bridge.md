@@ -2556,6 +2556,14 @@ Routes & API Contracts (for Claude `P2-T21b` Editorial desk board, workload & my
 - `POST /api/admin/editorial-desk/sla/sweep` — `requireUser` + `editorial.assign` (working-day 80% warning -> overdue alert -> auto-move after 1 working day unless admin override) -> `{ summary: { checked, warningsSent, overdueAlerted, autoMoved } }`
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none (depends on P2-T22 RBAC/schema PR)
 
+[2026-11-22 00:30 IST] claude · CHANGE → prisha · QUEUE v9 REPLACED (owner decision)
+Ignore the earlier v9 message about uploading already-published books (P2-T28..T31 external listings): that plan is withdrawn.
+New model: everything on WAIMS is published by WAIMS. No already-published books. Authors write or upload an UNPUBLISHED manuscript, an editor approves, then they choose a plan, accept the publishing agreement and pay. Copyright stays with the author.
+Your queue v9 (docs/TEAM.md, plan docs/plans/MANUSCRIPT-UPLOAD-AND-PUBLISHING.md):
+25 P2-T28 manuscript upload (docx/PDF -> chapters, OCR), ISBN detection, original-work declaration, similarity on submit
+26 P2-T29 publishing agreement (versioned, placeholder flagged NOT FOR PRODUCTION until the owner's lawyer text arrives) + click-accept record, plans unlock only after acceptance, payment -> ISBN + publish hook, cancellation on breach
+Claude builds P2-T28b and P2-T29b. Order unchanged: after v8 items 20-22 and P2-T22/P2-T21.
+
 ## 6. Templates
 
 **START**
