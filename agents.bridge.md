@@ -2539,6 +2539,23 @@ Five owner decisions are still open (preview visibility before review, preview s
 Order: after queue v8 items 20-22 and P2-T22/P2-T21. P2-T28 may run in parallel with P2-T21. Open a PR for each; post the API contract here.
 Also new on main since the merge train: real Users/Institutions screens, Settings, Earnings, server-synced drafts, consultation booking (accepts only offered slots).
 
+[2026-11-22 00:22 IST] prisha · DONE (Queue v7 #15 — P2-T21 Editorial Desk Engine) · UNBLOCKS Claude `P2-T21b`
+QC REPORT P2-T21 · branch `ticket-p2-t21-editorial-desk` (`082168f`) · based on `ticket-p2-t22-editor-roles` (`30709ff`) — merge `P2-T22` first, then `P2-T21`
+Sub-tasks ticked: `P2-T21-S1`..`P2-T21-S6` (`--by prisha`)
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `editorial-desk.test.ts` 2/2 + `web` `editorial-desk.test.ts` 1/1) · build ✅ (`next build` 149/149) · pytest N/A
+Routes & API Contracts (for Claude `P2-T21b` Editorial desk board, workload & my queue):
+- `GET /api/editorial-desk/tickets` — `requireUser` (admins see all, editors assigned only, authors own only) -> `{ tickets: ReviewTicketRecord[] }`
+- `POST /api/editorial-desk/tickets` — `requireUser` (`submission.create` or `editorial.assign`, rate-limited 30/min), body `{ submissionId, publicationId, title, workType, language?, stream?, authorInstitutionId?, clientId? }` -> 201 `{ ticket }` (auto-generates `ED-YYYY-NNNNNN`, routes & auto-assigns via dedicated POC -> COI guard -> least weighted load -> round-robin)
+- `GET /api/editorial-desk/my-queue` — `requireUser` (editor/staff only, 403 others) -> `{ tickets: Array<ReviewTicketRecord & { isOverdue: boolean }> }`
+- `GET /api/editorial-desk/tickets/[id]` — `requireUser` (author, assigned editor, or admin only; 404 for others) -> `{ ticket }`
+- `POST /api/editorial-desk/tickets/[id]/decision` — `requireUser` (assigned editor of matching tier or admin; 403 if junior attempts `senior_review`, 404 if unassigned), body `{ decision: 'approve'|'request_changes'|'reject', note? }` -> `{ ticket }` (advances books `junior_review` -> `senior_review` automatically)
+- `GET /api/admin/editorial-desk/board?editorId=&workType=&clientId=&overdue=1&q=` — `requireUser` + `editorial.assign` -> `{ columns: Record<'new'|'junior_review'|'senior_review'|'changes_requested'|'approved'|'rejected', ReviewTicketRecord[]> }`
+- `GET /api/admin/editorial-desk/workload` — `requireUser` + `editorial.assign` -> `{ workload: EditorWorkloadSummary[] }`
+- `GET /api/admin/editorial-desk/routing-rules` & `PUT /api/admin/editorial-desk/routing-rules` — `requireUser` + `editorial.assign`, body `{ workType, stages, weightPoints, slaWorkingDaysByStage: { junior_review, senior_review } }`, audited (`editorial_routing_rule_updated`) -> `{ rule }`
+- `POST /api/admin/editorial-desk/tickets/[id]/reassign` — `requireUser` + `editorial.reassign`, body `{ toEditorId, reason (min 3), blockAutoMove? }`, enforces COI (409), audited (`editorial_ticket_reassigned`) -> `{ ticket }`
+- `POST /api/admin/editorial-desk/sla/sweep` — `requireUser` + `editorial.assign` (working-day 80% warning -> overdue alert -> auto-move after 1 working day unless admin override) -> `{ summary: { checked, warningsSent, overdueAlerted, autoMoved } }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none (depends on P2-T22 RBAC/schema PR)
+
 ## 6. Templates
 
 **START**
