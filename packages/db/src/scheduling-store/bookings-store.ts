@@ -285,6 +285,18 @@ export class ConsultationBookingStore {
       .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
   }
 
+  public getBookingForUser(
+    id: string,
+    actor: { id: string; role: string }
+  ): BookingRecord | null {
+    const existing = this.bookingsById.get(id);
+    const isStaff = actor.role === 'admin' || actor.role === 'super_admin';
+    if (!existing || (!isStaff && existing.guestId !== actor.id && existing.hostId !== actor.id)) {
+      return null;
+    }
+    return existing;
+  }
+
   public cancelBooking(
     id: string,
     actor: { id: string; role: string },

@@ -6,6 +6,31 @@ export type PublicEventFormat = z.infer<typeof PublicEventFormatSchema>;
 export const PublicEventStatusSchema = z.enum(['draft', 'published', 'closed']);
 export type PublicEventStatus = z.infer<typeof PublicEventStatusSchema>;
 
+export const CreateEventCategorySchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Category slug must be lowercase alphanumeric with hyphens')
+    .max(120)
+    .optional(),
+  description: z.string().trim().max(1000).optional(),
+  minQrateGrade: z.enum(['A+', 'A', 'B+', 'B', 'C', 'D']).optional(),
+  maxNominees: z.number().int().min(1).max(500).optional(),
+});
+export type CreateEventCategoryInput = z.input<typeof CreateEventCategorySchema>;
+
+export interface PublicEventCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  minQrateGrade: 'A+' | 'A' | 'B+' | 'B' | 'C' | 'D' | null;
+  maxNominees: number | null;
+  createdAt: string;
+}
+
 export const CreatePublicEventSchema = z.object({
   slug: z
     .string()
@@ -46,6 +71,7 @@ export interface PublicEventRecord {
   locationUrl: string | null;
   registrationUrl: string | null;
   organizerName: string;
+  categories: PublicEventCategory[];
   createdBy: string;
   createdAt: string;
   updatedAt: string;

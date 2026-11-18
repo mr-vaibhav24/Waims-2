@@ -1,8 +1,11 @@
 import crypto from 'node:crypto';
 import {
+  CreateEventCategorySchema,
   CreatePublicEventSchema,
   UpdatePublicEventSchema,
+  type CreateEventCategoryInput,
   type CreatePublicEventInput,
+  type PublicEventCategory,
   type PublicEventRecord,
   type UpdatePublicEventInput,
 } from '@waims/types';
@@ -17,6 +20,15 @@ export class SchedulingStoreError extends Error {
     this.code = code;
     this.status = status;
   }
+}
+
+function slugifyCategory(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120) || 'category';
 }
 
 export class PublicEventStore {
@@ -67,6 +79,7 @@ export class PublicEventStore {
       locationUrl: parsed.locationUrl ?? null,
       registrationUrl: parsed.registrationUrl ?? null,
       organizerName: parsed.organizerName,
+      categories: [],
       createdBy: actorId,
       createdAt: now,
       updatedAt: now,
@@ -106,6 +119,74 @@ export class PublicEventStore {
     };
     this.eventsBySlug.set(key, updated);
     return updated;
+  }
+
+  public publishBySlug(slug: string): PublicEventRecord | null {
+    const key = slug.trim().toLowerCase();
+    const existing = this.eventsBySlug.get(key);
+    if (!existing) return null;
+    if (existing.status === 'closed') {
+      throw new SchedulingStoreError('EVENT_CLOSED', 'Cannot publish a closed event', 409);
+    }
+    const updated: PublicEventRecord = {
+      ...existing,
+      status: 'published',
+      updatedAt: new Date().toISOString(),
+    };
+    this.eventsBySlug.set(key, updated);
+    return updated;
+  }
+
+  public closeBySlug(slug: string): PublicEventRecord | null {
+    const key = slug.trim().toLowerCase();
+    const existing = this.eventsBySlug.get(key);
+    if (!existing) return null;
+    const updated: PublicEventRecord = {
+      ...existing,
+      status: 'closed',
+      updatedAt: new Date().toISOString(),
+    };
+    this.eventsBySlug.set(key, updated);
+    return updated;
+  }
+
+  public listCategories(slug: string, isStaff: boolean): PublicEventCategory[] | null {
+    const ev = this.getBySlug(slug, isStaff);
+    if (!ev) return null;
+    return [...ev.categories];
+  }
+
+  public addCategory(slug: string, input: CreateEventCategoryInput): PublicEventCategory | null {
+    const key = slug.trim().toLowerCase();
+    const existing = this.eventsBySlug.get(key);
+    if (!existing) return null;
+
+    const parsed = CreateEventCategorySchema.parse(input);
+    const catSlug = parsed.slug ?? slugifyCategory(parsed.name);
+    if (existing.categories.some((c) => c.slug === catSlug)) {
+      throw new SchedulingStoreError(
+        'CATEGORY_EXISTS',
+        'A category with this slug already exists on this event',
+        409
+      );
+    }
+
+    const category: PublicEventCategory = {
+      id: crypto.randomUUID(),
+      name: parsed.name,
+      slug: catSlug,
+      description: parsed.description ?? null,
+      minQrateGrade: parsed.minQrateGrade ?? null,
+      maxNominees: parsed.maxNominees ?? null,
+      createdAt: new Date().toISOString(),
+    };
+    const updated: PublicEventRecord = {
+      ...existing,
+      categories: [...existing.categories, category],
+      updatedAt: new Date().toISOString(),
+    };
+    this.eventsBySlug.set(key, updated);
+    return category;
   }
 
   public clear(): void {
