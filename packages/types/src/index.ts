@@ -190,6 +190,9 @@ export * from './distribution';
 // Performance & Load Testing (P8-T02)
 export * from './performance';
 
+// DPDP Act 2023 Compliance (P8-T04)
+export * from './dpdp';
+
 
 
 
