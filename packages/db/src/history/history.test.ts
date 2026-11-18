@@ -272,40 +272,35 @@ describe('P2-T04: Autosave & full version history', () => {
 
   describe('P2-T04-S5: Socket Authentication & Network Resilience', () => {
     it('enforces A01 access control: allows author and admin, rejects unauthorized readers', () => {
-      // Setup test session tokens
-      const authorToken = defaultAuthEngine.createSessionForUser({
-        id: authorUser.id,
-        email: 'vikram@waims.org',
-        name: authorUser.name,
-        role: 'author',
-      });
-      const readerToken = defaultAuthEngine.createSessionForUser({
-        id: readerUser.id,
-        email: 'reader@gmail.com',
-        name: readerUser.name,
-        role: 'reader',
-      });
-      const adminToken = defaultAuthEngine.createSessionForUser({
-        id: adminUser.id,
-        email: 'maya@waims.org',
-        name: adminUser.name,
-        role: 'admin',
-      });
+      // Sign in through the normal register + login flow (no test-only auth shortcuts)
+      const signIn = (name: string, email: string, role: 'author' | 'reader' | 'admin') => {
+        const { user } = defaultAuthEngine.register({ name, email, password: 'Str0ng!Passw0rd#2026', role });
+        const res = defaultAuthEngine.login({ email, password: 'Str0ng!Passw0rd#2026' });
+        if (!res.success || !res.sessionToken) throw new Error('test login failed: ' + res.error);
+        return { id: user.id, token: res.sessionToken };
+      };
+      const stamp = Date.now();
+      const author = signIn(authorUser.name, `qc-author-${stamp}@example.test`, 'author');
+      const reader = signIn(readerUser.name, `qc-reader-${stamp}@example.test`, 'reader');
+      const admin = signIn(adminUser.name, `qc-admin-${stamp}@example.test`, 'admin');
+      const authorToken = author.token;
+      const readerToken = reader.token;
+      const adminToken = admin.token;
 
       // 1. Author accessing own chapter -> allowed
       const checkAuthor = SocketAuthGuard.validateConnection(
         authorToken,
         'chapter-sec-1',
-        authorUser.id
+        author.id
       );
       expect(checkAuthor.authorized).toBe(true);
-      expect(checkAuthor.user?.id).toBe(authorUser.id);
+      expect(checkAuthor.user?.id).toBe(author.id);
 
       // 2. Admin accessing chapter -> allowed
       const checkAdmin = SocketAuthGuard.validateConnection(
         adminToken,
         'chapter-sec-1',
-        authorUser.id
+        author.id
       );
       expect(checkAdmin.authorized).toBe(true);
 
@@ -313,7 +308,7 @@ describe('P2-T04: Autosave & full version history', () => {
       const checkReader = SocketAuthGuard.validateConnection(
         readerToken,
         'chapter-sec-1',
-        authorUser.id
+        author.id
       );
       expect(checkReader.authorized).toBe(false);
       expect(checkReader.error).toContain('Forbidden: readers cannot open document editing socket');
@@ -349,5 +344,17 @@ describe('P2-T04: Autosave & full version history', () => {
       expect(resaved.wordCount).toBeGreaterThan(initialWordCount);
       expect(resaved.lastEditedBy.id).toBe(authorUser.id);
     });
+  });
+});
+
+describe('P2-T04 QC: document history access control', () => {
+  it('only the owner or staff may access a document', async () => {
+    const { defaultDocumentHistoryStore: store } = await import('./store');
+    store.getOrCreateDocument('qc-doc-1', 'chapter', 'T', '', { id: 'owner-1', name: 'Owner', role: 'author' });
+    expect(store.canAccess('qc-doc-1', { id: 'owner-1', role: 'author' })).toBe(true);
+    expect(store.canAccess('qc-doc-1', { id: 'other-author', role: 'author' })).toBe(false);
+    expect(store.canAccess('qc-doc-1', { id: 'r1', role: 'reader' })).toBe(false);
+    expect(store.canAccess('qc-doc-1', { id: 'a1', role: 'admin' })).toBe(true);
+    expect(store.canAccess('missing-doc', { id: 'owner-1', role: 'author' })).toBe(false);
   });
 });

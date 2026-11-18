@@ -12,12 +12,16 @@ export async function GET(
     if ('response' in auth) return auth.response;
 
     const { id } = await params;
+    // QC (A01): only the owner or staff who may edit any book; others get 404 (no existence leak)
+    if (defaultDocumentHistoryStore.hasDocument(id) && !defaultDocumentHistoryStore.canAccess(id, auth.user)) {
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+    }
     const snapshots = defaultDocumentHistoryStore.listSnapshots(id);
 
     return NextResponse.json({ success: true, snapshots });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to list snapshots' },
+      { success: false, error: 'Failed to list snapshots' },
       { status: 500 }
     );
   }
@@ -67,7 +71,7 @@ export async function POST(
     return NextResponse.json({ success: true, snapshot }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to create snapshot' },
+      { success: false, error: 'Failed to create snapshot' },
       { status: 500 }
     );
   }

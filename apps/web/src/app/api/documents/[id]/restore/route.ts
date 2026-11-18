@@ -12,6 +12,10 @@ export async function POST(
     if ('response' in auth) return auth.response;
 
     const { id } = await params;
+    // QC (A01): only the owner or staff who may edit any book; others get 404 (no existence leak)
+    if (defaultDocumentHistoryStore.hasDocument(id) && !defaultDocumentHistoryStore.canAccess(id, auth.user)) {
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+    }
     const body = await req.json();
 
     const parsed = RestoreSnapshotRequestSchema.safeParse(body);
@@ -48,7 +52,7 @@ export async function POST(
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to restore snapshot' },
+      { success: false, error: 'Failed to restore snapshot' },
       { status: 500 }
     );
   }

@@ -13,17 +13,15 @@ export async function GET(
     const { id, snapshotId } = await params;
     const snapshot = defaultDocumentHistoryStore.getSnapshot(snapshotId);
 
-    if (!snapshot || snapshot.documentId !== id) {
-      return NextResponse.json(
-        { success: false, error: `Snapshot '${snapshotId}' not found for document '${id}'` },
-        { status: 404 }
-      );
+    // QC (A01): owner or staff only; same 404 for "missing" and "not yours" (no existence leak)
+    if (!snapshot || snapshot.documentId !== id || !defaultDocumentHistoryStore.canAccess(id, auth.user)) {
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
     }
 
     return NextResponse.json({ success: true, snapshot });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to retrieve snapshot' },
+      { success: false, error: 'Failed to retrieve snapshot' },
       { status: 500 }
     );
   }

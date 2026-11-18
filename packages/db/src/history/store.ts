@@ -1,3 +1,4 @@
+import { can, type UserRole } from '@waims/types';
 import crypto from 'node:crypto';
 import {
   type DocumentSnapshot,
@@ -11,6 +12,8 @@ import { logAuditEvent } from '../audit';
 
 export interface DocumentLiveState {
   documentId: string;
+  /** User who created the document; only they (or staff who may edit any book) can open its history. */
+  ownerId: string;
   entityType: DocumentEntityType;
   title: string;
   contentJson: Record<string, unknown> | string;
@@ -54,6 +57,7 @@ export class DocumentHistoryStore {
 
     const newState: DocumentLiveState = {
       documentId,
+      ownerId: user.id,
       entityType,
       title: initialTitle,
       contentJson: defaultJson,
@@ -109,6 +113,7 @@ export class DocumentHistoryStore {
 
     const newState: DocumentLiveState = {
       documentId,
+      ownerId: user.id,
       entityType: 'chapter',
       title: title || 'Untitled Chapter',
       contentJson,
@@ -208,6 +213,23 @@ export class DocumentHistoryStore {
   /**
    * Lists all historical snapshots for a document in reverse chronological order.
    */
+  /**
+   * QC (P2-T04, A01): may this user read or change this document's history?
+   * Owner, or a role allowed to edit any publication / review any submission. Unknown documents: false.
+   */
+  public canAccess(documentId: string, user: { id: string; role: string }): boolean {
+    const doc = this.documents.get(documentId);
+    if (!doc) return false;
+    if (doc.ownerId === user.id) return true;
+    const ctx = { id: user.id, role: user.role as UserRole };
+    return can(ctx, 'publication.edit.any') || can(ctx, 'submission.review.any');
+  }
+
+  /** True if the document exists in the store (used to decide create vs. access check). */
+  public hasDocument(documentId: string): boolean {
+    return this.documents.has(documentId);
+  }
+
   public listSnapshots(documentId: string): DocumentSnapshot[] {
     const ids = this.documentSnapshots.get(documentId) || [];
     return ids
