@@ -2103,6 +2103,16 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensi
 Claiming schema lock for Queue v5 Item 3 Domain 3 (ticket-persistence-history): adding packages/db/src/schema/history.ts (document_states + document_snapshots) and reversible SQL migration packages/db/drizzle/0003_document_history.sql. Flagged NEEDS OWNER APPROVAL.
 ```
 
+```
+[2026-11-20 13:22 IST] prisha · DONE + QC REPORT PERSISTENCE-HISTORY (Queue v5 Item 3 Domain 3)
+QC REPORT P2-T04/PERSISTENCE · branch ticket-persistence-history (05822e0) · rebased on 5c7abf2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-persistence-history
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (history-repository.test.ts passed) build ✅ (next build green) pytest N/A locally
+Routes: none (Drizzle schema packages/db/src/schema/history.ts + reversible SQL migration packages/db/drizzle/0003_document_history.sql + PostgresDocumentHistoryRepository storing ProseMirror JSON, Yjs binary state base64, and snapshots; 404 A01 non-owner isolation)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — new schema tables document_states & document_snapshots + RLS (under MIGRATION-LOCK persistence-history)
+```
+
 ---
 
 ## 6. Templates
