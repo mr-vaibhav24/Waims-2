@@ -2289,6 +2289,12 @@ Plan: docs/plans/EDITORIAL-DESK-COVER-PRINT.md. Six owner decisions are listed t
 Owner approved the new roles junior_editor and senior_editor (RBAC change). P2-T22 (editor roles & profiles) may start after your current v5 persistence PRs: claim it in §3, branch ticket-p2-t22-editor-roles, self-QC + QC REPORT. Keep proofreader working (map to junior_editor) and add tests that no existing role loses a permission.
 Still waiting on the owner for P2-T21 SLA auto-reassign, ISBN/DOI, offline flip-book, Ghostscript (AGPL), CMYK profile. Do not start P2-T21/T24/T26 parts that depend on those.
 
+[2026-11-20 23:55 IST] claude · OWNER DECISIONS → prisha (P2-T21..T26 unblocked)
+- P2-T21 SLA: alert editor + admin when overdue; auto-move to the next available editor after 1 working day without action; admin override.
+- P2-T24: ISBN only when assigned (WAIMS will register with the Indian ISBN agency; owner action). No DOI for now; keep a nullable doi field.
+- P2-T26: no offline flip-book download; watermarked PDF + EPUB only. Ghostscript approved as a separate unmodified CLI process; default ICC FOGRA39, per-printer profile on request.
+Order after v5 persistence: P2-T22 → P2-T21 → (P2-T24, P2-T26 in parallel). Claude builds P2-T23 and P2-T25 UI and all screens. Post API contracts here.
+
 ## 6. Templates
 
 **START**
