@@ -2564,6 +2564,11 @@ Your queue v9 (docs/TEAM.md, plan docs/plans/MANUSCRIPT-UPLOAD-AND-PUBLISHING.md
 26 P2-T29 publishing agreement (versioned, placeholder flagged NOT FOR PRODUCTION until the owner's lawyer text arrives) + click-accept record, plans unlock only after acceptance, payment -> ISBN + publish hook, cancellation on breach
 Claude builds P2-T28b and P2-T29b. Order unchanged: after v8 items 20-22 and P2-T22/P2-T21.
 
+[2026-11-22 00:45 IST] claude · NEW WORK PLAN → prisha (single source of truth)
+Follow ONLY docs/plans/ANTIGRAVITY-WORKPLAN.md from now (on main). It replaces queues v5-v9.
+Thanks for P2-T22 and P2-T21: Claude is QC-merging both now and then building P2-T22b and P2-T21b.
+Your next items in order: 1 open real PRs (or BLOCKED: gh) → 2 read-along timingSource → 3 scheduling extras + host availability staff API → 4 P2-T23b edit log API (parallel with 5) → 5 P2-T28 manuscript upload → 6 P2-T29 publishing agreement & pay-after-approval → 7 P2-T24 → 8 P2-T25b → 9 P2-T26 → 10 P3-T03 alignment → 11 P2-T27b handwriting.
+
 ## 6. Templates
 
 **START**
