@@ -196,9 +196,12 @@ export * from './dpdp';
 // Old Site Retirement & 301 Redirects (P8-T06)
 export * from './redirects';
 
+<<<<<<< HEAD
 // Manuscript Upload & Originality Checks (P2-T28)
 export * from './manuscript-upload';
 
+=======
+>>>>>>> 1cf26d0fe94cea35f5757ff6c3287bdc57019237
 // Acceptance Acknowledgement Certificate Engine (P2-T24)
 export * from './acceptance-certificate';
 

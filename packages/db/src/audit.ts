@@ -80,8 +80,11 @@ export type AuditActionType =
   | 'editorial_ticket_reassigned'
   | 'editorial_routing_rule_updated'
   | 'editorial_sla_auto_moved'
+<<<<<<< HEAD
   | 'manuscript_uploaded'
   | 'manuscript_review_requested'
+=======
+>>>>>>> 1cf26d0fe94cea35f5757ff6c3287bdc57019237
   | 'acceptance_certificate_issued'
   | 'acceptance_certificate_revoked';
 

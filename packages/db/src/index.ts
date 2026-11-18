@@ -57,8 +57,11 @@ export * from './dpdp/index';
 export * from './redirects/index';
 export * from './editor-profiles/index';
 export * from './editorial-desk/index';
+<<<<<<< HEAD
 export * from './edit-log/index';
 export * from './manuscript-upload/index';
+=======
+>>>>>>> 1cf26d0fe94cea35f5757ff6c3287bdc57019237
 export * from './acceptance-certificate/index';
 
 export function createDbClient(connectionString: string) {
