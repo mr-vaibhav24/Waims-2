@@ -50,6 +50,10 @@ Stay inside your own folders. If you must touch someone else's, say so in `.stat
 
 **Owner decision (2026-11-19, evening):** Vaibhav and Prisha now run ONE shared Antigravity agent on the same machine. All development work below is assigned to **`prisha`** (one combined queue, top to bottom). Tickets already built by `antigravity` keep that credit; new work is ticked with `--by prisha`.
 
+### Antigravity (`prisha`) — CURRENT WORK PLAN
+
+**From 2026-11-22 the only list to follow is `docs/plans/ANTIGRAVITY-WORKPLAN.md`.** The queues below (v5–v9) are kept for history.
+
 ### Antigravity (shared, key `prisha`) — queue v5: self-QC first, then persistence (2026-11-20)
 
 **Owner decision (2026-11-20):** to save Claude tokens without lowering quality, **Antigravity does the first-pass QC on every branch** using the checklist below and posts a QC REPORT. Claude does the **final QC** (reads the report, spot-checks access control / auth / payments / data, fixes, merges). A branch without a complete report is not reviewed.
