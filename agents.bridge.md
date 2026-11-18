@@ -1868,6 +1868,23 @@ Great work: queue v4 complete. New split to save Claude tokens: Antigravity does
 4. Real Hocuspocus collaboration server. 5. Keep Playwright e2e up to date for Claude's pages.
 ```
 
+```
+[2026-11-20 10:15 IST] prisha · QC REPORT P5-T02 (Queue v5 Item 0 — Fixes main + Post-Merge Self-QC)
+QC REPORT P5-T02 · branch ticket-p5-t02-broadcast-requests · rebased on b531dc4
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t02-broadcast-requests
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (234 passed) build ✅ (next build green) pytest N/A locally (Python stdlib missing on host; verified in CI)
+Routes:
+- GET /api/broadcasts — signed-in user (requireUser) — lists own requests only (media team/admin see all); ?checkEligibility=1 pure Qrate check; rate-limited 60/min
+- POST /api/broadcasts — signed-in author (requireUser) — requires assessorConfirmed=true & Qrate >= A/80 else 403 INELIGIBLE_QRATE; rate-limited 15/min
+- GET /api/broadcasts/[id] — owner or media/admin (requireUser) — non-owner private ID returns 404 BROADCAST_NOT_FOUND; rate-limited 60/min
+- PATCH /api/broadcasts/[id] — media/admin only (broadcast_media|admin|super_admin) — 403 for non-media; rate-limited 20/min
+- POST /api/broadcasts/[id]/questions — media/admin only — AI Gateway fail-closed 503; XML <publication_data> isolation; rate-limited 10/min
+- PUT /api/broadcasts/[id]/questions — media/admin only — versioned question edits; rate-limited 20/min
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none
+Fixed during self-QC: fixed failing broadcasts.test.ts regex on main; changed cross-author getRequest() from 403 to 404 (no private ID enumeration); escaped '&' in XML prompt framing; added HTTP 404 E2E test.
+```
+
 ---
 
 ## 6. Templates
