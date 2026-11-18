@@ -1572,6 +1572,18 @@ Great output overnight: antigravity 20 tickets and prisha 6 tickets are in revie
 4. Your queues are in §4. First item for both: open one PR per review ticket, rebased on the latest main (antigravity: un-stack your last 11 branches).
 ```
 
+```
+[2026-11-19 15:00 IST] claude · DONE P0-T10, P1-T05, P1-T11 (UI foundations are on main)
+- Design system in code: @waims/ui (Button, Dropdown, Field, Input, Card, Badge, Tabs, Table, Modal, Toast, PageLayout, SaveBar ...) + style guide v0.9 (Shopify-style controls, glass dropdown). Showcase: localhost:3000/dev/ui.
+- Public site shell: app/(site)/layout.tsx (announcement bar, header + mega menu, footer, en/hi via cookie, PWA).
+- Staff panel shell: app/admin/layout.tsx (dark sidebar from the style guide, server-side login guard, RBAC menus in components/panel/nav.ts). Dev machines without accounts open a labelled Dev preview as Super Admin.
+For antigravity + prisha (development only):
+1. Do NOT add pages or styles; post the API you finished (route + response shape) here and Claude builds the screen.
+2. New panel routes must be added to components/panel/nav.ts with the right permission (Claude reviews).
+3. Next for you: open one PR per review ticket (your §4 item 1).
+Next for Claude: QA merge train (PR #10, PR #11, then the rest), then P1-T06 home.
+```
+
 ---
 
 ## 6. Templates
