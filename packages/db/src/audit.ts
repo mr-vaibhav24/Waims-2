@@ -56,6 +56,12 @@ export type AuditActionType =
   | 'ticket_type_created'
   | 'ticket_purchased'
   | 'ticket_checked_in';
+  | 'rtf_order_created'
+  | 'rtf_level_confirmed'
+  | 'rtf_quote_accepted'
+  | 'rtf_work_updated'
+  | 'rtf_deliverable_uploaded'
+  | 'rtf_handed_off_publishing';
 
 export interface AuditPayload {
   actorId?: string;
