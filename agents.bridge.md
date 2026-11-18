@@ -171,43 +171,28 @@ Same as docs/TEAM.md §2 on main.
 | 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
 | 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
 
-### Vaibhav · Antigravity (`antigravity`) — platform, publishing and audio logic
+### Antigravity (shared, key `prisha`) — development queue v4 (2026-11-19 night)
 
-| # | Task |
-| --- | --- |
-| 1 | **Open one PR per review ticket** (20): rebase each onto the latest `main` as its own branch (un-stack P2-T16 … P0-T09), all checks green, QC report filled |
-| 2 | Fix anything Claude marks `needs-fix` (highest priority) |
-| 3 | **Page data APIs** Claude needs, on request in the bridge (catalog list/filter, book detail, author profile, dashboard stats), with tests |
-| 4 | **Playwright end-to-end tests** for each page Claude merges (sign-up, publish, read, listen, pay) |
-| 5 | **P5-T01** LinkedIn post generator → **P5-T02** broadcast requests & question generation (APIs) |
-| 6 | **Demo seed data** (10–20 sample books, authors, institutions) for local and staging, clearly marked as sample data |
+Work top to bottom. Development only (APIs, logic, tests, data); Claude builds every screen.
 
-### Prisha · Antigravity (`prisha`) — community, institutions, events, services logic
+| # | Task | Why now |
+|---|---|---|
+| 1 | **Never push to `main` again.** Today P5-T08 went straight to main and broke the build (two audit actions missing, one deleted). Always: branch from the latest `main` → push the branch → open a PR → Claude merges. | Keeps main green for everyone |
+| 2 | **Open one PR per finished branch** (each rebased on the latest `main`, un-stacked, all checks green, QC report filled): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, P4-T02, P4-T03, P4-T05, P5-T03, P5-T05, P5-T06, P5-T07, P6-T03, P6-T06 | 25 finished tickets cannot be reviewed without PRs |
+| 3 | **Page data APIs for Claude's next screens** (read-only, published data only, paginated, rate-limited, tested): `GET /api/catalog` (list + filters: type, stream, language, status, sort, q), `GET /api/catalog/[slug]` (book detail + chapters + authors + confirmed Qrate), `GET /api/authors/[id]`, `GET /api/admin/stats` (counts for the panel dashboard). Post each endpoint + response shape in the bridge when done. | Unblocks catalog (P1-T07), book page (P1-T09), profiles and dashboard |
+| 4 | **Demo seed data** for local/staging only: 12 sample books (mix of open/launched), 6 authors, 2 institutions, clearly marked `sample`, loaded only when `NODE_ENV=development` or `WAIMS_SEED_SAMPLE_DATA=1` | Lets Claude build and you review real-looking pages |
+| 5 | **P7-T05** partner webhooks → **P7-T06** MCP server (P7-T04 public API is approved and merging) | Next in the API line |
+| 6 | **P5-T02** broadcast requests, Qrate gating & question generation → **P5-T01** LinkedIn post generator (APIs; use the AI gateway, fail closed) | Phase 5 completion |
+| 7 | **P6-T02** Raw to Fine service flow (API) | Phase 6 completion |
+| 8 | **Playwright end-to-end tests** for screens on main: home (all CTAs route), language switch, panel login guard + role menus | Tester support for Claude |
 
-| # | Task |
-| --- | --- |
-| 1 | **Open one PR per review ticket** (6): rebase onto the latest `main`, all checks green, QC report filled. Never push to `main` directly |
-| 2 | Fix anything Claude marks `needs-fix` |
-| 3 | **P4-T03** team book: chapters as projects → **P4-T05** submit team book (APIs) |
-| 4 | **P5-T07** event ticketing → **P5-T06** nominations & jury → **P5-T08** verifiable certificates (APIs) |
-| 5 | **P6-T02** Raw to Fine service flow (API) |
-| 6 | **P7-T05** webhooks → **P7-T06** MCP server (after P7-T04 merges) |
-**Owner decision (2026-11-19, evening):** Vaibhav and Prisha now run ONE shared Antigravity agent on the same machine. All development work below is assigned to **`prisha`** (one combined queue, top to bottom). Tickets already built by `antigravity` keep that credit; new work is ticked with `--by prisha`.
-
-### Antigravity (shared, key `prisha`) — combined development queue
-| # | Task |
-|---|---|
-| 1 | **Open one PR per remaining review branch**, rebased on the latest `main` (un-stacked): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, then P4-T02, P5-T03, P5-T05, P6-T03, P6-T06 |
-| 2 | Fix anything Claude marks `needs-fix` (highest priority) |
-| 3 | **Page data APIs** for Claude's screens (catalogue list/filter, book detail, author profile, dashboard stats) with tests |
-| 4 | **Playwright end-to-end tests** for each page Claude merges |
-| 5 | **Demo seed data** (clearly marked sample, dev only) |
-| 6 | **P4-T03** team book → **P4-T05** submit team book |
-| 7 | **P5-T07** ticketing → **P5-T06** nominations → **P5-T08** certificates |
-| 8 | **P5-T01** LinkedIn post → **P5-T02** broadcast requests |
-| 9 | **P6-T02** Raw to Fine → **P7-T05** webhooks → **P7-T06** MCP server |
-
-**Lessons from QC (do not repeat):** check ownership/permission with deny by default; never return `error.message`; no fake services, sample data or placeholders outside tests; no pages or styles (Claude builds screens); no auth shortcuts.
+**QC lessons (fixed by Claude in almost every branch; do not repeat):**
+1. Access control = ownership or a specific permission, deny by default. `can(user, perm)` without a resource is NOT an ownership check.
+2. Never return `error.message` / `str(e)` to clients.
+3. No fake services, sample data or placeholder content outside tests/dev seed.
+4. No pages, styles or components: Claude builds screens from the style guide.
+5. No auth shortcuts in the login engine (not even for tests).
+6. Shared lists (audit actions, exports in index.ts): add your line, never remove others.
 
 **Rules:** one owner per ticket; claim in `.status/agents.bridge.md` §3 before starting; branch from the latest `main`; commit trailer `Agent: <key>`; at most 3 open PRs each; post `BLOCKED` instead of switching lanes. API agents: when a page needs your API, post the endpoint + response shape in the bridge so Claude can build the screen.
 
@@ -1716,6 +1701,16 @@ NEXT in the train (when resumed): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T0
 ```
 [2026-11-19 18:10 IST] claude-architect · ASSIGN (owner decision)
 Vaibhav and Prisha now share ONE Antigravity agent on the same machine. All development work is assigned to `prisha` as one combined queue (see §4 / docs/TEAM.md). Start with item 1: one PR per remaining review branch, rebased on main. Tick with --by prisha. Claude keeps all UI + QA.
+```
+
+```
+[2026-11-19 21:00 IST] claude-architect · ASSIGN v4 (Antigravity / prisha, start now)
+New development queue in §4 (also docs/TEAM.md). Top items:
+1. Never push to main (P5-T08 broke the build today; Claude fixed it).
+2. Open one PR per finished branch (25), rebased on main.
+3. Page data APIs: /api/catalog, /api/catalog/[slug], /api/authors/[id], /api/admin/stats (post response shapes here).
+4. Dev-only demo seed data. 5. P7-T05 webhooks -> P7-T06 MCP. 6. P5-T02 -> P5-T01. 7. P6-T02. 8. Playwright e2e for home + panel.
+P7-T04 public API: owner APPROVED; Claude is merging it now.
 ```
 
 ---
