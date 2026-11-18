@@ -1,0 +1,25 @@
+# ==============================================================================
+# Caddy Reverse Proxy & Edge 301 Permanent Redirect Configuration
+# Legacy Domain Retirement: waims.co.in -> waims.org
+# Ticket: P8-T06 · Subtask S2
+# ==============================================================================
+
+waims.co.in, www.waims.co.in {
+    # 1. TLS Automated Let's Encrypt / ZeroSSL
+    tls {
+        protocols tls1.2 tls1.3
+    }
+
+    # 2. Strict Security Headers
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # 3. Permanent 301 Redirect to WAIMS 2.0 with Full URI Preservation
+    # HTTP 301 with permanent immutable caching for search crawlers
+    redir https://waims.org{uri} permanent
+}
+
