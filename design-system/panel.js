@@ -3,34 +3,9 @@
    'input'/'change' listeners keep working); a styled trigger + glass listbox replace its look.
    Keyboard: Enter/Space/ArrowDown open · ↑/↓ move · Enter select · Esc close · type-ahead · Tab leaves. */
 (function () {
-  const css = `
-  .p-dd{position:relative;display:inline-block;min-width:150px}
-  .p-dd select{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;height:100%}
-  /* trigger: Shopify-style select */
-  .p-dd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:32px;padding:0 8px 0 12px;border-radius:8px;border:.66px solid #8A8A8A;background:#FDFDFD;color:#303030;font:450 13px var(--font-ui);cursor:pointer;text-align:left;transition:background-color .1s,border-color .1s}
-  .p-dd-btn:hover{background:#FAFAFA;border-color:#616161}
-  .p-dd-btn:focus-visible{outline:2px solid var(--p-focus,#2552E0);outline-offset:1px}
-  .p-dd.open .p-dd-btn{border-color:#616161;background:#FAFAFA}
-  .p-dd-btn .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .p-dd-btn .wi{color:#616161;flex:none}
-  [data-theme="dark"] .p-dd-btn{background:#1B1B1C;border-color:#4A4A4D;color:#EDEDED}
-  [data-theme="dark"] .p-dd-btn:hover,[data-theme="dark"] .p-dd.open .p-dd-btn{background:#1F1F21;border-color:#6B6B6E}
-  [data-theme="dark"] .p-dd-btn .wi{color:#A3A3A3}
-  /* menu: Shopify-style popover */
-  .p-dd-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;max-width:min(420px,90vw);max-height:300px;overflow:auto;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:0 4px 6px -2px rgba(26,26,26,.20),0 0 0 1px rgba(0,0,0,.08),0 12px 24px -8px rgba(26,26,26,.18);opacity:0;transform:translateY(-2px);pointer-events:none;transition:opacity .1s ease,transform .1s ease}
-  [data-theme="dark"] .p-dd-menu{background:#1F1F21;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 32px -8px rgba(0,0,0,.7)}
-  .p-dd.open .p-dd-menu{opacity:1;transform:none;pointer-events:auto}
-  .p-dd-opt{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 8px;border-radius:8px;font:450 13px var(--font-ui);color:#303030;cursor:pointer;white-space:nowrap}
-  [data-theme="dark"] .p-dd-opt{color:#EDEDED}
-  .p-dd-opt .txt{flex:1}
-  .p-dd-opt .chk{width:16px;height:16px;flex:none;display:grid;place-items:center;color:#303030}
-  [data-theme="dark"] .p-dd-opt .chk{color:#EDEDED}
-  .p-dd-opt.active{background:#F1F1F1}
-  [data-theme="dark"] .p-dd-opt.active{background:#2A2A2C}
-  .p-dd-opt[aria-selected="true"]{background:#F1F1F1;font-weight:550}
-  [data-theme="dark"] .p-dd-opt[aria-selected="true"]{background:#2A2A2C}
-  @media (prefers-reduced-motion:reduce){.p-dd-menu{transition:none}}`;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  // Dropdown styles live in panel.css (.p-dd*) so React components share them.
+  const css = "";
+  
   const icon = (n, s) => (window.WIcon ? WIcon(n, s) : '');
   let uid = 0;
 

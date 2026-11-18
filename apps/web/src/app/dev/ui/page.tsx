@@ -3,7 +3,7 @@
 import * as React from 'react';
 import {
   Alert, Avatar, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, Checkbox, EmptyState, Field,
-  Input, Modal, Select, ProgressBar, DotList, Skeleton, Table, Tabs, TBody, TD, TH, THead, Textarea, ToastProvider, TR, useToast,
+  Dropdown, Input, Modal, ProgressBar, DotList, Skeleton, Table, Tabs, TBody, TD, TH, THead, Textarea, ToastProvider, TR, useToast,
 } from '@waims/ui';
 import { BookOpen, Plus, Upload } from 'lucide-react';
 
@@ -59,10 +59,11 @@ function Demo() {
             </Field>
             <Field label="Language">
               {({ id }) => (
-                <Select id={id} defaultValue="en">
-                  <option value="en">English</option>
-                  <option value="hi">हिन्दी (Hindi)</option>
-                </Select>
+                <Dropdown id={id} name="language" defaultValue="en" options={[
+                  { value: 'en', label: 'English' },
+                  { value: 'hi', label: 'हिन्दी (Hindi)' },
+                  { value: 'bi', label: 'Bilingual (English + Hindi)' },
+                ]} />
               )}
             </Field>
             <Field label="ISBN" error="Enter a valid 13-digit ISBN">

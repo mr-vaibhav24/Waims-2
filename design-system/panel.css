@@ -431,3 +431,88 @@ button.p-item:hover{background:var(--p-side-hover)}
 .p-main{padding:24px 32px 64px}
 .p-head{margin-bottom:24px}
 .p-hl{box-shadow:0 10px 26px -16px rgba(236,72,153,.5)}
+
+/* =====================================================================
+   v0.7 — Shopify (Polaris) buttons: 28px, 8px radius, 12px/550, bevelled
+   inset shadows, pressed state. Overrides earlier .p-btn rules.
+   ===================================================================== */
+.p-btn{height:28px;padding:0 12px;gap:4px;border-radius:8px;border:0;font:550 12px/16px var(--font-ui);letter-spacing:0;
+  background:#FFFFFF;color:#303030;
+  box-shadow:0 -1px 0 0 #B5B5B5 inset,0 0 0 1px rgba(0,0,0,.1) inset,0 .5px 0 1.5px #FFF inset;
+  transition:background-color .1s ease,box-shadow .1s ease}
+.p-btn:hover{background:#FAFAFA;box-shadow:0 -1px 0 0 #B5B5B5 inset,0 0 0 1px rgba(0,0,0,.1) inset,0 .5px 0 1.5px #FFF inset}
+.p-btn:active{transform:none;background:#F7F7F7;box-shadow:-1px 0 1px 0 rgba(26,26,26,.122) inset,1px 0 1px 0 rgba(26,26,26,.122) inset,0 2px 1px 0 rgba(26,26,26,.2) inset}
+.p-btn svg{width:16px;height:16px}
+
+.p-btn.primary{color:#FFFFFF;border:0;
+  background:linear-gradient(180deg,rgba(48,48,48,0) 63.53%,rgba(255,255,255,.15) 100%),#303030;
+  box-shadow:0 -1px 0 1px rgba(0,0,0,.8) inset,0 0 0 1px #303030 inset,0 .5px 0 1.5px rgba(255,255,255,.25) inset}
+.p-btn.primary:hover{background:linear-gradient(180deg,rgba(48,48,48,0) 63.53%,rgba(255,255,255,.15) 100%),#1A1A1A}
+.p-btn.primary:active{background:linear-gradient(180deg,rgba(48,48,48,0) 63.53%,rgba(255,255,255,.15) 100%),#1A1A1A;box-shadow:0 3px 0 0 #000 inset}
+
+.p-btn.accent{color:#FFFFFF;border:0;
+  background:linear-gradient(180deg,rgba(29,65,189,0) 63.53%,rgba(255,255,255,.18) 100%),#1D41BD;
+  box-shadow:0 -1px 0 1px #0B1A45 inset,0 0 0 1px #1A3497 inset,0 .5px 0 1.5px rgba(255,255,255,.3) inset}
+.p-btn.accent:hover{background:linear-gradient(180deg,rgba(29,65,189,0) 63.53%,rgba(255,255,255,.18) 100%),#1A3497}
+.p-btn.accent:active{background:#172B66;box-shadow:0 3px 0 0 #0B1A45 inset}
+
+.p-btn.critical:active{box-shadow:0 3px 0 0 #6A0E00 inset}
+
+.p-btn.plain{background:transparent;box-shadow:none;color:#303030}
+.p-btn.plain:hover{background:rgba(0,0,0,.05);box-shadow:none}
+.p-btn.plain:active{background:rgba(0,0,0,.08);box-shadow:none}
+
+.p-btn[disabled],.p-btn[disabled]:hover{opacity:1;cursor:default;background:rgba(0,0,0,.05);color:#B5B5B5;box-shadow:none}
+.p-btn:focus-visible{outline:2px solid var(--p-focus);outline-offset:1px}
+
+/* Sizes */
+.p-btn.slim{height:24px;padding:0 8px}
+.p-btn.large{height:32px;padding:0 14px;font-size:13px}
+
+/* Dark theme */
+[data-theme="dark"] .p-btn{background:#2A2A2C;color:#EDEDED;box-shadow:0 -1px 0 0 #0A0A0B inset,0 0 0 1px rgba(255,255,255,.08) inset,0 .5px 0 1.5px rgba(255,255,255,.06) inset}
+[data-theme="dark"] .p-btn:hover{background:#323235}
+[data-theme="dark"] .p-btn.primary{color:#111;background:linear-gradient(180deg,rgba(255,255,255,0) 63.53%,rgba(0,0,0,.06) 100%),#FAFAFA;box-shadow:0 -1px 0 1px rgba(0,0,0,.35) inset,0 .5px 0 1.5px #FFF inset}
+[data-theme="dark"] .p-btn.plain{background:transparent;box-shadow:none;color:#EDEDED}
+[data-theme="dark"] .p-btn[disabled]{background:rgba(255,255,255,.06);color:#6B6B6E}
+
+/* =====================================================================
+   Custom dropdown (.p-dd): used by panel.js on the style guide and by the React <Dropdown>.
+   ===================================================================== */
+.p-dd{position:relative;display:inline-block;min-width:150px}
+.p-dd select{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;height:100%}
+/* trigger: Shopify-style select */
+.p-dd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:32px;padding:0 8px 0 12px;border-radius:8px;border:.66px solid #8A8A8A;background:#FDFDFD;color:#303030;font:450 13px var(--font-ui);cursor:pointer;text-align:left;transition:background-color .1s,border-color .1s}
+.p-dd-btn:hover{background:#FAFAFA;border-color:#616161}
+.p-dd-btn:focus-visible{outline:2px solid var(--p-focus,#2552E0);outline-offset:1px}
+.p-dd.open .p-dd-btn{border-color:#616161;background:#FAFAFA}
+.p-dd-btn .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-dd-btn .wi{color:#616161;flex:none}
+[data-theme="dark"] .p-dd-btn{background:#1B1B1C;border-color:#4A4A4D;color:#EDEDED}
+[data-theme="dark"] .p-dd-btn:hover,[data-theme="dark"] .p-dd.open .p-dd-btn{background:#1F1F21;border-color:#6B6B6E}
+[data-theme="dark"] .p-dd-btn .wi{color:#A3A3A3}
+/* menu: Shopify-style popover */
+.p-dd-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;max-width:min(420px,90vw);max-height:300px;overflow:auto;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:0 4px 6px -2px rgba(26,26,26,.20),0 0 0 1px rgba(0,0,0,.08),0 12px 24px -8px rgba(26,26,26,.18);opacity:0;transform:translateY(-2px);pointer-events:none;transition:opacity .1s ease,transform .1s ease}
+[data-theme="dark"] .p-dd-menu{background:#1F1F21;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 32px -8px rgba(0,0,0,.7)}
+.p-dd.open .p-dd-menu{opacity:1;transform:none;pointer-events:auto}
+.p-dd-opt{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 8px;border-radius:8px;font:450 13px var(--font-ui);color:#303030;cursor:pointer;white-space:nowrap}
+[data-theme="dark"] .p-dd-opt{color:#EDEDED}
+.p-dd-opt .txt{flex:1}
+.p-dd-opt .chk{width:16px;height:16px;flex:none;display:grid;place-items:center;color:#303030}
+[data-theme="dark"] .p-dd-opt .chk{color:#EDEDED}
+.p-dd-opt.active{background:#F1F1F1}
+[data-theme="dark"] .p-dd-opt.active{background:#2A2A2C}
+.p-dd-opt[aria-selected="true"]{background:#F1F1F1;font-weight:550}
+[data-theme="dark"] .p-dd-opt[aria-selected="true"]{background:#2A2A2C}
+@media (prefers-reduced-motion:reduce){.p-dd-menu{transition:none}}
+
+/* v0.7 — Shopify text fields: same look as the dropdown trigger */
+.p-input,.p-textarea{border-radius:8px;border:.66px solid #8A8A8A;background:#FDFDFD;color:#303030;font:450 13px var(--font-ui);transition:background-color .1s,border-color .1s}
+.p-input{height:32px;padding:0 12px}
+.p-textarea{padding:6px 12px;line-height:20px}
+.p-input:hover,.p-textarea:hover{background:#FAFAFA;border-color:#616161}
+.p-input:focus,.p-textarea:focus,.p-input:focus-visible,.p-textarea:focus-visible{outline:2px solid var(--p-focus);outline-offset:1px;box-shadow:none;background:#FDFDFD;border-color:#8A8A8A}
+.p-input::placeholder,.p-textarea::placeholder{color:#8A8A8A}
+.p-input.err{border-color:#B42318;background:#FFF4F4}
+[data-theme="dark"] .p-input,[data-theme="dark"] .p-textarea{background:#1B1B1C;border-color:#4A4A4D;color:#EDEDED}
+[data-theme="dark"] .p-input:hover,[data-theme="dark"] .p-textarea:hover{background:#1F1F21;border-color:#6B6B6E}

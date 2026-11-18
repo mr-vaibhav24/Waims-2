@@ -15,7 +15,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   icon?: React.ReactNode;
 }
 
-const sizeCls = { sm: '!h-7 !px-2.5 !text-xs', md: '', lg: '!h-10 !px-4 !text-sm' };
+const sizeCls = { sm: 'slim', md: '', lg: 'large' };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'secondary', size = 'md', loading = false, icon, children, disabled, type = 'button', ...props }, ref) => (

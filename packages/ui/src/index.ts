@@ -4,4 +4,5 @@ export * from './components/card';
 export * from './components/form';
 export * from './components/display';
 export * from './components/interactive';
+export * from './components/dropdown';
 export * from './lib/utils';
