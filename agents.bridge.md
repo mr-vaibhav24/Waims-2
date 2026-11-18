@@ -2160,6 +2160,57 @@ Notes from tonight's QC:
 - New UI already calls: defaultQrateStore.listAssessments(), defaultPaymentEngine.listOrders(), defaultBlankBookStore.listBooks(). Keep these signatures.
 - Known failing test still on main: packages/db/src/broadcasts/broadcasts.test.ts (v5 item 0).
 
+```
+[2026-11-20 22:35 IST] prisha · DONE + QC REPORTS — BATCH C1 (7 of 16 Vaibhav branches unstacked onto 7cc7d2e, Self-QC fixed & pushed)
+
+QC REPORT P0-T08 · branch ticket-p0-t08-infra (2e311a3) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p0-t08-infra
+Checks: infra-only (Caddyfile, DNS-RECORDS, RUNBOOK, docker-compose.prod.yml, setup-server.sh) · zero TS/web changes
+Fixed during self-QC: unstacked 10->1 commit; replaced :latest tags with required WAIMS_IMAGE_TAG; enforced mandatory WORKER_INTERNAL_TOKEN, STORAGE_SIGNING_SECRET, NEXTAUTH_SECRET, POSTGRES_USER/PASSWORD
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P0-T09 · branch ticket-p0-t09-deploy (488195b) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p0-t09-deploy
+Checks: CI/CD + Dockerfiles + backup/restore + uptime-kuma 1.23.13 · non-root UID 10001 web & worker containers · zero TS/web changes
+Fixed during self-QC: unstacked 11->1 commit cleanly onto main
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P2-T09b · branch ticket-p2-t09b-hunspell-hi (9b25544) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t09b-hunspell-hi
+Checks: typecheck ✅ (4/4) tests ✅ (grammar.test.ts 7/7) build ✅ (next build 75/75) pytest N/A locally
+Routes: none (Hunspell hi_IN.aff/.dic + morphological engine + docs/DICTIONARY-LICENCE.md)
+Grep: error leaks 0 · fakes 0 (test fixtures only) · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P2-T16 · branch ticket-p2-t16-placement (df5c3ea) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t16-placement
+Checks: typecheck ✅ (4/4) tests ✅ (placement.test.ts 10/10) build ✅ (next build 80/80) pytest N/A locally
+Routes: POST /api/placement/{recommendations,reserve,confirm,individual,reservations/sweep-expired}, GET/DELETE /api/placement/reservations/[id] — requireUser, owner/staff 404 isolation, admin-only sweep
+Fixed during self-QC: unstacked 5->1 commit; removed off-design UI page apps/web/src/app/author/placement/[chapterId]/page.tsx; fixed OWASP A01 IDOR on reservation GET/DELETE (404 for non-owners); removed err.message leaks across all 6 routes
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P3-T02 · branch ticket-p3-t02-audio-pipeline (2352155) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p3-t02-audio-pipeline
+Checks: typecheck ✅ (4/4) tests ✅ (audio.test.ts 4/4) build ✅ (next build 77/77) pytest N/A locally
+Routes: POST /api/audio/jobs, GET/DELETE /api/audio/jobs/[id], GET /api/audio/books/[id]/manifest, GET /api/audio/stream (HMAC-SHA256 signed URL) + worker /audio/*
+Fixed during self-QC: added requireUser + owner/staff 404 isolation on GET/DELETE /api/audio/jobs/[id]; removed fake silent Buffer.alloc fallback on /api/audio/stream (now 404); removed err.message / str(e) leaks in web & worker
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P3-T03 · branch ticket-p3-t03-alignment (7458d8c) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p3-t03-alignment
+Checks: typecheck ✅ (4/4) tests ✅ (alignment.test.ts 2/2) build ✅ (next build 75/75) pytest N/A locally
+Routes: GET /api/audio/books/[id]/timings/[chapterId] + worker /alignment/align
+Fixed during self-QC: unstacked cleanly (removed duplicated P3-T02 files); enforced signed URL OR session auth on timings GET; failed closed in production when ALIGNMENT_STORAGE_SECRET is unset (added to .env.example)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P3-T06 · branch ticket-p3-t06-membership (e34ac52) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p3-t06-membership
+Checks: typecheck ✅ (4/4) tests ✅ (membership.test.ts 14/14) build ✅ (next build 79/79) pytest N/A locally
+Routes: GET /api/membership/plans, GET/POST /api/membership/subscriptions, POST /api/membership/cancel, GET /api/membership/invoices, GET /api/books/[id]/{access,download} + worker /ai/watermark/pdf
+Fixed during self-QC: removed off-design UI page apps/web/src/app/membership/page.tsx; removed err?.message & str(e) leaks; tightened cancel route to 404 for non-owners (incl. super_admin); sanitized Content-Disposition filename
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — touches membership subscriptions, invoices & paywall access controls
+```
+
 ## 6. Templates
 
 **START**
