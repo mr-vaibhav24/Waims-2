@@ -12,7 +12,11 @@ from ..ai.tts import (
     ElevenLabsTTSAdapter,
     run_tts_benchmark
 )
-from ..ai.read_along import default_read_along_service
+from ..ai.read_along import (
+    AlignerUnavailableError,
+    default_forced_aligner,
+    default_read_along_service,
+)
 
 router = APIRouter(prefix="/tts", tags=["TTS"])
 
@@ -58,6 +62,7 @@ class ReadAlongRequest(BaseModel):
     lang: Literal["en", "hi"] = "en"
     voice: Literal["female", "male"] = "female"
     rate: float = Field(default=1.0, ge=0.5, le=2.0)
+    requireAligned: bool = False
 
 
 class WordTimingModel(BaseModel):
@@ -74,6 +79,23 @@ class ReadAlongResponse(BaseModel):
     pageHash: str
     engine: str
     cached: bool
+    timingSource: Literal["estimated", "aligned"]
+    alignerEngine: str
+
+
+class ForcedAlignRequest(BaseModel):
+    audioBase64: str = Field(..., min_length=8)
+    text: str = Field(..., min_length=1, max_length=8000)
+    lang: Literal["en", "hi"] = "en"
+    durationMs: int = Field(..., ge=100, le=3_600_000)
+    requireAligned: bool = True
+
+
+class ForcedAlignResponse(BaseModel):
+    timings: List[WordTimingModel]
+    timingSource: Literal["estimated", "aligned"]
+    alignerEngine: str
+    licence: str
 
 
 _PAGE_HASH_RE = re.compile(r"^[a-f0-9]{32}$")
@@ -81,13 +103,14 @@ _PAGE_HASH_RE = re.compile(r"^[a-f0-9]{32}$")
 
 @router.post("/read-along", response_model=ReadAlongResponse)
 async def synthesize_read_along(request: ReadAlongRequest):
-    """Synthesizes page audio using Indic Parler-TTS with word timings cached per page hash."""
+    """Synthesizes page audio using Indic Parler-TTS with honestly labeled word timings cached per page hash."""
     try:
         res = await default_read_along_service.synthesize_page(
             text=request.text,
             lang=request.lang,
             voice=request.voice,
             rate=request.rate,
+            require_aligned=request.requireAligned,
         )
         return ReadAlongResponse(
             audioUrl=res.audioUrl,
@@ -104,11 +127,61 @@ async def synthesize_read_along(request: ReadAlongRequest):
             pageHash=res.pageHash,
             engine=res.engine,
             cached=res.cached,
+            timingSource=res.timingSource,
+            alignerEngine=res.alignerEngine,
         )
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid read-along page payload")
+    except AlignerUnavailableError:
+        raise HTTPException(status_code=503, detail="Forced alignment model unavailable")
     except Exception:
         raise HTTPException(status_code=503, detail="Read-along TTS synthesis unavailable")
+
+
+@router.post("/align", response_model=ForcedAlignResponse)
+async def align_audio_transcript(request: ForcedAlignRequest):
+    """
+    P3-T03 Commercial-licence open-source forced alignment endpoint.
+    Fails closed (503) when `requireAligned=True` and no acoustic aligner is configured.
+    """
+    import base64
+
+    try:
+        raw_audio = base64.b64decode(request.audioBase64, validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid base64 audio payload")
+
+    if len(raw_audio) == 0 or len(raw_audio) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Audio payload size out of range")
+
+    try:
+        aligned = default_forced_aligner.align(
+            audio_bytes=raw_audio,
+            text=request.text,
+            lang=request.lang,
+            total_duration_ms=request.durationMs,
+            require_aligned=request.requireAligned,
+        )
+        return ForcedAlignResponse(
+            timings=[
+                WordTimingModel(
+                    word=t.word,
+                    startMs=t.startMs,
+                    endMs=t.endMs,
+                    charIndex=t.charIndex,
+                )
+                for t in aligned.timings
+            ],
+            timingSource=aligned.timingSource,
+            alignerEngine=aligned.alignerEngine,
+            licence=aligned.licence,
+        )
+    except AlignerUnavailableError:
+        raise HTTPException(status_code=503, detail="Forced alignment model unavailable")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid alignment transcript payload")
+    except Exception:
+        raise HTTPException(status_code=503, detail="Forced alignment service unavailable")
 
 
 @router.get("/read-along/audio/{page_hash}")
