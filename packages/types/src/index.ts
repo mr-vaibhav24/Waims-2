@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Forced Alignment & Word-Level Timings (P3-T03)
+export * from './alignment';
+
 
 
