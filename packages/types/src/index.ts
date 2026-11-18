@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Contact Inbox Schemas (Queue v6 #8)
+export * from './contact';
+
 
 

@@ -25,6 +25,7 @@ export * from './export/index';
 export * from './blank-books/index';
 export * from './public-api/index';
 export * from './broadcasts/index';
+export * from './contact-inbox/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
