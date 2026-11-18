@@ -100,3 +100,9 @@ Publishing model (owner, 2026-11-21): everything on WAIMS is published by WAIMS;
 | Security fix: sign-up could choose a staff role | ✅ fixed + tests |
 
 Next: P2-T23 tracked edits (after P2-T23b) · P2-T28b manuscript upload (after P2-T28) · P2-T29b publish step (after P2-T29) · admin events + availability screens (after scheduling extras).
+
+## Deferred by the owner (2026-11-22) — do later, not now
+
+- **Testing pass:** Playwright e2e for every Lane B screen (editors, desk, grammar panel and everything after), axe + Lighthouse audit, phone-width checks.
+- **Migration:** Postgres persistence for the in-memory stores (Antigravity round-2 item 12; schema change needs owner approval). Until then dev data resets when Next.js recycles its worker.
+- Full QC of Antigravity's round-1 branches beyond what each screen needs (merged one at a time when its screen is built). P2-T29 (payments/agreement) waits for owner approval.
