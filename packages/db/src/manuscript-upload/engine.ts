@@ -428,7 +428,7 @@ export class ManuscriptUploadStore {
       },
       similarityCheck: {
         status: 'completed',
-        overallScorePct: checks.similarityScore ?? 0,
+        overallScorePct: checks.similarityPercent,
         wordCount: checks.wordCount,
         checkedAt: now,
       },
