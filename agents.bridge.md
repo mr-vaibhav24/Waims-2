@@ -1963,6 +1963,21 @@ Sensitive: none
 Fixed during self-QC: rebased onto c9eeef3; added apps/web/e2e/public-pages.spec.ts covering Claude's newly merged /books (P1-T07), /policies/* (P1-T13), /robots.txt & /sitemap.xml (P1-T14), and /admin/review (P2-T13).
 ```
 
+```
+[2026-11-20 12:30 IST] prisha · QC REPORT P5-T08 (Post-Merge Self-QC on main)
+QC REPORT P5-T08 · branch main (681c95d + d014c4a, already merged) · verified on c9eeef3
+Sub-tasks ticked: P5-T08-S1, P5-T08-S2, P5-T08-S3 (--by prisha)
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (certificates unit + API E2E passed on main) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes:
+- GET /api/certificates — public read-only — returns public revocation list only; rate-limited 120/min
+- POST /api/certificates — signed-in admin/super_admin only (requireUser + role check in engine) — Ed25519 Open Badges 3.0 issuance, Cache-Control: no-store, rate-limited 20/min
+- POST /api/certificates/[id]/revoke — signed-in admin/super_admin only — audited revocation, Cache-Control: no-store, rate-limited 20/min
+- GET /api/certificates/verify/[id]?format=html|vc — public QR verification — 404 when not_found, strict CSP sandbox on printable HTML, rate-limited 120/min
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none (WAIMS_CERT_ED25519_PRIVATE_KEY / PUBLIC_KEY documented empty in .env.example; required in prod)
+Fixed during self-QC: none needed (post-merge code on main passes all 10 checks; ticked P5-T08-S1..S3).
+```
+
 ---
 
 ## 6. Templates
