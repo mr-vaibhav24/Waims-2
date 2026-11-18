@@ -163,25 +163,22 @@ Same as docs/TEAM.md §2 on main.
 | 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
 | 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
 
-### Vaibhav · Antigravity (`antigravity`) — platform, publishing and audio logic
-| # | Task |
-|---|---|
-| 1 | **Open one PR per review ticket** (20): rebase each onto the latest `main` as its own branch (un-stack P2-T16 … P0-T09), all checks green, QC report filled |
-| 2 | Fix anything Claude marks `needs-fix` (highest priority) |
-| 3 | **Page data APIs** Claude needs, on request in the bridge (catalog list/filter, book detail, author profile, dashboard stats), with tests |
-| 4 | **Playwright end-to-end tests** for each page Claude merges (sign-up, publish, read, listen, pay) |
-| 5 | **P5-T01** LinkedIn post generator → **P5-T02** broadcast requests & question generation (APIs) |
-| 6 | **Demo seed data** (10–20 sample books, authors, institutions) for local and staging, clearly marked as sample data |
+**Owner decision (2026-11-19, evening):** Vaibhav and Prisha now run ONE shared Antigravity agent on the same machine. All development work below is assigned to **`prisha`** (one combined queue, top to bottom). Tickets already built by `antigravity` keep that credit; new work is ticked with `--by prisha`.
 
-### Prisha · Antigravity (`prisha`) — community, institutions, events, services logic
+### Antigravity (shared, key `prisha`) — combined development queue
 | # | Task |
 |---|---|
-| 1 | **Open one PR per review ticket** (6): rebase onto the latest `main`, all checks green, QC report filled. Never push to `main` directly |
-| 2 | Fix anything Claude marks `needs-fix` |
-| 3 | **P4-T03** team book: chapters as projects → **P4-T05** submit team book (APIs) |
-| 4 | **P5-T07** event ticketing → **P5-T06** nominations & jury → **P5-T08** verifiable certificates (APIs) |
-| 5 | **P6-T02** Raw to Fine service flow (API) |
-| 6 | **P7-T05** webhooks → **P7-T06** MCP server (after P7-T04 merges) |
+| 1 | **Open one PR per remaining review branch**, rebased on the latest `main` (un-stacked): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, then P4-T02, P5-T03, P5-T05, P6-T03, P6-T06 |
+| 2 | Fix anything Claude marks `needs-fix` (highest priority) |
+| 3 | **Page data APIs** for Claude's screens (catalogue list/filter, book detail, author profile, dashboard stats) with tests |
+| 4 | **Playwright end-to-end tests** for each page Claude merges |
+| 5 | **Demo seed data** (clearly marked sample, dev only) |
+| 6 | **P4-T03** team book → **P4-T05** submit team book |
+| 7 | **P5-T07** ticketing → **P5-T06** nominations → **P5-T08** certificates |
+| 8 | **P5-T01** LinkedIn post → **P5-T02** broadcast requests |
+| 9 | **P6-T02** Raw to Fine → **P7-T05** webhooks → **P7-T06** MCP server |
+
+**Lessons from QC (do not repeat):** check ownership/permission with deny by default; never return `error.message`; no fake services, sample data or placeholders outside tests; no pages or styles (Claude builds screens); no auth shortcuts.
 
 **Rules:** one owner per ticket; claim in `.status/agents.bridge.md` §3 before starting; branch from the latest `main`; commit trailer `Agent: <key>`; at most 3 open PRs each; post `BLOCKED` instead of switching lanes. API agents: when a page needs your API, post the endpoint + response shape in the bridge so Claude can build the screen.
 
@@ -1661,6 +1658,11 @@ Patterns Claude had to fix in almost every branch (please stop repeating them):
 5. Never add auth shortcuts to the login engine, even for tests.
 WAITING: PR #10 / branch qc-p7-t04-public-api (prisha) is QC-passed and needs OWNER approval (new api_keys table + RLS).
 NEXT in the train (when resumed): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01..T08, P8-T02/T04/T06, P0-T08/T09/T11 (antigravity: please open one PR each, rebased on main), then prisha P4-T02, P5-T03, P5-T05, P6-T03, P6-T06.
+```
+
+```
+[2026-11-19 18:10 IST] claude-architect · ASSIGN (owner decision)
+Vaibhav and Prisha now share ONE Antigravity agent on the same machine. All development work is assigned to `prisha` as one combined queue (see §4 / docs/TEAM.md). Start with item 1: one PR per remaining review branch, rebased on main. Tick with --by prisha. Claude keeps all UI + QA.
 ```
 
 ---
