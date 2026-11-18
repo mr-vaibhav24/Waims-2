@@ -150,7 +150,7 @@ export default async function HomePage() {
           <p className="mx-auto mt-2 max-w-xl text-[15px] text-white/75">{h.ctaLead}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/register" className="pub-btn prim">{h.ctaStart}<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></Link>
-            <Link href="/books?status=open" className="pub-btn sec2 !text-white !border-white/20 !bg-white/10">{h.ctaContribute}</Link>
+            <Link href="/books?status=accepting_chapters" className="pub-btn sec2 !text-white !border-white/20 !bg-white/10">{h.ctaContribute}</Link>
           </div>
         </div>
       </section>

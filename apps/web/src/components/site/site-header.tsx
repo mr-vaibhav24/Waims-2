@@ -10,8 +10,8 @@ type NavKey = keyof Messages['nav'];
 type MenuKey = keyof Messages['menu'];
 const MENUS: { key: NavKey; items: { key: MenuKey; href: string }[] }[] = [
   { key: 'books', items: [
-    { key: 'booksAll', href: '/books' }, { key: 'booksOpen', href: '/books?status=open' },
-    { key: 'booksLaunched', href: '/books?status=launched' }, { key: 'booksAudio', href: '/books?format=audio' },
+    { key: 'booksAll', href: '/books' }, { key: 'booksOpen', href: '/books?status=accepting_chapters' },
+    { key: 'booksLaunched', href: '/books?status=published' }, { key: 'booksAudio', href: '/books' },
   ] },
   { key: 'articles', items: [{ key: 'articlesLatest', href: '/articles' }, { key: 'articlesTopics', href: '/articles/topics' }] },
   { key: 'research', items: [{ key: 'researchPapers', href: '/research' }, { key: 'researchQrate', href: '/qrate' }] },

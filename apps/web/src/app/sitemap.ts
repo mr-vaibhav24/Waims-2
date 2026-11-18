@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { POLICIES } from '../content/policies';
+import { SERVICES } from '../content/services';
 
 /*
  * P1-T14 sitemap: public pages + policies + published catalogue items (from the catalogue API when
@@ -14,6 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/books`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/pricing`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    ...['qrate', 'about', 'events', 'contact'].map((p) => ({ url: `${base}/${p}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.6 })),
+    ...SERVICES.map((s) => ({ url: `${base}/services/${s.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...POLICIES.map((p) => ({ url: `${base}/policies/${p.slug}`, lastModified: new Date(p.updated), changeFrequency: 'yearly' as const, priority: 0.3 })),
   ];
   try {
