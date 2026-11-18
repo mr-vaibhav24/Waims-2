@@ -178,6 +178,8 @@ export * from './assistant';
 export * from './recommendations';
 // Partner Webhooks (P7-T05)
 export * from './webhooks';
+// Official WAIMS MCP Server (P7-T06)
+export * from './mcp';
 
 
 
