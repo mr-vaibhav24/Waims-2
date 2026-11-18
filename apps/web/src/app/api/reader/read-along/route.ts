@@ -8,7 +8,10 @@ const ReadAlongRequestSchema = z.object({
   lang: z.enum(['en', 'hi']).default('en'),
   voice: z.enum(['female', 'male']).default('female'),
   rate: z.number().min(0.5).max(2.0).default(1.0),
+  requireAligned: z.boolean().optional().default(false),
 });
+
+export type ReadAlongTimingSource = 'estimated' | 'aligned';
 
 interface WorkerReadAlongPayload {
   audioUrl: string;
@@ -17,6 +20,8 @@ interface WorkerReadAlongPayload {
   pageHash: string;
   engine: string;
   cached: boolean;
+  timingSource?: ReadAlongTimingSource;
+  alignerEngine?: string;
 }
 
 export async function POST(req: NextRequest) {
@@ -50,6 +55,9 @@ export async function POST(req: NextRequest) {
     }
 
     const data = (await workerRes.json()) as WorkerReadAlongPayload;
+    const timingSource: ReadAlongTimingSource =
+      data.timingSource === 'aligned' ? 'aligned' : 'estimated';
+
     return NextResponse.json({
       audioUrl: `/api/reader/read-along/audio/${encodeURIComponent(data.pageHash)}`,
       timings: data.timings,
@@ -57,6 +65,8 @@ export async function POST(req: NextRequest) {
       pageHash: data.pageHash,
       engine: data.engine,
       cached: data.cached,
+      timingSource,
+      alignerEngine: data.alignerEngine ?? 'proportional_estimate',
     });
   } catch {
     // Fail closed (503) — never invent audio or timings if the worker is unreachable
