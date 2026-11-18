@@ -538,3 +538,50 @@ button.p-item:hover{background:var(--p-side-hover)}
 .p-lift{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
 .p-lift:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(26,26,26,.05),0 14px 30px -14px rgba(37,82,224,.28)}
 @media (prefers-reduced-motion:reduce){.p-lift,.p-lift:hover{transition:none;transform:none}}
+
+/* =====================================================================
+   v0.9 — Smoother controls (owner feedback): softer radii + borders on
+   buttons and save bar; richer glass dropdown with gentle effects.
+   ===================================================================== */
+.p-btn{border-radius:10px;height:30px;padding:0 13px;
+  box-shadow:0 -1px 0 0 rgba(0,0,0,.14) inset,0 0 0 1px rgba(0,0,0,.08) inset,0 1px 0 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(26,26,26,.06)}
+.p-btn:hover{box-shadow:0 -1px 0 0 rgba(0,0,0,.16) inset,0 0 0 1px rgba(0,0,0,.10) inset,0 1px 0 0 #fff inset,0 2px 4px rgba(26,26,26,.08)}
+.p-btn.primary{box-shadow:0 -1px 0 1px rgba(0,0,0,.55) inset,0 0 0 1px #303030 inset,0 1px 0 1px rgba(255,255,255,.18) inset,0 1px 2px rgba(0,0,0,.18)}
+.p-btn.accent{box-shadow:0 -1px 0 1px rgba(11,26,69,.6) inset,0 0 0 1px #1A3497 inset,0 1px 0 1px rgba(255,255,255,.22) inset,0 1px 2px rgba(29,65,189,.25)}
+.p-btn.critical{border-radius:10px}
+.p-btn.slim{height:26px;border-radius:8px}
+.p-btn.large{height:34px;border-radius:11px}
+.p-btn:active{box-shadow:0 2px 2px 0 rgba(26,26,26,.16) inset}
+
+/* Save bar: smoother pill buttons that read well on the dark bar */
+.p-savebar{border-radius:14px;height:54px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.p-savebar .p-btn{height:30px;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.08)}
+.p-savebar .p-btn:hover{background:rgba(255,255,255,.14)}
+.p-savebar .p-btn.save{background:#FFFFFF;color:#1A1A1A;box-shadow:inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.3)}
+.p-savebar .p-btn.save:hover{background:#F4F4F5}
+.p-savebar .p-btn[disabled],.p-savebar .p-btn.save[disabled]{background:rgba(255,255,255,.10);color:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+
+/* Dropdown: frosted glass panel, top sheen, soft accent selection, open animation */
+.p-dd-btn{border-radius:10px}
+.p-dd.open .p-dd-btn,.p-dd-btn:focus-visible{border-color:var(--p-accent-2);box-shadow:0 0 0 3px rgba(37,82,224,.14);outline:none}
+.p-dd-menu{padding:6px;border-radius:14px;top:calc(100% + 6px);
+  background:linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(250,250,252,.74) 100%);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px rgba(26,26,26,.07),0 2px 6px -2px rgba(26,26,26,.10),0 18px 36px -14px rgba(26,26,26,.28);
+  transform-origin:top center;transform:translateY(-4px) scale(.98);transition:opacity .14s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
+.p-dd.open .p-dd-menu{transform:none}
+.p-dd-menu::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 0%,rgba(59,110,245,.07),transparent 60%)}
+.p-dd-opt{position:relative;min-height:34px;padding:0 10px;border-radius:9px;transition:background-color .12s ease,color .12s ease}
+.p-dd-opt.active,.p-dd-opt:hover{background:rgba(26,26,26,.05)}
+.p-dd-opt[aria-selected="true"]{background:rgba(37,82,224,.08);color:#1D41BD;font-weight:550}
+.p-dd-opt[aria-selected="true"] .chk{color:#2552E0}
+.p-dd-opt[aria-selected="true"].active{background:rgba(37,82,224,.12)}
+[data-theme="dark"] .p-dd-menu{background:linear-gradient(180deg,rgba(38,38,42,.82) 0%,rgba(27,27,30,.74) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.08),0 20px 40px -14px rgba(0,0,0,.75)}
+[data-theme="dark"] .p-dd-opt[aria-selected="true"]{background:rgba(96,144,250,.16);color:#BFD3FE}
+[data-theme="dark"] .p-dd-opt[aria-selected="true"] .chk{color:#93B4FD}
+@media (prefers-reduced-motion:reduce){.p-dd-menu{transition:none;transform:none}}
+/* v0.9.1 — readability: glass menu stays frosted but opaque enough that text behind never shows through */
+.p-dd-menu{background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(250,250,252,.94) 100%);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+[data-theme="dark"] .p-dd-menu{background:linear-gradient(180deg,rgba(38,38,42,.96) 0%,rgba(27,27,30,.94) 100%)}
+.p-btn[disabled],.p-btn[disabled]:hover,.p-btn[disabled]:active{background:rgba(0,0,0,.05);color:#A1A1A1;box-shadow:none;transform:none}
