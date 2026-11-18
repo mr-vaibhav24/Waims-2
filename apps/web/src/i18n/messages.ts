@@ -130,9 +130,9 @@ export const en = {
     members: 'Faculty & authors', verified: 'Verified institution', about: 'About', website: 'Website',
   },
   consent: {
-    title: 'Cookies on WAIMS',
-    text: 'We use essential cookies to keep you signed in and remember your language. With your permission we also use analytics cookies to understand how the site is used. You can change this any time.',
-    accept: 'Accept analytics', reject: 'Essential only', settings: 'Cookie settings', policy: 'Privacy policy',
+    title: 'Cookies',
+    text: 'Essential cookies keep you signed in. Allow analytics to help us improve WAIMS?',
+    accept: 'Allow', reject: 'Essential only', settings: 'Cookie settings', policy: 'Privacy policy',
     saved: 'Your cookie choice is saved.',
   },
   footer: {
@@ -286,9 +286,9 @@ export const hi: Messages = {
     members: 'संकाय और लेखक', verified: 'सत्यापित संस्थान', about: 'परिचय', website: 'वेबसाइट',
   },
   consent: {
-    title: 'WAIMS पर कुकीज़',
-    text: 'हम आपको साइन इन रखने और आपकी भाषा याद रखने के लिए आवश्यक कुकीज़ का उपयोग करते हैं। आपकी अनुमति से हम यह समझने के लिए एनालिटिक्स कुकीज़ भी उपयोग करते हैं कि साइट कैसे उपयोग होती है। आप इसे कभी भी बदल सकते हैं।',
-    accept: 'एनालिटिक्स स्वीकारें', reject: 'केवल आवश्यक', settings: 'कुकी सेटिंग्स', policy: 'गोपनीयता नीति',
+    title: 'कुकीज़',
+    text: 'आवश्यक कुकीज़ आपको साइन इन रखती हैं। WAIMS सुधारने के लिए एनालिटिक्स की अनुमति दें?',
+    accept: 'अनुमति दें', reject: 'केवल आवश्यक', settings: 'कुकी सेटिंग्स', policy: 'गोपनीयता नीति',
     saved: 'आपकी कुकी पसंद सहेज ली गई है।',
   },
   footer: {

@@ -37,20 +37,23 @@ export function ConsentBanner({ t }: { t: { title: string; text: string; accept:
   const choose = (analytics: boolean) => { writeChoice(analytics); setOpen(false); };
 
   return (
-    <div role="dialog" aria-modal="false" aria-labelledby="consent-title" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2">
-      <div className="p-glass flex flex-col gap-3 p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="grid h-9 w-9 flex-none place-items-center rounded-[10px] bg-accent-soft text-accent"><Cookie size={18} strokeWidth={1.75} aria-hidden="true" /></span>
-          <div>
-            <h2 id="consent-title" className="text-[14px] font-semibold text-ink">{t.title}</h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{t.text} <Link href="/policies/privacy" className="p-link">{t.policy}</Link></p>
-          </div>
+    // Compact corner card (owner request): bottom-right, never over the main content area on desktop
+    <div role="dialog" aria-modal="false" aria-labelledby="consent-title"
+      className="fixed bottom-4 right-4 z-50 w-[calc(100%-2rem)] max-w-[340px] rounded-[14px] border border-white/10 p-4 text-white shadow-[0_18px_40px_-18px_rgba(0,0,0,.6)] backdrop-blur-xl"
+      style={{ background: 'linear-gradient(160deg,rgba(15,15,16,.94),rgba(11,26,69,.92))' }}>
+      <div className="flex items-start gap-2.5">
+        <Cookie size={16} strokeWidth={1.75} className="mt-0.5 flex-none text-[#93B4FD]" aria-hidden="true" />
+        <div className="min-w-0">
+          <h2 id="consent-title" className="text-[13px] font-semibold">{t.title}</h2>
+          <p className="mt-1 text-[12px] leading-relaxed text-white/70">{t.text} <Link href="/policies/privacy" className="text-[#93B4FD] underline-offset-2 hover:underline">{t.policy}</Link></p>
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          {/* Equal prominence for both choices (no dark pattern) */}
-          <button ref={firstButton} type="button" className="p-btn" onClick={() => choose(false)}>{t.reject}</button>
-          <button type="button" className="p-btn primary" onClick={() => choose(true)}>{t.accept}</button>
-        </div>
+      </div>
+      <div className="mt-3 flex justify-end gap-2">
+        {/* Equal prominence for both choices (no dark pattern) */}
+        <button ref={firstButton} type="button" onClick={() => choose(false)}
+          className="h-7 rounded-[8px] px-3 text-[12px] font-[550] text-white ring-1 ring-inset ring-white/20 hover:bg-white/10">{t.reject}</button>
+        <button type="button" onClick={() => choose(true)}
+          className="h-7 rounded-[8px] bg-white px-3 text-[12px] font-[550] text-[#1A1A1A] hover:bg-[#F1F1F2]">{t.accept}</button>
       </div>
     </div>
   );
