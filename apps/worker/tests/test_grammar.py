@@ -128,3 +128,27 @@ def test_unknown_hindi_word_is_only_a_hint():
 def test_oversized_text_rejected():
     r = client.post("/grammar/check", json={"text": "a" * 20_001})
     assert r.status_code == 422
+
+
+def test_hunspell_hi_morphological_inflections():
+    from src.ai.grammar.hindi_spelling import HindiSpellChecker
+    speller = HindiSpellChecker()
+
+    assert speller.is_valid_word("किताबें") is True
+    assert speller.is_valid_word("किताबों") is True
+    assert speller.is_valid_word("लड़के") is True
+    assert speller.is_valid_word("लड़कियों") is True
+    assert speller.is_valid_word("विश्वविद्यालयों") is True
+
+    assert speller.is_valid_word("करता") is True
+    assert speller.is_valid_word("करती") is True
+    assert speller.is_valid_word("करते") is True
+    assert speller.is_valid_word("करेगा") is True
+    assert speller.is_valid_word("करेंगे") is True
+
+    assert speller.is_valid_word("अच्छे") is True
+    assert speller.is_valid_word("अच्छी") is True
+
+    issues = speller.check("यह कितापे बहुत अच्छी है।")
+    assert any(i["ruleId"] == "HINDI_SPELL_ERROR" and "किताबें" in i["replacements"] for i in issues)
+

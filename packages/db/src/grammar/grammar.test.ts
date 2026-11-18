@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { GrammarService } from './index';
+import { GrammarService, defaultHunspellHindi } from './index';
 
 describe('Bilingual Grammar & Spell Checker (English + Hindi)', () => {
   beforeEach(() => {
@@ -65,5 +65,35 @@ describe('Bilingual Grammar & Spell Checker (English + Hindi)', () => {
     const res2 = GrammarService.checkText({ text, language: 'hi' }, 'user_123');
     expect(res2.totalIssues).toBe(0);
   });
+
+  describe('P2-T09b Hunspell hi_IN Dictionary & Morphological Inflections', () => {
+    it('recognizes inflected Hindi words through Hunspell affix rules', () => {
+      // Nominal inflections (plural & oblique)
+      expect(defaultHunspellHindi.isValidWord('किताबें')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('किताबों')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('लड़के')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('लड़कियों')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('अध्यायों')).toBe(true);
+
+      // Verbal inflections
+      expect(defaultHunspellHindi.isValidWord('करता')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('करती')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('करते')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('करेगा')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('करेंगे')).toBe(true);
+
+      // Adjectival inflections
+      expect(defaultHunspellHindi.isValidWord('अच्छे')).toBe(true);
+      expect(defaultHunspellHindi.isValidWord('अच्छी')).toBe(true);
+    });
+
+    it('does not falsely flag inflected Hindi words in sentences', () => {
+      const sentence = 'छात्र पुस्तकालयों में पुस्तकें और पत्रिकाएं पढ़ते हैं।';
+      const report = GrammarService.checkText({ text: sentence, language: 'hi' });
+      const spellErrors = report.issues.filter(i => i.type === 'spelling');
+      expect(spellErrors.length).toBe(0);
+    });
+  });
 });
+
 

@@ -4,6 +4,10 @@ import {
   type CheckTextResponse,
 } from '@waims/types';
 import { randomUUID } from 'node:crypto';
+import { defaultHunspellHindi } from './hunspell';
+
+export * from './hunspell';
+
 
 // In-memory per-user ignore dictionary
 const userIgnoredWords = new Map<string, Set<string>>();
@@ -80,15 +84,20 @@ export class GrammarService {
     const requestIgnores = new Set(req.ignoredWords || []);
 
     if (language === 'hi') {
-      // 1. Hindi Spelling check
-      const devanagariWordRegex = /[\u0900-\u097F]+/g;
+      // 1. Hindi Spelling check (Hunspell hi_IN + Morphological rules)
+      const devanagariWordRegex = /[\u0900-\u0963\u0970-\u097F]+/g;
       let match: RegExpExecArray | null;
       while ((match = devanagariWordRegex.exec(req.text)) !== null) {
         const word = match[0];
         const offset = match.index;
         const length = word.length;
 
-        if (userIgnores.has(word) || requestIgnores.has(word) || STANDARD_HINDI_VOCAB.has(word)) {
+        if (
+          userIgnores.has(word) ||
+          requestIgnores.has(word) ||
+          STANDARD_HINDI_VOCAB.has(word) ||
+          defaultHunspellHindi.isValidWord(word)
+        ) {
           continue;
         }
 
@@ -104,6 +113,25 @@ export class GrammarService {
             severity: 'error',
             ruleId: 'HINDI_SPELL_ERROR',
             replacements: [replacement],
+            context: {
+              text: req.text.slice(Math.max(0, offset - 15), Math.min(req.text.length, offset + length + 15)),
+              offset,
+              length,
+            },
+            language: 'hi',
+          });
+        } else {
+          const candidates = defaultHunspellHindi.findCandidates(word);
+          issues.push({
+            id: `sp_hi_${randomUUID().slice(0, 8)}`,
+            message: `'${word}' Hunspell hi_IN शब्दकोश में नहीं है।`,
+            shortMessage: 'अपरिचित शब्द',
+            offset,
+            length,
+            type: 'spelling',
+            severity: 'info',
+            ruleId: 'HINDI_UNKNOWN_WORD',
+            replacements: candidates,
             context: {
               text: req.text.slice(Math.max(0, offset - 15), Math.min(req.text.length, offset + length + 15)),
               offset,
