@@ -145,6 +145,7 @@
 | P4-T05 | prisha | ticket-p4-t05-book-submission | 2026-11-19 15:40 IST | review | ticket-p4-t05-book-submission | S1–S2 done (Level-3 submission readiness gate, proofreadingIncluded, WAIMS decision flow-back & v2 resubmission API); branched from 3bf9d43 & pushed |
 | P5-T07 | prisha | ticket-p5-t07-ticketing | 2026-11-19 15:45 IST | review | ticket-p5-t07-ticketing | S1–S3 done (open event ticketing, concurrency seat lock, GST checkout, HMAC-SHA256 signed QR passes & staff one-time check-in API); pushed |
 | P5-T06 | prisha | ticket-p5-t06-nominations | 2026-11-19 15:52 IST | review | ticket-p5-t06-nominations | S1–S4 done (free Qrate nominations, named jury COI recusal, A01 category isolation, deterministic tie-breaking & public transparency API); pushed |
+| P7-T05 | prisha | ticket-p7-t05-webhooks | 2026-11-19 21:22 IST | review | ticket-p7-t05-webhooks | S1–S3 done (partner webhooks event catalogue, SSRF guard, HMAC-SHA256 X-WAIMS-Signature, retries/DLQ & replay API); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -1750,6 +1751,18 @@ Delivered: packages/db/src/seed/{sample-data.ts,seed-runner.ts,index.ts,seed.tes
 - 12 sample books (6 published + 6 accepting_chapters, en/hi/bilingual), 6 sample authors, 2 sample institutions, 12 preview chapters, 6 sample confirmed Qrate cards — all explicitly marked isSample: true and sample-* slugs.
 - Strictly gated off in production (isSampleSeedEnabled() returns false whenever WAIMS_ENVIRONMENT=production or NODE_ENV=production without explicit non-prod opt-in).
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (seed.test.ts + full suite), next build green.
+```
+
+```
+[2026-11-19 21:22 IST] prisha · DONE
+Ticket: P7-T05 Webhooks for partners · Branch: ticket-p7-t05-webhooks · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t05-webhooks
+Sub-tasks ticked: P7-T05-S1, P7-T05-S2, P7-T05-S3 (--by prisha)
+API contract for Claude UI:
+- GET/POST /api/webhooks -> list or create partner webhook subscription (returns signingSecret ONCE on 201; HTTPS + SSRF-guarded)
+- GET/PATCH/DELETE /api/webhooks/[id] -> owner/admin scoped subscription management
+- GET /api/webhooks/[id]/deliveries?status=delivered|dead_letter|retrying|pending -> delivery attempts log
+- POST /api/webhooks/[id]/replay ({ deliveryId }) -> replays failed/dead-lettered delivery with fresh HMAC-SHA256 X-WAIMS-Signature
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (webhooks.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
 ---
