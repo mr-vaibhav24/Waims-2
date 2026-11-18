@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { defaultBlankBookStore } from '@waims/db';
-import { ChapterPlacementRequestSchema } from '@waims/types';
+import { ChapterPlacementRequestSchema, checkRateLimit } from '@waims/types';
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const rate = checkRateLimit(req, { limit: 30, windowMs: 60_000, bucket: 'blank-eligibility' });
+  if (!rate.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   const { id } = await params;
 
   let body: Record<string, unknown>;

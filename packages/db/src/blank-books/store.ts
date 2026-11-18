@@ -16,11 +16,14 @@ export class BlankBookStore {
   private books = new Map<string, BlankBook>();
 
   constructor() {
-    this.seed();
+    // QC (P1-T12): the seed books are SAMPLE data with invented fill levels, chapters and prices.
+    // Load them only in development/tests (or when WAIMS_SEED_SAMPLE_DATA=1), never by default in production.
+    const env = process.env.NODE_ENV;
+    if (env === 'development' || env === 'test' || process.env.WAIMS_SEED_SAMPLE_DATA === '1') this.seed();
   }
 
   /**
-   * Seeds the 10 production academic thematic blank books.
+   * Loads SAMPLE thematic blank books (development, demos and tests only).
    */
   public seed(): void {
     this.books.clear();

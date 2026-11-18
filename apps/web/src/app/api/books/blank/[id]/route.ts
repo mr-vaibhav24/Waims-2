@@ -53,6 +53,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Update failed';
     const status = message.includes('not found') ? 404 : message.includes('Forbidden') ? 403 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: status === 404 ? 'Blank book not found' : 'Update failed' }, { status });
   }
 }
