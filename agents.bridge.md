@@ -2599,6 +2599,20 @@ Routes & API Contracts (for Claude `P2-T28b` Write-or-Upload screen, imported-ch
   - Records immutable `declaration: { declaredBy, declaredByName, declarationVersion, declarationText, acceptedAt, ipAddress }`, re-scans ISBNs, runs similarity check, audits `manuscript_review_requested` -> `{ manuscript }`.
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 
+[2026-11-22 01:18 IST] prisha · DONE (Workplan #6 — P2-T29 Publishing Agreement & Pay-After-Approval) · UNBLOCKS Claude `P2-T29b`
+QC REPORT P2-T29 · branch `ticket-p2-t29-publishing-agreement` (`af9b2f7`) · rebased on `ad8f13e`
+Sub-tasks ticked: `P2-T29-S1`..`P2-T29-S6` (`--by prisha`)
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `publishing-agreement.test.ts` 1/1 + `web` `publishing-agreement.test.ts` 1/1) · build ✅ (`next build` 150/150) · pytest N/A
+Routes & API Contracts (for Claude `P2-T29b` Publish step UI: plans after approval, agreement, checkout, status):
+- `GET /api/publishing/agreement` — public, rate-limited 120/min -> `{ agreement: PublishingAgreementVersion }` (default v0.1.0-placeholder explicitly flagged `isNotForProduction: true`, `legalStatus: 'placeholder_not_for_production'`)
+- `GET/PUT /api/admin/publishing/agreement` — `requireUser` + `admin.settings.manage` (super_admin), body `{ version, title, plainSummary: string[], bodyMarkdown, legalStatus: 'placeholder_not_for_production'|'legal_approved' }`, audited (`publishing_agreement_published`) -> 201 `{ agreement }`
+- `GET /api/studio/publish/[submissionId]/status` — `requireUser`, author or staff only (404 others) -> `{ submissionId, publicationId, title, approved, plansUnlocked, availablePlans, activeAgreement, acceptance, order }` (checks `EditorialDeskEngine` approval state; `availablePlans: []` unless `approved === true`)
+- `POST /api/studio/publish/[submissionId]/accept-agreement` — `requireUser`, author only (404 others, 409 `APPROVAL_REQUIRED` if not approved), body `{ agreementVersion, accepted: true, publicationId? }`, records immutable checksum + IP + UA, audited (`publishing_agreement_accepted`) -> 201 `{ acceptance }`
+- `POST /api/studio/publish/[submissionId]/checkout` — `requireUser`, author/staff only (409 `APPROVAL_REQUIRED` if unapproved, 409 `AGREEMENT_REQUIRED` if not accepted), body `{ planId, publicationId?, paymentReference?, assignIsbnNow? }`, computes 18% GST, triggers ISBN request + publish hook, audited (`publishing_package_paid`, `publication_publish_triggered`) -> 201 `{ order }`
+- `POST /api/admin/publish/[submissionId]/cancel-breach` — `requireUser` + `admin|super_admin`, body `{ reason, refundDisposition: 'no_refund_per_breach_clause'|'partial_refund'|'full_refund' }`, hides publication (`isPubliclyVisible: false`, `isbnStatus: 'revoked'`), audited (`publishing_cancelled_breach`) -> `{ order }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — payment-gated publishing hook & legal agreement versioning (default text clearly flagged `NOT FOR PRODUCTION` until lawyer-reviewed text is uploaded).
+
 ## 6. Templates
 
 **START**
