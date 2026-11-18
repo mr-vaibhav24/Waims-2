@@ -118,6 +118,8 @@ export * from './team-books';
 export * from './team-book-submission';
 // Free Award Nominations & Named Jury (P5-T06)
 export * from './nominations';
+// Event Ticketing & QR Check-in (P5-T07)
+export * from './ticketing';
 
 // Thematic Blank Books & Placement (P1-T12, P2-T16)
 export * from './blank-books';
