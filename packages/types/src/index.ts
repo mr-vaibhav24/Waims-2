@@ -207,3 +207,5 @@ export type { EditorTier } from './roles';
 export * from './editor-profiles';
 // Editorial Desk Engine (P2-T21)
 export * from './editorial-desk';
+// Edit Log & Suggestion Trail API (P2-T23b)
+export * from './edit-log';
