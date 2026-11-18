@@ -184,6 +184,9 @@ export * from './mcp';
 // Crossref DOI Registration & Google Scholar Compliance (P7-T07)
 export * from './crossref';
 
+// Multi-channel Distribution: POD India, Ebooks, Audio (P7-T08)
+export * from './distribution';
+
 
 
 

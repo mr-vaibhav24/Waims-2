@@ -18,6 +18,7 @@ from src.routes.rag import router as rag_router
 from src.routes.assistant import router as assistant_router
 from src.routes.recommendations import router as recommendations_router
 from src.routes.crossref import router as crossref_router
+from src.routes.distribution import router as distribution_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -47,6 +48,7 @@ app.include_router(rag_router)
 app.include_router(assistant_router)
 app.include_router(recommendations_router)
 app.include_router(crossref_router)
+app.include_router(distribution_router)
 
 
 @app.get("/")
