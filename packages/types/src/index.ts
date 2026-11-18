@@ -129,6 +129,8 @@ export * from './public-api';
 
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
+// Official WAIMS MCP Server (P7-T06)
+export * from './mcp';
 
 
 
