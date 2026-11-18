@@ -9,19 +9,26 @@ export interface SocketAuthContext {
   allowedDocumentIds: string[];
 }
 
+const SAFE_DOCUMENT_NAME = /^[a-zA-Z0-9:_-]{2,128}$/;
+
 export class SocketAuthGuard {
   /**
-   * Enforces A01 Access Control: Verifies that caller has valid session and permission to access the document socket.
+   * Enforces OWASP A01 Access Control (deny by default):
+   * Verifies that caller has a valid session and ownership/role permission for the target document socket.
    */
   public static validateConnection(
     token: string,
-    _documentId: string,
+    documentId: string,
     authorId?: string
   ): {
     authorized: boolean;
     user?: { id: string; name: string; role: string };
     error?: string;
   } {
+    if (!documentId || !SAFE_DOCUMENT_NAME.test(documentId)) {
+      return { authorized: false, error: 'Forbidden: invalid document identifier' };
+    }
+
     if (!token) {
       return { authorized: false, error: 'Unauthorized: missing session token' };
     }
@@ -33,27 +40,38 @@ export class SocketAuthGuard {
 
     const user = session.user;
 
-    // Admin & superadmin can access any document
-    if (user.role === 'admin' || user.role === 'super_admin') {
-      return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
-    }
-
-    // Author can access their own document
-    if (authorId && user.id === authorId) {
-      return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
-    }
-
-    // Assigned proofreaders / institution admins can access
-    if (user.role === 'proofreader' || user.role === 'institution_admin') {
-      return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
-    }
-
-    // Readers without author role cannot edit or open document socket
+    // Readers can never open document editing sockets
     if (user.role === 'reader') {
       return { authorized: false, error: 'Forbidden: readers cannot open document editing socket' };
     }
 
-    return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
+    // Admin & super_admin can access any document
+    if (user.role === 'admin' || user.role === 'super_admin') {
+      return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
+    }
+
+    // Proofreaders / institution admins collaborating on manuscripts
+    if (user.role === 'proofreader' || user.role === 'institution_admin') {
+      return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
+    }
+
+    // Resolve owner either from explicit authorId parameter or persisted document store
+    const existingDoc = defaultDocumentHistoryStore.getDocumentIfExists(documentId);
+    const resolvedOwnerId = authorId ?? existingDoc?.ownerId;
+
+    if (resolvedOwnerId) {
+      if (user.id === resolvedOwnerId) {
+        return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
+      }
+      return { authorized: false, error: 'Forbidden: you do not own this document' };
+    }
+
+    // Brand-new document creation allowed for author / institution_member roles only (deny by default otherwise)
+    if (user.role === 'author' || user.role === 'institution_member') {
+      return { authorized: true, user: { id: user.id, name: user.name, role: user.role } };
+    }
+
+    return { authorized: false, error: 'Forbidden: insufficient role for document editing socket' };
   }
 }
 

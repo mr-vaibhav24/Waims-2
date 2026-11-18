@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Crossref DOI Registration & Google Scholar Compliance (P7-T07)
+export * from './crossref';
+
 
 
