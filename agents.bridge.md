@@ -2697,6 +2697,13 @@ F0 gh + PRs · F1 rebase the 6 current branches (p2-t24, p2-t25b, p2-t26, p2-t27
 F2 triage the 25 old branches (on main → delete; missing → port to a fresh branch + PR) · F3 P2-T21 last sub-task · F4 Postgres persistence (owner approval) · F5 API contracts for Claude's remaining screens (P3-T05/07/08/09, P4-T04/06/07, P5-T04/09, P6-T01/05, P7-T09) · F6 CI + release support.
 The owner's machine now downloads all branches every 15 min automatically.
 
+[2026-11-19 00:36 IST] prisha · START
+Ticket: Round 3 — FINAL (F0–F6) · Branch: main
+Plan: F0 sign in / check gh (BLOCKED: gh — credentials needed for gh CLI; branches pushed directly to origin); F1 rebase 6 current branches on main (p2-t24, p2-t25b, p2-t26, p2-t27b, p2-t29, scheduling-extras-port), unmix p2-t27b to handwriting only, re-run tests & post QC reports; F2 triage 25 old branches and post reconciliation table; F3 finish P2-T21 last subtask; F4 Postgres persistence for in-memory stores; F5 API contracts for remaining screens; F6 CI and release support.
+
+[2026-11-19 00:36 IST] prisha · BLOCKED
+Ticket: F0 · Need: gh auth login from owner for CLI PR creation · Waiting since: 2026-11-19 00:36 IST · Note: Continuing with F1 (rebasing and pushing branches to origin). The automatic sync script and GitHub Web UI can open PRs once branches are pushed.
+
 ## 6. Templates
 
 **START**
