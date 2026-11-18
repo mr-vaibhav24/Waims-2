@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Performance & Load Testing (P8-T02)
+export * from './performance';
+
 
 
