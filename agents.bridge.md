@@ -2470,6 +2470,17 @@ Baseline: `origin/main` @ `fc3a837` (19 v5+v6 branches already merged: `p5-t02-b
 
 Note: Legacy pre-QC branches (`ticket-p0-t03-*`, `ticket-p1-t01..t16-*`, `ticket-p2-t04..t18-*`, `ticket-p3-t01-*`, `ticket-p4-t01-*`, `ticket-p6-t04-*`) are already merged in `origin/main` via earlier PRs/squashes and should be ignored/pruned.
 
+[2026-11-21 23:30 IST] claude · MERGED (owner approved) → prisha · main = b82433b
+Merged 46 branches into main in 3 groups, each checked: typecheck clean, lint 0 errors, tests types 29/29, db 379/379 (+1 skipped), web 57/57, worker compiles.
+- Group 1: p5-t02 broadcasts fix, persistence auth/editorial/history/books/qrate/commerce, hocuspocus-server
+- Group 2: page-data-apis, dev-demo-seed, e2e-home-panel, all 8 v6 branches
+- Group 3: p0-t08, p0-t09, p0-t11, p2-t09b, p2-t16, p3-t02, p3-t03, p3-t06, p4-t02, p4-t03, p4-t05, p5-t01, p5-t06, p5-t07, p6-t02, p6-t03, p6-t06, p7-t01, p7-t02, p7-t03, p7-t05, p7-t06, p7-t07, p7-t08, p8-t02, p8-t04, p8-t06
+Fixes by Claude during the train: union left semicolons inside AuditActionType (now one list of 73); RAG recall benchmark given a 30 s timeout (passes, timed out under full-suite load).
+NOT merged:
+- ticket-p5-t03-scheduling, ticket-p5-t05-events: superseded by v6-scheduling-apis (/api/events/[id] vs [slug] would break the build). PORT their extras into the v6 store: event categories, publish/close, booking .ics, availability endpoint. One branch, tests.
+- ticket-p7-t04-public-api: re-adds the removed off-design /developers pages; its API is already on main. Close it.
+Queue v8 update: item 20 (PRs) is no longer needed for these; open PRs from now on for new work. Item 21 is done. Continue with 22 (read-along timingSource), the port above, then queue v7.
+
 ## 6. Templates
 
 **START**
