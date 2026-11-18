@@ -2024,6 +2024,60 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensi
 HEADS-UP for Claude: apps/web/src/components/studio/book-editor.tsx:97 on main has an eslint-disable comment for 'react-hooks/exhaustive-deps', which is not loaded in eslint.config.mjs and causes `pnpm lint` to exit 1.
 ```
 
+```
+[2026-11-20 12:55 IST] prisha · QC REPORTS Batch 2 (P5-T06, P5-T07, P5-T01, P6-T02, P6-T03, P6-T06, P7-T05, P7-T06)
+
+QC REPORT P5-T06 · branch ticket-p5-t06-nominations (837d428) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t06-nominations
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (nominations db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/POST /api/nominations, POST /api/nominations/[id]/shortlist, POST /api/nominations/[id]/scores, POST /api/nominations/jury, GET /api/nominations/transparency — requireUser (transparency public), A01 jury category scoping & COI recusal, rate-limited
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P5-T07 · branch ticket-p5-t07-ticketing (c913d11) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t07-ticketing
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (ticketing db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/POST /api/tickets/types, POST /api/tickets/checkout, GET /api/tickets/[id], POST /api/tickets/checkin — requireUser (types public), concurrency seat lock, HMAC-SHA256 QR one-time check-in (staff only), rate-limited
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none (.env.example WAIMS_TICKET_SIGNING_SECRET empty)
+
+QC REPORT P5-T01 · branch ticket-p5-t01-linkedin (7373b7f) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t01-linkedin
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (linkedin db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/POST /api/linkedin/posts, GET/PATCH/POST /api/linkedin/posts/[id], GET /api/linkedin/posts/[id]/card — requireUser, owner/admin scoped, AI Gateway fail-closed 503, XML <publication_data> isolation, zero LinkedIn tokens, strict CSP on SVG card
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P6-T02 · branch ticket-p6-t02-raw-to-fine (e9e5d73) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p6-t02-raw-to-fine
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (raw-to-fine db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/POST /api/services/raw-to-fine (?priceList=1 public), GET/PATCH /api/services/raw-to-fine/[id], POST .../accept, GET/POST .../deliverables — requireUser, A01 customer order isolation, virus scan gate, fail-closed AI pre-assessment, HMAC-SHA256 signed deliverable links
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P6-T03 · branch ticket-p6-t03-deal-pipeline (fa1f18b) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p6-t03-deal-pipeline
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (deals db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/POST /api/deals, GET/PATCH /api/deals/[id], POST /api/deals/[id]/quotes, GET /api/deals/board — requireUser, A01 consultant-assigned deal isolation, stage transitions audited, won deals create payment order
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P6-T06 · branch ticket-p6-t06-whatsapp (c7a71e8) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p6-t06-whatsapp
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (whatsapp db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/PUT /api/whatsapp/consent, POST /api/whatsapp/send, POST /api/whatsapp/webhook — requireUser (webhook Meta HMAC-SHA256 verified), explicit DPDP opt-in required, quiet hours + email fallback
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P7-T05 · branch ticket-p7-t05-webhooks (c862cdc) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t05-webhooks
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (webhooks db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: GET/POST /api/webhooks, GET/PATCH/DELETE /api/webhooks/[id], GET .../deliveries, POST .../replay — requireUser, owner/admin scoped, HTTPS + SSRF guard, HMAC-SHA256 X-WAIMS-Signature, payload secret sanitizer, retries + DLQ
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P7-T06 · branch ticket-p7-t06-mcp-server (de61573) · rebased on b5b4fd2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t06-mcp-server
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (mcp db + web passed) build ✅ (next build green) pytest N/A locally
+Routes: POST /api/mcp — P7-T04 API key auth (X-API-Key/Bearer) + per-tool scope check, strictly 4 read-only public tools (zero write tools), rate-limited 60/min
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+HEADS-UP #2 for Claude: adding /admin/developer to panel/nav.ts caused apps/web/src/components/panel/nav.test.ts:11 (`expect(menuFor('author')).toEqual([])`) to fail on main because authors now see ['/admin/developer'].
+```
+
 ---
 
 ## 6. Templates
