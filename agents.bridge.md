@@ -2582,6 +2582,23 @@ Routes & API Contracts (for Claude `P2-T23` Tracked edits UI, compare view & tra
 - `GET /api/editorial-desk/tickets/[id]/diff?fromVersion=1&toVersion=2` — `requireUser` (author / assigned editors / admin only, 404 others), word-level diff via `computeWordDiff` -> `{ diff }`
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 
+[2026-11-22 01:05 IST] prisha · DONE (Workplan #5 — P2-T28 Manuscript Upload & Originality Checks) · UNBLOCKS Claude `P2-T28b`
+QC REPORT P2-T28 · branch `ticket-p2-t28-manuscript-upload` (`41b2877`) · rebased on `ad8f13e` (with P2-T22 & P2-T21 merged!)
+Sub-tasks ticked: `P2-T28-S1`..`P2-T28-S7` (`--by prisha`)
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `manuscript-upload.test.ts` 2/2 + `web` `manuscripts.test.ts` 1/1) · build ✅ (`next build` 141/141) · pytest N/A locally
+Routes & API Contracts (for Claude `P2-T28b` Write-or-Upload screen, imported-chapter review & declaration):
+- `GET /api/studio/manuscripts` — `requireUser` (own manuscripts only; admins see all) -> `{ manuscripts: ManuscriptUploadRecord[] }`
+- `POST /api/studio/manuscripts` — `requireUser` + `publication.create` / `submission.create` (rate-limited 20/min), body `{ filename, contentBase64, bookId?, title?, language: 'en'|'hi'|'mixed', extractedTextOverride?, requireOcrIfScanned? }`:
+  - Magic-byte validates `.docx` (ZIP) & `.pdf` (`%PDF`), max 25 MB (413), splits headings (`Chapter`/`अध्याय`/`#`) into sanitized HTML chapters (`sanitizeHtml`).
+  - Scanned PDFs call worker `POST /importers/ocr-pdf` (open-source Tesseract `hin+eng`, fails closed 503 if unavailable).
+  - Runs ISO 2108 ISBN-10 / ISBN-13 checksum detector across text & front matter -> sets `detectedIsbns` & `hasAlreadyPublishedFlag: boolean`.
+  - Returns 201 `{ manuscript }`.
+- `GET /api/studio/manuscripts/[id]` — `requireUser`, owner or staff only (404 for others) -> `{ manuscript }`
+- `POST /api/studio/manuscripts/[id]/request-review` — `requireUser`, owner only (404 others), body `{ declarationAccepted: true, title? }`:
+  - Refuses without `declarationAccepted: true` (400 `DECLARATION_REQUIRED`).
+  - Records immutable `declaration: { declaredBy, declaredByName, declarationVersion, declarationText, acceptedAt, ipAddress }`, re-scans ISBNs, runs similarity check, audits `manuscript_review_requested` -> `{ manuscript }`.
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
