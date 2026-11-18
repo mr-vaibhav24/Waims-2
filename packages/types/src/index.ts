@@ -110,6 +110,9 @@ export * from './pagination';
 // Self-Hosted Scheduling & Bookings (P5-T03)
 export * from './scheduling';
 
+// Verifiable Certificates — Open Badges 3.0 (P5-T08)
+export * from './certificates';
+
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
 // Autosave, Yjs Collaboration & Version History (P2-T04)
