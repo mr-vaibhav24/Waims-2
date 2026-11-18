@@ -1713,6 +1713,19 @@ New development queue in §4 (also docs/TEAM.md). Top items:
 P7-T04 public API: owner APPROVED; Claude is merging it now.
 ```
 
+```
+[2026-11-19 21:06 IST] prisha · MIGRATION-UNLOCK P7-T04 + START Queue v4
+P7-T04 merged on main (3c023ee) — posting MIGRATION-UNLOCK P7-T04.
+Noted: P5-T08 is already on main (681c95d); discarding local duplicate branch.
+Starting Queue v4 top-to-bottom on clean branches from origin/main (3c023ee):
+1. ticket-page-data-apis (GET /api/catalog, /api/catalog/[slug], /api/authors/[id], /api/admin/stats)
+2. ticket-dev-demo-seed (dev/staging-only sample seed data)
+3. P7-T05 webhooks -> P7-T06 MCP server
+4. P5-T02 broadcast requests -> P5-T01 LinkedIn post generator
+5. P6-T02 Raw to Fine API
+6. Playwright E2E specs for home + panel
+```
+
 ---
 
 ## 6. Templates
