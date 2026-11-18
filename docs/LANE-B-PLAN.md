@@ -106,3 +106,9 @@ Next: P2-T23 tracked edits (after P2-T23b) · P2-T28b manuscript upload (after P
 - **Testing pass:** Playwright e2e for every Lane B screen (editors, desk, grammar panel and everything after), axe + Lighthouse audit, phone-width checks.
 - **Migration:** Postgres persistence for the in-memory stores (Antigravity round-2 item 12; schema change needs owner approval). Until then dev data resets when Next.js recycles its worker.
 - Full QC of Antigravity's round-1 branches beyond what each screen needs (merged one at a time when its screen is built). P2-T29 (payments/agreement) waits for owner approval.
+
+## 2026-11-19
+- Done: P2-T23 tracked edits (admin review page + /studio/submissions/[id]), P2-T28b write-or-upload (/studio/books/new chooser, /studio/upload), studio home redesign (owner feedback: spacing, glass, green gradient).
+- Design system: `p-grad-ok`, `p-line-ok`, `p-line-todo`.
+- Next: P2-T24b certificate, admin events + availability, P2-T25, P2-T26b, P2-T27, P2-T29b (owner approval), desk filters.
+- Project report for the owner: roadmap page → "Project report" (`roadmap/data/report.js`).

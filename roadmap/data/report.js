@@ -1,0 +1,66 @@
+/* WAIMS 2.0 project report (MOM + status). Shown under "Project report" on the roadmap page. */
+Object.assign(window.ROADMAP.meta, {
+  reportHTML: `
+  <h2 style="margin-top:0;color:var(--navy-900)">Project report · updated 2026-11-19</h2>
+  <p class="p-muted">Written by Claude (UI/UX, QC, merges, docs). Live progress bars come from the ticked sub-tasks; this page explains what happened and what comes next.</p>
+
+  <h4>1. Minutes of meeting (owner decisions)</h4>
+  <ul>
+    <li><b>Publishing model:</b> everything on WAIMS is published by WAIMS. No already-published books and no other publishers' listings. An author writes or uploads an <b>unpublished</b> manuscript → an editor approves → only then the author picks a plan, accepts the publishing agreement and pays. Copyright stays with the author.</li>
+    <li><b>Team split:</b> Claude builds every screen (Lane B) and does final QC + merges. Antigravity (Prisha) builds APIs, logic and tests only, with a QC report for each branch. The owner approves auth, payments, user-data and schema changes.</li>
+    <li><b>Single plan for Antigravity:</b> <code>docs/plans/ANTIGRAVITY-WORKPLAN.md</code> replaces the older queues.</li>
+    <li><b>Design rule:</b> the style guide is the only source of truth. Shopify-like admin, glass effects, hover lift, brand gradients, global UX standards, every funnel clear for the user.</li>
+    <li><b>Deferred (do later):</b> the full testing pass (Playwright e2e, accessibility and Lighthouse audits, phone-width checks) and the Postgres migration. Until the migration, dev data resets when the dev server restarts.</li>
+  </ul>
+
+  <h4>2. Done in this period</h4>
+  <table class="p-table" style="width:100%">
+    <thead><tr><th>Area</th><th>What</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Merges</td><td>46-branch merge train, then P2-T22 editor roles, P2-T21 editorial desk engine, P2-T23b edit log API, P2-T28 manuscript upload, English spell-check fallback, read-along timing + aligner</td><td>On main, tests green</td></tr>
+      <tr><td>P2-T22b</td><td>Editor team screens: list, profile, tier (Super Admin only), last-senior protection, dedicated editors for clients</td><td>Built + browser tested</td></tr>
+      <tr><td>P2-T21b</td><td>Editorial desk: board, ticket cards with deadline chips, workload lanes with drag-to-reassign, ticket timeline, decision, My queue</td><td>Built + browser tested (filters still to add)</td></tr>
+      <tr><td>Grammar</td><td>Spelling & grammar panel in the editor (click to highlight, one-tap fix, ignore word)</td><td>Built + browser tested</td></tr>
+      <tr><td>P2-T23</td><td>Tracked edits: editor suggests from a text selection, author accepts or rejects (one or all), conversation, word-level compare</td><td>Built, browser + unit tested</td></tr>
+      <tr><td>P2-T28b</td><td>Write-or-upload chooser, drop-zone upload (.docx / PDF / .txt), chapter check, ISBN warning, originality declaration, send for review or open in editor</td><td>Built + browser tested end to end</td></tr>
+      <tr><td>Studio home</td><td>Redesign: connected progress tracker with next-step hint, glass stat cards, green gradient for done steps, even spacing</td><td>Done (owner feedback applied)</td></tr>
+      <tr><td>Also</td><td>Users & roles, institutions, settings / announcement bar, earnings, server-synced drafts with conflict handling, consultation booking, events pages</td><td>On main</td></tr>
+      <tr><td>Security</td><td>Fixed: public sign-up accepted a role from the browser (anyone could become Super Admin). Sign-up now creates reader/author only; tests added.</td><td>Fixed</td></tr>
+      <tr><td>Bugs</td><td>Version history store was not a shared singleton (accepted edits were lost); tick tool rejected IDs like P2-T22b</td><td>Fixed</td></tr>
+    </tbody>
+  </table>
+
+  <h4>3. Current status</h4>
+  <ul>
+    <li><b>Antigravity:</b> all 11 round-1 workplan items are reported done. Merged so far: P2-T23b, P2-T28, grammar fallback, read-along. <b>Waiting for Claude QC + merge</b> (merged one by one as their screens are built): scheduling extras, P2-T24 certificates, P2-T25b covers, P2-T26 downloads/print, P2-T27b handwriting, P2-T29 publishing agreement (<b>needs owner approval</b>: payments + legal).</li>
+    <li><b>Known gaps:</b> no GitHub PRs yet (<code>gh</code> not signed in on Prisha's machine); AI writing assistant needs AI gateway keys; read-along server voice needs the worker voice model.</li>
+  </ul>
+
+  <h4>4. Next for Antigravity (round 2, in order)</h4>
+  <ol>
+    <li>Sign in <code>gh</code>, open PRs for all pushed branches, rebase P2-T24 on main, fix anything Claude's QC finds.</li>
+    <li>Postgres persistence for the new stores (desk, editors, edit log, manuscripts, agreements, certificates, covers, downloads). Schema change: migration plan first, owner approval before merge.</li>
+    <li>P3-T01 / P3-T02 server text-to-speech + audiobook pipeline (port the old branches).</li>
+    <li>P3-T06 membership & paywall (payments need owner approval).</li>
+    <li>P3-T07 reviews & ratings API.</li>
+    <li>P3-T09 author analytics data (aggregates only).</li>
+    <li>P4-T01 to P4-T05 institutions backend.</li>
+  </ol>
+
+  <h4>5. Next for Claude (Lane B, in order)</h4>
+  <ol>
+    <li>P2-T24b acceptance certificate: share images, download, public verify page, revoke.</li>
+    <li>Admin events + consultation availability (so people can book).</li>
+    <li>P2-T25 Cover Studio · P2-T26b download menu + print check · P2-T27 pen strip v2.</li>
+    <li>P2-T29b publish step (plans, agreement, payment), after owner approval.</li>
+    <li>Desk filters + search (P2-T21b), then the deferred testing pass.</li>
+  </ol>
+
+  <h4>6. Waiting on the owner</h4>
+  <ul>
+    <li>Publishing agreement text from the lawyer · plan prices · WAIMS registration with the Indian ISBN agency.</li>
+    <li>Approval to merge P2-T29 (payments) and, later, the Postgres migration.</li>
+    <li>AI gateway keys for development (AI writing assistant).</li>
+  </ul>
+  `,
+});
