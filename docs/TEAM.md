@@ -16,7 +16,7 @@ Stay inside your own folders. If you must touch someone else's, say so in `.stat
 
 | Area | Vaibhav · Claude | Vaibhav · Antigravity | Prisha · Antigravity |
 |---|---|---|---|
-| Web pages & UI | `apps/web/src/app/**/page.tsx`, `layout.tsx`, `packages/ui/`, `design-system/` | – | – |
+| Web pages & UI (all design) | `apps/web/src/app/**/page.tsx`, `layout.tsx`, `apps/web/src/components/`, `packages/ui/`, `design-system/`, `docs/DESIGN.md` | – (APIs only) | – (APIs only) |
 | Web API routes | – | `api/ai`, `api/auth`, `api/media`, `api/import`, `api/payments`, `api/commerce`, `api/search`, `api/editorial`, `api/qrate`, `api/placement`, `api/audio`, `api/membership` | `api/institutions`, `api/teams`, `api/events`, `api/nominations`, `api/tickets`, `api/bookings`, `api/services`, `api/deals`, `api/broadcasts`, `api/certificates`, `api/v1` (public API), `api/webhooks` |
 | Domain modules (`packages/db/src/`) | – | `auth`, `media`, `importers`, `provenance`, `translation`, `commerce`, `payments`, `editorial/`, `qrate/`, `placement/`, `versions/`, `audio/`, `membership/`, `rag/` | `institutions/`, `teams/`, `events/`, `nominations/`, `ticketing/`, `certificates/`, `scheduling/`, `services/`, `deals/`, `broadcasts/`, `api-keys/`, `webhooks/` |
 | Worker (`apps/worker/src/`) | – | `ai/`, `routes/ai, tts, importer, similarity, translation, grammar`, new `render/`, `audio/`, `rag/` | new `routes/broadcasts.py`, `routes/linkedin.py`, `certificates/` |
@@ -28,43 +28,45 @@ Stay inside your own folders. If you must touch someone else's, say so in `.stat
 - **Schema / migration lock:** before changing anything in `packages/db/src/schema/`, post `MIGRATION-LOCK <ticket>` in the bridge; post `MIGRATION-UNLOCK` when the PR is merged. Only one schema PR at a time.
 - New tables go in a new file under `schema/` named after your module, exported from `schema/index.ts` (one line).
 
-## 2. Ticket queues (work top to bottom) — updated 2026-11-19
+## 2. Ticket queues (work top to bottom) — updated 2026-11-19 (design ownership)
 
-**Status:** 26 backend tickets are in review (antigravity 20, prisha 6). The app has no real screens yet (localhost:3000 is still the scaffold page). The bottleneck is review + UI foundations, so:
-- **Claude** clears the deadlock first (UI foundations), then works as **QA / tester / reviewer** for everything.
-- **Both Antigravity agents stop starting new backend tickets** until their review queue is below 3. They prepare their branches for review, then build pages on top of Claude's foundations.
-- **Golden rule:** every ticket has ONE owner. Never take a ticket from another queue. Never push to `main` (open a PR).
+**Owner decision (2026-11-19):** all UI/UX design and page-building is done by **Claude**, so the whole site looks and feels the same. The two Antigravity agents do **development only**: APIs, data, business logic, integrations, tests and QC fixes. They never build or restyle pages.
 
-### Vaibhav · Claude (`claude`) — deadlock-clearing first, then QA
-| # | Task | Why it is first |
-|---|---|---|
-| 1 | **P0-T10 Design system in code** (tokens, Tailwind theme, `packages/ui` components: button, field, select, card, table, badge, tabs, modal, toast, icons) | Every page needs it |
-| 2 | **P1-T05 App shell** (public layout, header/footer, i18n en/hi, nonce CSP) | Unblocks public pages (Prisha) |
-| 3 | **P1-T11 Admin/author panel shell** (sidebar, top bar, session guard, role-based nav) | Unblocks author/admin pages (Vaibhav · Antigravity) |
-| 4 | **QA merge train** (see order below): review, fix, run all checks, merge | Turns "review" into "done" |
-| 5 | Design review + e2e tests on every UI PR; release QA tickets (P1-T18, P2-T20, P3-T10 …) | Tester role |
+**Design rule for everyone:** the master design is the style guide at **http://localhost:4321/admin/dev/design/** (files: `design-system/tokens.css` + `design-system/panel.css`, spec `docs/DESIGN.md`). The web app imports those two files directly, so a change there updates every page. Never hard-code colours, fonts, radii or shadows in a page; use `@waims/ui` components and the `p-*` classes. Need something new? Claude adds it to the style guide first, then uses it.
 
-QA merge order: Prisha P7-T04 (PR #10) → P4-T02 → P5-T03 → P5-T05 → P6-T03 → P6-T06; Antigravity P2-T15 (PR #11) → P2-T04 → P2-T13 → P2-T12 → P1-T12 → then the un-stacked branches one by one.
+### Vaibhav · Claude (`claude`) — all UI/UX design + QA
+| # | Task |
+|---|---|
+| ✅ | P0-T10 design system in code · P1-T05 public site shell |
+| 1 | **P1-T11** author/admin panel shell (dark sidebar, login guard, role menus) |
+| 2 | **QA merge train**: review, fix, test and merge the 26 review branches (order in the bridge §4) |
+| 3 | Public site: **P1-T06** home → **P1-T07** catalog → **P1-T09** book page → **P1-T10** profiles → **P1-T13** policy pages → **P1-T14** SEO → **P1-T17** privacy & consent |
+| 4 | Author side: **P2-T01** dashboard → **P2-T02** editor → **P2-T03** paper mode → **P2-T11** flip-book → **P2-T19** publish flow |
+| 5 | Audio & reading: **P3-T04** read-along player → **P3-T05** audio add-ons → **P3-T08** audio badges → **P3-T07** reviews → **P3-T09** author analytics |
+| 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
+| 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
 
-### Vaibhav · Antigravity (`antigravity`) — author & publishing side
-| # | Task | Notes |
-|---|---|---|
-| 1 | **Make your 20 review branches reviewable**: rebase each onto the latest `main` as its OWN branch (P2-T16 … P0-T09 are currently stacked on each other: un-stack them), run all checks, open **one PR per ticket** with the QC report filled | No new backend tickets until fewer than 3 are in review |
-| 2 | Fix anything Claude marks `needs-fix`, on the same branch | Highest priority when posted |
-| 3 | After Claude's P1-T11 lands: **P2-T01** author dashboard → **P2-T02** editor core → **P2-T03** paper mode | Pages use `packages/ui` only |
-| 4 | **P2-T11** flip-book reader → **P2-T19** publish flow → **P3-T04** read-along player → **P3-T05** audio add-ons → **P3-T08** audio badges | |
-| 5 | Screens for your APIs: editorial review (P2-T13 UI), Qrate checklist UI, blank books admin, membership/paywall pages | |
+### Vaibhav · Antigravity (`antigravity`) — platform, publishing and audio logic
+| # | Task |
+|---|---|
+| 1 | **Open one PR per review ticket** (20): rebase each onto the latest `main` as its own branch (un-stack P2-T16 … P0-T09), all checks green, QC report filled |
+| 2 | Fix anything Claude marks `needs-fix` (highest priority) |
+| 3 | **Page data APIs** Claude needs, on request in the bridge (catalog list/filter, book detail, author profile, dashboard stats), with tests |
+| 4 | **Playwright end-to-end tests** for each page Claude merges (sign-up, publish, read, listen, pay) |
+| 5 | **P5-T01** LinkedIn post generator → **P5-T02** broadcast requests & question generation (APIs) |
+| 6 | **Demo seed data** (10–20 sample books, authors, institutions) for local and staging, clearly marked as sample data |
 
-### Prisha · Antigravity (`prisha`) — public storefront & community side
-| # | Task | Notes |
-|---|---|---|
-| 1 | **Make your 6 review branches reviewable**: rebase onto latest `main`, run all checks, open **one PR per ticket** (P4-T02, P5-T03, P5-T05, P6-T03, P6-T06; P7-T04 is PR #10) | Never push to `main` directly (71e684b was pushed straight to main; next time use a PR) |
-| 2 | Fix anything Claude marks `needs-fix` | |
-| 3 | After Claude's P1-T05 lands: **P1-T06** home → **P1-T07** catalog (PLP + filters) → **P1-T09** book page (PDP) | Pages use `packages/ui` only |
-| 4 | **P1-T10** author & institution profiles → **P1-T13** policy pages → **P1-T14** SEO/AEO → **P1-T17** privacy & consent | |
-| 5 | Screens for your APIs: events, nominations, ticketing, bookings, team invites, deal pipeline | |
+### Prisha · Antigravity (`prisha`) — community, institutions, events, services logic
+| # | Task |
+|---|---|
+| 1 | **Open one PR per review ticket** (6): rebase onto the latest `main`, all checks green, QC report filled. Never push to `main` directly |
+| 2 | Fix anything Claude marks `needs-fix` |
+| 3 | **P4-T03** team book: chapters as projects → **P4-T05** submit team book (APIs) |
+| 4 | **P5-T07** event ticketing → **P5-T06** nominations & jury → **P5-T08** verifiable certificates (APIs) |
+| 5 | **P6-T02** Raw to Fine service flow (API) |
+| 6 | **P7-T05** webhooks → **P7-T06** MCP server (after P7-T04 merges) |
 
-**Paused (no owner work until the review queue clears):** remaining Phase 4–8 backend tickets. Claude reassigns them later.
+**Rules:** one owner per ticket; claim in `.status/agents.bridge.md` §3 before starting; branch from the latest `main`; commit trailer `Agent: <key>`; at most 3 open PRs each; post `BLOCKED` instead of switching lanes. API agents: when a page needs your API, post the endpoint + response shape in the bridge so Claude can build the screen.
 
 ## 3. Daily sync (every machine)
 

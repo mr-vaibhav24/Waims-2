@@ -7,6 +7,13 @@
 
 ---
 
+
+> **MASTER DESIGN RULE (owner decision, 2026-11-19).** The style guide page **http://localhost:4321/admin/dev/design/** is the single source of truth for the whole WAIMS website (public site, author/institution panels, admin).
+> - It is built from `design-system/tokens.css` (colours, type, radii, shadows, motion) and `design-system/panel.css` (components: buttons, fields, dropdowns, cards, glass, badges, tabs, tables …). The web app imports **these same two files**, so any change made in the style guide appears on every page automatically. Never copy values into pages.
+> - Pages use `@waims/ui` components and `p-*` classes only: no hard-coded hex colours, fonts, radii or shadows.
+> - Look: crisp Shopify-admin base; **glass only where it helps** (dropdowns/menus, highlight sections via `.p-glass`); **hover lift** (`.p-lift`) on clickable cards; respect reduced motion.
+> - Something missing? Add it to the style guide (tokens/panel.css + a demo on the design page) **first**, then use it. Only Claude changes the design system and builds pages; Antigravity agents build APIs and logic.
+
 ## 0. Current theme v0.5 (read first; overrides older sections where they differ)
 
 **Base = the Shopify admin.** Layout, controls, hover behaviour, density and typography follow Shopify's admin. WAIMS adds its own colour and a few signature touches.
