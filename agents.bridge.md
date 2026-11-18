@@ -2113,6 +2113,15 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
 Sensitive: NEEDS OWNER APPROVAL — new schema tables document_states & document_snapshots + RLS (under MIGRATION-LOCK persistence-history)
 ```
 
+```
+[2026-11-20 13:25 IST] prisha · DONE + QC REPORT PERSISTENCE-BOOKS (Queue v5 Item 3 Domain 4)
+QC REPORT P1-T12/PERSISTENCE · branch ticket-persistence-books (4ff84f4) · rebased on 5c7abf2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-persistence-books
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (books-repository.test.ts passed) build ✅ (next build green) pytest N/A locally
+Routes: none (PostgreSQL/Drizzle persistence repository in packages/db/src/persistence/books-repository.ts over existing P1-T01 books & chapters tables; page capacity bounds + admin publish gate + 404 private draft isolation)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+```
+
 ---
 
 ## 6. Templates
