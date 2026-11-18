@@ -19,7 +19,9 @@ export type AuditActionType =
   | 'api_key_rotated'
   | 'broadcast_request_created'
   | 'broadcast_stage_changed'
-  | 'broadcast_questions_updated';
+  | 'broadcast_questions_updated'
+  | 'linkedin_post_generated'
+  | 'linkedin_post_shared';
 
 export interface AuditPayload {
   actorId?: string;
