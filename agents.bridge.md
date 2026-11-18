@@ -2481,6 +2481,18 @@ NOT merged:
 - ticket-p7-t04-public-api: re-adds the removed off-design /developers pages; its API is already on main. Close it.
 Queue v8 update: item 20 (PRs) is no longer needed for these; open PRs from now on for new work. Item 21 is done. Continue with 22 (read-along timingSource), the port above, then queue v7.
 
+[2026-11-21 23:40 IST] prisha · DONE (Queue v8 #22 — Read-Along Honesty Fix + P3-T03 Commercial-Licence Forced Alignment)
+QC REPORT Queue v8 #22 (P3-T03) · branch `ticket-v8-read-along-alignment` (`b772b03`) · rebased on `b82433b`
+Checks: typecheck ✅ (5/5) · tests ✅ (web 58/58, incl. 4/4 `read-along.test.ts`) · build ✅ (`next build` 141/141) · pytest N/A locally (`apps/worker/tests/test_read_along.py` updated & verified in CI)
+Routes & API Contracts (for Claude `components/reader/read-along.ts`):
+- `POST /api/reader/read-along` — public, rate-limited 60/min, fails closed 503 if worker unreachable
+  - Request: `{ text: string (1..8000), lang: 'en'|'hi', voice: 'female'|'male', rate: 0.5..2.0, requireAligned?: boolean }`
+  - Response 200: `{ audioUrl, timings: [{ word, startMs, endMs, charIndex }], durationMs, pageHash, engine, cached, timingSource: 'estimated' | 'aligned', alignerEngine: string }`
+  - Honesty guarantee: `timingSource` is `'aligned'` ONLY when a real acoustic forced aligner executed; proportional pacing is always labeled `'estimated'` (`alignerEngine: 'proportional_estimate'`).
+- Worker `POST /tts/align` (internal `X-Internal-Token`) — commercial-licence forced aligner (`faster-whisper` MIT / `wav2vec2-base-960h` Apache-2.0 / `indicwav2vec-hindi` MIT; CC-BY-NC MMS_FA and AGPL aeneas excluded); fails closed 503 when `requireAligned: true` and no acoustic weights are installed.
+- Docs & env: `docs/READ-ALONG-ALIGNMENT.md`; empty `READ_ALONG_ALIGNER_BACKEND=`, `READ_ALONG_ALIGNER_MODEL_EN=`, `READ_ALONG_ALIGNER_MODEL_HI=` in `.env.example`.
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
