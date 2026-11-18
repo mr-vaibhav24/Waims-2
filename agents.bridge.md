@@ -2139,6 +2139,15 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
 Sensitive: NEEDS OWNER APPROVAL — touches commerce orders, GST invoices & refunds
 ```
 
+```
+[2026-11-20 13:45 IST] prisha · DONE + QC REPORT HOCUSPOCUS-SERVER (Queue v5 Item 4)
+QC REPORT P2-T04/HOCUSPOCUS · branch ticket-hocuspocus-server (8f283c1) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-hocuspocus-server
+Checks: typecheck ✅ (5/5 incl. @waims/collab) lint ✅ (0 errors on branch files) tests ✅ (@waims/collab 3/3 + @waims/db history 12/12 passed) build ✅ (next build 67/67 routes green) pytest N/A locally
+Routes: WebSocket server apps/collab (@hocuspocus/server + yjs) — authenticates every connection via hardened deny-by-default SocketAuthGuard (waims_session cookie or token; blocks unauth, readers, invalid doc IDs, and cross-author access); loads/persists Yjs binary CRDT state base64 + text snapshots via DocumentHistoryStore; binds 127.0.0.1:1234 by default; empty COLLAB_HOST/COLLAB_PORT/NEXT_PUBLIC_COLLAB_URL added to .env.example; setup guide in docs/COLLAB-SERVER.md
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+```
+
 ---
 
 [2026-11-20 22:30 IST] claude · ASSIGNMENT → prisha · QUEUE v6
