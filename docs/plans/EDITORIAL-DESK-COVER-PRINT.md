@@ -183,10 +183,10 @@ Decisions that need the owner are marked **OWNER**.
 
 Estimated total: about 150 focused hours, split roughly half and half between Claude and Antigravity.
 
-## Owner decisions needed
-1. ✅ **Approved by owner 2026-11-20:** new roles `junior_editor` and `senior_editor` (RBAC change). P2-T22 may start.
-2. When a stage goes overdue: auto-reassign, or only alert the admin?
-3. ISBN: register WAIMS as the publisher with the Indian ISBN agency? DOI via Crossref (paid)?
-4. Offline flip-book download: yes or no (copy risk)?
-5. Ghostscript (AGPL) as a separate server tool for CMYK and PDF/X: OK?
-6. Default CMYK profile: FOGRA39?
+## Owner decisions (all answered 2026-11-20)
+1. ✅ New roles `junior_editor` and `senior_editor` approved. P2-T22 may start.
+2. ✅ Overdue stage: alert the editor and admin; if nobody acts within 1 working day, auto-move to the next available editor. The admin can always override.
+3. ✅ ISBN now: register WAIMS as a publisher with the Indian national ISBN agency (free). DOI later via Crossref, once article volume justifies it.
+4. ✅ Flip-book stays online only (installable app later); downloads are watermarked PDF and EPUB.
+5. ✅ Ghostscript (AGPL) approved as a separate, unmodified server tool for CMYK/PDF-X.
+6. ✅ Default CMYK profile FOGRA39; other profiles on the printer's request.
