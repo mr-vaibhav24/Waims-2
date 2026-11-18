@@ -1941,6 +1941,17 @@ Sensitive: none
 Fixed during self-QC: rebased onto 6d3cec1; renamed InstitutionPageProfile to avoid TS2308 collision with public-api; added verified-only institution query + HTTP E2E tests.
 ```
 
+```
+[2026-11-20 12:18 IST] prisha · DONE + QC REPORT Task 2B (Persona & Demo Data Pack + pnpm seed:demo)
+QC REPORT DEV-DEMO-SEED · branch ticket-dev-demo-seed · rebased on 017f06d
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-dev-demo-seed
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (seed.test.ts 4/4 passed; pnpm seed:demo verified locally) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: none (dev/staging-only seed pack in packages/db/src/seed/* + scripts/seed-demo.mjs + docs/DEMO-DATA.md; hard-blocked in production even if WAIMS_SEED_SAMPLE_DATA=1)
+Grep: error leaks 0 · fakes 0 outside explicit dev seed module · new pages 0 · removed shared lines 0 · passwords in repo 0 (randomly generated at seed time into gitignored apps/web/.demo-accounts.local.json)
+Sensitive: none (.gitignore updated for apps/web/.demo-accounts.local.json; .env.example has empty WAIMS_SEED_SAMPLE_DATA=)
+Fixed during self-QC: added NODE_ENV=production hard-block to isSampleSeedEnabled(); added 9 @example.test role personas + in-review book + submissions + event/nominations + idempotent pnpm seed:demo + docs/DEMO-DATA.md.
+```
+
 ---
 
 ## 6. Templates
