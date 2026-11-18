@@ -29,6 +29,9 @@ export type AuditActionType =
   | 'placement_expired'
   | 'placement_cancelled'
   | 'individual_book_created';
+  | 'audio_generation_started'
+  | 'audio_generation_completed'
+  | 'audio_generation_cancelled';
 
 export interface AuditPayload {
   actorId?: string;

@@ -132,6 +132,9 @@ export * from './public-api';
 
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
+// Audio Generation Pipeline & Audiobooks (P3-T01, P3-T02)
+export * from './audio';
+
 
 // Page Data APIs for Public Storefront & Admin Dashboard
 export * from './page-data';
