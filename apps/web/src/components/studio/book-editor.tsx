@@ -6,9 +6,10 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
 import { Dropdown } from '@waims/ui';
-import { isMuted, penStroke, setMuted } from './sounds';
+import { isMuted, keyClick, setMuted } from './sounds';
+import { InkPad, type InkStroke, type InkTool } from './ink-pad';
 import {
-  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX,
+  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, Eraser, Move,
 } from 'lucide-react';
 
 /*
@@ -16,10 +17,17 @@ import {
  * Drafts are saved on this device (localStorage) until the books API lands (Lane A); the storage
  * layer is isolated in `draftStore` so it can be swapped for the server without UI changes.
  */
-export interface Chapter { id: string; title: string; html: string }
-export type WritingFont = 'serif' | 'sans' | 'hand';
-export interface Draft { id: string; title: string; chapters: Chapter[]; updatedAt: string; font?: WritingFont }
-const FONT_CLASS: Record<WritingFont, string> = { serif: 'font-serif-read', sans: 'font-sans-ui', hand: 'font-hand' };
+export interface Chapter { id: string; title: string; html: string; ink?: InkStroke[] }
+export type WritingFont = 'serif' | 'sans' | 'hand' | 'hand2' | 'hand3';
+export type InkColor = 'black' | 'blue' | 'red';
+export interface Draft { id: string; title: string; chapters: Chapter[]; updatedAt: string; font?: WritingFont; ink?: InkColor }
+const FONT_CLASS: Record<WritingFont, string> = { serif: 'font-serif-read', sans: 'font-sans-ui', hand: 'font-hand', hand2: 'font-hand2', hand3: 'font-hand3' };
+const FONT_OPTIONS = [
+  { value: 'serif', label: 'Book serif' }, { value: 'sans', label: 'Clean sans' },
+  { value: 'hand', label: 'Handwriting · flowing' }, { value: 'hand2', label: 'Handwriting · neat (Hindi too)' }, { value: 'hand3', label: 'Handwriting · casual' },
+];
+export const INK: Record<InkColor, { label: string; hex: string }> = { black: { label: 'Black ink', hex: '#1C1C1C' }, blue: { label: 'Blue ink', hex: '#1E3A8A' }, red: { label: 'Red ink', hex: '#9F1239' } };
+const isHand = (f?: WritingFont) => f === 'hand' || f === 'hand2' || f === 'hand3';
 
 const KEY = (id: string) => `waims_draft:${id}`;
 export const draftStore = {
@@ -45,28 +53,44 @@ function Tool({ on, label, onClick, children, disabled }: { on?: boolean; label:
   );
 }
 
-function Toolbar({ editor, font, onFont, muted, onMute }: { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; muted: boolean; onMute: () => void }) {
+interface ToolbarProps { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; ink: InkColor; onInk: (c: InkColor) => void; muted: boolean; onMute: () => void; mode: 'type' | 'pen'; onMode: (m: 'type' | 'pen') => void; tool: InkTool; onTool: (t: InkTool) => void; onClearInk: () => void }
+function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode, tool, onTool, onClearInk }: ToolbarProps) {
   if (!editor) return null;
   const c = () => editor.chain().focus();
   const s = { size: 16, strokeWidth: 1.75 } as const;
   return (
     <div role="toolbar" aria-label="Formatting" className="p-glass sticky top-2 z-30 flex flex-wrap items-center gap-0.5 rounded-[12px] p-1">
-      <Tool label="Heading" on={editor.isActive('heading', { level: 2 })} onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 {...s} /></Tool>
-      <Tool label="Subheading" on={editor.isActive('heading', { level: 3 })} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading3 {...s} /></Tool>
+      <div className="mr-1 flex rounded-[9px] bg-[var(--p-surface-2)] p-0.5" role="radiogroup" aria-label="Input mode">
+        {([['type', 'Type', Keyboard], ['pen', 'Pen', PenTool]] as const).map(([m, l, I]) => (
+          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => onMode(m)} className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-all ${mode === m ? 'bg-[var(--p-surface)] text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}><I size={14} strokeWidth={1.75} aria-hidden="true" />{l}</button>
+        ))}
+      </div>
+      {mode === 'type' ? <>
+        <Tool label="Heading" on={editor.isActive('heading', { level: 2 })} onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 {...s} /></Tool>
+        <Tool label="Subheading" on={editor.isActive('heading', { level: 3 })} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading3 {...s} /></Tool>
+        <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
+        <Tool label="Bold (Ctrl+B)" on={editor.isActive('bold')} onClick={() => c().toggleBold().run()}><Bold {...s} /></Tool>
+        <Tool label="Italic (Ctrl+I)" on={editor.isActive('italic')} onClick={() => c().toggleItalic().run()}><Italic {...s} /></Tool>
+        <Tool label="Strikethrough" on={editor.isActive('strike')} onClick={() => c().toggleStrike().run()}><Strikethrough {...s} /></Tool>
+        <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
+        <Tool label="Bulleted list" on={editor.isActive('bulletList')} onClick={() => c().toggleBulletList().run()}><List {...s} /></Tool>
+        <Tool label="Numbered list" on={editor.isActive('orderedList')} onClick={() => c().toggleOrderedList().run()}><ListOrdered {...s} /></Tool>
+        <Tool label="Quote" on={editor.isActive('blockquote')} onClick={() => c().toggleBlockquote().run()}><Quote {...s} /></Tool>
+      </> : <>
+        <Tool label="Pen" on={tool === 'pen'} onClick={() => onTool('pen')}><PenTool {...s} /></Tool>
+        <Tool label="Eraser" on={tool === 'erase'} onClick={() => onTool('erase')}><Eraser {...s} /></Tool>
+        <Tool label="Move a written line" on={tool === 'move'} onClick={() => onTool('move')}><Move {...s} /></Tool>
+        <button type="button" onClick={onClearInk} className="p-btn plain slim">Clear page</button>
+      </>}
       <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
-      <Tool label="Bold (Ctrl+B)" on={editor.isActive('bold')} onClick={() => c().toggleBold().run()}><Bold {...s} /></Tool>
-      <Tool label="Italic (Ctrl+I)" on={editor.isActive('italic')} onClick={() => c().toggleItalic().run()}><Italic {...s} /></Tool>
-      <Tool label="Strikethrough" on={editor.isActive('strike')} onClick={() => c().toggleStrike().run()}><Strikethrough {...s} /></Tool>
-      <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
-      <Tool label="Bulleted list" on={editor.isActive('bulletList')} onClick={() => c().toggleBulletList().run()}><List {...s} /></Tool>
-      <Tool label="Numbered list" on={editor.isActive('orderedList')} onClick={() => c().toggleOrderedList().run()}><ListOrdered {...s} /></Tool>
-      <Tool label="Quote" on={editor.isActive('blockquote')} onClick={() => c().toggleBlockquote().run()}><Quote {...s} /></Tool>
-      <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
-      <div className="w-[190px]"><Dropdown aria-label="Writing font" value={font} onChange={(v) => onFont(v as WritingFont)} options={[{ value: 'serif', label: 'Book serif' }, { value: 'sans', label: 'Clean sans' }, { value: 'hand', label: 'Handwriting (blue pen)' }]} /></div>
+      {mode === 'type' && <div className="w-[210px]"><Dropdown aria-label="Writing font" value={font} onChange={(v) => onFont(v as WritingFont)} options={FONT_OPTIONS} /></div>}
+      <div className="ml-1 flex items-center gap-0.5" role="radiogroup" aria-label="Ink colour">
+        {(Object.keys(INK) as InkColor[]).map((c) => <button key={c} type="button" className="waims-ink" role="radio" aria-checked={ink === c} aria-pressed={ink === c} aria-label={INK[c].label} title={INK[c].label} onClick={() => onInk(c)} style={{ ['--c' as string]: INK[c].hex }}><span /></button>)}
+      </div>
       <span className="ml-auto" />
-      <Tool label={muted ? 'Turn writing sound on' : 'Mute writing sound'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
-      <Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
-      <Tool label="Redo (Ctrl+Shift+Z)" disabled={!editor.can().redo()} onClick={() => c().redo().run()}><Redo2 {...s} /></Tool>
+      <Tool label={muted ? 'Turn typing and pen sounds on' : 'Mute typing and pen sounds'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
+      {mode === 'type' && <><Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
+      <Tool label="Redo (Ctrl+Shift+Z)" disabled={!editor.can().redo()} onClick={() => c().redo().run()}><Redo2 {...s} /></Tool></>}
     </div>
   );
 }
@@ -79,6 +103,8 @@ export function BookEditor({ draftId }: { draftId: string }) {
   const [muted, setMutedState] = React.useState(true);
   React.useEffect(() => setMutedState(isMuted()), []);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [mode, setMode] = React.useState<'type' | 'pen'>('type');
+  const [tool, setTool] = React.useState<InkTool>('pen');
 
   React.useEffect(() => { setDraft(draftStore.load(draftId) ?? blank(draftId)); }, [draftId]);
 
@@ -94,7 +120,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount],
     editorProps: {
       attributes: { class: 'min-h-[60vh] outline-none', 'aria-label': 'Chapter text' },
-      handleKeyDown: (_v, e) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') penStroke(); return false; },
+      handleKeyDown: (_v, e) => { if (e.ctrlKey || e.metaKey) return false; if (e.key === ' ' || e.key === 'Enter') keyClick('space'); else if (e.key === 'Backspace' || e.key === 'Delete') keyClick('delete'); else if (e.key.length === 1) keyClick('key'); return false; },
     },
     onUpdate: ({ editor: e }) => setDraft((d) => {
       if (!d) return d;
@@ -112,6 +138,10 @@ export function BookEditor({ draftId }: { draftId: string }) {
   if (!draft) return <div className="p-card solid h-64 animate-pulse" aria-busy="true" />;
 
   const words = editor?.storage.characterCount?.words?.() ?? 0;
+  const font: WritingFont = draft.font ?? 'serif';
+  const ink: InkColor = draft.ink ?? (isHand(font) ? 'blue' : 'black');
+  const chapter = draft.chapters[active];
+  const setInk = (strokes: InkStroke[]) => setDraft((d) => { if (!d) return d; const next = { ...d, chapters: d.chapters.map((c, i) => (i === active ? { ...c, ink: strokes } : c)) }; persist(next); return next; });
   const setChapters = (chapters: Chapter[]) => persist({ ...draft, chapters });
   const addChapter = () => { setChapters([...draft.chapters, { id: uid(), title: `Chapter ${draft.chapters.length + 1}`, html: '' }]); setActive(draft.chapters.length); };
   const removeChapter = (i: number) => {
@@ -148,9 +178,18 @@ export function BookEditor({ draftId }: { draftId: string }) {
           className="w-full bg-transparent font-read text-[30px] font-semibold leading-tight text-ink outline-none placeholder:text-ink-2/60" />
         <input value={draft.chapters[active]?.title ?? ''} onChange={(e) => setChapters(draft.chapters.map((c, i) => (i === active ? { ...c, title: e.target.value } : c)))} placeholder="Chapter title" aria-label="Chapter title" maxLength={200}
           className="w-full bg-transparent text-[17px] font-semibold text-ink-2 outline-none" />
-        <Toolbar editor={editor} font={draft.font ?? 'serif'} onFont={(f) => persist({ ...draft, font: f })} muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} />
-        <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${draft.font === 'hand' ? 'hand-margin' : ''}`}>
-          <div className={`waims-prose ${FONT_CLASS[draft.font ?? 'serif']}`}><EditorContent editor={editor} /></div>
+        <Toolbar editor={editor} font={font} onFont={(f) => persist({ ...draft, font: f })} ink={ink} onInk={(c) => persist({ ...draft, ink: c })}
+          muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} mode={mode} onMode={setMode} tool={tool} onTool={setTool}
+          onClearInk={() => { if ((chapter?.ink?.length ?? 0) && confirm('Clear all handwriting on this chapter?')) setInk([]); }} />
+        <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`} style={{ ['--ink' as string]: INK[ink].hex }}>
+          <div className="relative">
+            <div className={`waims-prose ${FONT_CLASS[font]} ${mode === 'pen' ? 'pointer-events-none select-none' : ''}`}><EditorContent editor={editor} /></div>
+            {(mode === 'pen' || (chapter?.ink?.length ?? 0) > 0) && (
+              <div className={mode === 'pen' ? '' : 'pointer-events-none'}>
+                <InkPad strokes={chapter?.ink ?? []} onChange={setInk} tool={tool} color={INK[ink].hex} width={ink === 'black' ? 3.4 : 3.2} showRules={mode === 'pen' && !isHand(font)} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
