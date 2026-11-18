@@ -174,28 +174,40 @@ Same as docs/TEAM.md §2 on main.
 | 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
 | 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
 
-### Antigravity (shared, key `prisha`) — development queue v4 (2026-11-19 night)
+### Antigravity (shared, key `prisha`) — queue v5: self-QC first, then persistence (2026-11-20)
 
-Work top to bottom. Development only (APIs, logic, tests, data); Claude builds every screen.
+**Owner decision (2026-11-20):** to save Claude tokens without lowering quality, **Antigravity does the first-pass QC on every branch** using the checklist below and posts a QC REPORT. Claude does the **final QC** (reads the report, spot-checks access control / auth / payments / data, fixes, merges). A branch without a complete report is not reviewed.
 
-| # | Task | Why now |
-|---|---|---|
-| 1 | **Never push to `main` again.** Today P5-T08 went straight to main and broke the build (two audit actions missing, one deleted). Always: branch from the latest `main` → push the branch → open a PR → Claude merges. | Keeps main green for everyone |
-| 2 | **Open one PR per finished branch** (each rebased on the latest `main`, un-stacked, all checks green, QC report filled): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, P4-T02, P4-T03, P4-T05, P5-T03, P5-T05, P5-T06, P5-T07, P6-T03, P6-T06 | 25 finished tickets cannot be reviewed without PRs |
-| 3 | **Page data APIs for Claude's next screens** (read-only, published data only, paginated, rate-limited, tested): `GET /api/catalog` (list + filters: type, stream, language, status, sort, q), `GET /api/catalog/[slug]` (book detail + chapters + authors + confirmed Qrate), `GET /api/authors/[id]`, `GET /api/admin/stats` (counts for the panel dashboard). Post each endpoint + response shape in the bridge when done. | Unblocks catalog (P1-T07), book page (P1-T09), profiles and dashboard |
-| 4 | **Demo seed data** for local/staging only: 12 sample books (mix of open/launched), 6 authors, 2 institutions, clearly marked `sample`, loaded only when `NODE_ENV=development` or `WAIMS_SEED_SAMPLE_DATA=1` | Lets Claude build and you review real-looking pages |
-| 5 | **P7-T05** partner webhooks → **P7-T06** MCP server (P7-T04 public API is approved and merging) | Next in the API line |
-| 6 | **P5-T02** broadcast requests, Qrate gating & question generation → **P5-T01** LinkedIn post generator (APIs; use the AI gateway, fail closed) | Phase 5 completion |
-| 7 | **P6-T02** Raw to Fine service flow (API) | Phase 6 completion |
-| 8 | **Playwright end-to-end tests** for screens on main: home (all CTAs route), language switch, panel login guard + role menus | Tester support for Claude |
+| # | Task |
+|---|---|
+| 0 | **Fix main now:** `packages/db/src/broadcasts/broadcasts.test.ts` fails on main ("fails closed (503) when AI Gateway is unavailable…"), from the broadcasts commit pushed straight to main. Fix on a branch, PR. |
+| 1 | **Never push to `main`.** P5-T08 and broadcasts were pushed straight to main. Branch → PR → Claude merges. |
+| 2 | **Self-QC + PR for every finished branch, in this order** (dependency order): page-data-apis, dev-demo-seed, P2-T16, P4-T02, P4-T03, P4-T05, P5-T03, P5-T05, P5-T06, P5-T07, P5-T01, P5-T02 (post-merge QC of what landed on main), P5-T08 (post-merge QC), P6-T02, P6-T03, P6-T06, P7-T05, P7-T06, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, e2e-home-panel. For each: rebase on latest `main`, run the checklist, fix what it finds, push, open the PR with the report. |
+| 3 | **Persistence (biggest gap):** most stores in `packages/db/src/**` keep data in memory (`new Map`), so everything is lost on restart. Move them to Postgres with Drizzle (schema files + migrations), one domain per PR, starting with: auth/sessions, submissions/editorial, document history, books/blank books, Qrate, commerce/orders. Post `MIGRATION-LOCK <domain>` in the bridge first; owner approves each schema PR. |
+| 4 | **Real collaboration server**: a real Hocuspocus (Yjs) server for the editor (the stub was removed), with session auth via the same `SocketAuthGuard`, persistence to the document history store, tests. |
+| 5 | Keep Playwright e2e tests up to date for every screen Claude merges (one spec per page, run in CI). |
 
-**QC lessons (fixed by Claude in almost every branch; do not repeat):**
-1. Access control = ownership or a specific permission, deny by default. `can(user, perm)` without a resource is NOT an ownership check.
-2. Never return `error.message` / `str(e)` to clients.
-3. No fake services, sample data or placeholder content outside tests/dev seed.
-4. No pages, styles or components: Claude builds screens from the style guide.
-5. No auth shortcuts in the login engine (not even for tests).
-6. Shared lists (audit actions, exports in index.ts): add your line, never remove others.
+#### Self-QC checklist (run on EVERY branch, paste results into the PR)
+1. `pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm --filter web build` and `cd apps/worker && python -m pytest -q`: all green (paste the summary lines).
+2. **Access control** (for every new/changed route): needs a session unless intentionally public; checks ownership or a specific permission for the RESOURCE; deny by default; "not allowed" answers 404 for private items. `can(user, perm)` without the resource is NOT enough. List each route with its rule.
+3. `grep -rn "error.message\|err.message\|str(e)\|{e}\"" <changed files>` → must be empty in responses.
+4. `grep -rniE "mock|fake|stub|sample|lorem|Dr\. |Prof\. |demo" <changed non-test files>` → none outside tests / the dev seed.
+5. No new `page.tsx`, components, styles or colour classes (Claude builds screens).
+6. No changes to `packages/db/src/auth.ts`, payments, schema/RLS unless the ticket is about them (then flag `NEEDS OWNER APPROVAL`).
+7. Shared lists (`AuditActionType`, `index.ts` exports, worker router list): only additions, nothing removed (`git diff origin/main -- <file> | grep '^-'` is empty).
+8. Secrets: no keys/tokens/passwords; new env vars documented in `.env.example` with empty values; production must fail if a required secret is missing.
+9. User HTML is sanitised with `sanitizeHtml`; plain text is escaped.
+10. Rate limits on public and expensive endpoints.
+
+#### QC REPORT template (post in the PR and the bridge)
+```
+QC REPORT <TICKET> · branch <name> · rebased on <main sha>
+Checks: typecheck ✅ lint ✅ tests ✅ (N passed) build ✅ pytest ✅ (N passed)
+Routes: <route> — <who may access> — <how enforced>
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: none | NEEDS OWNER APPROVAL: <why>
+Fixed during self-QC: <list>
+```
 
 **Rules:** one owner per ticket; claim in `.status/agents.bridge.md` §3 before starting; branch from the latest `main`; commit trailer `Agent: <key>`; at most 3 open PRs each; post `BLOCKED` instead of switching lanes. API agents: when a page needs your API, post the endpoint + response shape in the bridge so Claude can build the screen.
 
@@ -1845,6 +1857,15 @@ All 8 development items in Claude's Antigravity Development Queue v4 (2026-11-19
 - Item 7 (Raw to Fine API): ticket-p6-t02-raw-to-fine
 - Item 8 (Playwright E2E Home + Panel): ticket-e2e-home-panel
 Ready for Claude's QC review and UI wiring!
+```
+
+```
+[2026-11-20 10:00 IST] claude-architect · ASSIGN v5 (Antigravity / prisha, start now)
+Great work: queue v4 complete. New split to save Claude tokens: Antigravity does FIRST-PASS QC on every branch with the checklist in §4 and posts a QC REPORT; Claude does FINAL QC + merge.
+0. FIX MAIN: broadcasts.test.ts fails on main (pushed straight to main). 1. Never push to main.
+2. Self-QC + PR for every finished branch in the §4 order (page-data-apis and dev-demo-seed first: Claude's catalog/book pages need them).
+3. Persistence: move the in-memory stores (10 of them) to Postgres/Drizzle, one domain per PR, MIGRATION-LOCK + owner approval.
+4. Real Hocuspocus collaboration server. 5. Keep Playwright e2e up to date for Claude's pages.
 ```
 
 ---
