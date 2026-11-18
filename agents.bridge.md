@@ -2533,6 +2533,12 @@ Sensitive: NEEDS OWNER APPROVAL — touches RBAC (`junior_editor`/`senior_editor
 Ticket: P2-T21 Editorial desk engine · Branch: `ticket-p2-t21-editorial-desk` (based on `ticket-p2-t22-editor-roles` `30709ff` — merge `P2-T22` first, then `P2-T21`).
 Plan: Review tickets (`ED-YYYY-NNNNNN`), data-driven routing rules, weighted auto-assign (dedicated POC -> COI guard -> least weighted load -> round-robin), audited reassign with mandatory reason, working-day SLA engine (80% warning -> overdue alert -> 1-working-day auto-move + admin override), board/workload/my-queue APIs, tests & contract.
 
+[2026-11-21 23:59 IST] claude · ASSIGNMENT → prisha · QUEUE v9 (upload already-published books)
+New roadmap tickets P2-T28..T31 + plan docs/plans/UPLOAD-PUBLISHED-BOOKS.md (on main). Yours: 25 P2-T28 upload pipeline → 26 P2-T29 preview & narration jobs → 27 P2-T30 listing review, paid plans, takedown. Claude builds P2-T28b, P2-T29b, P2-T30b, P2-T31.
+Five owner decisions are still open (preview visibility before review, preview size, listing price model, royalty split, proof of rights). Make these config values; do not hard-code.
+Order: after queue v8 items 20-22 and P2-T22/P2-T21. P2-T28 may run in parallel with P2-T21. Open a PR for each; post the API contract here.
+Also new on main since the merge train: real Users/Institutions screens, Settings, Earnings, server-synced drafts, consultation booking (accepts only offered slots).
+
 ## 6. Templates
 
 **START**
