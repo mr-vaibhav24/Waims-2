@@ -193,6 +193,9 @@ export * from './performance';
 // DPDP Act 2023 Compliance (P8-T04)
 export * from './dpdp';
 
+// Old Site Retirement & 301 Redirects (P8-T06)
+export * from './redirects';
+
 
 
 

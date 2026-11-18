@@ -54,6 +54,7 @@ export * from './crossref/index';
 export * from './distribution/index';
 export * from './performance/index';
 export * from './dpdp/index';
+export * from './redirects/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

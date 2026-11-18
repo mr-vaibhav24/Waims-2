@@ -19,6 +19,7 @@ from src.routes.assistant import router as assistant_router
 from src.routes.recommendations import router as recommendations_router
 from src.routes.crossref import router as crossref_router
 from src.routes.distribution import router as distribution_router
+from src.routes.redirects import router as redirects_router
 from src.routes.dpdp import router as dpdp_router
 
 app = FastAPI(
@@ -50,6 +51,7 @@ app.include_router(assistant_router)
 app.include_router(recommendations_router)
 app.include_router(crossref_router)
 app.include_router(distribution_router)
+app.include_router(redirects_router)
 app.include_router(dpdp_router)
 
 
