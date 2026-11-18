@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Academic Recommendations Engine & A/B Testing (P7-T03)
+export * from './recommendations';
+
 
 
