@@ -2613,6 +2613,19 @@ Routes & API Contracts (for Claude `P2-T29b` Publish step UI: plans after approv
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
 Sensitive: NEEDS OWNER APPROVAL — payment-gated publishing hook & legal agreement versioning (default text clearly flagged `NOT FOR PRODUCTION` until lawyer-reviewed text is uploaded).
 
+[2026-11-22 01:30 IST] prisha · DONE (Workplan #7 — P2-T24 Acceptance Certificate Engine) · UNBLOCKS Claude `P2-T24b`
+QC REPORT P2-T24 · branch `ticket-p2-t24-acceptance-certificate` (`540f023`) · rebased on `54ad27c`
+Sub-tasks ticked: `P2-T24-S1`..`P2-T24-S5` (`--by prisha`) + also ticked `P2-T23b-S1`..`P2-T23b-S5` using updated `tick.mjs`!
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `acceptance-certificate.test.ts` 1/1 + `web` `acceptance-certificate.test.ts` 1/1) · build ✅ (`next build` 150/150) · pytest N/A
+Routes & API Contracts (for Claude `P2-T24b` Certificate template, Studio share screen, public verify page & Cover Studio seal):
+- `POST /api/admin/certificates/acceptance` — `requireUser` + `editorial.assign` / `editorial.review.senior` / `admin|super_admin`, body `{ submissionId, publicationId, title, workType, authors: [{ userId?, name, email? }], approvingRole?, peerReviewed?, isbn?: string|null, doi?: string|null, acceptedAt? }` -> 201 `{ certificate }` (non-guessable `WAIMS-YYYY-<TYPE>-<CRYPTO10>` reg. no., ISBN printed ONLY when assigned, `doi` nullable & omitted when empty, emails every author/contributor, links `P5-T08` Open Badges 3.0 credential, audited `acceptance_certificate_issued`)
+- `GET /api/certificates/acceptance/verify/[regNo]` — public, rate-limited 60/min -> `{ verification: PublicAcceptanceVerification }` (strictly zero PII — no emails or internal userIds; confirms `valid: true` or `status: 'revoked'` + `revocationReason`)
+- `GET /api/studio/certificates/acceptance` — `requireUser` (own certificates; staff sees all) -> `{ certificates }`
+- `GET /api/studio/certificates/acceptance/[regNo]/pdf` — `requireUser`, author or staff only (404 others) -> `application/pdf` (`%PDF-1.7` certificate; never claims peer review unless `peerReviewed: true`, never prints ISBN unless assigned)
+- `GET /api/studio/certificates/acceptance/[regNo]/assets` — `requireUser`, author or staff only (404 others) -> `{ registrationNumber, verifyUrl, qrPayload, assets: { linkedinSvg (1200x627), instagramSvg (1080x1080), coverSealSvg (320x320) } }`
+- `POST /api/admin/certificates/acceptance/[regNo]/revoke` — `requireUser` + `admin|super_admin`, body `{ reason (min 5) }`, audited `acceptance_certificate_revoked` -> `{ certificate }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
