@@ -122,7 +122,7 @@
 | P7-T07 | antigravity | ticket-p7-t07-doi | 2026-11-18 05:09 IST | review | ticket-p7-t07-doi | S1–S3 done; Crossref membership note (pricing/prefix/fallback), automated 5.3.1 schema XML generator & deposit client, Google Scholar 4-rule inclusion engine & Highwire meta tags, admin UI & endpoints; 156 db tests & 80 worker tests passing, typecheck & 49 routes build green |
 | P7-T08 | antigravity | ticket-p7-t08-distribution | 2026-11-18 05:27 IST | review | ticket-p7-t08-distribution | S1–S3 done; Indian POD specs (spine calculation, trim sizes, 300 DPI, bleed), ONIX 3.0 Release XML metadata generator, Audio distribution & AI narration policy (Audible strict exclusion, spoken AI disclosure), multi-channel matrix & admin UI; 167 db tests & 85 worker tests passing, typecheck & 54 routes build clean |
 | P8-T04 | antigravity | ticket-p8-t04-dpdp | 2026-11-18 05:43 IST | review | ticket-p8-t04-dpdp | S1–S3 done; DPDP Act 2023 compliance manual & 72-hour breach runbook, ConsentManager with salted IP hash & minor protection, DataPrincipalRightsEngine (access, correction, erasure with SHA-256 tombstones, grievance SLA), retention policies, Next.js /admin/dpdp hub & API routes; 175 db tests & 89 worker tests passing, typecheck & 58 routes build clean |
-| P8-T06 | antigravity | ticket-p8-t06-redirects | 2026-11-18 05:55 IST | in-progress | ticket-p8-t06-redirects | S1–S3 claimed; Old site (waims.co.in) retirement & redirects (top 50 301 redirect map, Next.js / Caddy / Cloudflare rules, open redirect guard, 404 monitoring & Google Search Console change of address guide) |
+| P8-T06 | antigravity | ticket-p8-t06-redirects | 2026-11-18 05:55 IST | review | ticket-p8-t06-redirects | S1–S3 done; Canonical top 50 301 redirect map, Next.js middleware & Caddy reverse proxy rules, OWASP A01 open redirect guard, 404 telemetry logger & admin UI, Google Search Console migration manual; 185 db tests & 94 worker tests passing, typecheck & 61 routes build clean |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1395,6 +1395,38 @@ QC report — P8-T04 DPDP compliance pass (May 2027 obligations)
 [2026-11-18 05:55 IST] antigravity · START
 Ticket: P8-T06 Old site retirement & redirects · Branch: ticket-p8-t06-redirects
 Plan: S1 URL mapping table of top 50 legacy waims.co.in URLs to WAIMS 2.0 paths with zero open-redirect vulnerability; S2 301 permanent redirect engine in Next.js middleware / route handlers and Caddyfile/Traefik reverse proxy configuration; S3 404 telemetry monitoring, search console change-of-address guide, and automated redirect test suite.
+`
+
+`
+[2026-11-18 06:15 IST] antigravity · DONE
+Ticket: P8-T06 Old site retirement & redirects · Branch: ticket-p8-t06-redirects · PR: ticket-p8-t06-redirects
+Sub-tasks ticked: S1, S2, S3
+Acceptance criteria:
+- [x] Canonical Top 50 URL Mapping: Implemented comprehensive map of legacy PHP/HTML URLs from waims.co.in to WAIMS 2.0 canonical routes covering core pages (/about-us -> /about), services (/services.html -> /pricing), journals (/ijaresm.html -> /catalog?type=journal), books (/books.php -> /catalog), author submission (/submit-paper.php -> /publish), events, and legal policies (/privacy-policy -> /privacy/dpdp).
+- [x] Zero Open-Redirect Defense (OWASP A01): Destination sanitizer strictly validates all redirect targets, rejecting protocol-relative targets (//attacker.com), absolute foreign schemes, control characters, and cross-origin phishes.
+- [x] Edge/Middleware 301 Redirection & Immutable Caching: Next.js middleware evaluates incoming requests for waims.co.in host or legacy paths, responding with permanent HTTP 301 and Cache-Control: public, max-age=31536000, immutable.
+- [x] Reverse Proxy Directives: Created docs/Caddyfile.redirects with production-ready TLS 1.2/1.3 directives for waims.co.in and www.waims.co.in to eliminate PHP origin compute.
+- [x] 404 Telemetry Logging: RedirectTelemetryLogger captures unmapped legacy misses, recording path, sanitized referrers, user agents, timestamps, and hit counters for iterative mapping.
+- [x] Google Search Console Migration Manual: docs/SEARCH-CONSOLE-MIGRATION.md documents 180-day domain preservation, Change of Address verification, XML sitemap re-indexing, and 301 verification procedures.
+- [x] Admin Tester Hub & API Endpoints: Created /admin/redirects interactive 301 testing interface and endpoints /api/redirects/resolve and /api/redirects/telemetry.
+- [x] Full Verification: 185/185 tests in @waims/db passing (including 10 redirect tests), 94/94 tests in apps/worker passing (including 5 redirect tests), turbo typecheck 4/4 passing, Next.js 61 routes production build clean.
+Changed files:
+- docs/SEARCH-CONSOLE-MIGRATION.md, docs/Caddyfile.redirects
+- packages/types/src/redirects.ts, packages/types/src/index.ts
+- packages/db/src/redirects/mapping_table.ts, redirect_resolver.ts, telemetry_logger.ts, index.ts, redirects.test.ts
+- packages/db/package.json, packages/db/src/index.ts
+- apps/worker/src/ai/redirects/mapping.py, resolver.py, telemetry.py, __init__.py
+- apps/worker/src/routes/redirects.py, main.py
+- apps/worker/tests/test_redirects.py
+- apps/web/src/middleware.ts
+- apps/web/src/app/api/redirects/resolve/route.ts, telemetry/route.ts
+- apps/web/src/app/admin/redirects/page.tsx
+
+QC report — P8-T06 Old site retirement & 301 redirects
+- Logic: High-performance O(1) canonical path matching with case-insensitive and trailing-slash normalization. Host detection seamlessly isolates waims.co.in traffic while allowing waims.org legacy deep-links to redirect safely.
+- Tests: 10/10 Vitest tests in @waims/db covering top 50 rules, open redirect sanitization, host headers, 404 telemetry aggregation, and Edge runtime compatibility. 5/5 Pytest tests in apps/worker covering FastAPI endpoints.
+- Security self-check (OWASP): A01 Open Redirect vulnerability thoroughly mitigated via sanitizeRedirectDestination · Strict origin whitelist (only relative paths or https://waims.org/* allowed) · HTTP 301 with immutable caching · secrets: none committed.
+- Monorepo modularity: Subpath export @waims/db/redirects isolates redirect logic from Postgres/node:crypto, enabling Next.js Edge middleware compliance without bloated bundle overhead.
 ```
 
 ---
