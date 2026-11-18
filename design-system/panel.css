@@ -661,3 +661,23 @@ button.p-item:hover{background:var(--p-side-hover)}
 .waims-page{max-width:none;line-height:1.7}
 .waims-page h1,.waims-page h2{text-align:center;margin-top:.4em}
 @media (prefers-reduced-motion:reduce){[style*="waims-turn"]{animation:none!important}}
+
+
+/* ===== v1.3 Writing surfaces (editor fonts, ink, paper) ===== */
+.ProseMirror:focus,.ProseMirror:focus-visible{outline:none}
+.waims-paper:focus-within{box-shadow:0 0 0 1px rgba(0,0,0,.04),0 12px 30px -18px rgba(0,0,0,.25)}
+.waims-prose.font-sans-ui{font-family:var(--font-inter),system-ui,sans-serif;font-size:16px;line-height:1.75}
+.waims-prose.font-serif-read{font-family:var(--font-read,Georgia,serif)}
+/* Handwriting: blue ball-pen ink on ruled paper; lines follow the text rhythm */
+.waims-prose.font-hand{font-family:var(--font-hand),"Segoe Print","Bradley Hand",cursive;font-size:23px;line-height:34px;color:#1E3A8A;
+  text-shadow:0 0 .4px rgba(30,58,138,.55);background-image:linear-gradient(to bottom,transparent 33px,rgba(37,99,235,.16) 33px,rgba(37,99,235,.16) 34px);background-size:100% 34px;background-position:0 2px}
+.waims-prose.font-hand p{margin:0 0 34px}
+.waims-prose.font-hand h2,.waims-prose.font-hand h3{color:#172554;line-height:34px;margin:0 0 34px}
+.waims-prose.font-hand blockquote{border-left-color:#1E3A8A;color:#1E40AF}
+.waims-paper.hand-margin{background-image:linear-gradient(to right,transparent 46px,rgba(220,38,38,.28) 46px,rgba(220,38,38,.28) 47px,transparent 47px)}
+
+/* Flip-book: page-turn depth (shadow sweeping across the leaf and the page beneath) */
+@keyframes waims-leaf-shade{0%{opacity:0}45%{opacity:.55}100%{opacity:0}}
+@keyframes waims-under-shade{0%{opacity:.35}100%{opacity:0}}
+.waims-leaf-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 60%);animation:waims-leaf-shade 620ms ease forwards}
+.waims-under-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.22),transparent 45%);animation:waims-under-shade 620ms ease forwards}

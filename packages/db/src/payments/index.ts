@@ -124,6 +124,11 @@ export class PaymentEngine {
     return { success: true, event };
   }
 
+  /** All orders, newest first (panel list). */
+  public listOrders(): StoredOrder[] {
+    return [...this.orders.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
   public getOrder(orderId: string): StoredOrder | undefined {
     return this.orders.get(orderId);
   }
@@ -172,4 +177,5 @@ export class PaymentEngine {
   }
 }
 
-export const defaultPaymentEngine = new PaymentEngine();
+const g_defaultPaymentEngine = globalThis as unknown as { __defaultPaymentEngine?: PaymentEngine };
+export const defaultPaymentEngine: PaymentEngine = (g_defaultPaymentEngine.__defaultPaymentEngine ??= new PaymentEngine());

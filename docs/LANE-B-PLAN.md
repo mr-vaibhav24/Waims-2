@@ -1,6 +1,6 @@
 # Lane B · Frontend & UI/UX: implementation plan
 
-Owner: Claude. Updated: 2026-11-18.
+Owner: Claude. Updated: 2026-11-18 (evening). 14 of 17 done.
 
 ## Rules for every screen
 
@@ -37,14 +37,14 @@ Every page has one primary CTA, and every empty state points to the next step.
 | 5 | Public | Book page, author & institution profiles (P1-T09/T10) | ✅ Done |
 | 6 | Public | Policies (P1-T13), SEO files (P1-T14), cookie consent (P1-T17) | ✅ Done* |
 | 7 | Panel | Shell, RBAC menu, guard, dashboard bento | ✅ Done |
-| 8 | Panel | Editorial review queue + submission detail/decision (P2-T13) | ✅ Done (browser check pending) |
-| 9 | Panel | Qrate assessor checklist screen | 🔄 Next |
-| 10 | Author | Author dashboard (my books, submissions, earnings) | ⏳ |
-| 11 | Reader | Flip-book reader (P2-T11, on the P2-T10 pagination API) | ⏳ |
-| 12 | Author | Book editor core (P2-T02: Tiptap, autosave, outline) | ⏳ |
-| 13 | Author | Publish flow (metadata → cover → pricing → review → live) | ⏳ |
-| 14 | Panel | Books, orders, audit log, settings, developer portal | ⏳ (placeholders exist) |
-| 15 | Reader | Read-along audio player | ⏳ |
+| 8 | Panel | Editorial review queue + submission detail/decision (P2-T13) | ✅ Done |
+| 9 | Panel | Qrate assessor checklist screen | ✅ Done |
+| 10 | Author | Author studio `/studio`: dashboard, funnel tracker, submissions | ✅ Done (earnings waits for royalties API) |
+| 11 | Reader | Flip-book reader (P2-T11): 3D page turn, shading, paper sound, chapter jump | ✅ Done (author preview) |
+| 12 | Author | Book editor (P2-T02): outline, autosave, fonts incl. blue-pen handwriting, writing sound | ✅ Done (saves on device until books API) |
+| 13 | Author | Publish flow: details → cover → pricing → review → submit | ✅ Done |
+| 14 | Panel | Books, orders, audit log, developer API portal | ✅ Done (settings waits for a settings store) |
+| 15 | Reader | Read-along audio player | 🔄 Next |
 | 16 | Public | Events, bookings, services, team-book pages | ⏳ |
 | 17 | QA | P8 audits: accessibility, performance, SEO, security | ⏳ |
 
@@ -56,3 +56,8 @@ Every page has one primary CTA, and every empty state points to the next step.
 - Persona/demo pack (`pnpm seed:demo`): needed to test each role's screens.
 - Postgres persistence and a real Hocuspocus server: needed before the editor (#12) goes live.
 - E2E tests (Playwright): written by Antigravity, final QC by Claude.
+
+## Open issues found in QC
+
+- `admin/users` and `admin/institutions` pages (built by an agent) contain hard-coded sample people. They must read from the stores; rebuild pending.
+- Drafts live in the browser until Lane A ships a books/drafts API.

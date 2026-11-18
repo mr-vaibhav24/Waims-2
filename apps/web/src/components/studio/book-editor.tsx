@@ -5,8 +5,10 @@ import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
+import { Dropdown } from '@waims/ui';
+import { isMuted, penStroke, setMuted } from './sounds';
 import {
-  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough,
+  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX,
 } from 'lucide-react';
 
 /*
@@ -15,7 +17,9 @@ import {
  * layer is isolated in `draftStore` so it can be swapped for the server without UI changes.
  */
 export interface Chapter { id: string; title: string; html: string }
-export interface Draft { id: string; title: string; chapters: Chapter[]; updatedAt: string }
+export type WritingFont = 'serif' | 'sans' | 'hand';
+export interface Draft { id: string; title: string; chapters: Chapter[]; updatedAt: string; font?: WritingFont }
+const FONT_CLASS: Record<WritingFont, string> = { serif: 'font-serif-read', sans: 'font-sans-ui', hand: 'font-hand' };
 
 const KEY = (id: string) => `waims_draft:${id}`;
 export const draftStore = {
@@ -41,12 +45,12 @@ function Tool({ on, label, onClick, children, disabled }: { on?: boolean; label:
   );
 }
 
-function Toolbar({ editor }: { editor: Editor | null }) {
+function Toolbar({ editor, font, onFont, muted, onMute }: { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; muted: boolean; onMute: () => void }) {
   if (!editor) return null;
   const c = () => editor.chain().focus();
   const s = { size: 16, strokeWidth: 1.75 } as const;
   return (
-    <div role="toolbar" aria-label="Formatting" className="p-glass sticky top-2 z-10 flex flex-wrap items-center gap-0.5 rounded-[12px] p-1">
+    <div role="toolbar" aria-label="Formatting" className="p-glass sticky top-2 z-30 flex flex-wrap items-center gap-0.5 rounded-[12px] p-1">
       <Tool label="Heading" on={editor.isActive('heading', { level: 2 })} onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 {...s} /></Tool>
       <Tool label="Subheading" on={editor.isActive('heading', { level: 3 })} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading3 {...s} /></Tool>
       <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
@@ -57,7 +61,10 @@ function Toolbar({ editor }: { editor: Editor | null }) {
       <Tool label="Bulleted list" on={editor.isActive('bulletList')} onClick={() => c().toggleBulletList().run()}><List {...s} /></Tool>
       <Tool label="Numbered list" on={editor.isActive('orderedList')} onClick={() => c().toggleOrderedList().run()}><ListOrdered {...s} /></Tool>
       <Tool label="Quote" on={editor.isActive('blockquote')} onClick={() => c().toggleBlockquote().run()}><Quote {...s} /></Tool>
+      <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
+      <div className="w-[190px]"><Dropdown aria-label="Writing font" value={font} onChange={(v) => onFont(v as WritingFont)} options={[{ value: 'serif', label: 'Book serif' }, { value: 'sans', label: 'Clean sans' }, { value: 'hand', label: 'Handwriting (blue pen)' }]} /></div>
       <span className="ml-auto" />
+      <Tool label={muted ? 'Turn writing sound on' : 'Mute writing sound'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
       <Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
       <Tool label="Redo (Ctrl+Shift+Z)" disabled={!editor.can().redo()} onClick={() => c().redo().run()}><Redo2 {...s} /></Tool>
     </div>
@@ -69,6 +76,8 @@ export function BookEditor({ draftId }: { draftId: string }) {
   const [active, setActive] = React.useState(0);
   const [saved, setSaved] = React.useState<'saved' | 'saving' | 'error'>('saved');
   const activeRef = React.useRef(0);
+  const [muted, setMutedState] = React.useState(true);
+  React.useEffect(() => setMutedState(isMuted()), []);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
 
   React.useEffect(() => { setDraft(draftStore.load(draftId) ?? blank(draftId)); }, [draftId]);
@@ -83,7 +92,10 @@ export function BookEditor({ draftId }: { draftId: string }) {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount],
-    editorProps: { attributes: { class: 'waims-prose min-h-[60vh] outline-none', 'aria-label': 'Chapter text' } },
+    editorProps: {
+      attributes: { class: 'min-h-[60vh] outline-none', 'aria-label': 'Chapter text' },
+      handleKeyDown: (_v, e) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') penStroke(); return false; },
+    },
     onUpdate: ({ editor: e }) => setDraft((d) => {
       if (!d) return d;
       const chapters = d.chapters.map((ch, i) => (i === activeRef.current ? { ...ch, html: e.getHTML() } : ch));
@@ -136,9 +148,9 @@ export function BookEditor({ draftId }: { draftId: string }) {
           className="w-full bg-transparent font-read text-[30px] font-semibold leading-tight text-ink outline-none placeholder:text-ink-2/60" />
         <input value={draft.chapters[active]?.title ?? ''} onChange={(e) => setChapters(draft.chapters.map((c, i) => (i === active ? { ...c, title: e.target.value } : c)))} placeholder="Chapter title" aria-label="Chapter title" maxLength={200}
           className="w-full bg-transparent text-[17px] font-semibold text-ink-2 outline-none" />
-        <Toolbar editor={editor} />
-        <div className="rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm sm:px-12">
-          <EditorContent editor={editor} />
+        <Toolbar editor={editor} font={draft.font ?? 'serif'} onFont={(f) => persist({ ...draft, font: f })} muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} />
+        <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${draft.font === 'hand' ? 'hand-margin' : ''}`}>
+          <div className={`waims-prose ${FONT_CLASS[draft.font ?? 'serif']}`}><EditorContent editor={editor} /></div>
         </div>
       </div>
     </div>

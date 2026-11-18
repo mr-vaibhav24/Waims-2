@@ -4,13 +4,13 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Book, Building2, Home, Inbox, Languages, LogOut, Menu, PanelLeft, ScrollText, Settings, Shield, Star, Users, Wallet,
+  Book, Building2, Home, Inbox, KeyRound, Languages, LogOut, Menu, PanelLeft, ScrollText, Settings, Shield, Star, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup, NavIcon } from './nav';
 
 const ICONS: Record<NavIcon, React.ComponentType<{ className?: string; size?: number; strokeWidth?: number }>> = {
   home: Home, inbox: Inbox, book: Book, shield: Shield, languages: Languages, star: Star,
-  building: Building2, users: Users, wallet: Wallet, scroll: ScrollText, settings: Settings,
+  building: Building2, users: Users, wallet: Wallet, scroll: ScrollText, settings: Settings, key: KeyRound,
 };
 
 const ROLE_LABEL: Record<string, string> = {

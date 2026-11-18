@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Type } from 'lucide-react';
 import { Dropdown } from '@waims/ui';
 import type { ReaderPage } from './actions';
+import { pageTurn } from '../studio/sounds';
 
 /*
  * P2-T11 flip-book reader. Two-page spread on wide screens, one page on narrow screens.
@@ -36,9 +37,9 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
   const go = React.useCallback((to: number, dir?: 'next' | 'prev') => {
     const t = Math.min(Math.max(0, wide ? to - (to % 2) : to), wide ? last - (last % 2) : last);
     if (t === idx) return;
-    if (reduce.current || !dir || !wide) { setIdx(t); return; }
-    setTurning(dir);
-    setTimeout(() => { setIdx(t); setTurning(null); }, 520);
+    if (reduce.current || !dir || !wide) { if (dir) pageTurn(); setIdx(t); return; }
+    setTurning(dir); pageTurn();
+    setTimeout(() => { setIdx(t); setTurning(null); }, 620);
   }, [idx, last, wide]);
   const next = () => go(idx + step, 'next');
   const prev = () => go(idx - step, 'prev');
@@ -83,7 +84,7 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
 
   return (
     <div ref={root} className={`grid gap-3 ${full ? 'h-screen content-center bg-[#1B1B1C] p-6' : ''}`}>
-      <div className="p-glass flex flex-wrap items-center gap-2 rounded-[12px] px-3 py-2">
+      <div className="p-glass relative z-30 flex flex-wrap items-center gap-2 rounded-[12px] px-3 py-2">
         <b className="mr-2 truncate text-[13.5px] text-ink">{title || 'Untitled'}</b>
         {toc.length > 1 && <div className="w-56"><Dropdown aria-label="Jump to chapter" value={String(curChapter?.page ?? 1)} onChange={(v) => go(Number(v) - 1)} options={toc.map((c) => ({ value: String(c.page), label: c.title }))} /></div>}
         <span className="ml-auto flex items-center gap-1">
@@ -99,15 +100,16 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
         <div className={`relative grid ${wide ? 'grid-cols-2' : 'grid-cols-1'} aspect-[1.333] rounded-[8px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.45),0_0_0_1px_rgba(0,0,0,.06)] ${wide ? '' : '!aspect-[0.667]'}`} aria-live="polite" aria-label={`Page ${left?.label ?? ''}${right ? ` and ${right.label}` : ''} of ${pages.length}`}>
           <Page p={turning === 'prev' ? pages[idx - 2] : left} side={wide ? 'l' : 'one'} />
           {wide && <Page p={turning === 'next' ? pages[idx + 3] : right} side="r" />}
+          {turning && wide && <span className={`pointer-events-none absolute inset-y-0 w-1/2 ${turning === 'next' ? 'left-1/2' : 'left-0 [transform:scaleX(-1)]'}`}><span className="waims-under-shade" /></span>}
           {wide && <span className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-black/10" aria-hidden="true" />}
 
           {turning && wide && (
             <div className="absolute inset-y-0 w-1/2 [transform-style:preserve-3d]" style={{
               left: '50%', transformOrigin: 'left center',
-              animation: `${turning === 'next' ? 'waims-turn-next' : 'waims-turn-prev'} 520ms cubic-bezier(.45,.05,.3,1) forwards`,
+              animation: `${turning === 'next' ? 'waims-turn-next' : 'waims-turn-prev'} 620ms cubic-bezier(.36,.07,.19,.97) forwards`,
             }} aria-hidden="true">
-              <div className="absolute inset-0 [backface-visibility:hidden]"><Page p={turning === 'next' ? right : pages[idx - 1]} side="r" /></div>
-              <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"><Page p={turning === 'next' ? pages[idx + 2] : left} side="l" /></div>
+              <div className="absolute inset-0 [backface-visibility:hidden]"><Page p={turning === 'next' ? right : pages[idx - 1]} side="r" /><span className="waims-leaf-shade" /></div>
+              <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"><Page p={turning === 'next' ? pages[idx + 2] : left} side="l" /><span className="waims-leaf-shade [transform:scaleX(-1)]" /></div>
             </div>
           )}
         </div>

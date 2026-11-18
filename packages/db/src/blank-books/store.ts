@@ -359,5 +359,6 @@ export class BlankBookStore {
   }
 }
 
-export const defaultBlankBookStore = new BlankBookStore();
+const g_defaultBlankBookStore = globalThis as unknown as { __defaultBlankBookStore?: BlankBookStore };
+export const defaultBlankBookStore: BlankBookStore = (g_defaultBlankBookStore.__defaultBlankBookStore ??= new BlankBookStore());
 

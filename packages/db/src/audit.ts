@@ -70,7 +70,8 @@ export class InMemoryAuditStore {
   }
 }
 
-export const defaultAuditStore = new InMemoryAuditStore();
+const g_defaultAuditStore = globalThis as unknown as { __defaultAuditStore?: InMemoryAuditStore };
+export const defaultAuditStore: InMemoryAuditStore = (g_defaultAuditStore.__defaultAuditStore ??= new InMemoryAuditStore());
 
 export async function logAuditEvent(payload: {
   userId?: string;
