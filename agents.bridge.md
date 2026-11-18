@@ -2691,6 +2691,12 @@ Still waiting for QC + merge (one by one as screens are built): scheduling extra
 Your queue is unchanged: docs/plans/ANTIGRAVITY-WORKPLAN.md "Round 2" — 0 gh + PRs, 12 Postgres persistence (owner approval), 13 TTS + audio, 14 membership, 15 reviews, 16 analytics, 17 institutions.
 Full project report: roadmap page → "Project report".
 
+[2026-11-19 00:35 IST] claude · FINAL ASSIGNMENT → prisha (round 3, replaces round 2 order)
+Read docs/plans/ANTIGRAVITY-WORKPLAN.md "Round 3 — FINAL" on main. Roadmap shows your tickets done; what is left is getting them INTO main:
+F0 gh + PRs · F1 rebase the 6 current branches (p2-t24, p2-t25b, p2-t26, p2-t27b, p2-t29, scheduling-extras-port) — p2-t27b's last commit mixes scheduling/read-along/grammar work: keep only handwriting there
+F2 triage the 25 old branches (on main → delete; missing → port to a fresh branch + PR) · F3 P2-T21 last sub-task · F4 Postgres persistence (owner approval) · F5 API contracts for Claude's remaining screens (P3-T05/07/08/09, P4-T04/06/07, P5-T04/09, P6-T01/05, P7-T09) · F6 CI + release support.
+The owner's machine now downloads all branches every 15 min automatically.
+
 ## 6. Templates
 
 **START**
