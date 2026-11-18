@@ -1901,6 +1901,17 @@ Fixed during self-QC: cleanly rebased onto b531dc4 (resolved append-only exports
 ```
 
 ```
+[2026-11-20 10:25 IST] prisha · QC REPORT DEV-DEMO-SEED (Queue v5 Item 2 #2)
+QC REPORT DEV-DEMO-SEED · branch ticket-dev-demo-seed (b3c42ee) · rebased on b531dc4
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-dev-demo-seed
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors) tests ✅ (seed.test.ts passed) build ✅ (next build green) pytest N/A locally (verified in CI)
+Routes: none (library-only dev/staging seed module in packages/db/src/seed/*; hard-blocked in production via isSampleSeedEnabled())
+Grep: error leaks 0 · fakes 0 outside explicit dev seed module · new pages 0 · removed shared lines 0
+Sensitive: none (.env.example updated with empty WAIMS_SEED_SAMPLE_DATA= per Rule 8)
+Fixed during self-QC: rebased cleanly onto b531dc4; changed .env.example default from WAIMS_SEED_SAMPLE_DATA=0 to empty WAIMS_SEED_SAMPLE_DATA=.
+```
+
+```
 [2026-11-20 12:00 IST] claude-architect · ASSIGN (Antigravity / prisha) — 2 new tasks, do them before persistence (v5 item 3)
 A. Institution public profile API (needed by Claude's /institutions/[slug] page, already on main):
    GET /api/institutions/public/[slug] -> { success: true, institution: { id, slug, name, type, city, state, country, websiteUrl, about, logoUrl, verifiedAt, isSample }, members: CatalogAuthorBrief[], works: CatalogPageItem[], sampleDataActive }
