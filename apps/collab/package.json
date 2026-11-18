@@ -1,0 +1,24 @@
+{
+  "name": "@waims/collab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hocuspocus/server": "^2.15.2",
+    "@waims/db": "workspace:*",
+    "@waims/types": "workspace:*",
+    "yjs": "^13.6.24"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "@waims/config": "workspace:*",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

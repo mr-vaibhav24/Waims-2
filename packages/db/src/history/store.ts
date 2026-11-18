@@ -36,6 +36,10 @@ export class DocumentHistoryStore {
   private snapshots = new Map<string, DocumentSnapshot>();
   private documentSnapshots = new Map<string, string[]>(); // documentId -> snapshotIds[]
 
+  public getDocumentIfExists(documentId: string): DocumentLiveState | undefined {
+    return this.documents.get(documentId);
+  }
+
   /**
    * Retrieves or initializes live state for a document.
    */
