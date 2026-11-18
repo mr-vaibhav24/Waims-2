@@ -33,6 +33,7 @@ export * from './contact-inbox/index';
 export * from './site-settings/index';
 export * from './seed/index';
 export * from './github/index';
+export * from './placement/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

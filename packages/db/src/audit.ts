@@ -24,6 +24,11 @@ export type AuditActionType =
   | 'github.issue_created'
   | 'github.workflow_dispatched'
   | 'github.pr_merged';
+  | 'placement_reserved'
+  | 'placement_confirmed'
+  | 'placement_expired'
+  | 'placement_cancelled'
+  | 'individual_book_created';
 
 export interface AuditPayload {
   actorId?: string;

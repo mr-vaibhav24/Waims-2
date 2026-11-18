@@ -113,6 +113,9 @@ export * from './scheduling';
 // Verifiable Certificates — Open Badges 3.0 (P5-T08)
 export * from './certificates';
 
+// Thematic Blank Books & Placement (P1-T12, P2-T16)
+export * from './blank-books';
+export * from './placement';
 // Qrate Assessment Rubric, Grading & Scoring Cards
 export * from './qrate';
 // Autosave, Yjs Collaboration & Version History (P2-T04)
