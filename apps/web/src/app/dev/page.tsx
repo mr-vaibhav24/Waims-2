@@ -35,9 +35,6 @@ const GROUPS: { title: string; note: string; routes: Route[] }[] = [
     title: 'Author tools (demo book)',
     note: 'Editor helpers on a sample book id',
     routes: [
-      { href: '/admin/books/demo-book/import', label: 'Import Word / PDF', ticket: 'P2-T05' },
-      { href: '/admin/books/demo-book/editor/ai-assist', label: 'AI writing assistant', ticket: 'P2-T08' },
-      { href: '/admin/books/demo-book/editor/grammar', label: 'Grammar & spelling', ticket: 'P2-T09' },
       { href: '/admin/books/demo-book/preview', label: 'Page preview', ticket: 'P2-T10' },
     ],
   },

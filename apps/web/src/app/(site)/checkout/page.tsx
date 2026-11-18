@@ -11,7 +11,7 @@ function CheckoutContent() {
   const initialCurrency = (searchParams.get('currency') as 'INR' | 'USD') || 'INR';
 
   const [currency] = useState<'INR' | 'USD'>(initialCurrency);
-  const [buyerName, setBuyerName] = useState('Dr. Academic Scholar');
+  const [buyerName, setBuyerName] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('scholar@university.edu');
   const [buyerCountry, setBuyerCountry] = useState('IN');
   const [buyerStateCode, setBuyerStateCode] = useState('27'); // Maharashtra default

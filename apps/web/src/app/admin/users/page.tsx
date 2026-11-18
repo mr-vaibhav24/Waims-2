@@ -1,119 +1,83 @@
-'use client';
+import Link from 'next/link';
+import { defaultAuthEngine } from '@waims/db';
+import { can, UserRoleSchema, type UserRole } from '@waims/types';
+import { Search, ShieldCheck, Users } from 'lucide-react';
+import { Dropdown } from '@waims/ui';
+import { getPanelAccess } from '../../../components/panel/guard';
+import { roleLabel, ROLE_TONE } from '../../../components/panel/roles';
+import { RoleSelect } from './role-select';
 
-import { useState } from 'react';
+/*
+ * Users & roles (P1-T11). Real accounts from the auth store (no sample people). Search, role filter,
+ * paging. Role changes: Super Admin only, audited, last Super Admin protected (server action).
+ */
+export const dynamic = 'force-dynamic';
 
-interface ManagedUser {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  emailVerified: boolean;
-}
-
-const initialUsers: ManagedUser[] = [
-  { id: '11111111-aaaa-1111-1111-111111111111', name: 'Dr. Aarav Sharma', email: 'aarav@univ.edu', role: 'author', emailVerified: true },
-  { id: '22222222-bbbb-2222-2222-222222222222', name: 'Priya Deshmukh', email: 'priya@law.org', role: 'proofreader', emailVerified: true },
-  { id: '33333333-cccc-3333-3333-333333333333', name: 'Prof. Ramesh Chandra', email: 'ramesh@iit.ac.in', role: 'qrate_assessor', emailVerified: true },
-  { id: '44444444-dddd-4444-4444-444444444444', name: 'Devendra Patel', email: 'dev@media.com', role: 'broadcast_media', emailVerified: true },
-  { id: '55555555-eeee-5555-5555-555555555555', name: 'System Admin', email: 'admin@waims.org', role: 'admin', emailVerified: true }
-];
-
-export default function AdminUsersPage() {
-  const [userList, setUserList] = useState<ManagedUser[]>(initialUsers);
-  const [selectedRoles, setSelectedRoles] = useState<Record<string, string>>({});
-  const [statusMessage, setStatusMessage] = useState('');
-
-  async function handleRoleUpdate(userId: string) {
-    const newRole = selectedRoles[userId];
-    if (!newRole) return;
-
-    setStatusMessage(`Updating role for ${userId}...`);
-
-    try {
-      const res = await fetch(`/api/admin/users/${userId}/role`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: newRole })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setStatusMessage(`Error: ${data.error || 'Failed to update role'}`);
-      } else {
-        setUserList(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
-        setStatusMessage(`Successfully updated role to ${newRole}`);
-      }
-    } catch {
-      setStatusMessage('Network error while updating role');
-    }
-  }
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; role?: string; page?: string }> }) {
+  const sp = await searchParams;
+  const access = await getPanelAccess();
+  const canEdit = can({ id: access.user.id, role: access.user.role as UserRole }, 'admin.roles.manage');
+  const role = UserRoleSchema.safeParse(sp.role);
+  const q = (sp.q ?? '').trim().slice(0, 100);
+  const page = Math.max(1, Number(sp.page) || 1);
+  const res = defaultAuthEngine.listUsers({ page, pageSize: 25, role: role.success ? role.data : undefined, search: q || undefined });
+  const roles = UserRoleSchema.options.map((r) => ({ value: r, label: roleLabel(r) }));
+  const href = (p: number) => {
+    const u = new URLSearchParams();
+    if (q) u.set('q', q); if (role.success) u.set('role', role.data); if (p > 1) u.set('page', String(p));
+    const s = u.toString(); return s ? `/admin/users?${s}` : '/admin/users';
+  };
 
   return (
-    <main className="min-h-screen p-8 bg-slate-950 text-white">
-      <div className="max-w-6xl mx-auto">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">User & Role Management</h1>
-          <p className="text-slate-400 mt-1">Super Admin Role Assignment & Access Governance (9 Roles)</p>
-        </header>
+    <>
+      <div className="p-head"><div><h1>Users & roles</h1><p className="sub">Everyone with an account. {canEdit ? 'Change a role from the list; every change is audited.' : 'Only a Super Admin can change roles.'}</p></div></div>
 
-        {statusMessage && (
-          <div role="status" className="p-4 mb-6 rounded-lg bg-emerald-950/80 border border-emerald-800 text-emerald-200 text-sm">
-            {statusMessage}
-          </div>
-        )}
+      <form method="get" role="search" className="p-card glass flex flex-wrap items-end gap-3 !py-3">
+        <div className="p-field min-w-[220px] flex-1"><label htmlFor="u-q">Search</label>
+          <div className="p-affix"><Search size={15} className="wi" aria-hidden="true" /><input id="u-q" name="q" type="search" defaultValue={q} placeholder="Name or email" maxLength={100} /></div>
+        </div>
+        <div className="p-field w-[200px]"><label htmlFor="u-role">Role</label><Dropdown id="u-role" name="role" defaultValue={role.success ? role.data : ''} options={[{ value: '', label: 'All roles' }, ...roles]} /></div>
+        <button type="submit" className="p-btn primary">Apply</button>
+        {(q || role.success) && <Link href="/admin/users" className="p-btn plain">Clear</Link>}
+      </form>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider bg-slate-900/50">
-                <th className="p-4">User</th>
-                <th className="p-4">Email</th>
-                <th className="p-4">Current Role</th>
-                <th className="p-4">Assign New Role</th>
-                <th className="p-4 text-right">Action</th>
+      {res.items.length === 0 ? (
+        <div className="p-card solid flex flex-col items-center gap-2 py-12 text-center">
+          <Users size={26} strokeWidth={1.5} className="text-ink-2" aria-hidden="true" />
+          <p className="text-[14px] font-semibold text-ink">{q || role.success ? 'No users match these filters' : 'No accounts yet'}</p>
+          <p className="text-[13px] text-ink-2">People appear here after they sign up.</p>
+        </div>
+      ) : (
+        <div className="p-card solid !p-0 overflow-x-auto">
+          <table className="p-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Security</th><th>Joined</th><th>Role</th></tr></thead>
+            <tbody>{res.items.map((u) => (
+              <tr key={u.id}>
+                <td className="font-semibold text-ink">{u.name}{u.id === access.user.id && <span className="p-badge ml-2">You</span>}</td>
+                <td className="text-ink-2">{u.email}</td>
+                <td>
+                  <span className="flex flex-wrap gap-1">
+                    <span className={`p-badge ${u.emailVerified ? 'ok' : 'warn'}`}>{u.emailVerified ? 'Email verified' : 'Unverified'}</span>
+                    {u.twoFactorEnabled && <span className="p-badge info"><ShieldCheck size={12} aria-hidden="true" />2FA</span>}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap text-ink-2">{new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                <td>{canEdit && u.id !== access.user.id
+                  ? <RoleSelect userId={u.id} name={u.name} role={u.role} roles={roles} />
+                  : <span className={`p-badge ${ROLE_TONE[u.role] ?? ''}`}>{roleLabel(u.role)}</span>}</td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800 text-sm">
-              {userList.map(u => (
-                <tr key={u.id} className="hover:bg-slate-800/50 transition">
-                  <td className="p-4 font-medium text-white">{u.name}</td>
-                  <td className="p-4 text-slate-400">{u.email}</td>
-                  <td className="p-4">
-                    <span className="inline-block px-2.5 py-1 rounded-full text-xs font-mono bg-slate-800 text-emerald-400 border border-slate-700">
-                      {u.role}
-                    </span>
-                  </td>
-                  <td className="p-4">
-                    <select
-                      value={selectedRoles[u.id] || u.role}
-                      onChange={(e) => setSelectedRoles({ ...selectedRoles, [u.id]: e.target.value })}
-                      className="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                    >
-                      <option value="reader">reader</option>
-                      <option value="author">author</option>
-                      <option value="institution_admin">institution_admin</option>
-                      <option value="institution_member">institution_member</option>
-                      <option value="proofreader">proofreader</option>
-                      <option value="qrate_assessor">qrate_assessor</option>
-                      <option value="broadcast_media">broadcast_media</option>
-                      <option value="admin">admin</option>
-                      <option value="super_admin">super_admin</option>
-                    </select>
-                  </td>
-                  <td className="p-4 text-right">
-                    <button
-                      onClick={() => handleRoleUpdate(u.id)}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium rounded-lg transition"
-                    >
-                      Update Role
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+            ))}</tbody>
           </table>
         </div>
-      </div>
-    </main>
+      )}
+
+      {res.totalPages > 1 && (
+        <nav className="flex items-center justify-end gap-2 text-[12.5px]" aria-label="Pages">
+          {page > 1 && <Link className="p-btn slim" href={href(page - 1)}>Previous</Link>}
+          <span className="tabular-nums text-ink-2">Page {page} of {res.totalPages} · {res.total} users</span>
+          {page < res.totalPages && <Link className="p-btn slim" href={href(page + 1)}>Next</Link>}
+        </nav>
+      )}
+    </>
   );
 }
