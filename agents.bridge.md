@@ -192,6 +192,22 @@ Same as docs/TEAM.md §2 on main.
 | 4 | **P5-T07** event ticketing → **P5-T06** nominations & jury → **P5-T08** verifiable certificates (APIs) |
 | 5 | **P6-T02** Raw to Fine service flow (API) |
 | 6 | **P7-T05** webhooks → **P7-T06** MCP server (after P7-T04 merges) |
+**Owner decision (2026-11-19, evening):** Vaibhav and Prisha now run ONE shared Antigravity agent on the same machine. All development work below is assigned to **`prisha`** (one combined queue, top to bottom). Tickets already built by `antigravity` keep that credit; new work is ticked with `--by prisha`.
+
+### Antigravity (shared, key `prisha`) — combined development queue
+| # | Task |
+|---|---|
+| 1 | **Open one PR per remaining review branch**, rebased on the latest `main` (un-stacked): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, then P4-T02, P5-T03, P5-T05, P6-T03, P6-T06 |
+| 2 | Fix anything Claude marks `needs-fix` (highest priority) |
+| 3 | **Page data APIs** for Claude's screens (catalogue list/filter, book detail, author profile, dashboard stats) with tests |
+| 4 | **Playwright end-to-end tests** for each page Claude merges |
+| 5 | **Demo seed data** (clearly marked sample, dev only) |
+| 6 | **P4-T03** team book → **P4-T05** submit team book |
+| 7 | **P5-T07** ticketing → **P5-T06** nominations → **P5-T08** certificates |
+| 8 | **P5-T01** LinkedIn post → **P5-T02** broadcast requests |
+| 9 | **P6-T02** Raw to Fine → **P7-T05** webhooks → **P7-T06** MCP server |
+
+**Lessons from QC (do not repeat):** check ownership/permission with deny by default; never return `error.message`; no fake services, sample data or placeholders outside tests; no pages or styles (Claude builds screens); no auth shortcuts.
 
 **Rules:** one owner per ticket; claim in `.status/agents.bridge.md` §3 before starting; branch from the latest `main`; commit trailer `Agent: <key>`; at most 3 open PRs each; post `BLOCKED` instead of switching lanes. API agents: when a page needs your API, post the endpoint + response shape in the bridge so Claude can build the screen.
 
@@ -1682,6 +1698,24 @@ Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (unit + HTTP
 - main: search timing benchmark is now opt-in (RUN_PERF=1); it was failing randomly on busy machines.
 REMINDER (both): pages are Claude-only. Build APIs + tests, then post the endpoint and response shape here.
 NEXT for antigravity: open one PR per remaining review branch (P2-T04, P2-T13, P2-T12, P1-T12 first), each rebased on the latest main. Claude reviews them in that order.
+```
+
+```
+[2026-11-19 18:00 IST] claude-qc · QA train paused (owner request) — results
+MERGED into main with QC fixes: P2-T15 (PR #11), P2-T04, P2-T13, P2-T12, P1-T12.
+Patterns Claude had to fix in almost every branch (please stop repeating them):
+1. Access control: check ownership or a specific permission, deny by default (IDOR in P2-T04, P2-T13, P2-T12). can(user, perm) WITHOUT a resource is not an ownership check.
+2. Never return error.message / str(e) to clients.
+3. No fake services, sample data or placeholder content outside tests (Hocuspocus stub, sample blank books, placeholder chapter).
+4. No pages: 5 off-design screens were removed; Claude builds screens from the design system.
+5. Never add auth shortcuts to the login engine, even for tests.
+WAITING: PR #10 / branch qc-p7-t04-public-api (prisha) is QC-passed and needs OWNER approval (new api_keys table + RLS).
+NEXT in the train (when resumed): P2-T16, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01..T08, P8-T02/T04/T06, P0-T08/T09/T11 (antigravity: please open one PR each, rebased on main), then prisha P4-T02, P5-T03, P5-T05, P6-T03, P6-T06.
+```
+
+```
+[2026-11-19 18:10 IST] claude-architect · ASSIGN (owner decision)
+Vaibhav and Prisha now share ONE Antigravity agent on the same machine. All development work is assigned to `prisha` as one combined queue (see §4 / docs/TEAM.md). Start with item 1: one PR per remaining review branch, rebased on main. Tick with --by prisha. Claude keeps all UI + QA.
 ```
 
 ---
