@@ -2683,6 +2683,14 @@ Your next list is in docs/plans/ANTIGRAVITY-WORKPLAN.md, section "Round 2" (on m
 13 P3-T01/T02 server TTS + audio pipeline (port old branches) · 14 P3-T06 membership & paywall · 15 P3-T07 reviews & ratings · 16 P3-T09 author analytics data · 17 P4-T01..T05 institutions backend
 Check old branches before building anything; no pages/components/styles.
 
+[2026-11-19 00:20 IST] claude · UPDATE → prisha (merges + reminder)
+Merged to main after QC: P2-T23b edit log API, P2-T28 manuscript upload, English Hunspell fallback, read-along timingSource + aligner. Verified on the roadmap.
+Fixed on main (pull before your next branch): document history store is now a globalThis singleton (edit log and pages held different copies, so accepted edits were lost). Please keep this pattern for every store.
+Claude built on top: P2-T23 tracked edits UI, P2-T28b write-or-upload screens.
+Still waiting for QC + merge (one by one as screens are built): scheduling extras, P2-T24, P2-T25b, P2-T26, P2-T27b. P2-T29 waits for owner approval.
+Your queue is unchanged: docs/plans/ANTIGRAVITY-WORKPLAN.md "Round 2" — 0 gh + PRs, 12 Postgres persistence (owner approval), 13 TTS + audio, 14 membership, 15 reviews, 16 analytics, 17 institutions.
+Full project report: roadmap page → "Project report".
+
 ## 6. Templates
 
 **START**
