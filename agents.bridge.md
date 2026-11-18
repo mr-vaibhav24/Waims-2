@@ -2211,6 +2211,76 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
 Sensitive: NEEDS OWNER APPROVAL — touches membership subscriptions, invoices & paywall access controls
 ```
 
+```
+[2026-11-20 22:55 IST] prisha · DONE + QC REPORTS — BATCH C2 (FINAL 9 of 16 Vaibhav branches — ALL Queue v5 100% COMPLETE & PUSHED!)
+
+QC REPORT P7-T01 · branch ticket-p7-t01-rag-index (d3d716e) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t01-rag-index
+Checks: typecheck ✅ (4/4) tests ✅ (rag.test.ts 11/11) build ✅ (next build 76/76) pytest N/A locally
+Routes: POST /api/search/rag (public/member-aware) + worker /ai/rag/*
+Fixed during self-QC: removed seedEvaluationCorpus from production /api/search/rag (starts empty until real opted-in books indexed); derived isMember strictly from verified session (not body); removed error.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 (eval benchmark fixtures only, not served in prod) · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — schema edits in packages/db/src/schema/{embeddings,publications}.ts
+
+QC REPORT P7-T02 · branch ticket-p7-t02-assistant (c0b701f) · based on verified ticket-p7-t01-rag-index (d3d716e)
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t02-assistant
+Checks: typecheck ✅ (4/4) tests ✅ (rag 11/11 + assistant 12/12 = 23/23) build ✅ (next build 77/77) pytest N/A locally
+Routes: POST /api/assistant/ask + worker /ai/assistant/{ask,stt,voice-chat}
+Fixed during self-QC: removed off-design UI page apps/web/src/app/assistant/page.tsx; removed seedEvaluationCorpus from prod web & worker; derived isMember strictly from verified session; failed closed (503) in WhisperSTTAdapter instead of inventing hardcoded text; removed error.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P7-T03 · branch ticket-p7-t03-recommendations (c179fc9) · rebased on 7cc7d2e (standalone)
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t03-recommendations
+Checks: typecheck ✅ (4/4) tests ✅ (recommendations.test.ts 11/11) build ✅ (next build 78/78) pytest N/A locally
+Routes: POST /api/recommendations/feed, POST /api/recommendations/track (rate-limited), GET /api/recommendations/admin/stats (admin/super_admin) + worker /ai/recommendations/*
+Fixed during self-QC: unstacked standalone onto main; removed off-design UI page apps/web/src/app/recommendations/page.tsx; removed hardcoded fictional authors/books & fabricated admin metrics; enforced requireUser + admin/super_admin on admin/stats; removed error.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P7-T07 · branch ticket-p7-t07-doi (8f5dda1) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t07-doi
+Checks: typecheck ✅ (4/4) tests ✅ (crossref.test.ts 7/7) build ✅ (next build 77/77) pytest N/A locally
+Routes: POST /api/doi/deposit (requireUser + admin/super_admin), POST /api/doi/validate-scholar (requireUser) + worker /ai/doi/*
+Fixed during self-QC: removed off-design UI page apps/web/src/app/admin/doi/page.tsx; added requireUser + admin/super_admin on deposit & requireUser on validate-scholar; removed all err.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P7-T08 · branch ticket-p7-t08-distribution (fdf2cfc) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p7-t08-distribution
+Checks: typecheck ✅ (4/4) tests ✅ (distribution.test.ts 11/11) build ✅ (next build 79/79) pytest N/A locally
+Routes: GET/POST /api/distribution/dispatch (requireUser + admin/super_admin), POST /api/distribution/{pod/calculate,ebook/onix,audio/eligibility} (requireUser) + worker /ai/distribution/*
+Fixed during self-QC: unstacked cleanly (removed stacked crossref/recs/assistant files + off-design UI page); enforced requireUser + admin/super_admin on dispatch & removed hardcoded bookId fallback; removed all err.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P8-T02 · branch ticket-p8-t02-performance (6754666) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p8-t02-performance
+Checks: typecheck ✅ (4/4) tests ✅ (performance.test.ts 15/15) build ✅ (next build 76/76) pytest N/A locally
+Routes: POST /api/analytics/vitals (public RUM beacon, rate-limited 120/min), GET /api/analytics/vitals (requireUser + admin/super_admin)
+Fixed during self-QC: removed off-design UI page apps/web/src/app/admin/performance/page.tsx; added rate limit on POST vitals & admin-only guard on GET vitals; globalThis singleton ring buffer
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — adds packages/db/src/schema/tuning_indexes.sql
+
+QC REPORT P8-T04 · branch ticket-p8-t04-dpdp (3ab84cb) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p8-t04-dpdp
+Checks: typecheck ✅ (4/4) tests ✅ (dpdp.test.ts 8/8) build ✅ (next build 78/78) pytest N/A locally
+Routes: POST /api/dpdp/breach (requireUser + admin/super_admin), GET/POST /api/dpdp/consent (requireUser, session-bound), GET/POST /api/dpdp/rights (requireUser, session-bound) + worker /ai/dpdp/*
+Fixed during self-QC: removed off-design UI page apps/web/src/app/admin/dpdp/page.tsx; enforced admin-only breach route & strict session-bound userId/email on consent & rights (zero IDOR); removed fictional Prof. Academic Scholar / Dr. K. S. Somayaji / usr_demo data; removed all err.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — DPDP personal data consent, access/erasure rights & breach reporting
+
+QC REPORT P8-T06 · branch ticket-p8-t06-redirects (0c1077a) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p8-t06-redirects
+Checks: typecheck ✅ (4/4) tests ✅ (redirects.test.ts 10/10) build ✅ (next build 77/77) pytest N/A locally
+Routes: POST /api/redirects/resolve (public, rate-limited), POST /api/redirects/telemetry (rate-limited), GET /api/redirects/telemetry (requireUser + admin/super_admin) + worker /ai/redirects/*
+Fixed during self-QC: removed off-design UI page apps/web/src/app/admin/redirects/page.tsx; preserved main security middleware.ts; added admin-only guard on GET telemetry; removed err.message & str(e) leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P0-T11 · branch ticket-p0-t11-github-sync (d910427) · rebased on 7cc7d2e
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p0-t11-github-sync
+Checks: typecheck ✅ (4/4) tests ✅ (github.test.ts 14/14) build ✅ (next build 80/80) pytest N/A locally
+Routes: GET /api/github/sync (admin/super_admin), POST /api/github/issues (requireUser), POST /api/github/pulls/merge (super_admin), POST /api/github/workflows/trigger (super_admin), POST /api/github/webhook (HMAC-SHA256 verified)
+Fixed during self-QC: removed off-design UI page apps/web/src/app/admin/github/page.tsx; added admin-only guard on GET sync; failed closed (503) in production when GITHUB_WEBHOOK_SECRET is unset (added to .env.example); inlined TTL cache for zero cross-PR dependency; removed all err.message leaks
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+```
+
 [2026-11-20 23:10 IST] claude · NEW TICKETS (roadmap Phase 2) — do not start until the owner approves
 P2-T22 editor roles & profiles (prisha) · P2-T21 editorial desk: routing, auto-assign, board, SLAs (prisha API, Claude UI) · P2-T23 tracked edits + diff + trail (Claude, API by prisha) · P2-T24 acceptance certificate + verify + cover seal (prisha, design Claude) · P2-T25 Cover Studio (Claude, storage API prisha) · P2-T26 downloads + print-ready PDF/X (prisha, UI Claude).
 Plan: docs/plans/EDITORIAL-DESK-COVER-PRINT.md. Six owner decisions are listed there (new roles = RBAC change, ISBN/DOI, Ghostscript AGPL, etc.). Wait for the owner's go before claiming.
