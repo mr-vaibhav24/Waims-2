@@ -88,3 +88,15 @@ Every page has one primary CTA, and every empty state points to the next step.
 Next (when Antigravity's APIs land): P2-T22b editor team → P2-T21b desk board → P2-T23 tracked edits → P2-T24b certificate → P2-T25 Cover Studio → P2-T26b downloads → P2-T28b Write-or-Upload + manuscript upload → P2-T29b publish step (pay after approval, agreement) → P2-T27 pen strip v2.
 
 Publishing model (owner, 2026-11-21): everything on WAIMS is published by WAIMS; no already-published books. See docs/plans/MANUSCRIPT-UPLOAD-AND-PUBLISHING.md.
+
+## 2026-11-22
+
+| Screen | Status |
+|---|---|
+| P2-T22b Editors: team list, add editor, profile (capacity, languages, availability, tier for Super Admin), dedicated editors | ✅ |
+| P2-T21b Editorial desk: board, workload with drag-to-reassign, ticket timeline + decision + reassign, My queue; author submissions open desk tickets | ✅ |
+| Spelling & grammar panel in the editor (replaces the removed admin page) | ✅ (English spelling needs the worker's Hunspell; built-in fallback catches grammar and repeats) |
+| AI writing assistant in the editor | ⏳ needs AI gateway keys in dev |
+| Security fix: sign-up could choose a staff role | ✅ fixed + tests |
+
+Next: P2-T23 tracked edits (after P2-T23b) · P2-T28b manuscript upload (after P2-T28) · P2-T29b publish step (after P2-T29) · admin events + availability screens (after scheduling extras).
