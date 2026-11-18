@@ -1,0 +1,121 @@
+import { z } from 'zod';
+
+// ==============================================================================
+// WAIMS 2.0 Screen APIs Types & Schemas (Task F5 for Claude's Screens)
+// ==============================================================================
+
+// P3-T05: Audio Add-ons
+export const AudioAddonSchema = z.object({
+  id: z.string().min(1),
+  bookId: z.string().min(1),
+  name: z.string().min(1),
+  type: z.enum(['ai_narration', 'human_narration', 'read_along_sync']),
+  price: z.number().int().nonnegative(),
+  currency: z.string().default('INR'),
+  status: z.enum(['available', 'ordered', 'in_progress', 'completed']).default('available'),
+});
+export type AudioAddon = z.infer<typeof AudioAddonSchema>;
+
+export const OrderAudioAddonInputSchema = z.object({
+  bookId: z.string().min(1),
+  addonType: z.enum(['ai_narration', 'human_narration', 'read_along_sync']),
+});
+export type OrderAudioAddonInput = z.infer<typeof OrderAudioAddonInputSchema>;
+
+// P3-T07: Reviews & Ratings
+export const BookReviewSchema = z.object({
+  id: z.string().min(1),
+  bookId: z.string().min(1),
+  userId: z.string().min(1),
+  userName: z.string().min(1),
+  rating: z.number().int().min(1).max(5),
+  title: z.string().min(3).max(120),
+  body: z.string().min(10).max(2000),
+  verifiedReader: z.boolean().default(false),
+  status: z.enum(['pending', 'approved', 'rejected']).default('pending'),
+  createdAt: z.string(),
+});
+export type BookReview = z.infer<typeof BookReviewSchema>;
+
+export const SubmitReviewInputSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  title: z.string().min(3).max(120),
+  body: z.string().min(10).max(2000),
+});
+export type SubmitReviewInput = z.infer<typeof SubmitReviewInputSchema>;
+
+// P3-T08: Audio Badges
+export const AudioBadgeSchema = z.object({
+  bookId: z.string().min(1),
+  hasAudio: z.boolean(),
+  format: z.enum(['ai', 'human', 'read_along']).optional(),
+  sampleUrl: z.string().optional(),
+  durationMinutes: z.number().int().optional(),
+});
+export type AudioBadge = z.infer<typeof AudioBadgeSchema>;
+
+// P4-T04: Institution Chapter Review
+export const ChapterReviewActionSchema = z.object({
+  chapterId: z.string().min(1),
+  action: z.enum(['approve', 'trim', 'reorder', 'request_revision']),
+  newOrder: z.number().int().optional(),
+  feedback: z.string().max(1000).optional(),
+});
+export type ChapterReviewAction = z.infer<typeof ChapterReviewActionSchema>;
+
+// P4-T06: Profile Builder Data
+export const ProfileBuilderDataSchema = z.object({
+  institutionId: z.string().min(1),
+  version: z.number().int().default(1),
+  puckBlocks: z.record(z.unknown()),
+  published: z.boolean().default(false),
+  updatedAt: z.string(),
+});
+export type ProfileBuilderData = z.infer<typeof ProfileBuilderDataSchema>;
+
+// P5-T09: Press Release Add-on
+export const PressReleaseSchema = z.object({
+  id: z.string().min(1),
+  bookId: z.string().min(1),
+  headline: z.string().min(5).max(180),
+  body: z.string().min(20).max(5000),
+  targetOutlets: z.array(z.string()).default([]),
+  status: z.enum(['draft', 'ordered', 'distributed']).default('draft'),
+  createdAt: z.string(),
+});
+export type PressRelease = z.infer<typeof PressReleaseSchema>;
+
+// P6-T05: Copyright Registration Add-on
+export const CopyrightRegistrationSchema = z.object({
+  id: z.string().min(1),
+  bookId: z.string().min(1),
+  diaryNumber: z.string().optional(),
+  status: z.enum(['draft', 'submitted', 'under_process', 'registered', 'rejected']).default('draft'),
+  filedAt: z.string().optional(),
+  certificateUrl: z.string().optional(),
+});
+export type CopyrightRegistration = z.infer<typeof CopyrightRegistrationSchema>;
+
+// P7-T09: Journal & Magazine Periodicals
+export const PeriodicalIssueSchema = z.object({
+  id: z.string().min(1),
+  periodicalId: z.string().min(1),
+  volume: z.number().int().positive(),
+  issueNumber: z.number().int().positive(),
+  title: z.string().min(1).max(255),
+  publicationDate: z.string(),
+  articlesCount: z.number().int().nonnegative().default(0),
+});
+export type PeriodicalIssue = z.infer<typeof PeriodicalIssueSchema>;
+
+export const CallForPapersSchema = z.object({
+  id: z.string().min(1),
+  periodicalId: z.string().min(1),
+  title: z.string().min(5).max(255),
+  description: z.string().min(20).max(5000),
+  topics: z.array(z.string()),
+  deadline: z.string(),
+  status: z.enum(['open', 'closed']).default('open'),
+});
+export type CallForPapers = z.infer<typeof CallForPapersSchema>;
+
