@@ -20,55 +20,55 @@ export type AuditActionType =
   | 'broadcast_request_created'
   | 'broadcast_stage_changed'
   | 'broadcast_questions_updated'
-  | 'site_settings_updated';
+  | 'site_settings_updated'
   | 'github.issue_created'
   | 'github.workflow_dispatched'
-  | 'github.pr_merged';
+  | 'github.pr_merged'
   | 'placement_reserved'
   | 'placement_confirmed'
   | 'placement_expired'
   | 'placement_cancelled'
-  | 'individual_book_created';
+  | 'individual_book_created'
   | 'audio_generation_started'
   | 'audio_generation_completed'
-  | 'audio_generation_cancelled';
+  | 'audio_generation_cancelled'
   | 'alignment_completed'
-  | 'alignment_flagged';
+  | 'alignment_flagged'
   | 'membership_created'
   | 'membership_renewed'
   | 'membership_renewal_failed'
   | 'membership_locked'
   | 'membership_cancelled'
-  | 'pdf_watermarked';
+  | 'pdf_watermarked'
   | 'team_invite_created'
   | 'team_invite_resent'
   | 'team_invite_revoked'
   | 'team_invite_accepted'
   | 'team_member_updated'
-  | 'team_member_deactivated';
+  | 'team_member_deactivated'
   | 'team_book_created'
   | 'team_chapter_assigned'
-  | 'team_chapter_status_changed';
+  | 'team_chapter_status_changed'
   | 'team_book_submitted'
-  | 'team_book_submission_decision';
+  | 'team_book_submission_decision'
   | 'linkedin_post_generated'
-  | 'linkedin_post_shared';
+  | 'linkedin_post_shared'
   | 'ticket_type_created'
   | 'ticket_purchased'
-  | 'ticket_checked_in';
+  | 'ticket_checked_in'
   | 'rtf_order_created'
   | 'rtf_level_confirmed'
   | 'rtf_quote_accepted'
   | 'rtf_work_updated'
   | 'rtf_deliverable_uploaded'
-  | 'rtf_handed_off_publishing';
+  | 'rtf_handed_off_publishing'
   | 'deal_created'
   | 'deal_assigned'
   | 'deal_quote_created'
   | 'deal_stage_changed'
-  | 'deal_won_order_created';
+  | 'deal_won_order_created'
   | 'whatsapp_consent_granted'
-  | 'whatsapp_consent_withdrawn';
+  | 'whatsapp_consent_withdrawn'
   | 'webhook_subscription_created'
   | 'webhook_subscription_deleted'
   | 'webhook_delivery_replayed';
