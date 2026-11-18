@@ -27,7 +27,7 @@ export function Logo() {
   return (
     <Link href="/" className="inline-flex items-center gap-2 font-bold text-ink" aria-label="WAIMS 2.0 home">
       <span className="grid h-8 w-8 place-items-center rounded-[9px] text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]" style={{ background: 'linear-gradient(120deg,#EC4899 0%,#F43F5E 40%,#F97316 100%)' }}>W</span>
-      <span className="text-[15px] tracking-tight">WAIMS 2.0</span>
+      <span className="whitespace-nowrap text-[15px] tracking-tight">WAIMS 2.0</span>
     </Link>
   );
 }
@@ -68,7 +68,7 @@ export function SiteHeader({ t, locale }: { t: Messages; locale: Locale }) {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Logo />
 
-        <nav ref={navRef} aria-label="Main" className="hidden flex-1 lg:block">
+        <nav ref={navRef} aria-label="Main" className="hidden flex-1 xl:block">
           <ul className="flex items-center gap-0.5">
             {MENUS.map((m) => {
               const isOpen = open === m.key;
@@ -105,16 +105,16 @@ export function SiteHeader({ t, locale }: { t: Messages; locale: Locale }) {
             <Search className="h-4 w-4" aria-hidden="true" />
           </Link>
           <LanguageSwitch locale={locale} label={t.language} />
-          <Link href="/login" className="p-btn hidden sm:inline-flex">{t.signIn}</Link>
-          <Link href="/register" className="p-btn primary hidden sm:inline-flex">{t.join}</Link>
-          <button type="button" className="p-icon-btn lg:hidden" aria-label={mobile ? t.menuClose : t.menuOpen} aria-expanded={mobile} aria-controls="mobile-nav" onClick={() => setMobile((v) => !v)}>
+          <Link href="/login" className="p-btn hidden whitespace-nowrap sm:inline-flex">{t.signIn}</Link>
+          <Link href="/register" className="p-btn primary hidden whitespace-nowrap sm:inline-flex">{t.join}</Link>
+          <button type="button" className="p-icon-btn xl:hidden" aria-label={mobile ? t.menuClose : t.menuOpen} aria-expanded={mobile} aria-controls="mobile-nav" onClick={() => setMobile((v) => !v)}>
             {mobile ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {mobile && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-border bg-surface px-4 pb-4 lg:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-border bg-surface px-4 pb-4 xl:hidden">
           {MENUS.map((m) => (
             <details key={m.key} className="border-b border-border py-1">
               <summary className="flex h-10 cursor-pointer list-none items-center justify-between text-[14px] font-[550] text-ink">
