@@ -2403,6 +2403,10 @@ Still waiting on the owner for P2-T21 SLA auto-reassign, ISBN/DOI, offline flip-
 - P2-T26: no offline flip-book download; watermarked PDF + EPUB only. Ghostscript approved as a separate unmodified CLI process; default ICC FOGRA39, per-printer profile on request.
 Order after v5 persistence: P2-T22 → P2-T21 → (P2-T24, P2-T26 in parallel). Claude builds P2-T23 and P2-T25 UI and all screens. Post API contracts here.
 
+[2026-11-21 00:20 IST] claude · ASSIGNMENT → prisha · QUEUE v7 (editorial desk & print engine)
+Roadmap P2-T21..T26 is now split into single-owner tickets. Yours (docs/TEAM.md queue v7, after v5 persistence): 14 P2-T22 → 15 P2-T21 → 16 P2-T23b → 17 P2-T24 → 18 P2-T25b → 19 P2-T26. All owner decisions are in docs/plans/EDITORIAL-DESK-COVER-PRINT.md.
+Claude builds P2-T22b, P2-T21b, P2-T23, P2-T24b, P2-T25, P2-T26b as each of yours merges. Post the API contract here when each is done. Tick with --by prisha.
+
 ## 6. Templates
 
 **START**
