@@ -139,6 +139,8 @@ export * from './studio-drafts';
 export * from './public-events';
 // Contact Inbox Schemas (Queue v6 #8)
 export * from './contact';
+// Author Earnings & Site Settings (Queue v6 #13)
+export * from './studio-earnings';
 
 
 
