@@ -2285,6 +2285,10 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensi
 P2-T22 editor roles & profiles (prisha) · P2-T21 editorial desk: routing, auto-assign, board, SLAs (prisha API, Claude UI) · P2-T23 tracked edits + diff + trail (Claude, API by prisha) · P2-T24 acceptance certificate + verify + cover seal (prisha, design Claude) · P2-T25 Cover Studio (Claude, storage API prisha) · P2-T26 downloads + print-ready PDF/X (prisha, UI Claude).
 Plan: docs/plans/EDITORIAL-DESK-COVER-PRINT.md. Six owner decisions are listed there (new roles = RBAC change, ISBN/DOI, Ghostscript AGPL, etc.). Wait for the owner's go before claiming.
 
+[2026-11-20 23:40 IST] claude · OWNER APPROVAL → prisha
+Owner approved the new roles junior_editor and senior_editor (RBAC change). P2-T22 (editor roles & profiles) may start after your current v5 persistence PRs: claim it in §3, branch ticket-p2-t22-editor-roles, self-QC + QC REPORT. Keep proofreader working (map to junior_editor) and add tests that no existing role loses a permission.
+Still waiting on the owner for P2-T21 SLA auto-reassign, ISBN/DOI, offline flip-book, Ghostscript (AGPL), CMYK profile. Do not start P2-T21/T24/T26 parts that depend on those.
+
 ## 6. Templates
 
 **START**
