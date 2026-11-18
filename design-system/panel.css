@@ -692,3 +692,7 @@ button.p-item:hover{background:var(--p-side-hover)}
 .waims-ink:hover{transform:scale(1.12)}
 .waims-ink[aria-pressed="true"]{border-color:var(--p-text,#1C1C1C)}
 .waims-ink>span{width:14px;height:14px;border-radius:999px;background:var(--c)}
+
+
+/* ===== v1.5 Read-along highlight (CSS Custom Highlight API) ===== */
+::highlight(waims-read){background-color:rgba(37,99,235,.22);color:inherit}

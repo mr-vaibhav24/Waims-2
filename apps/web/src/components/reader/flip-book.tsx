@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Type } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Headphones, Maximize2, Minimize2, Pause, Type } from 'lucide-react';
 import { Dropdown } from '@waims/ui';
 import type { ReaderPage } from './actions';
 import { pageTurn } from '../studio/sounds';
+import { useReadAlong } from './read-along';
 
 /*
  * P2-T11 flip-book reader. Two-page spread on wide screens, one page on narrow screens.
@@ -61,7 +62,7 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
   };
 
   const Page = ({ p, side }: { p?: ReaderPage; side: 'l' | 'r' | 'one' }) => (
-    <div className={`relative flex h-full flex-col overflow-hidden bg-[#FFFDF8] px-8 pb-6 pt-5 ${side === 'l' ? 'rounded-l-[6px] shadow-[inset_-18px_0_24px_-20px_rgba(0,0,0,.25)]' : side === 'r' ? 'rounded-r-[6px] shadow-[inset_18px_0_24px_-20px_rgba(0,0,0,.25)]' : 'rounded-[6px]'}`}>
+    <div data-page-index={p ? pages.indexOf(p) : undefined} className={`relative flex h-full flex-col overflow-hidden bg-[#FFFDF8] px-8 pb-6 pt-5 ${side === 'l' ? 'rounded-l-[6px] shadow-[inset_-18px_0_24px_-20px_rgba(0,0,0,.25)]' : side === 'r' ? 'rounded-r-[6px] shadow-[inset_18px_0_24px_-20px_rgba(0,0,0,.25)]' : 'rounded-[6px]'}`}>
       {p ? <>
         <div className="mb-3 truncate text-center text-[10.5px] uppercase tracking-[.14em] text-[#8A8A8A]">{p.chapterStart ? ' ' : p.header}</div>
         <div className="waims-prose waims-page min-h-0 flex-1 overflow-y-auto" style={{ fontSize: `${15 * scale}px` }} dangerouslySetInnerHTML={{ __html: p.html }} />
@@ -78,6 +79,8 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
     });
   });
 
+  const read = useReadAlong({ root, pageCount: pages.length, firstVisible: idx, perSpread: wide ? 2 : 1, goTo: (i) => go(i, i > idx ? 'next' : 'prev') });
+
   const left = pages[idx], right = wide ? pages[idx + 1] : undefined;
   const pct = pages.length ? Math.round(((idx + (wide ? 2 : 1)) / pages.length) * 100) : 0;
   const curChapter = [...toc].reverse().find((c) => c.page <= (left?.n ?? 1));
@@ -87,6 +90,15 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
       <div className="p-glass relative z-30 flex flex-wrap items-center gap-2 rounded-[12px] px-3 py-2">
         <b className="mr-2 truncate text-[13.5px] text-ink">{title || 'Untitled'}</b>
         {toc.length > 1 && <div className="w-56"><Dropdown aria-label="Jump to chapter" value={String(curChapter?.page ?? 1)} onChange={(v) => go(Number(v) - 1)} options={toc.map((c) => ({ value: String(c.page), label: c.title }))} /></div>}
+        {read.supported && (
+          <span className="flex items-center gap-1.5">
+            <button type="button" onClick={read.toggle} aria-pressed={read.playing} className={`p-btn slim ${read.playing ? 'primary' : ''}`}>
+              {read.playing ? <><Pause size={14} aria-hidden="true" />Pause</> : <><Headphones size={14} aria-hidden="true" />Listen</>}
+            </button>
+            <div className="w-[86px]"><Dropdown aria-label="Reading speed" value={String(read.rate)} onChange={(v) => read.setRate(Number(v))} options={[0.75, 1, 1.25, 1.5].map((r) => ({ value: String(r), label: `${r}×` }))} /></div>
+            {read.voices.length > 1 && <div className="hidden w-[170px] md:block"><Dropdown aria-label="Voice" value={read.voice} onChange={read.setVoice} options={read.voices.map((v) => ({ value: v.name, label: `${v.name.replace(/^Microsoft |^Google /, '').replace(/ Online.*$/, '').slice(0, 22)} · ${v.lang}` }))} /></div>}
+          </span>
+        )}
         <span className="ml-auto flex items-center gap-1">
           <Type size={14} className="text-ink-2" aria-hidden="true" />
           {[0.9, 1, 1.15, 1.3].map((s) => <button key={s} type="button" onClick={() => setFont(s)} aria-pressed={scale === s} aria-label={`Text size ${Math.round(s * 100)}%`} className={`h-7 min-w-7 rounded-[6px] px-1.5 text-[12px] ${scale === s ? 'bg-ink text-white' : 'text-ink-2 hover:bg-[var(--p-surface-2)]'}`} style={{ fontSize: `${10 + s * 3}px` }}>A</button>)}
