@@ -147,6 +147,7 @@
 | P5-T06 | prisha | ticket-p5-t06-nominations | 2026-11-19 15:52 IST | review | ticket-p5-t06-nominations | S1–S4 done (free Qrate nominations, named jury COI recusal, A01 category isolation, deterministic tie-breaking & public transparency API); pushed |
 | P7-T05 | prisha | ticket-p7-t05-webhooks | 2026-11-19 21:22 IST | review | ticket-p7-t05-webhooks | S1–S3 done (partner webhooks event catalogue, SSRF guard, HMAC-SHA256 X-WAIMS-Signature, retries/DLQ & replay API); pushed |
 | P7-T06 | prisha | ticket-p7-t06-mcp-server | 2026-11-19 21:29 IST | review | ticket-p7-t06-mcp-server | S1–S3 done (read-only WAIMS MCP JSON-RPC 2.0 server, 4 public tools, P7-T04 API key scope & rate-limit auth, docs/WAIMS-MCP-SERVER.md); pushed |
+| P5-T02 | prisha | ticket-p5-t02-broadcast-requests | 2026-11-19 21:37 IST | review | ticket-p5-t02-broadcast-requests | S1–S3 done (confirmed-Qrate eligibility gate, fail-closed AI Gateway interview questions w/ versioning, A01 media pipeline API); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -1775,6 +1776,19 @@ API contract:
 - Read-only tools: search_publications (search:read|catalog:read), get_publication (catalog:read), get_author (authors:read), get_qrate_card (qrate:read); zero write tools
 - Docs: docs/WAIMS-MCP-SERVER.md
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (mcp.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
+```
+
+```
+[2026-11-19 21:37 IST] prisha · DONE
+Ticket: P5-T02 Broadcast requests, Qrate gating & question generation · Branch: ticket-p5-t02-broadcast-requests · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t02-broadcast-requests
+Sub-tasks ticked: P5-T02-S1, P5-T02-S2, P5-T02-S3 (--by prisha)
+API contract for Claude UI:
+- GET /api/broadcasts?checkEligibility=1&qrateBand=&qrateScore=&confirmed=true -> { success, eligibility } OR list visible requests
+- POST /api/broadcasts -> 201 { success, request } (403 INELIGIBLE_QRATE with guidance if unconfirmed or < A/80)
+- GET/PATCH /api/broadcasts/[id] -> view (owner/media) or advance stage new->prep_meeting->scheduled->recorded->published (media team only)
+- POST /api/broadcasts/[id]/questions -> AI Gateway 10-15 questions (fails closed 503 if unavailable; media team only)
+- PUT /api/broadcasts/[id]/questions -> saves versioned media-edited questions
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (broadcasts.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
 ---
