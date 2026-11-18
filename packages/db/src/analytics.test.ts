@@ -40,7 +40,14 @@ describe('P1-T16 Analytics Foundation & Live Counters', () => {
 
       expect(hasTrackingConsent(headersWithDNT)).toBe(false);
       expect(hasTrackingConsent(headersWithGPC)).toBe(false);
-      expect(hasTrackingConsent(standardHeaders)).toBe(true);
+      // P1-T17 (DPDP): no consent cookie means no consent (opt-in)
+      expect(hasTrackingConsent(standardHeaders)).toBe(false);
+      const consented = { get: (n: string) => (n.toLowerCase() === 'cookie' ? 'theme=x; waims_consent=v1.a1' : null) };
+      const declined = { get: (n: string) => (n.toLowerCase() === 'cookie' ? 'waims_consent=v1.a0' : null) };
+      const consentedButDnt = { get: (n: string) => (n.toLowerCase() === 'cookie' ? 'waims_consent=v1.a1' : n.toLowerCase() === 'dnt' ? '1' : null) };
+      expect(hasTrackingConsent(consented)).toBe(true);
+      expect(hasTrackingConsent(declined)).toBe(false);
+      expect(hasTrackingConsent(consentedButDnt)).toBe(false);
     });
   });
 

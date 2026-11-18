@@ -119,6 +119,12 @@ export const en = {
     sample: 'Sample data: a demo profile for development, not a real person or institution.',
     members: 'Faculty & authors', verified: 'Verified institution', about: 'About', website: 'Website',
   },
+  consent: {
+    title: 'Cookies on WAIMS',
+    text: 'We use essential cookies to keep you signed in and remember your language. With your permission we also use analytics cookies to understand how the site is used. You can change this any time.',
+    accept: 'Accept analytics', reject: 'Essential only', settings: 'Cookie settings', policy: 'Privacy policy',
+    saved: 'Your cookie choice is saved.',
+  },
   footer: {
     tagline: 'Publish, launch and be heard: books, articles and research from India to the world.',
     explore: 'Explore',
@@ -258,6 +264,12 @@ export const hi: Messages = {
     phdStream: 'शोध क्षेत्र', offlineTitle: 'यह प्रोफ़ाइल जोड़ी जा रही है', offlineText: 'प्रोफ़ाइल सेवा चालू होते ही विवरण यहाँ दिखेंगे।',
     sample: 'नमूना डेटा: विकास के लिए डेमो प्रोफ़ाइल, कोई असली व्यक्ति या संस्थान नहीं।',
     members: 'संकाय और लेखक', verified: 'सत्यापित संस्थान', about: 'परिचय', website: 'वेबसाइट',
+  },
+  consent: {
+    title: 'WAIMS पर कुकीज़',
+    text: 'हम आपको साइन इन रखने और आपकी भाषा याद रखने के लिए आवश्यक कुकीज़ का उपयोग करते हैं। आपकी अनुमति से हम यह समझने के लिए एनालिटिक्स कुकीज़ भी उपयोग करते हैं कि साइट कैसे उपयोग होती है। आप इसे कभी भी बदल सकते हैं।',
+    accept: 'एनालिटिक्स स्वीकारें', reject: 'केवल आवश्यक', settings: 'कुकी सेटिंग्स', policy: 'गोपनीयता नीति',
+    saved: 'आपकी कुकी पसंद सहेज ली गई है।',
   },
   footer: {
     tagline: 'प्रकाशित करें, लॉन्च करें और अपनी बात पहुँचाएँ: भारत से दुनिया तक पुस्तकें, लेख और शोध।',

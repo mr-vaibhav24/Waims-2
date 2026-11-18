@@ -1,4 +1,5 @@
 import { AnnouncementBar } from '../../components/site/announcement-bar';
+import { ConsentBanner } from '../../components/site/consent-banner';
 import { SiteFooter } from '../../components/site/site-footer';
 import { SiteHeader } from '../../components/site/site-header';
 import { getMessages } from '../../i18n/server';
@@ -17,6 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader t={t} locale={locale} />
       <main id="main" className="flex-1">{children}</main>
       <SiteFooter t={t} />
+      <ConsentBanner t={t.consent} />
     </div>
   );
 }

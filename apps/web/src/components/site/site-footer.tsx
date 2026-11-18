@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BadgeCheck, ShieldCheck, Sparkles } from 'lucide-react';
 import type { Messages } from '../../i18n/messages';
+import { CookieSettingsButton } from './consent-banner';
 
 /** Dark navy footer: sitemap, trust badges, policies. Server component. */
 export function SiteFooter({ t }: { t: Messages }) {
@@ -56,7 +57,10 @@ export function SiteFooter({ t }: { t: Messages }) {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-[12px] text-[#71717A]">© {new Date().getFullYear()} WAIMS. {t.footer.rights}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[12px] text-[#71717A]">© {new Date().getFullYear()} WAIMS. {t.footer.rights}</p>
+          <CookieSettingsButton label={t.consent.settings} />
+        </div>
       </div>
     </footer>
   );

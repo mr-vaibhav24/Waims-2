@@ -31,14 +31,18 @@ export function isBotUserAgent(userAgent?: string | null): boolean {
   return BOT_PATTERNS.some(pattern => pattern.test(userAgent));
 }
 
+/**
+ * P1-T17 (DPDP): optional analytics is OPT-IN. Consent comes only from the cookie set by the
+ * site's consent banner (`waims_consent=v1.a1`); Do-Not-Track / Global Privacy Control always win.
+ * No headers or no consent cookie means no consent.
+ */
+export const CONSENT_COOKIE = 'waims_consent';
 export function hasTrackingConsent(headers?: { get: (name: string) => string | null }): boolean {
-  if (!headers) return true;
-  const dnt = headers.get('dnt');
-  const gpc = headers.get('sec-gpc');
-  if (dnt === '1' || gpc === '1') {
-    return false;
-  }
-  return true;
+  if (!headers) return false;
+  if (headers.get('dnt') === '1' || headers.get('sec-gpc') === '1') return false;
+  const cookie = headers.get('cookie') || '';
+  const m = cookie.match(/(?:^|;\s*)waims_consent=([^;]+)/);
+  return m?.[1] === 'v1.a1';
 }
 
 // ==========================================
