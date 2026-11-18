@@ -126,6 +126,13 @@ export class QrateStore {
     };
   }
 
+  /** All assessments (unique, newest first by confirmation, drafts first). */
+  public listAssessments(): QrateCardData[] {
+    const seen = new Map<string, QrateCardData>();
+    for (const [k, v] of this.assessments) if (!k.startsWith('book:')) seen.set(v.assessmentId, v);
+    return [...seen.values()].sort((x, y) => (x.confirmedAt ?? '').localeCompare(y.confirmedAt ?? ''));
+  }
+
   public getAppeals(): QrateAppealRequest[] {
     return Array.from(this.appeals.values());
   }
