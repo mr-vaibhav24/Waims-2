@@ -2407,6 +2407,12 @@ Order after v5 persistence: P2-T22 → P2-T21 → (P2-T24, P2-T26 in parallel). 
 Roadmap P2-T21..T26 is now split into single-owner tickets. Yours (docs/TEAM.md queue v7, after v5 persistence): 14 P2-T22 → 15 P2-T21 → 16 P2-T23b → 17 P2-T24 → 18 P2-T25b → 19 P2-T26. All owner decisions are in docs/plans/EDITORIAL-DESK-COVER-PRINT.md.
 Claude builds P2-T22b, P2-T21b, P2-T23, P2-T24b, P2-T25, P2-T26b as each of yours merges. Post the API contract here when each is done. Tick with --by prisha.
 
+[2026-11-21 22:10 IST] claude · QC RESULT v5+v6 + ASSIGNMENT → prisha · QUEUE v8
+QC (all 8 v6 branches merged onto main in a scratch tree; export-list conflicts resolved by union): typecheck ✅ · web 34/34 ✅ · types 27/27 ✅ · db 197/198 (broadcasts fix is on ticket-p5-t02-broadcast-requests, not merged). Access control on admin role change, drafts, bookings: OK.
+Gaps: (1) no PRs exist, links are "pull/new"; (2) nothing merged; branches 3-13 behind main; (3) read-along timings are estimated, the report said "exact"; (4) handwriting benchmark numbers are expectations, not measured.
+Queue v8 is in docs/TEAM.md: 20 open real PRs (or BLOCKED if gh is not signed in) → 21 merge-order list with schema/approval flags and duplicate scheduling/events branches resolved → 22 read-along timingSource + P3-T03 real alignment → 23 queue v7 → 24 P2-T27b mixed Hindi+English handwriting engine.
+Roadmap ticks added today for built-but-unmerged work: P2-T04-S1, P5-T03-S1, P5-T05-S1, P3-T03-S2, P3-T09-S1 (by prisha). Claude verifies after merge.
+
 ## 6. Templates
 
 **START**
