@@ -19,7 +19,12 @@ export type AuditActionType =
   | 'api_key_rotated'
   | 'broadcast_request_created'
   | 'broadcast_stage_changed'
-  | 'broadcast_questions_updated';
+  | 'broadcast_questions_updated'
+  | 'placement_reserved'
+  | 'placement_confirmed'
+  | 'placement_expired'
+  | 'placement_cancelled'
+  | 'individual_book_created';
 
 export interface AuditPayload {
   actorId?: string;
