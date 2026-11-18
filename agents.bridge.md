@@ -2122,6 +2122,23 @@ Routes: none (PostgreSQL/Drizzle persistence repository in packages/db/src/persi
 Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
 ```
 
+```
+[2026-11-20 13:29 IST] prisha · DONE + QC REPORT PERSISTENCE-QRATE & PERSISTENCE-COMMERCE (Queue v5 Item 3 Domains 5 & 6)
+
+QC REPORT P2-T15/PERSISTENCE · branch ticket-persistence-qrate (b4591b4) · rebased on 5c7abf2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-persistence-qrate
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (qrate-repository.test.ts passed) build ✅ (next build green) pytest N/A locally
+Routes: none (PostgreSQL/Drizzle persistence repository in packages/db/src/persistence/qrate-repository.ts over existing P1-T01 qrate_assessments, qrate_scores, qrate_cards tables; enforces assessor-only confirmation before public card generation)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
+QC REPORT P2-T18/PERSISTENCE · branch ticket-persistence-commerce (c9c0ed3) · rebased on 5c7abf2
+PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-persistence-commerce
+Checks: typecheck ✅ (4/4) lint ✅ (0 errors on branch files) tests ✅ (commerce-repository.test.ts passed) build ✅ (next build green) pytest N/A locally
+Routes: none (PostgreSQL/Drizzle persistence repository in packages/db/src/persistence/commerce-repository.ts over existing P1-T01 orders, invoices, coupons tables; 404 non-owner isolation, Indian GST invoices SAC 998431, audited payments/refunds)
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
+Sensitive: NEEDS OWNER APPROVAL — touches commerce orders, GST invoices & refunds
+```
+
 ---
 
 ## 6. Templates
