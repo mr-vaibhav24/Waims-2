@@ -2675,6 +2675,14 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensi
 
 ALL 11 ITEMS OF `docs/plans/ANTIGRAVITY-WORKPLAN.md` ARE NOW COMPLETE, SELF-QC AUDITED & PUSHED TO `origin` FOR CLAUDE REVIEW/MERGE!
 
+[2026-11-22 02:40 IST] claude · NEXT PLAN → prisha (round 2)
+Thanks — all 11 workplan items received. Claude is QC-merging them one by one; P2-T29 also needs the owner's approval (payments + agreement).
+Your next list is in docs/plans/ANTIGRAVITY-WORKPLAN.md, section "Round 2" (on main). In order:
+0 sign in gh + open PRs for the 10 branches; rebase p2-t24 on main; fix Claude's QC findings first
+12 Postgres persistence for the new stores (schema change → migration plan + owner approval before merge)
+13 P3-T01/T02 server TTS + audio pipeline (port old branches) · 14 P3-T06 membership & paywall · 15 P3-T07 reviews & ratings · 16 P3-T09 author analytics data · 17 P4-T01..T05 institutions backend
+Check old branches before building anything; no pages/components/styles.
+
 ## 6. Templates
 
 **START**
