@@ -203,6 +203,62 @@ export class InstitutionEngine {
     inst.updatedAt = new Date().toISOString();
     return inst;
   }
+
+  public listInstitutions(options: {
+    page?: number;
+    pageSize?: number;
+    status?: string;
+    search?: string;
+  } = {}): {
+    items: Institution[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  } {
+    const page = Math.max(1, Math.floor(options.page ?? 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(options.pageSize ?? 20)));
+    const q = options.search?.trim().toLowerCase() ?? '';
+
+    const filtered = Array.from(this.institutions.values())
+      .filter((inst) => {
+        if (options.status && inst.verificationStatus !== options.status) return false;
+        if (
+          q &&
+          !inst.name.toLowerCase().includes(q) &&
+          !inst.domain.toLowerCase().includes(q) &&
+          !inst.slug.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const start = (page - 1) * pageSize;
+    return {
+      items: filtered.slice(start, start + pageSize),
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  public getInstitutionDetail(
+    id: string
+  ): { institution: Institution; members: FacultyMember[] } | null {
+    const institution = this.institutions.get(id);
+    if (!institution) return null;
+    return {
+      institution,
+      members: this.facultyMembers.get(id) ?? [],
+    };
+  }
 }
 
-export const defaultInstitutionEngine = new InstitutionEngine();
+const g_inst = globalThis as unknown as { __waimsInstitutionEngine?: InstitutionEngine };
+export const defaultInstitutionEngine: InstitutionEngine =
+  (g_inst.__waimsInstitutionEngine ??= new InstitutionEngine());

@@ -501,6 +501,107 @@ export class InMemoryAuthEngine {
 
     return { authorized: true };
   }
+
+  public listUsers(options: {
+    page?: number;
+    pageSize?: number;
+    role?: UserRole;
+    search?: string;
+  } = {}): {
+    items: Array<{
+      id: string;
+      name: string;
+      email: string;
+      role: UserRole;
+      emailVerified: boolean;
+      twoFactorEnabled: boolean;
+      createdAt: string;
+    }>;
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  } {
+    const page = Math.max(1, Math.floor(options.page ?? 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(options.pageSize ?? 20)));
+    const q = options.search?.trim().toLowerCase() ?? '';
+
+    const filtered = Array.from(this.users.values())
+      .filter((u) => {
+        if (options.role && u.role !== options.role) return false;
+        if (q && !u.name.toLowerCase().includes(q) && !u.email.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const start = (page - 1) * pageSize;
+    const items = filtered.slice(start, start + pageSize).map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      emailVerified: u.emailVerified,
+      twoFactorEnabled: u.twoFactorEnabled,
+      createdAt: u.createdAt.toISOString(),
+    }));
+
+    return { items, total, page, pageSize, totalPages };
+  }
+
+  public updateUserRole(
+    targetUserId: string,
+    newRole: UserRole
+  ):
+    | {
+        ok: true;
+        previousRole: UserRole;
+        user: {
+          id: string;
+          name: string;
+          email: string;
+          role: UserRole;
+          emailVerified: boolean;
+          twoFactorEnabled: boolean;
+          createdAt: string;
+        };
+      }
+    | { ok: false; code: 'NOT_FOUND' | 'LAST_SUPER_ADMIN' } {
+    const target = this.users.get(targetUserId);
+    if (!target) {
+      return { ok: false, code: 'NOT_FOUND' };
+    }
+
+    if (target.role === 'super_admin' && newRole !== 'super_admin') {
+      const superAdminCount = Array.from(this.users.values()).filter(
+        (u) => u.role === 'super_admin'
+      ).length;
+      if (superAdminCount <= 1) {
+        return { ok: false, code: 'LAST_SUPER_ADMIN' };
+      }
+    }
+
+    const previousRole = target.role;
+    target.role = newRole;
+    return {
+      ok: true,
+      previousRole,
+      user: {
+        id: target.id,
+        name: target.name,
+        email: target.email,
+        role: target.role,
+        emailVerified: target.emailVerified,
+        twoFactorEnabled: target.twoFactorEnabled,
+        createdAt: target.createdAt.toISOString(),
+      },
+    };
+  }
 }
 
-export const defaultAuthEngine = new InMemoryAuthEngine();
+const g_authEngine = globalThis as unknown as { __waimsAuthEngine?: InMemoryAuthEngine };
+export const defaultAuthEngine: InMemoryAuthEngine =
+  (g_authEngine.__waimsAuthEngine ??= new InMemoryAuthEngine());

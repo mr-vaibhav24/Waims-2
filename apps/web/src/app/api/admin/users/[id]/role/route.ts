@@ -1,28 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { can, UserRoleSchema, checkRateLimit } from '@waims/types';
+import { can, UserRoleSchema, checkRateLimit, clientIp } from '@waims/types';
 import { defaultAuthEngine, logAuditEvent } from '@waims/db';
+import { requireUser } from '../../../../../../lib/api-auth';
 
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const rateLimit = checkRateLimit(request, { limit: 30, windowMs: 60000 });
+  const rateLimit = checkRateLimit(request, { limit: 30, windowMs: 60_000, bucket: 'admin-role-change' });
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+    return NextResponse.json(
+      { error: 'Rate limit exceeded' },
+      { status: 429, headers: { 'Retry-After': String(rateLimit.resetInSeconds) } }
+    );
   }
 
-  const sessionToken = request.cookies.get('waims_session')?.value;
-  if (!sessionToken) {
-    return NextResponse.json({ error: 'Unauthorized: Session missing' }, { status: 401 });
-  }
+  const auth = requireUser(request);
+  if ('response' in auth) return auth.response;
 
-  const validated = defaultAuthEngine.validateSession(sessionToken);
-  if (!validated) {
-    return NextResponse.json({ error: 'Unauthorized: Invalid session' }, { status: 401 });
-  }
-
-  // Permission check: only super_admin / roles with 'admin.roles.manage' can assign roles
-  if (!can(validated.user, 'admin.roles.manage')) {
+  // Permission check: only roles with 'admin.roles.manage' (super_admin) can change roles
+  if (!can(auth.user, 'admin.roles.manage')) {
     return NextResponse.json(
       { error: 'Forbidden: Insufficient privileges to assign user roles' },
       { status: 403 }
@@ -31,40 +28,51 @@ export async function PATCH(
 
   const { id: targetUserId } = await context.params;
 
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
-    const roleParse = UserRoleSchema.safeParse(body.role);
-    if (!roleParse.success) {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  const roleParse = UserRoleSchema.safeParse(body.role);
+  if (!roleParse.success) {
+    return NextResponse.json(
+      { error: 'Invalid role value', details: roleParse.error.issues },
+      { status: 400 }
+    );
+  }
+
+  const newRole = roleParse.data;
+  const outcome = defaultAuthEngine.updateUserRole(targetUserId, newRole);
+  if (!outcome.ok) {
+    if (outcome.code === 'LAST_SUPER_ADMIN') {
       return NextResponse.json(
-        { error: 'Invalid role value', details: roleParse.error.issues },
-        { status: 400 }
+        { error: 'Cannot demote the last remaining super_admin', code: 'LAST_SUPER_ADMIN' },
+        { status: 409 }
       );
     }
-
-    const newRole = roleParse.data;
-
-    // Log the privileged role change to immutable audit log
-    await logAuditEvent({
-      userId: validated.user.id,
-      action: 'role_change',
-      resourceType: 'user',
-      resourceId: targetUserId,
-      details: {
-        assignedBy: validated.user.id,
-        newRole,
-        previousRole: 'updated'
-      },
-      ipAddress: request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1'
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: `Role successfully updated to ${newRole} for user ${targetUserId}`,
-      userId: targetUserId,
-      role: newRole
-    });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'User not found' }, { status: 404 });
   }
+
+  await logAuditEvent({
+    userId: auth.user.id,
+    action: 'role_change',
+    resourceType: 'user',
+    resourceId: targetUserId,
+    details: {
+      assignedBy: auth.user.id,
+      previousRole: outcome.previousRole,
+      newRole,
+    },
+    ipAddress: clientIp(request),
+  });
+
+  return NextResponse.json({
+    success: true,
+    user: outcome.user,
+    userId: targetUserId,
+    previousRole: outcome.previousRole,
+    role: newRole,
+  });
 }
