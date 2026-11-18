@@ -34,6 +34,12 @@ export type AuditActionType =
   | 'audio_generation_cancelled';
   | 'alignment_completed'
   | 'alignment_flagged';
+  | 'membership_created'
+  | 'membership_renewed'
+  | 'membership_renewal_failed'
+  | 'membership_locked'
+  | 'membership_cancelled'
+  | 'pdf_watermarked';
 
 export interface AuditPayload {
   actorId?: string;

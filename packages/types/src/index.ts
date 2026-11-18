@@ -152,6 +152,8 @@ export * from './github_sync';
 
 // Forced Alignment & Word-Level Timings (P3-T03)
 export * from './alignment';
+// Membership & Paywall (P3-T06)
+export * from './membership';
 
 
 
