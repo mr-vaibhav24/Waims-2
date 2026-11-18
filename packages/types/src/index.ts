@@ -176,6 +176,8 @@ export * from './assistant';
 
 // Academic Recommendations Engine & A/B Testing (P7-T03)
 export * from './recommendations';
+// Partner Webhooks (P7-T05)
+export * from './webhooks';
 
 
 

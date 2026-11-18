@@ -69,6 +69,9 @@ export type AuditActionType =
   | 'deal_won_order_created';
   | 'whatsapp_consent_granted'
   | 'whatsapp_consent_withdrawn';
+  | 'webhook_subscription_created'
+  | 'webhook_subscription_deleted'
+  | 'webhook_delivery_replayed';
 
 export interface AuditPayload {
   actorId?: string;
