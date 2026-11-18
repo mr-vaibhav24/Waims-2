@@ -76,15 +76,15 @@ describe('P5-T02 Broadcast Requests, Qrate Gating & AI Question Generation', () 
     });
     expect(created.stage).toBe('new');
 
-    // Other author cannot view (A01); author cannot advance media pipeline (A01)
-    expect(() => engine.getRequest(OTHER_AUTHOR, created.id)).toThrow(/permission/i);
+    // Other author receives 404 for private request (A01 non-enumeration); author cannot advance media pipeline (A01)
+    expect(() => engine.getRequest(OTHER_AUTHOR, created.id)).toThrow(/not found/i);
     await expect(
       engine.advanceStage(AUTHOR, created.id, { stage: 'prep_meeting' })
     ).rejects.toThrow(/media team/i);
 
     // Fail-closed AI gateway check (503)
     engine.setAiGatewayCaller(async () => {
-      throw new AppError('AI Gateway unreachable', 503, 'AI_GATEWAY_UNAVAILABLE');
+      throw new AppError('AI Gateway unavailable', 503, 'AI_GATEWAY_UNAVAILABLE');
     });
     await expect(engine.generateQuestions(MEDIA_TEAM, created.id)).rejects.toThrow(/unavailable/i);
 
