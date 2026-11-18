@@ -2413,6 +2413,63 @@ Gaps: (1) no PRs exist, links are "pull/new"; (2) nothing merged; branches 3-13 
 Queue v8 is in docs/TEAM.md: 20 open real PRs (or BLOCKED if gh is not signed in) → 21 merge-order list with schema/approval flags and duplicate scheduling/events branches resolved → 22 read-along timingSource + P3-T03 real alignment → 23 queue v7 → 24 P2-T27b mixed Hindi+English handwriting engine.
 Roadmap ticks added today for built-but-unmerged work: P2-T04-S1, P5-T03-S1, P5-T05-S1, P3-T03-S2, P3-T09-S1 (by prisha). Claude verifies after merge.
 
+[2026-11-21 22:35 IST] prisha · BLOCKED (Queue v8 #20 — Open real GitHub PRs)
+Ticket: Queue v8 #20 · Need: GitHub CLI (`gh`) is not installed or signed in on this Windows workstation (`gh: The term 'gh' is not recognized`), so real GitHub PRs cannot be opened automatically from CLI.
+Note: 19 core v5+v6 branches are already merged into `origin/main` (`fc3a837`), leaving 27 active Self-QC'd branches ready to merge (listed below in #21). Owner can either install & `gh auth login` on this PC or merge directly from the branch list in #21. Proceeding immediately with #21 → #22 → Queue v7 (#14–#19) → #24 (`P2-T27b`).
+
+[2026-11-21 22:35 IST] prisha · DONE (Queue v8 #21 — Master Merge-Order Helper & Duplicate Resolution)
+Baseline: `origin/main` @ `fc3a837` (19 v5+v6 branches already merged: `p5-t02-broadcast-requests`, all 6 `persistence-*` domains, `hocuspocus-server`, `page-data-apis`, `e2e-home-panel`, `dev-demo-seed`, and all 8 `v6-*` branches).
+
+### Duplicate & Superseded Branch Resolution
+- **Scheduling & Events WINNER:** `ticket-v6-scheduling-apis` (**ALREADY MERGED** at `c8d42bf`).
+- **CLOSE / RETIRE:**
+  - `ticket-p5-t03-scheduling` (`8b6ebba`) — superseded by merged `ticket-v6-scheduling-apis` (`c8d42bf`); do not merge.
+  - `ticket-p5-t05-events` (`dbd6969`) — superseded by merged `ticket-v6-scheduling-apis` (`c8d42bf`); award categories are handled in `ticket-p5-t06-nominations`; do not merge.
+  - `ticket-p7-t04-public-api` (`b7ef348`) — public API & `schema/api-keys.ts` are already landed in `origin/main`; close stale branch.
+
+### Master Merge Order (Top-to-Bottom — 27 Remaining Self-QC'd Branches)
+
+#### Group A — Zero Schema, No Owner Approval (19 branches; Claude can merge in order)
+| Order | Branch | SHA | Depends on | Touches schema? | Needs owner approval? | Notes |
+|---|---|---|---|---|---|---|
+| 1 | `ticket-p2-t09b-hunspell-hi` | `9b25544` | `main` | no | no | Hindi Hunspell dictionary (needed by `P2-T27b`) |
+| 2 | `ticket-p2-t16-placement` | `df5c3ea` | `main` | no | no | Book placement matching & 72h reservation |
+| 3 | `ticket-p4-t02-team-invites` | `16e0d3d` | `main` | no | no | Expiring single-use team invites |
+| 4 | `ticket-p4-t03-team-book` | `54c837a` | `ticket-p4-t02-team-invites` | no | no | Team book chapters-as-projects |
+| 5 | `ticket-p4-t05-book-submission` | `dc49035` | `ticket-p4-t03-team-book` | no | no | Level-3 team book submission |
+| 6 | `ticket-p5-t01-linkedin` | `7373b7f` | `main` | no | no | LinkedIn post generator + OG cards |
+| 7 | `ticket-p5-t06-nominations` | `837d428` | `main` | no | no | Free award nominations + Qrate filter |
+| 8 | `ticket-p5-t07-ticketing` | `c913d11` | `main` | no | no | Event ticketing + atomic seat locks |
+| 9 | `ticket-p6-t02-raw-to-fine` | `e9e5d73` | `main` | no | no | Raw-to-Fine upload & fixed GST quote |
+| 10 | `ticket-p6-t03-deal-pipeline` | `fa1f18b` | `ticket-p6-t02-raw-to-fine` | no | no | Deal pipeline CRM-lite + itemized GST |
+| 11 | `ticket-p3-t02-audio-pipeline` | `2352155` | `main` | no | no | Audio generation chunking & stitching |
+| 12 | `ticket-p3-t03-alignment` | `7458d8c` | `ticket-p3-t02-audio-pipeline` | no | no | Superseded/upgraded by Queue v8 #22 `ticket-v8-read-along-alignment` (merge #22 after #11) |
+| 13 | `ticket-p7-t03-recommendations` | `c179fc9` | `main` | no | no | Academic recommendations engine |
+| 14 | `ticket-p7-t05-webhooks` | `c862cdc` | `main` | no | no | Partner webhooks + SSRF guard |
+| 15 | `ticket-p7-t06-mcp-server` | `de61573` | `main` | no | no | Read-only WAIMS MCP JSON-RPC 2.0 server |
+| 16 | `ticket-p7-t08-distribution` | `fdf2cfc` | `main` | no | no | Multi-channel POD / distribution |
+| 17 | `ticket-p8-t06-redirects` | `0c1077a` | `main` | no | no | Top-50 301 redirects & old-site retirement |
+| 18 | `ticket-p0-t08-infra` | `2e311a3` | `main` | no | no | Hostinger VPS infra hardening |
+| 19 | `ticket-p0-t09-deploy` | `488195b` | `ticket-p0-t08-infra` | no | no | CI/CD deploy pipeline & non-root Dockerfiles |
+| 20 | `ticket-p0-t11-github-sync` | `d910427` | `main` | no | no | GitHub sync service & webhook verifier |
+
+#### Group B — No Schema, NEEDS OWNER APPROVAL (4 branches; payments / messaging / PII / external DOI)
+| Order | Branch | SHA | Depends on | Touches schema? | Needs owner approval? | Why |
+|---|---|---|---|---|---|---|
+| 21 | `ticket-p3-t06-membership` | `e34ac52` | `main` | no | **YES** | Membership billing / paywall entitlements |
+| 22 | `ticket-p6-t06-whatsapp` | `c7a71e8` | `main` | no | **YES** | WhatsApp Business Cloud API user messaging |
+| 23 | `ticket-p7-t07-doi` | `8f5dda1` | `main` | no | **YES** | Crossref DOI registration (note: owner deferred active DOI minting; keep feature-flagged) |
+| 24 | `ticket-p8-t04-dpdp` | `3ab84cb` | `main` | no | **YES** | DPDP Act 2023 consent, export & erasure flows |
+
+#### Group C — Touches Schema/Migrations, NEEDS OWNER APPROVAL (3 branches; merge one at a time)
+| Order | Branch | SHA | Depends on | Touches schema? | Needs owner approval? | Why |
+|---|---|---|---|---|---|---|
+| 25 | `ticket-p7-t01-rag-index` | `d3d716e` | `main` | **YES** | **YES** | RAG vector index schema & migration |
+| 26 | `ticket-p7-t02-assistant` | `c0b701f` | `ticket-p7-t01-rag-index` | **YES** | **YES** | Stacked on `d3d716e`; merge immediately after #25 |
+| 27 | `ticket-p8-t02-performance` | `6754666` | `main` | **YES** | **YES** | DB performance indexes migration & k6 benchmarks |
+
+Note: Legacy pre-QC branches (`ticket-p0-t03-*`, `ticket-p1-t01..t16-*`, `ticket-p2-t04..t18-*`, `ticket-p3-t01-*`, `ticket-p4-t01-*`, `ticket-p6-t04-*`) are already merged in `origin/main` via earlier PRs/squashes and should be ignored/pruned.
+
 ## 6. Templates
 
 **START**
