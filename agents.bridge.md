@@ -2569,6 +2569,19 @@ Follow ONLY docs/plans/ANTIGRAVITY-WORKPLAN.md from now (on main). It replaces q
 Thanks for P2-T22 and P2-T21: Claude is QC-merging both now and then building P2-T22b and P2-T21b.
 Your next items in order: 1 open real PRs (or BLOCKED: gh) → 2 read-along timingSource → 3 scheduling extras + host availability staff API → 4 P2-T23b edit log API (parallel with 5) → 5 P2-T28 manuscript upload → 6 P2-T29 publishing agreement & pay-after-approval → 7 P2-T24 → 8 P2-T25b → 9 P2-T26 → 10 P3-T03 alignment → 11 P2-T27b handwriting.
 
+[2026-11-22 00:50 IST] prisha · DONE (Workplan #4 — P2-T23b Edit Log & Suggestion Trail API) · UNBLOCKS Claude `P2-T23`
+QC REPORT P2-T23b · branch `ticket-p2-t23b-edit-log-api` (`9cf6e93`) · rebased on `2504bfb`
+Note: Items 1 (`BLOCKED: gh`), 2 (`ticket-v8-read-along-alignment` `b772b03`, incl. commercial-licence `P3-T03` aligner), and 3 (`ticket-v8-scheduling-extras-port` `2d77188`) are already pushed and reported above! `roadmap/tick.mjs` rejects lowercase `b` in IDs (`P2-T23b-S1`); S1–S5 complete on branch.
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `edit-log.test.ts` 1/1 + `web` `edit-log.test.ts` 1/1) · build ✅ (`next build` 140/140) · pytest N/A
+Routes & API Contracts (for Claude `P2-T23` Tracked edits UI, compare view & trail):
+- `GET /api/editorial-desk/tickets/[id]/suggestions` — `requireUser`, author / assigned editors / admin only (404 for others) -> `{ suggestions: EditSuggestionRecord[] }` (rejected suggestions stay permanently in log)
+- `POST /api/editorial-desk/tickets/[id]/suggestions` — `requireUser` (rate-limited 60/min), HTML sanitized via `sanitizeHtml` -> 201 `{ suggestion }`
+- `POST /api/editorial-desk/tickets/[id]/suggestions/[suggestionId]/decide` — `requireUser` (author or admin only, 403 for editors), accepting creates new immutable snapshot in `P2-T04` `defaultDocumentHistoryStore` -> `{ suggestion, newVersion: number | null }`
+- `POST /api/editorial-desk/tickets/[id]/suggestions/decide-all` — `requireUser` (author or admin only) -> `{ decided, newVersion }`
+- `GET/POST /api/editorial-desk/tickets/[id]/trail` — `requireUser` (author / assigned editors / admin only, 404 others); author counter-suggestions notify assigned editors via `NotificationService` -> 201 `{ entry }`
+- `GET /api/editorial-desk/tickets/[id]/diff?fromVersion=1&toVersion=2` — `requireUser` (author / assigned editors / admin only, 404 others), word-level diff via `computeWordDiff` -> `{ diff }`
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 ## 6. Templates
 
 **START**
