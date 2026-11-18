@@ -52,7 +52,7 @@ export async function POST(
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to record decision' },
+      { success: false, error: 'Failed to record decision' },
       { status: 500 }
     );
   }

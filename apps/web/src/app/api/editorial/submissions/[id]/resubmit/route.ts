@@ -16,17 +16,14 @@ export async function POST(
 
     if (!submission) {
       return NextResponse.json(
-        { success: false, error: `Submission '${id}' not found` },
+        { success: false, error: 'Not found' },
         { status: 404 }
       );
     }
 
     // Only the author can resubmit
-    if (auth.user.role === 'author' && submission.authorId !== auth.user.id) {
-      return NextResponse.json(
-        { success: false, error: 'Forbidden: you can only resubmit your own manuscripts' },
-        { status: 403 }
-      );
+    if (submission.authorId !== auth.user.id) {
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
     }
 
     const body = await req.json();
@@ -50,7 +47,7 @@ export async function POST(
     return NextResponse.json({ success: true, submission: updated });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to resubmit manuscript' },
+      { success: false, error: 'Failed to resubmit manuscript' },
       { status: 500 }
     );
   }

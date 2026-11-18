@@ -17,7 +17,7 @@ export async function GET(
     return NextResponse.json({ success: true, comments });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to list comments' },
+      { success: false, error: 'Failed to list comments' },
       { status: 500 }
     );
   }
@@ -55,7 +55,7 @@ export async function POST(
     return NextResponse.json({ success: true, comment }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to add comment' },
+      { success: false, error: 'Failed to add comment' },
       { status: 500 }
     );
   }

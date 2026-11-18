@@ -15,25 +15,14 @@ export async function GET(
 
     if (!submission) {
       return NextResponse.json(
-        { success: false, error: `Submission '${id}' not found` },
+        { success: false, error: 'Not found' },
         { status: 404 }
       );
     }
 
-    // Security A01: proofreaders only see their assigned submissions
-    if (auth.user.role === 'proofreader' && submission.assignedReviewerId !== auth.user.id) {
-      return NextResponse.json(
-        { success: false, error: 'Forbidden: you are not assigned to review this submission' },
-        { status: 403 }
-      );
-    }
-
-    // Authors only see their own submissions
-    if (auth.user.role === 'author' && submission.authorId !== auth.user.id) {
-      return NextResponse.json(
-        { success: false, error: 'Forbidden: you do not own this submission' },
-        { status: 403 }
-      );
+    // Security A01 (QC): deny by default; same 404 for missing and not-allowed
+    if (!defaultEditorialStore.canView(submission, auth.user)) {
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
     }
 
     const decision = defaultEditorialStore.getDecision(id);
@@ -41,7 +30,7 @@ export async function GET(
     return NextResponse.json({ success: true, submission, decision });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to retrieve submission' },
+      { success: false, error: 'Failed to retrieve submission' },
       { status: 500 }
     );
   }

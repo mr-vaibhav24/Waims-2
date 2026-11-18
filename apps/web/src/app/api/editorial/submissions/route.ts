@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: true, submissions });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to list submissions' },
+      { success: false, error: 'Failed to list submissions' },
       { status: 500 }
     );
   }
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, submission }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to create submission' },
+      { success: false, error: 'Failed to create submission' },
       { status: 500 }
     );
   }

@@ -44,7 +44,7 @@ export async function POST(
     return NextResponse.json({ success: true, submission: updated });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to assign reviewer' },
+      { success: false, error: 'Failed to assign reviewer' },
       { status: 500 }
     );
   }

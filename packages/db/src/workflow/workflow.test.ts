@@ -121,6 +121,8 @@ describe('P2-T13: Submission & editorial review workflow', () => {
         { publicationId: 'ch-comment', title: 'Atmospheric Chemistry', contentText: 'Ozone depletion dynamics in the lower stratosphere.', publicationType: 'chapter' },
         authorUser
       );
+      // Only the assigned reviewer (or review-any staff) may comment
+      await defaultEditorialStore.assignReviewer(sub.id, proofreader1, editorUser);
 
       const comment = await defaultEditorialStore.addComment(
         sub.id,
@@ -240,5 +242,27 @@ describe('P2-T13: Submission & editorial review workflow', () => {
       const audits = defaultAuditStore.query({ action: 'editorial_decision' });
       expect(audits.length).toBeGreaterThanOrEqual(5);
     });
+  });
+});
+
+describe('P2-T13 QC: deny-by-default access', () => {
+  it('readers and other authors cannot list, view or comment on a submission', async () => {
+    const { defaultEditorialStore: store } = await import('./store');
+    const owner = { id: 'qc-owner', name: 'Owner', role: 'author' };
+    const sub = await store.createSubmission(
+      { publicationId: 'qc-pub', title: 'QC Title', contentText: 'Body text for the QC access test.', publicationType: 'chapter' } as never,
+      owner
+    );
+    const reader = { id: 'qc-reader', role: 'reader' };
+    const otherAuthor = { id: 'qc-other', role: 'author' };
+    const admin = { id: 'qc-admin', role: 'admin' };
+    expect(store.canView(sub, owner)).toBe(true);
+    expect(store.canView(sub, reader)).toBe(false);
+    expect(store.canView(sub, otherAuthor)).toBe(false);
+    expect(store.canView(sub, admin)).toBe(true);
+    expect(store.listSubmissions(reader).some((s) => s.id === sub.id)).toBe(false);
+    expect(store.listComments(sub.id, reader)).toEqual([]);
+    await expect(store.addComment(sub.id, { body: 'x' } as never, { id: 'qc-reader', name: 'R', role: 'reader' })).rejects.toThrow();
+    await expect(store.resubmit(sub.id, { id: 'qc-other', name: 'O' }, 'new text')).rejects.toThrow();
   });
 });

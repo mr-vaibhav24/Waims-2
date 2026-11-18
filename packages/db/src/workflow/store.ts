@@ -1,3 +1,4 @@
+import { can, type UserRole } from '@waims/types';
 import crypto from 'node:crypto';
 import {
   type Submission,
@@ -93,6 +94,19 @@ export class EditorialWorkflowStore {
   /**
    * Lists submissions with security isolation (Security A01: proofreaders only see assigned items).
    */
+  /** QC (A01, deny by default): author, assigned reviewer, or staff who may review any submission. */
+  public canView(sub: Submission, user: { id: string; role: string }): boolean {
+    if (sub.authorId === user.id) return true;
+    if (sub.assignedReviewerId && sub.assignedReviewerId === user.id) return true;
+    return can({ id: user.id, role: user.role as UserRole }, 'submission.review.any');
+  }
+
+  /** Reviewers who may comment: the assigned reviewer or staff who may review any submission. */
+  public canReview(sub: Submission, user: { id: string; role: string }): boolean {
+    if (sub.assignedReviewerId && sub.assignedReviewerId === user.id) return true;
+    return can({ id: user.id, role: user.role as UserRole }, 'submission.review.any');
+  }
+
   public listSubmissions(
     user: { id: string; role: string },
     filter?: { status?: SubmissionStatus; publicationType?: string; reviewerId?: string }
@@ -100,13 +114,8 @@ export class EditorialWorkflowStore {
     const all = Array.from(this.submissions.values());
 
     return all.filter((sub) => {
-      // Security A01: Proofreaders only see items assigned to them
-      if (user.role === 'proofreader') {
-        if (sub.assignedReviewerId !== user.id) return false;
-      } else if (user.role === 'author') {
-        // Authors only see their own submissions
-        if (sub.authorId !== user.id) return false;
-      }
+      // Security A01: deny by default (QC): only submissions this user may view
+      if (!this.canView(sub, user)) return false;
 
       if (filter?.status && sub.status !== filter.status) return false;
       if (filter?.publicationType && sub.publicationType !== filter.publicationType) return false;
@@ -173,8 +182,8 @@ export class EditorialWorkflowStore {
     reviewer: { id: string; name: string; role: string }
   ): Promise<ReviewComment> {
     const sub = this.submissions.get(submissionId);
-    if (!sub) {
-      throw new Error(`Submission '${submissionId}' not found`);
+    if (!sub || !this.canReview(sub, reviewer)) {
+      throw new Error('Submission not found');
     }
 
     const commentId = crypto.randomUUID();
@@ -221,10 +230,12 @@ export class EditorialWorkflowStore {
     submissionId: string,
     user: { id: string; role: string }
   ): ReviewComment[] {
+    const sub = this.submissions.get(submissionId);
+    if (!sub || !this.canView(sub, user)) return [];
     const commentIds = this.submissionComments.get(submissionId) || [];
     const all = commentIds.map((id) => this.comments.get(id)!).filter(Boolean);
 
-    if (user.role === 'author') {
+    if (sub.authorId === user.id && !this.canReview(sub, user)) {
       // Authors only see comments marked as authorVisible
       return all.filter((c) => c.authorVisible);
     }
@@ -240,8 +251,10 @@ export class EditorialWorkflowStore {
     author: { id: string }
   ): Promise<ReviewComment> {
     const comment = this.comments.get(commentId);
-    if (!comment) {
-      throw new Error(`Comment '${commentId}' not found`);
+    // QC: only the author of the submission may respond to its comments
+    const parentSub = comment ? this.submissions.get(comment.submissionId) : undefined;
+    if (!comment || !parentSub || parentSub.authorId !== author.id) {
+      throw new Error('Comment not found');
     }
 
     comment.authorResponse = authorResponse;
@@ -271,8 +284,8 @@ export class EditorialWorkflowStore {
     authorNotes?: string
   ): Promise<Submission> {
     const sub = this.submissions.get(submissionId);
-    if (!sub) {
-      throw new Error(`Submission '${submissionId}' not found`);
+    if (!sub || sub.authorId !== author.id) {
+      throw new Error('Submission not found');
     }
 
     const nextVersion = sub.lockedVersion + 1;
