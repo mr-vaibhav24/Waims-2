@@ -13,7 +13,7 @@ const STATUS_PROGRESS = path.join(ROOT, '..', '.status', 'roadmap', 'progress');
 /** .status worktree when present (normal case), else a local fallback folder. */
 export const progressDir = () => (existsSync(path.join(ROOT, '..', '.status', '.git')) ? STATUS_PROGRESS : path.join(ROOT, 'progress'));
 const TICKET_OF = /^(P\d+-T\d+)/;
-const FILE_RE = /^P\d+-T\d+\.json$/;
+const FILE_RE = /^P\d+-T\d+[a-z]?\.json$/;
 
 const fileFor = id => {
   const m = TICKET_OF.exec(id);

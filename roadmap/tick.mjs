@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const SUB_RE = /^P\d+-T\d+(-S\d+|-all)$/;
-const TICKET_RE = /^P\d+-T\d+$/;
+const SUB_RE = /^P\d+-T\d+[a-z]?(-S\d+|-all)$/;
+const TICKET_RE = /^P\d+-T\d+[a-z]?$/;
 const AGENT_RE = /^[a-z][a-z0-9-]{1,30}$/;
 const args = process.argv.slice(2);
 const flag = f => args.includes(f);
