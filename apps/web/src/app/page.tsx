@@ -8,6 +8,11 @@ type Route = { href: string; label: string; ticket: string };
 
 const GROUPS: { title: string; note: string; routes: Route[] }[] = [
   {
+    title: 'Design',
+    note: 'Shared UI kit every page is built from (P0-T10)',
+    routes: [{ href: '/dev/ui', label: 'UI kit showcase (light / dark)', ticket: 'P0-T10' }],
+  },
+  {
     title: 'Account',
     note: 'Login and sign-up screens (P1-T02)',
     routes: [

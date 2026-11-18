@@ -1,18 +1,45 @@
+/* Design tokens: single source of truth is design-system/tokens.css (P0-T10). */
+@import '../../../../design-system/tokens.css';
+/* Component styles: the same classes the style guide uses (http://localhost:4321/admin/dev/design/). */
+@import '../../../../design-system/panel.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
-  --bg-sheet: #F6F6F7;
-  --text-primary: #303030;
-  --text-muted: #616161;
+@layer base {
+  :root {
+    /* Self-hosted fonts from next/font (layout.tsx), Devanagari for Hindi. */
+    --font-ui: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
+    --font-panel: var(--font-ui);
+  }
+  html {
+    color-scheme: light;
+  }
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--p-canvas);
+    color: var(--p-text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  ::selection {
+    background: var(--blue-100);
+  }
 }
 
-body {
-  font-family: var(--font-inter);
-  background-color: var(--bg-sheet);
-  color: var(--text-primary);
-  min-height: 100vh;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-
