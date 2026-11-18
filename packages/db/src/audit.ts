@@ -1,5 +1,7 @@
 export type AuditActionType =
   | 'role_change'
+  | 'certificate_issued'
+  | 'certificate_revoked'
   | 'editorial_decision'
   | 'qrate_override'
   | 'payment_completed'
