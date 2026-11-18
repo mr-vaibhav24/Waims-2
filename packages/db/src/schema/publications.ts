@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, integer, index, customType } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, integer, boolean, index, customType } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users, institutions } from './users';
 
@@ -25,6 +25,7 @@ export const books = pgTable('books', {
   isbn: text('isbn'),
   doi: text('doi'),
   language: text('language').notNull().default('en'),
+  aiOptIn: boolean('ai_opt_in').notNull().default(true),
   coverUrl: text('cover_url'),
   authorId: uuid('author_id').references(() => users.id).notNull(),
   institutionId: uuid('institution_id').references(() => institutions.id),

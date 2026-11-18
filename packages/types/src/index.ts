@@ -170,6 +170,8 @@ export * from './linkedin';
 export * from './raw-to-fine';
 // Deal Pipeline / CRM-lite (P6-T03)
 export * from './deals';
+// RAG Engine, Vector Retrieval & Embeddings (P7-T01)
+export * from './rag';
 
 
 
