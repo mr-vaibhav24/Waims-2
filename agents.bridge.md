@@ -136,6 +136,7 @@
 | P4-T03 | prisha | ticket-p4-t03-team-book | 2026-11-19 15:30 IST | review | ticket-p4-t03-team-book | S1–S3 done (team book chapters-as-projects API, reassignment history, progress aggregation, A01 chapter isolation); branched from 3bf9d43 & pushed |
 | P4-T05 | prisha | ticket-p4-t05-book-submission | 2026-11-19 15:40 IST | review | ticket-p4-t05-book-submission | S1–S2 done (Level-3 submission readiness gate, proofreadingIncluded, WAIMS decision flow-back & v2 resubmission API); branched from 3bf9d43 & pushed |
 | P5-T07 | prisha | ticket-p5-t07-ticketing | 2026-11-19 15:45 IST | review | ticket-p5-t07-ticketing | S1–S3 done (open event ticketing, concurrency seat lock, GST checkout, HMAC-SHA256 signed QR passes & staff one-time check-in API); pushed |
+| P5-T06 | prisha | ticket-p5-t06-nominations | 2026-11-19 15:52 IST | review | ticket-p5-t06-nominations | S1–S4 done (free Qrate nominations, named jury COI recusal, A01 category isolation, deterministic tie-breaking & public transparency API); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -1624,6 +1625,20 @@ API contract for Claude UI:
 - GET /api/tickets/[id]?format=html -> { success, ticket } or sandboxed printable HTML wallet pass (owner or check-in staff)
 - POST /api/tickets/checkin -> 200 { success, ticket } (check-in staff only; HMAC-SHA256 verified; 409 on replay)
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (incl. last-seat concurrency test + E2E), pnpm build green. No UI pages or schema/ edits.
+```
+
+```
+[2026-11-19 15:52 IST] prisha · DONE
+Ticket: P5-T06 Free nominations with Qrate filters & named jury · Branch: ticket-p5-t06-nominations · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p5-t06-nominations
+Sub-tasks ticked: P5-T06-S1, P5-T06-S2, P5-T06-S3, P5-T06-S4 (--by prisha)
+API contract for Claude UI:
+- GET /api/nominations?eventId=&categoryId=&minQrate=&stream=&topic= -> { success, nominations } (admin or assigned juror only; A01 category isolation)
+- POST /api/nominations ({ kind: 'category' } or candidate payload) -> 201 { success, category | nomination } (zero payment; blocks 'Dr.' prefix)
+- PATCH /api/nominations/[id]/shortlist -> 200 { success, nomination } (Super Admin; sends free nomination email)
+- POST /api/nominations/jury (assign juror | action:'coi' | action:'derive_winners') -> { success, juror | declaration | winners }
+- POST /api/nominations/[id]/scores -> 200 { success, nomination } (requires COI=false; recuses conflicted jurors)
+- GET /api/nominations/transparency?eventId=... -> { success, paymentRequired: false, categories: CategoryTransparencySummary[] } (public)
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (unit + HTTP E2E), pnpm build green. No UI pages or schema/ edits.
 ```
 
 ```
