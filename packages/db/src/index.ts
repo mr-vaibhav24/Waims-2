@@ -56,6 +56,7 @@ export * from './performance/index';
 export * from './dpdp/index';
 export * from './redirects/index';
 export * from './editor-profiles/index';
+export * from './editorial-desk/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);

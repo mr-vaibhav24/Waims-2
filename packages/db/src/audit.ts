@@ -75,7 +75,11 @@ export type AuditActionType =
   | 'editor_profile_updated'
   | 'editor_tier_changed'
   | 'dedicated_client_assigned'
-  | 'dedicated_client_removed';
+  | 'dedicated_client_removed'
+  | 'editorial_ticket_created'
+  | 'editorial_ticket_reassigned'
+  | 'editorial_routing_rule_updated'
+  | 'editorial_sla_auto_moved';
 
 export interface AuditPayload {
   actorId?: string;
