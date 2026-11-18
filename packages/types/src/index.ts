@@ -196,6 +196,9 @@ export * from './dpdp';
 // Old Site Retirement & 301 Redirects (P8-T06)
 export * from './redirects';
 
+// Acceptance Acknowledgement Certificate Engine (P2-T24)
+export * from './acceptance-certificate';
+
 
 
 
