@@ -16,5 +16,5 @@ export const metadata: Metadata = { title: 'Author studio', robots: { index: fal
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const a = await getStudioAccess();
   if (a.redirectTo) redirect(a.redirectTo);
-  return <div className={`${hand.variable} ${hand2.variable} ${hand3.variable}`}><PanelShell nav={STUDIO_NAV} user={{ name: a.user.name, role: a.user.role }} devPreview={a.devPreview} area="Studio" devNote="Dev preview: no login on this machine, so you see the studio as a sample author. Drafts are saved in this browser only.">{children}</PanelShell></div>;
+  return <div className={`${hand.variable} ${hand2.variable} ${hand3.variable}`}><PanelShell nav={STUDIO_NAV} user={{ name: a.user.name, role: a.user.role }} devPreview={a.devPreview} area="Studio" devNote="Dev preview: no login on this machine, so you see the studio as a sample author. Drafts sync to this dev server and reset when it restarts.">{children}</PanelShell></div>;
 }

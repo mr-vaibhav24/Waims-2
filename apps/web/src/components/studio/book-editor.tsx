@@ -10,8 +10,9 @@ import { Color } from '@tiptap/extension-color';
 import { Dropdown } from '@waims/ui';
 import { isMuted, keyClick, setMuted } from './sounds';
 import { PenStrip } from './pen-strip';
+import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import {
-  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool,
+  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, CloudOff, AlertTriangle,
 } from 'lucide-react';
 
 /*
@@ -93,20 +94,27 @@ function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode
 export function BookEditor({ draftId }: { draftId: string }) {
   const [draft, setDraft] = React.useState<Draft | null>(null);
   const [active, setActive] = React.useState(0);
-  const [saved, setSaved] = React.useState<'saved' | 'saving' | 'error'>('saved');
+  const [saved, setSaved] = React.useState<'saved' | 'saving' | 'local' | 'conflict' | 'error'>('saved');
   const activeRef = React.useRef(0);
   const [muted, setMutedState] = React.useState(true);
   React.useEffect(() => setMutedState(isMuted()), []);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const [mode, setMode] = React.useState<'type' | 'pen'>('type');
 
-  React.useEffect(() => { setDraft(draftStore.load(draftId) ?? blank(draftId)); }, [draftId]);
+  // Open the newest copy (server or this browser)
+  React.useEffect(() => { let live = true; pullDraft(draftId).then((d) => { if (live) setDraft(d ?? blank(draftId)); }); return () => { live = false; }; }, [draftId]);
 
   // Debounced autosave (800 ms after the last change)
   const persist = React.useCallback((next: Draft) => {
     setDraft(next); setSaved('saving');
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setSaved(draftStore.save({ ...next, updatedAt: new Date().toISOString() }) ? 'saved' : 'error'), 800);
+    timer.current = setTimeout(async () => {
+      // 1) this browser, at once  2) the server (version-checked)
+      const local = { ...(draftStore.load(next.id) as SyncDraft | null), ...next, updatedAt: new Date().toISOString(), dirty: true } as SyncDraft;
+      if (!draftStore.save(local)) { setSaved('error'); return; }
+      const r = await pushDraft(local);
+      setSaved(r.status);
+    }, 800);
   }, []);
 
   const editor = useEditor({
@@ -131,6 +139,20 @@ export function BookEditor({ draftId }: { draftId: string }) {
   if (!draft) return <div className="p-card solid h-64 animate-pulse" aria-busy="true" />;
 
   const words = editor?.storage.characterCount?.words?.() ?? 0;
+  const loadNewer = async () => {
+    const local = draftStore.load(draft.id) as SyncDraft | null;
+    if (local) draftStore.save({ ...local, dirty: false, version: -1 } as SyncDraft); // force the server copy to win
+    const d = await pullDraft(draft.id);
+    if (d) { setDraft(d); editor?.commands.setContent(d.chapters[active]?.html ?? '', false); }
+    setSaved('saved');
+  };
+  const keepMine = async () => {
+    const { getDraftAction } = await import('../../app/studio/drafts-actions');
+    const server = await getDraftAction(draft.id);
+    const local = { ...(draftStore.load(draft.id) as SyncDraft), version: server?.version ?? 0, dirty: true } as SyncDraft;
+    draftStore.save(local);
+    setSaved((await pushDraft(local)).status);
+  };
   const font: WritingFont = draft.font ?? 'serif';
   const penInk: InkColor = draft.ink ?? (isHand(font) ? 'blue' : 'black');
   const atCursor = editor?.getAttributes('textStyle').color as string | undefined;
@@ -177,8 +199,18 @@ export function BookEditor({ draftId }: { draftId: string }) {
         </div>
         <div className="p-card solid grid gap-1 text-[12.5px] text-ink-2">
           <span className="flex items-center gap-1.5" role="status" aria-live="polite">
-            {saved === 'saving' ? <><Loader2 size={13} className="animate-spin" aria-hidden="true" />Saving…</> : saved === 'error' ? <span className="text-danger">Could not save on this device</span> : <><Check size={13} className="text-ok" aria-hidden="true" />Saved on this device</>}
+            {saved === 'saving' ? <><Loader2 size={13} className="animate-spin" aria-hidden="true" />Saving…</>
+              : saved === 'error' ? <span className="text-danger">Could not save. Copy your text to be safe.</span>
+              : saved === 'local' ? <><CloudOff size={13} className="text-warn" aria-hidden="true" />Saved on this device only</>
+              : saved === 'conflict' ? <><AlertTriangle size={13} className="text-warn" aria-hidden="true" />Newer copy on another device</>
+              : <><Check size={13} className="text-ok" aria-hidden="true" />Saved</>}
           </span>
+          {saved === 'conflict' && (
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              <button type="button" className="p-btn slim" onClick={loadNewer}>Load newer</button>
+              <button type="button" className="p-btn plain slim" onClick={keepMine}>Keep mine</button>
+            </span>
+          )}
           <span className="tabular-nums">{words.toLocaleString('en-IN')} words in this chapter</span>
         </div>
       </aside>

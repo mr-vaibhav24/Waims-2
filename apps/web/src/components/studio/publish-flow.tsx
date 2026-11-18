@@ -6,6 +6,7 @@ import { useActionState } from 'react';
 import { Dropdown } from '@waims/ui';
 import { Check, CircleAlert, ImageUp, PartyPopper } from 'lucide-react';
 import { draftStore, type Draft } from './book-editor';
+import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { submitForReviewAction, type SubmitState } from '../../app/studio/actions';
 
 /*
@@ -19,11 +20,12 @@ const STEPS = ['Details', 'Cover', 'Pricing', 'Review'] as const;
 const DEFAULT: Meta = { subtitle: '', description: '', language: 'en', category: 'nonfiction', keywords: '', type: 'book', pricing: 'free', price: '' };
 
 export function PublishFlow({ draftId }: { draftId: string }) {
-  const [draft, setDraft] = React.useState<DraftWithMeta | null>(null);
+  const [draft, setDraft] = React.useState<DraftWithMeta | null | undefined>(undefined); // undefined = loading
   const [step, setStep] = React.useState(0);
   const [state, action, pending] = useActionState<SubmitState, FormData>(submitForReviewAction, { ok: false, message: '' });
-  React.useEffect(() => setDraft(draftStore.load(draftId)), [draftId]);
+  React.useEffect(() => { pullDraft(draftId).then((d) => setDraft(d as DraftWithMeta | null)); }, [draftId]);
 
+  if (draft === undefined) return <div className="mx-auto h-64 max-w-[760px] animate-pulse rounded-[14px] bg-[var(--p-surface-2)]" aria-busy="true" />;
   if (draft === null) return (
     <div className="p-card solid flex flex-col items-center gap-2 py-12 text-center">
       <p className="text-[14px] font-semibold text-ink">Draft not found on this device</p>
@@ -32,7 +34,7 @@ export function PublishFlow({ draftId }: { draftId: string }) {
   );
 
   const meta: Meta = { ...DEFAULT, ...draft.meta };
-  const set = (patch: Partial<Meta>) => { const next = { ...draft, meta: { ...meta, ...patch } }; setDraft(next); draftStore.save(next); };
+  const set = (patch: Partial<Meta>) => { const next = { ...draft, meta: { ...meta, ...patch } }; setDraft(next); const local = { ...next, updatedAt: new Date().toISOString(), dirty: true } as SyncDraft; if (draftStore.save(local)) void pushDraft(local); };
   const html = draft.chapters.map((c) => `<h2>${c.title.replace(/[<>&]/g, '')}</h2>${c.html}`).join('');
   const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   const checks: [string, boolean][] = [

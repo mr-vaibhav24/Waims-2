@@ -3,11 +3,12 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { BookOpen, PenLine } from 'lucide-react';
-import { draftStore, type Draft } from './book-editor';
+import { type Draft } from './book-editor';
+import { listAllDrafts } from './draft-sync';
 
 export function DraftList() {
   const [drafts, setDrafts] = React.useState<Draft[] | null>(null);
-  React.useEffect(() => setDrafts(draftStore.list()), []);
+  React.useEffect(() => { listAllDrafts().then(setDrafts, () => setDrafts([])); }, []);
   if (!drafts) return <div className="p-card solid h-32 animate-pulse" aria-busy="true" />;
   if (drafts.length === 0) return (
     <div className="p-card solid flex flex-col items-center gap-2 py-12 text-center">
