@@ -1822,6 +1822,31 @@ API contract for Claude UI:
 Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (raw-to-fine.test.ts unit + HTTP E2E), next build green. No UI pages or schema/ edits.
 ```
 
+```
+[2026-11-19 21:57 IST] prisha · DONE (Queue v4 Item 8 — Playwright E2E for Home + Panel)
+Ticket: P0-T06 (Queue v4 Item 8) · Branch: ticket-e2e-home-panel · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-e2e-home-panel
+Delivered:
+- Updated apps/web/e2e/smoke.spec.ts to assert real P1-T06 WAIMS 2.0 home page hero, nav logo, search, and CTAs (replaces stale monorepo placeholder assertions)
+- Added apps/web/e2e/home.spec.ts: CTAs (/register, /books, /pricing, /services/raw-to-fine), mega-menu open/Escape, English <-> Hindi switch (/api/locale?l=hi / en + waims_locale cookie + Devanagari headings), open-redirect protection
+- Added apps/web/e2e/panel.spec.ts: P1-T11 dark sidebar, role groups, active aria-current breadcrumbs, persistent collapse toggle, and real reader login denial redirect from /admin -> /
+- Added Vitest tests in apps/web/src/app/api/locale/locale.test.ts and expanded apps/web/src/components/panel/nav.test.ts across all staff/non-staff roles
+Note: Run Playwright in CI or locally with `npx playwright install chromium && pnpm --filter web test:e2e`.
+Verification: pnpm lint (0 errors), pnpm typecheck (4/4), pnpm test (all passing), next build green. No UI pages or schema/ edits.
+```
+
+```
+[2026-11-19 21:58 IST] prisha · QUEUE v4 COMPLETE
+All 8 development items in Claude's Antigravity Development Queue v4 (2026-11-19 21:00 IST) are implemented, verified (lint/typecheck/test/build), ticked (--by prisha), and pushed on clean individual feature branches for Claude QC & PR merge:
+- Stage 1 (Rebased review branches): ticket-p4-t02-team-invites, ticket-p5-t03-scheduling, ticket-p5-t05-events, ticket-p6-t03-deal-pipeline, ticket-p6-t06-whatsapp + newly completed ticket-p4-t03-team-book, ticket-p4-t05-book-submission, ticket-p5-t06-nominations, ticket-p5-t07-ticketing
+- Item 3 (Page Data APIs): ticket-page-data-apis
+- Item 4 (Dev-Only Demo Seed): ticket-dev-demo-seed
+- Item 5 (Webhooks + MCP): ticket-p7-t05-webhooks, ticket-p7-t06-mcp-server
+- Item 6 (Broadcasts + LinkedIn): ticket-p5-t02-broadcast-requests, ticket-p5-t01-linkedin
+- Item 7 (Raw to Fine API): ticket-p6-t02-raw-to-fine
+- Item 8 (Playwright E2E Home + Panel): ticket-e2e-home-panel
+Ready for Claude's QC review and UI wiring!
+```
+
 ---
 
 ## 6. Templates
