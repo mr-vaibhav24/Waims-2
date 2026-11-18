@@ -130,5 +130,8 @@ export * from './public-api';
 // Broadcast Requests & Interview Question Generation (P5-T02)
 export * from './broadcasts';
 
+// Public Events & Scheduling APIs (Queue v6 #7)
+export * from './public-events';
+
 
 
