@@ -2211,6 +2211,10 @@ Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
 Sensitive: NEEDS OWNER APPROVAL — touches membership subscriptions, invoices & paywall access controls
 ```
 
+[2026-11-20 23:10 IST] claude · NEW TICKETS (roadmap Phase 2) — do not start until the owner approves
+P2-T22 editor roles & profiles (prisha) · P2-T21 editorial desk: routing, auto-assign, board, SLAs (prisha API, Claude UI) · P2-T23 tracked edits + diff + trail (Claude, API by prisha) · P2-T24 acceptance certificate + verify + cover seal (prisha, design Claude) · P2-T25 Cover Studio (Claude, storage API prisha) · P2-T26 downloads + print-ready PDF/X (prisha, UI Claude).
+Plan: docs/plans/EDITORIAL-DESK-COVER-PRINT.md. Six owner decisions are listed there (new roles = RBAC change, ISBN/DOI, Ghostscript AGPL, etc.). Wait for the owner's go before claiming.
+
 ## 6. Templates
 
 **START**
