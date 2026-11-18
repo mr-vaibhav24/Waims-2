@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Download failed';
     const status = message.includes('Unauthorized') ? 403 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: status === 403 ? 'Not found' : 'Export request failed' }, { status: status === 403 ? 404 : status });
   }
 }
 

@@ -354,3 +354,22 @@ describe('P2-T12: Export Pipeline (Print PDF, EPUB, HTML)', () => {
     });
   });
 });
+
+describe('P2-T12 QC regressions', () => {
+  it('strips scripts and event handlers from exported HTML', () => {
+    const html = HtmlExportGenerator.generate({
+      title: 'QC', author: 'A',
+      chapters: [{ id: 'c1', title: 'C', html: '<p>ok</p><script>alert(1)</script><img src=x onerror=alert(2)><a href="javascript:alert(3)">x</a>' }],
+    } as never);
+    expect(html).not.toMatch(/<script>alert|onerror=|javascript:alert/i);
+    expect(html).toContain('<p>ok</p>');
+  });
+
+  it('another author cannot list someone else\'s exports', async () => {
+    const owner = { id: 'qc-exp-owner', role: 'author' as const };
+    const other = { id: 'qc-exp-other', role: 'author' as const };
+    await defaultExportEngine.createExportJob({ bookId: 'qc-book-x', format: 'html' } as never, owner, { title: 'T', authorId: owner.id, authorName: 'O' });
+    expect(defaultExportEngine.listBookExports('qc-book-x', owner).length).toBeGreaterThan(0);
+    expect(defaultExportEngine.listBookExports('qc-book-x', other)).toEqual([]);
+  });
+});

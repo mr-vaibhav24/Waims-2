@@ -12,7 +12,13 @@ import { EpubGenerator } from './epub';
 import { HtmlExportGenerator } from './html';
 import { logAuditEvent } from '../audit';
 
-const SIGNING_SECRET = process.env.STORAGE_SIGNING_SECRET || 'dev_seaweedfs_s3_secret_2026';
+// QC: a known fallback secret would let anyone forge download links, so production requires the env var.
+const SIGNING_SECRET = (() => {
+  const v = process.env.STORAGE_SIGNING_SECRET;
+  if (v && v.length >= 32) return v;
+  if (process.env.NODE_ENV === 'production') throw new Error('STORAGE_SIGNING_SECRET (32+ chars) is required in production');
+  return crypto.randomBytes(32).toString('hex'); // per-process secret for local dev/tests
+})();
 
 export interface BookExportSource {
   id: string;
@@ -39,7 +45,7 @@ export class ExportEngine {
   ): Promise<ExportJob> {
     // Security A01: Only author, editor, or admin may generate exports of draft/private manuscripts
     const isOwner = user.id === bookMeta.authorId;
-    const hasPermission = can(user, 'publication.read.draft') || isOwner;
+    const hasPermission = isOwner || can(user, 'publication.edit.any');
 
     if (!hasPermission) {
       throw new Error('Forbidden: Unauthorized to export this publication');
@@ -258,7 +264,7 @@ export class ExportEngine {
     if (!job) return null;
 
     const isOwner = user.id === job.authorId;
-    const hasPermission = can(user, 'publication.read.draft') || isOwner;
+    const hasPermission = isOwner || can(user, 'publication.edit.any');
     if (!hasPermission) {
       throw new Error('Forbidden: Unauthorized to access this export job');
     }
@@ -278,7 +284,7 @@ export class ExportEngine {
     for (const job of this.jobs.values()) {
       if (job.bookId === bookId) {
         const isOwner = user.id === job.authorId;
-        const hasPermission = can(user, 'publication.read.draft') || isOwner;
+        const hasPermission = isOwner || can(user, 'publication.edit.any');
         if (hasPermission) {
           if (job.status === 'completed' && job.fileKey) {
             job.signedDownloadUrl = this.generateSignedUrl(job.fileKey);

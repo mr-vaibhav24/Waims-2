@@ -1,3 +1,4 @@
+import { sanitizeHtml } from '@waims/types';
 import crypto from 'node:crypto';
 import { ChapterInput, ExportOptions } from '@waims/types';
 import { ZipArchive } from './zip';
@@ -112,7 +113,7 @@ ${watermarkCss}
       navOlItems.push(`      <li><a href="${chFile}">${escapeXml(chTitle)}</a></li>`);
 
       // Clean & convert HTML to valid XHTML
-      const xhtmlBody = convertToXhtml(chapter.html);
+      const xhtmlBody = convertToXhtml(sanitizeHtml(chapter.html)); // QC: allow-list first
       const watermarkHtml = WatermarkingEngine.generateHtmlElements(book.options?.watermark);
 
       const xhtmlDoc = `<?xml version="1.0" encoding="UTF-8"?>

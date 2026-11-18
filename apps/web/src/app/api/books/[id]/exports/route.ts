@@ -21,7 +21,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Access denied';
     const status = message.includes('Forbidden') ? 403 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: status === 403 ? 'Not found' : 'Export request failed' }, { status: status === 403 ? 404 : status });
   }
 }
 

@@ -1,3 +1,4 @@
+import { sanitizeHtml } from '@waims/types';
 import { ChapterInput, ExportOptions } from '@waims/types';
 import { WatermarkingEngine } from './watermark';
 
@@ -285,6 +286,7 @@ function sanitizeHtmlBody(html: string): string {
       .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
       .join('\n');
   }
-  return html;
+  // QC (P2-T12): previously any HTML with a tag was returned unchanged (scripts reached the export).
+  return sanitizeHtml(html);
 }
 

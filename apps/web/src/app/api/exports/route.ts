@@ -38,13 +38,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const bookTitle = typeof body.title === 'string' ? body.title : 'WAIMS Publication';
-    const chapters = Array.isArray(body.chapters) ? body.chapters : [
-      {
-        id: 'ch-1',
-        title: 'Introduction',
-        html: '<p>Standard academic chapter content ready for export.</p>',
-      },
-    ];
+    // QC: never export invented placeholder content; the caller must send the chapters
+    if (!Array.isArray(body.chapters) || body.chapters.length === 0 || body.chapters.length > 500) {
+      return NextResponse.json({ error: 'chapters (1-500) are required' }, { status: 400 });
+    }
+    const chapters = body.chapters;
 
     const job = await defaultExportEngine.createExportJob(
       validated.data,
@@ -72,7 +70,7 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Export failed';
     const status = message.includes('Forbidden') ? 403 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: status === 403 ? 'Not found' : 'Export request failed' }, { status: status === 403 ? 404 : status });
   }
 }
 
