@@ -15,6 +15,7 @@ from src.routes.audio_pipeline import router as audio_pipeline_router
 from src.routes.alignment import router as alignment_router
 from src.routes.watermark import router as watermark_router
 from src.routes.rag import router as rag_router
+from src.routes.assistant import router as assistant_router
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",
@@ -41,6 +42,7 @@ app.include_router(audio_pipeline_router)
 app.include_router(alignment_router)
 app.include_router(watermark_router)
 app.include_router(rag_router)
+app.include_router(assistant_router)
 
 
 @app.get("/")

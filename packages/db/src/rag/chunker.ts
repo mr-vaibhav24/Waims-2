@@ -6,6 +6,7 @@ export interface ChunkDocumentParams {
   entityId: string;
   bookId: string;
   bookTitle: string;
+  hindiTitle?: string;
   chapterId?: string;
   chapterNumber?: number;
   chapterTitle?: string;
@@ -27,13 +28,15 @@ export interface ChunkDocumentParams {
  */
 export function buildContextualHeader(params: {
   bookTitle: string;
+  hindiTitle?: string;
   chapterNumber?: number;
   chapterTitle?: string;
   authorName: string;
   language?: string;
   sectionTitle?: string;
 }): string {
-  const isHindi = params.language === 'hi' || /[\u0900-\u097F]/.test(params.bookTitle);
+  const isHindi = params.language === 'hi' || /[\u0900-\u097F]/.test(params.bookTitle) || Boolean(params.hindiTitle);
+  const titleDisplay = params.hindiTitle ? `${params.bookTitle} (${params.hindiTitle})` : params.bookTitle;
 
   if (isHindi) {
     const chPart = params.chapterNumber
@@ -41,7 +44,7 @@ export function buildContextualHeader(params: {
       : (params.chapterTitle ? `अध्याय: ${params.chapterTitle}` : '');
     const secPart = params.sectionTitle ? ` | अनुभाग: "${params.sectionTitle}"` : '';
     const chString = chPart ? ` | ${chPart}` : '';
-    return `[पुस्तक: "${params.bookTitle}"${chString} | लेखक: ${params.authorName}${secPart}]`;
+    return `[पुस्तक: "${titleDisplay}"${chString} | लेखक: ${params.authorName}${secPart}]`;
   }
 
   const chPart = params.chapterNumber
@@ -62,6 +65,7 @@ export function chunkDocument(params: ChunkDocumentParams): RagChunk[] {
     entityId,
     bookId,
     bookTitle,
+    hindiTitle,
     chapterId,
     chapterNumber,
     chapterTitle,
@@ -112,6 +116,7 @@ export function chunkDocument(params: ChunkDocumentParams): RagChunk[] {
 
       const contextHeader = buildContextualHeader({
         bookTitle,
+        hindiTitle,
         chapterNumber,
         chapterTitle,
         authorName,

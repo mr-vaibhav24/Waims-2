@@ -32,15 +32,15 @@ def tokenize_text(text: str) -> List[str]:
 
 
 def token_to_vector(token: str, dim: int) -> List[float]:
-    """Compute reproducible dense vector representation for a token using SHA-256."""
-    h = hashlib.sha256(token.lower().strip().encode("utf-8")).digest()
+    """Compute reproducible dense vector representation for a token using block-salted SHA-256."""
+    clean = token.lower().strip()
     vec = []
-    h_len = len(h)
-    for i in range(dim):
-        byte_val = h[i % h_len]
-        sign = 1.0 if (h[(i + 7) % h_len] & 1) == 1 else -1.0
-        val = ((byte_val / 127.5) - 1.0) * sign
-        vec.append(val)
+    blocks = (dim + 31) // 32
+    for b in range(blocks):
+        h = hashlib.sha256(f"{clean}_block_{b}".encode("utf-8")).digest()
+        for i in range(32):
+            if len(vec) < dim:
+                vec.append((h[i] - 128) / 128.0)
     return vec
 
 
