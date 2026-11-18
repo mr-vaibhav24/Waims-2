@@ -5,6 +5,8 @@ import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
+import TextStyle from '@tiptap/extension-text-style';
+import { Color } from '@tiptap/extension-color';
 import { Dropdown } from '@waims/ui';
 import { isMuted, keyClick, setMuted } from './sounds';
 import { PenStrip } from './pen-strip';
@@ -78,7 +80,7 @@ function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode
       <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
       {<div className="w-[210px]"><Dropdown aria-label="Writing font" value={font} onChange={(v) => onFont(v as WritingFont)} options={FONT_OPTIONS} /></div>}
       <div className="ml-1 flex items-center gap-0.5" role="radiogroup" aria-label="Ink colour">
-        {(Object.keys(INK) as InkColor[]).map((c) => <button key={c} type="button" className="waims-ink" role="radio" aria-checked={ink === c} aria-pressed={ink === c} aria-label={INK[c].label} title={INK[c].label} onClick={() => onInk(c)} style={{ ['--c' as string]: INK[c].hex }}><span /></button>)}
+        {(Object.keys(INK) as InkColor[]).map((c) => <button key={c} type="button" className="waims-ink" role="radio" aria-checked={ink === c} aria-pressed={ink === c} aria-label={`${INK[c].label} (selected text or what you write next)`} title={INK[c].label} onMouseDown={(e) => e.preventDefault()} onClick={() => onInk(c)} style={{ ['--c' as string]: INK[c].hex }}><span /></button>)}
       </div>
       <span className="ml-auto" />
       <Tool label={muted ? 'Turn typing and pen sounds on' : 'Mute typing and pen sounds'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
@@ -109,7 +111,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount],
+    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount, TextStyle, Color],
     editorProps: {
       attributes: { class: 'min-h-[60vh] outline-none', 'aria-label': 'Chapter text' },
       handleKeyDown: (_v, e) => { if (e.ctrlKey || e.metaKey) return false; if (e.key === ' ' || e.key === 'Enter') keyClick('space'); else if (e.key === 'Backspace' || e.key === 'Delete') keyClick('delete'); else if (e.key.length === 1) keyClick('key'); return false; },
@@ -130,13 +132,25 @@ export function BookEditor({ draftId }: { draftId: string }) {
 
   const words = editor?.storage.characterCount?.words?.() ?? 0;
   const font: WritingFont = draft.font ?? 'serif';
-  const ink: InkColor = draft.ink ?? (isHand(font) ? 'blue' : 'black');
+  const penInk: InkColor = draft.ink ?? (isHand(font) ? 'blue' : 'black');
+  const atCursor = editor?.getAttributes('textStyle').color as string | undefined;
+  const ink: InkColor = (Object.keys(INK) as InkColor[]).find((k) => INK[k].hex.toLowerCase() === atCursor?.toLowerCase()) ?? penInk;
+  // Pick up a pen: colours the selection, or (no selection) everything typed or written next. Black = default ink.
+  const chooseInk = (c: InkColor) => {
+    if (editor) {
+      const chain = editor.chain().focus();
+      if (c === 'black') chain.unsetColor().run(); else chain.setColor(INK[c].hex).run();
+    }
+    persist({ ...draft, ink: c });
+  };
   // Pen strip result: insert at the cursor as normal text (same layer as typing), with a space between words
   const insertWritten = (text: string) => {
     if (!editor) return;
     const { from } = editor.state.selection;
     const before = from > 1 ? editor.state.doc.textBetween(from - 1, from, ' ', ' ') : '';
-    editor.chain().focus().insertContent((before && !/\s/.test(before) ? ' ' : '') + text).run();
+    const t = (before && !/\s/.test(before) ? ' ' : '') + text;
+    const marks = penInk === 'black' ? [] : [{ type: 'textStyle', attrs: { color: INK[penInk].hex } }];
+    editor.chain().focus().insertContent({ type: 'text', text: t, marks }).run();
   };
   const setChapters = (chapters: Chapter[]) => persist({ ...draft, chapters });
   const addChapter = () => { setChapters([...draft.chapters, { id: uid(), title: `Chapter ${draft.chapters.length + 1}`, html: '' }]); setActive(draft.chapters.length); };
@@ -174,12 +188,12 @@ export function BookEditor({ draftId }: { draftId: string }) {
           className="w-full bg-transparent font-read text-[30px] font-semibold leading-tight text-ink outline-none placeholder:text-ink-2/60" />
         <input value={draft.chapters[active]?.title ?? ''} onChange={(e) => setChapters(draft.chapters.map((c, i) => (i === active ? { ...c, title: e.target.value } : c)))} placeholder="Chapter title" aria-label="Chapter title" maxLength={200}
           className="w-full bg-transparent text-[17px] font-semibold text-ink-2 outline-none" />
-        <Toolbar editor={editor} font={font} onFont={(f) => persist({ ...draft, font: f })} ink={ink} onInk={(c) => persist({ ...draft, ink: c })}
+        <Toolbar editor={editor} font={font} onFont={(f) => persist({ ...draft, font: f })} ink={ink} onInk={chooseInk}
           muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} mode={mode} onMode={(m) => { setMode(m); if (m === 'pen' && !isHand(font)) persist({ ...draft, font: 'hand' }); }} />
-        <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`} style={{ ['--ink' as string]: INK[ink].hex }}>
+        <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`}>
           <div className={`waims-prose ${FONT_CLASS[font]}`}><EditorContent editor={editor} /></div>
         </div>
-        {mode === 'pen' && <PenStrip ink={INK[ink].hex} onText={insertWritten} onUndo={() => editor?.chain().focus().undo().run()} />}
+        {mode === 'pen' && <PenStrip ink={INK[penInk].hex} onText={insertWritten} onUndo={() => editor?.chain().focus().undo().run()} />}
       </div>
     </div>
   );

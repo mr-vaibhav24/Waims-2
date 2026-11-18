@@ -126,3 +126,17 @@ describe('Security Baseline Suite (OWASP Top 10)', () => {
     });
   });
 });
+
+describe('sanitizeHtml editor ink colours', () => {
+  it('keeps only the three ink colours on span, normalised', async () => {
+    const { sanitizeHtml } = await import('./security/sanitizer');
+    expect(sanitizeHtml('<span style="color: rgb(159, 18, 57);">red</span>')).toBe('<span style="color: #9F1239">red</span>');
+    expect(sanitizeHtml('<span style="color:#1e3a8a">blue</span>')).toBe('<span style="color: #1E3A8A">blue</span>');
+  });
+  it('drops any other style or colour', async () => {
+    const { sanitizeHtml } = await import('./security/sanitizer');
+    expect(sanitizeHtml('<span style="color:#ff0000">x</span>')).toBe('<span>x</span>');
+    expect(sanitizeHtml('<span style="color:#9f1239;background:url(javascript:alert(1))">x</span>')).toBe('<span>x</span>');
+    expect(sanitizeHtml('<p style="color:#9f1239">x</p>')).toBe('<p>x</p>');
+  });
+});

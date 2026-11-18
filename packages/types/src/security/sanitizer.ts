@@ -20,6 +20,20 @@ const DROP_WITH_CONTENT = /<(script|style|iframe|object|embed|applet|noscript|te
 const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
 const SAFE_ID = /^[A-Za-z][A-Za-z0-9]*[-_][A-Za-z0-9_-]{0,60}$/;
 const SAFE_URL = /^(https?:\/\/|mailto:|\/(?!\/)|#)/i;
+// Editor ink colours (black, blue, red) are the ONLY style kept, and only on <span>.
+// Matched exactly and re-written from this table, so no other CSS can pass through.
+const INK_COLORS: Record<string, string> = {
+  '#1c1c1c': '#1C1C1C', 'rgb(28,28,28)': '#1C1C1C',
+  '#1e3a8a': '#1E3A8A', 'rgb(30,58,138)': '#1E3A8A',
+  '#9f1239': '#9F1239', 'rgb(159,18,57)': '#9F1239',
+};
+function safeInk(attrs: string): string | null {
+  const m = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+  if (!m) return null;
+  const css = (m[1] ?? m[2] ?? '').replace(/\s+/g, '').replace(/;$/, '').toLowerCase();
+  const c = /^color:(#[0-9a-f]{6}|rgb\(\d{1,3},\d{1,3},\d{1,3}\))$/.exec(css);
+  return c ? INK_COLORS[c[1]!] ?? null : null;
+}
 
 function escapeText(text: string): string {
   return text
@@ -50,6 +64,8 @@ export function sanitizeHtml(input: string): string {
     if (!ALLOWED_TAGS.has(tag)) continue;
     if (closing) {
       if (!VOID_TAGS.has(tag)) out += `</${tag}>`;
+    } else if (tag === 'span' && safeInk(m[3] ?? '')) {
+      out += `<span style="color: ${safeInk(m[3] ?? '')}">`;
     } else if (tag === 'a') {
       const href = safeHref(m[3] ?? '');
       out += href ? `<a href="${href}" rel="nofollow noopener noreferrer">` : '<a>';
