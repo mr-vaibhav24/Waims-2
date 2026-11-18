@@ -69,3 +69,20 @@ Every page has one primary CTA, and every empty state points to the next step.
 - Lint: 0 errors. Typecheck: clean. Web tests: 17/17. Packages: all pass except the known `broadcasts.test.ts` failure (Antigravity queue item 0).
 - Security fix found by tests: the Developer API menu let authors into the staff panel; it now needs `api_keys.manage.any`.
 - Not yet done: Lighthouse/Core Web Vitals on a production build, colour-contrast tooling (axe), screen-reader pass. Recommended for Antigravity (Playwright + axe in CI).
+
+## Wiring merged APIs into screens (2026-11-21)
+
+| Screen | Status |
+|---|---|
+| Users & roles: real accounts, search, role change (Super Admin, audited, last Super Admin protected) | ✅ |
+| Institutions list + detail: real records, plan usage | ✅ |
+| Book detail in the panel (team books) | ✅ |
+| Settings: announcement bar with live preview, safe links only | ✅ |
+| Studio earnings: royalties, payouts | ✅ |
+| Drafts saved on the server (local-first, conflict handling) | ✅ |
+| Consultation booking picker (only offered slots, sign-in to book) | ✅ |
+| Event cards + event detail with Event structured data | ✅ |
+| Read-along with the server voice (fallback to the browser voice) | ⏳ waits for the worker TTS model on a server |
+| Removed agent-built off-design pages under admin/books/[id] (AI assist, grammar, import, preview) | ✅ (features return inside the studio editor) |
+
+Next (when Antigravity's APIs land): P2-T22b editor team → P2-T21b desk board → P2-T23 tracked edits → P2-T24b certificate → P2-T25 Cover Studio → P2-T26b downloads → P2-T28b upload wizard → P2-T29b image flip-book → P2-T30b listing UI → P2-T31 publisher filter → P2-T27 pen strip v2.
