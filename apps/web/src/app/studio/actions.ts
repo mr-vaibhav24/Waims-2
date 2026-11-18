@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { defaultEditorialStore } from '@waims/db';
+import { defaultEditorialDeskEngine, defaultEditorialStore } from '@waims/db';
 import { sanitizeHtml } from '@waims/types';
 import { z } from 'zod';
 import { getStudioAccess } from '../../components/studio/guard';
@@ -31,6 +31,13 @@ export async function submitForReviewAction(_: SubmitState, form: FormData): Pro
       { publicationId: parsed.data.draftId, publicationType: parsed.data.publicationType, title: parsed.data.title, contentText: text, contentJson: html },
       { id: a.user.id, name: a.user.name, role: a.user.role },
     );
+    // Open a review ticket on the editorial desk: routed by work type and auto-assigned (P2-T21)
+    try {
+      await defaultEditorialDeskEngine.createTicket(
+        { submissionId: sub.id, publicationId: parsed.data.draftId, title: parsed.data.title, workType: parsed.data.publicationType, language: 'en' },
+        { id: a.user.id, name: a.user.name },
+      );
+    } catch { /* the submission stands; the desk can pick it up later */ }
     revalidatePath('/studio');
     revalidatePath('/studio/submissions');
     return { ok: true, message: 'Submitted for review.', submissionId: sub.id };
