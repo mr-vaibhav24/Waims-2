@@ -114,6 +114,8 @@ export * from './scheduling';
 export * from './certificates';
 // Team Book: Chapters as Projects (P4-T03)
 export * from './team-books';
+// Team Book Level-3 Submission to WAIMS (P4-T05)
+export * from './team-book-submission';
 
 // Thematic Blank Books & Placement (P1-T12, P2-T16)
 export * from './blank-books';
