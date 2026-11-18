@@ -126,6 +126,7 @@
 | P8-T02 | antigravity | ticket-p8-t02-performance | 2026-11-18 06:18 IST | review | ticket-p8-t02-performance | S1–S3 done; k6 load tests for catalog, PDP, reader, search, checkout; Postgres query tuning & indexes, connection pooling, in-memory LRU cache; Core Web Vitals audit & docs/CAPACITY-PLANNING.md runbook; 200 db tests & 94 worker tests passing, typecheck & 63 routes build clean |
 | P0-T11 | antigravity | ticket-p0-t11-github-sync | 2026-11-18 06:42 IST | review | ticket-p0-t11-github-sync | S1–S7 done; GitHub App setup manual, read sync for issues/PRs/checks with LRU cache, HMAC-SHA256 webhook verifier, write actions (suggestions to issues, workflow_dispatch triggers, gated PR merges with CI green requirement), audit logging & admin UI; 214 db tests & 94 worker tests passing, typecheck & 69 routes build clean |
 | P0-T08 | antigravity | ticket-p0-t08-infra | 2026-11-18 06:55 IST | review | ticket-p0-t08-infra | S1–S5 done; Hostinger KVM 4 sizing & cost note, automated OS hardening script (UFW/fail2ban/non-root deploy user/SSH keys), production docker-compose.prod.yml, Caddyfile reverse proxy with automatic TLS & 301 redirects, DNS table, and operational RUNBOOK.md |
+| P0-T09 | antigravity | ticket-p0-t09-deploy | 2026-11-18 07:00 IST | in-progress | ticket-p0-t09-deploy | S1–S5 claimed; Deployment pipeline, backups & uptime monitoring (multi-stage non-root Dockerfiles, GitHub Actions GHCR build & deploy workflow, zero-downtime SSH deploy with health check & rollback, encrypted nightly backup/restore scripts, and Uptime Kuma monitoring guide) |
 | P7-T04 | prisha | ticket-p7-t04-public-api | 2026-11-18 00:09 IST | review | PR #10 | All 5 QC fixes applied (real Drizzle DB queries, empty default, confirmed-only Qrate, prod pepper required, MIGRATION-LOCK posted); lint/typecheck/171 tests/build green |
 | P4-T02 | prisha | ticket-p4-t02-team-invites | 2026-11-18 15:15 IST | review | ticket-p4-t02-team-invites | S1–S3 done (hashed invite links, RFC-4180 bulk CSV, member management API); lint/typecheck/tests/build green |
 | P5-T03 | prisha | ticket-p5-t03-scheduling | 2026-11-18 16:05 IST | review | ticket-p5-t03-scheduling | S1–S3 done (timezone scheduler, concurrency lock, .ics/Meet adapter, 24h+1h reminders); lint/typecheck/tests/build green |
@@ -1529,6 +1530,12 @@ Changed files:
 QC report — P0-T08 Provision & harden the Hostinger VPS
 - Logic: Fully idempotent Bash hardening script and production Docker Compose configuration. Follows defense-in-depth: non-root user execution, SSH key-only authentication, port-filtering firewall, and container internal network isolation.
 - Security self-check (OWASP): A01/A02 Security Misconfiguration completely mitigated · Only ports 22, 80, 443 open externally · Postgres 5432 and Worker 8000 isolated to docker bridge · secrets: zero committed (template parameters used).
+`
+
+`
+[2026-11-18 07:00 IST] antigravity · START
+Ticket: P0-T09 Deployment pipeline, backups & uptime monitoring · Branch: ticket-p0-t09-deploy
+Plan: S1 Multi-stage production Dockerfiles for web (Next.js standalone, non-root user) and worker (FastAPI non-root user); S2 GitHub Actions workflow (.github/workflows/deploy.yml) building and pushing images to GHCR; S3 Staging and production deployment job via SSH with database migration execution, health checks, and automatic rollback on failure; S4 Automated nightly encrypted database backup and restore scripts (infra/scripts/backup-db.sh, restore-db.sh); S5 Uptime Kuma monitoring and alert setup guide (docs/UPTIME-MONITORING.md).
 `
 
 ---
