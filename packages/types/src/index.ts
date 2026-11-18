@@ -160,6 +160,8 @@ export * from './alignment';
 export * from './membership';
 // Team Invites & Member Logins (P4-T02)
 export * from './teams';
+// LinkedIn Post Generator & 1-Click Share (P5-T01)
+export * from './linkedin';
 
 
 

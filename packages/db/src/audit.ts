@@ -51,6 +51,8 @@ export type AuditActionType =
   | 'team_chapter_status_changed';
   | 'team_book_submitted'
   | 'team_book_submission_decision';
+  | 'linkedin_post_generated'
+  | 'linkedin_post_shared';
 
 export interface AuditPayload {
   actorId?: string;

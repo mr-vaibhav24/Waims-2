@@ -40,6 +40,7 @@ export * from './audio/index';
 export * from './alignment/index';
 export * from './membership/index';
 export * from './teams/index';
+export * from './linkedin/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
