@@ -148,6 +148,7 @@
 | P7-T05 | prisha | ticket-p7-t05-webhooks | 2026-11-19 21:22 IST | review | ticket-p7-t05-webhooks | S1–S3 done (partner webhooks event catalogue, SSRF guard, HMAC-SHA256 X-WAIMS-Signature, retries/DLQ & replay API); pushed |
 | P7-T06 | prisha | ticket-p7-t06-mcp-server | 2026-11-19 21:29 IST | review | ticket-p7-t06-mcp-server | S1–S3 done (read-only WAIMS MCP JSON-RPC 2.0 server, 4 public tools, P7-T04 API key scope & rate-limit auth, docs/WAIMS-MCP-SERVER.md); pushed |
 | P5-T02 | prisha | ticket-p5-t02-broadcast-requests | 2026-11-19 21:37 IST | review | ticket-p5-t02-broadcast-requests | S1–S3 done (confirmed-Qrate eligibility gate, fail-closed AI Gateway interview questions w/ versioning, A01 media pipeline API); pushed |
+| P2-T29 | prisha | ticket-p2-t29-publishing-agreement | 2026-11-19 16:30 IST | review | ticket-p2-t29-publishing-agreement | S1–S6 done (publishing agreement, click-accept, pay-after-approval & breach cancellation); NEEDS OWNER APPROVAL; pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3066,6 +3067,37 @@ Changed files:
 QC report — R12 Postgres persistence (F4)
 - Logic: Implements relational persistence models mirroring the in-memory contracts with strict foreign key constraints (CASCADE/SET NULL), check constraints for enum fields, and optimal composite indexes.
 - Security self-check: Row-Level Security (RLS) enabled on all 10 tables by default; zero plaintext credentials stored.
+
+[2026-11-19 16:30 IST] prisha · DONE (NEEDS OWNER APPROVAL)
+Ticket: R13 / P2-T29 Publishing agreement & pay-after-approval · Branch: ticket-p2-t29-publishing-agreement · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t29-publishing-agreement
+Sub-tasks ticked: P2-T29 (Publishing Agreement Engine & Pay-After-Approval)
+Acceptance criteria:
+- [x] Defined complete publishing agreement engine (`packages/db/src/publishing-agreement/engine.ts`) with versioned agreement registry (initial version `v0.1.0-placeholder` explicitly flagged `NOT FOR PRODUCTION` until lawyer-approved text is loaded).
+- [x] Implemented click-accept audit trail (`acceptAgreement`) with SHA-256 agreement body hash, signer IP, user agent, and timestamp.
+- [x] Enforced workflow order: manuscript submission must be approved before agreement acceptance; publishing packages/checkout only unlocked after acceptance.
+- [x] Implemented webhook/payment hook linking successful checkout to automatic ISBN assignment and publish queueing.
+- [x] Implemented breach cancellation endpoint (`POST /api/studio/publish/[submissionId]/cancel-breach`) with full audit logging and state revocation.
+- [x] Full unit & API tests passing in `packages/db` (1/1) and `apps/web` (1/1). Rebased cleanly onto latest `origin/main` (`489a6af`).
+- [!] MERGE ONLY AFTER OWNER APPROVAL (touches payment hooks & legal agreement terms).
+Changed files:
+- apps/web/src/app/api/admin/publishing/agreement/route.ts
+- apps/web/src/app/api/publishing/agreement/route.ts
+- apps/web/src/app/api/studio/publish/[submissionId]/accept-agreement/route.ts
+- apps/web/src/app/api/studio/publish/[submissionId]/cancel-breach/route.ts
+- apps/web/src/app/api/studio/publish/[submissionId]/checkout/route.ts
+- apps/web/src/app/api/studio/publish/[submissionId]/status/route.ts
+- apps/web/src/app/api/studio/publish/publishing-agreement.test.ts
+- packages/db/src/audit.ts
+- packages/db/src/index.ts
+- packages/db/src/publishing-agreement/engine.ts
+- packages/db/src/publishing-agreement/index.ts
+- packages/db/src/publishing-agreement/publishing-agreement.test.ts
+- packages/types/src/index.ts
+- packages/types/src/publishing-agreement.ts
+
+QC report — R13 / P2-T29 Publishing agreement & pay-after-approval
+- Logic: Validates multi-stage publication pipeline ensuring authors accept legally binding terms before paying, prevents premature payment, and safely handles breach cancellation.
+- Security self-check: Access control strictly enforces resource ownership (`authorId` matches session user); admin endpoints guarded by `admin.publishing.manage`; zero internal error leaks.
 
 ## 6. Templates
 
