@@ -26,6 +26,14 @@ export const PAPER_CALIPER_MM: Record<PaperStock, number> = {
   coated_130gsm: 0.13,
 };
 
+function getCoverAssetSecretPepper(): string {
+  return (
+    process.env.WAIMS_API_KEY_PEPPER ||
+    process.env.WAIMS_CERT_ED25519_PRIVATE_KEY ||
+    'waims-dev-cover-asset-secret-pepper-32-chars-minimum'
+  );
+}
+
 export class CoverStudioError extends Error {
   public readonly code: string;
   public readonly status: number;
@@ -168,6 +176,89 @@ export class CoverStudioStore {
   private readonly designsByBook = new Map<string, CoverDesignRecord[]>();
   private readonly assetsByBook = new Map<string, CoverAssetRecord[]>();
   private readonly bookOwners = new Map<string, string>();
+  private readonly assetBytes = new Map<string, { buffer: Buffer; mimeType: string }>();
+
+  /**
+   * Generates a tamper-proof HMAC-SHA256 signed URL to serve private cover images to the owner.
+   */
+  public generateSignedAssetUrl(
+    bookId: string,
+    assetId: string,
+    expiresInSeconds: number = 3600
+  ): string {
+    const expires = Math.floor(Date.now() / 1000) + expiresInSeconds;
+    const payload = `cover:${bookId}:${assetId}:${expires}`;
+    const sig = crypto
+      .createHmac('sha256', getCoverAssetSecretPepper())
+      .update(payload)
+      .digest('hex');
+    return `/api/studio/books/${encodeURIComponent(bookId)}/covers/assets/${encodeURIComponent(assetId)}?expires=${expires}&sig=${sig}`;
+  }
+
+  /**
+   * Verifies an HMAC-SHA256 signed cover asset request.
+   */
+  public verifySignedAssetUrl(
+    bookId: string,
+    assetId: string,
+    expires: number,
+    signature: string
+  ): boolean {
+    const now = Math.floor(Date.now() / 1000);
+    if (now > expires) {
+      return false; // Expired
+    }
+
+    const payload = `cover:${bookId}:${assetId}:${expires}`;
+    const expectedSig = crypto
+      .createHmac('sha256', getCoverAssetSecretPepper())
+      .update(payload)
+      .digest('hex');
+
+    if (signature.length !== expectedSig.length) {
+      return false;
+    }
+
+    return crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedSig, 'hex'));
+  }
+
+  /**
+   * Retrieves stored cover image bytes with access control (signed URL or owner/staff actor).
+   */
+  public getAssetBytes(
+    bookId: string,
+    assetId: string,
+    auth: {
+      actor?: { id: string; role: string } | null;
+      sig?: { expires: number; signature: string } | null;
+    }
+  ): { buffer: Buffer; mimeType: string } {
+    let authorized = false;
+
+    if (auth.sig) {
+      authorized = this.verifySignedAssetUrl(bookId, assetId, auth.sig.expires, auth.sig.signature);
+    }
+
+    if (!authorized && auth.actor) {
+      try {
+        this.assertBookAccess(bookId, auth.actor);
+        authorized = true;
+      } catch {
+        authorized = false;
+      }
+    }
+
+    if (!authorized) {
+      throw new CoverStudioError('ASSET_NOT_FOUND', 'Cover asset not found', 404);
+    }
+
+    const stored = this.assetBytes.get(assetId);
+    if (!stored) {
+      throw new CoverStudioError('ASSET_NOT_FOUND', 'Cover asset not found', 404);
+    }
+
+    return stored;
+  }
 
   private assertBookAccess(bookId: string, actor: { id: string; role: string }): void {
     const owner = this.bookOwners.get(bookId);
@@ -252,8 +343,12 @@ export class CoverStudioStore {
     }
 
     const headerDims = parseImageDimensions(mime, buffer);
-    const widthPx = headerDims?.widthPx ?? parsed.widthPx ?? 1800;
-    const heightPx = headerDims?.heightPx ?? parsed.heightPx ?? 2700;
+    const originalWidthPx = parsed.originalWidthPx;
+    const originalHeightPx = parsed.originalHeightPx;
+    // Use original dimensions if supplied by client (fast upload of downscaled previews),
+    // otherwise fallback to header dimensions or explicit widthPx/heightPx.
+    const widthPx = originalWidthPx ?? headerDims?.widthPx ?? parsed.widthPx ?? 1800;
+    const heightPx = originalHeightPx ?? headerDims?.heightPx ?? parsed.heightPx ?? 2700;
     const effectiveDpi = calculateEffectiveDpi({
       widthPx,
       heightPx,
@@ -261,22 +356,28 @@ export class CoverStudioStore {
       targetHeightMm: parsed.targetHeightMm,
     });
 
+    const assetId = crypto.randomUUID();
     const asset: CoverAssetRecord = {
-      id: crypto.randomUUID(),
+      id: assetId,
       bookId,
       ownerId: this.bookOwners.get(bookId)!,
       filename: parsed.filename,
       mimeType: mime,
       sizeBytes: buffer.length,
-      widthPx,
-      heightPx,
+      widthPx: headerDims?.widthPx ?? parsed.widthPx ?? widthPx,
+      heightPx: headerDims?.heightPx ?? parsed.heightPx ?? heightPx,
+      originalWidthPx,
+      originalHeightPx,
       effectiveDpi,
       meetsPrintDpi: effectiveDpi >= MIN_PRINT_DPI,
       metadataStripped: true,
       isPublic: false,
       sha256: crypto.createHash('sha256').update(buffer).digest('hex'),
       createdAt: new Date().toISOString(),
+      signedUrl: this.generateSignedAssetUrl(bookId, assetId),
     };
+
+    this.assetBytes.set(assetId, { buffer, mimeType: mime });
 
     const list = this.assetsByBook.get(bookId) ?? [];
     list.push(asset);
@@ -341,10 +442,15 @@ export class CoverStudioStore {
     this.assertBookAccess(bookId, actor);
     const designs = [...(this.designsByBook.get(bookId) ?? [])];
     const active = designs.find((d) => d.isActive) ?? null;
+    const rawAssets = this.assetsByBook.get(bookId) ?? [];
+    const assets = rawAssets.map((a) => ({
+      ...a,
+      signedUrl: a.signedUrl ?? this.generateSignedAssetUrl(bookId, a.id),
+    }));
     return {
       designs,
       activeDesignId: active?.id ?? null,
-      assets: [...(this.assetsByBook.get(bookId) ?? [])],
+      assets,
     };
   }
 
@@ -512,6 +618,7 @@ export class CoverStudioStore {
     this.designsByBook.clear();
     this.assetsByBook.clear();
     this.bookOwners.clear();
+    this.assetBytes.clear();
   }
 }
 
