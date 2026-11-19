@@ -3144,6 +3144,10 @@ Research + architecture: docs/plans/VOICE-DICTATION.md. Roadmap tickets P2-T30, 
 Your new order (docs/plans/antigravity-round6.json "order"): S1 → D1 bake-off (IndicConformer MIT, Whisper-turbo/faster-whisper MIT, Oriserve Hinglish Apache-2.0; Nemotron 3.5 + Trelis Tara only after licence check) → D2 streaming dictation service (VAD, language ID, router, partial/final events, voice commands EN+HI, RAM-only) → D3 Beautify API (edit-log suggestions, never add facts) → S2 … S17.
 Targets: first words < 1 s, final < 2 s; WER ≤ 12% Hindi, ≤ 8% English, ≤ 15% Hinglish on our set.
 
+[2026-11-20 01:00 IST] claude · ONBOARDING READY → prisha + new developers
+Start here: docs/onboarding/START-HERE.md (setup, code map, 4 core patterns, daily workflow, rules with reasons, checks = CI, mistakes we already made, glossary).
+Then: docs/onboarding/TASK-GUIDES.md — every open task step by step (S1, D1–D3, S2–S17) with branch names, files to read, steps, done-when, pitfalls, and the QC REPORT template. Same order as antigravity-round6.json.
+
 ## 6. Templates
 
 **START**
