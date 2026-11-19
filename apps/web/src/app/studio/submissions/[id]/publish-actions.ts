@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { defaultPaymentEngine, defaultPublishingAgreementStore } from '@waims/db';
+import { defaultDownloadsPrintStore, defaultEditorialStore, defaultPaymentEngine, defaultPublishPipelineService, defaultPublishingAgreementStore, defaultStudioDraftStore } from '@waims/db';
 import type { PublishingAgreementVersion, PublishingOrderRecord, AgreementAcceptanceRecord } from '@waims/types';
 import { getStudioAccess } from '../../../../components/studio/guard';
 import { getSessionUser } from '../../../../lib/session';
@@ -20,6 +20,7 @@ export interface PublishView {
   agreement: Pick<PublishingAgreementVersion, 'version' | 'title' | 'plainSummary' | 'bodyMarkdown' | 'isNotForProduction'>;
   acceptance: Pick<AgreementAcceptanceRecord, 'acceptedAt' | 'agreementVersion'> | null;
   order: Pick<PublishingOrderRecord, 'planName' | 'totalAmountInr' | 'status' | 'isbnStatus' | 'isbn' | 'paymentReference'> | null;
+  bookUrl: string | null;
   devPayments: boolean;
 }
 
@@ -31,6 +32,19 @@ async function me() {
 const okId = (s: string) => /^[A-Za-z0-9_-]{1,80}$/.test(s);
 const devPayments = () => process.env.NODE_ENV !== 'production' && process.env.WAIMS_DEV_PAYMENTS !== 'off';
 const gst = (n: number) => Math.round(n * 0.18);
+/** Stable public web address for a publication (same on publish and on every status read). */
+export const bookSlug = async (title: string, publicationId: string) =>
+  `${title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'book'}-${publicationId.replace(/[^a-z0-9]/gi, '').slice(0, 6).toLowerCase()}`;
+
+/** Split the locked manuscript HTML into chapters at <h2> (upload flow) or keep one chapter. */
+function chaptersFrom(html: string, title: string) {
+  const parts = html.split(/(?=<h2[\s>])/i).map((p) => p.trim()).filter(Boolean);
+  return (parts.length ? parts : [html]).map((part, i) => {
+    const h = /<h2[^>]*>([\s\S]*?)<\/h2>/i.exec(part);
+    const t = h ? h[1]!.replace(/<[^>]+>/g, '').trim() : i === 0 ? title : `Chapter ${i + 1}`;
+    return { id: `ch-${i + 1}`, chapterNumber: i + 1, title: t.slice(0, 200) || `Chapter ${i + 1}`, html: h ? part.replace(h[0], '') : part, pageCount: 1 };
+  });
+}
 
 export async function loadPublishAction(submissionId: string): Promise<PublishView | null> {
   const u = await me();
@@ -45,6 +59,7 @@ export async function loadPublishAction(submissionId: string): Promise<PublishVi
       acceptance: s.acceptance ? { acceptedAt: s.acceptance.acceptedAt, agreementVersion: s.acceptance.agreementVersion } : null,
       order: s.order ? { planName: s.order.planName, totalAmountInr: s.order.totalAmountInr, status: s.order.status, isbnStatus: s.order.isbnStatus, isbn: s.order.isbn, paymentReference: s.order.paymentReference } : null,
       devPayments: devPayments(),
+      bookUrl: s.order?.status === 'published' ? `/books/${await bookSlug(s.title, s.publicationId)}` : null,
     };
   } catch { return null; }
 }
@@ -104,7 +119,21 @@ export async function completePublishAction(submissionId: string, planId: string
   const u = await me();
   if (!okId(submissionId)) return { ok: false, error: 'Not found.' };
   try {
-    await defaultPublishingAgreementStore.completeCheckoutAndPublish(submissionId, { planId, paymentReference: orderId }, u);
+    const order = await defaultPublishingAgreementStore.completeCheckoutAndPublish(submissionId, { planId, paymentReference: orderId }, u);
+    // Paid + agreement accepted → make it public: catalogue entry, certificate link, downloads (author's choice)
+    const sub = defaultEditorialStore.getSubmission(order.submissionId);
+    if (sub) {
+      const draft = defaultStudioDraftStore.getForOwner(sub.publicationId, u.id);
+      const meta = (draft?.meta ?? {}) as Record<string, unknown>;
+      const html = typeof sub.lockedContentJson === 'string' ? sub.lockedContentJson : `<p>${sub.lockedContentText.replace(/[<>&]/g, '')}</p>`;
+      await defaultPublishPipelineService.publishApprovedBook({
+        submissionId: sub.id, publicationId: order.publicationId, title: sub.title, slug: await bookSlug(sub.title, order.publicationId),
+        description: typeof meta.description === 'string' ? meta.description.slice(0, 5000) : null,
+        authorId: u.id, authorName: sub.authorName || u.name, isbn: order.isbn,
+        allowDownload: defaultDownloadsPrintStore.getBook(sub.publicationId)?.allowDownload === true, isPaid: meta.pricing === 'paid', priceInr: Math.max(0, Math.round(Number(meta.price) || 0)),
+        chapters: chaptersFrom(html, sub.title),
+      }, u);
+    }
     revalidatePath(`/studio/submissions/${submissionId}`); revalidatePath('/studio');
     return { ok: true };
   } catch (e) {

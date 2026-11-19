@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import { ArrowLeft, BadgeCheck, BookOpen, FileText, PenLine, ShoppingBag } from 'lucide-react';
 import { getMessages } from '../../../../i18n/server';
 import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
+import { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore } from '@waims/db';
+import { DownloadMenu } from '../../../../components/reader/download-menu';
 
 /*
  * P1-T09 Book page (PDP). Style-guide classes only (.p-card, .p-btn, .pub-btn, .p-badge, .p-bar, .p-lift).
@@ -51,6 +53,9 @@ export default async function BookPage({ params }: { params: Params }) {
 
   if (res.state !== 'ok') return notFound();
   const { item, chapters, authors, sampleDataActive } = res.data;
+  // Download menu only when the author allowed it (fails closed); certificate badge when one is active
+  const dl = defaultDownloadsPrintStore.getBook(item.id);
+  const cert = defaultAcceptanceCertificateStore.listForAuthor({ id: 'system', role: 'super_admin' }).find((x) => x.publicationId === item.id && x.status === 'active') ?? null;
   const statusLabel: Record<CatalogItem['status'], string> = { published: c.statusPublished, accepting_chapters: c.statusOpen, pre_launch: c.statusPre };
   const statusTone: Record<CatalogItem['status'], string> = { published: 'ok', accepting_chapters: 'brand', pre_launch: 'info' };
   const langLabel = { en: c.langEn, hi: c.langHi, bilingual: c.langBi }[item.language];
@@ -120,7 +125,14 @@ export default async function BookPage({ params }: { params: Params }) {
               {item.status === 'published' && <Link href={`/read/${encodeURIComponent(item.slug)}`} className="pub-btn prim"><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />{b.read}</Link>}
               {item.status === 'accepting_chapters' && <Link href={`/register?next=${encodeURIComponent(`/books/${item.slug}`)}`} className="pub-btn prim"><PenLine size={18} strokeWidth={1.75} aria-hidden="true" />{b.contribute}</Link>}
               {item.status === 'published' && <Link href="/pricing" className="pub-btn sec2"><ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />{b.buy}</Link>}
+              {item.status === 'published' && dl?.allowDownload && <DownloadMenu bookId={item.id} watermarked={dl.isPaid} />}
             </div>
+            {cert && (
+              <Link href={`/verify/acceptance/${cert.registrationNumber}`} className="group flex w-fit items-center gap-2.5 rounded-[12px] border border-[var(--p-border)] bg-[var(--p-surface)] px-3 py-2 text-inherit no-underline transition-all hover:-translate-y-px hover:shadow-[0_10px_24px_-16px_rgba(15,23,42,.35)]">
+                <span className="p-grad-ok grid h-8 w-8 place-items-center rounded-full"><BadgeCheck size={16} aria-hidden="true" /></span>
+                <span><b className="block text-[13px] text-ink">Accepted for publication by WAIMS</b><span className="font-mono text-[11.5px] text-ink-2 group-hover:text-accent">{cert.registrationNumber} · verify</span></span>
+              </Link>
+            )}
           </header>
 
           {item.status === 'accepting_chapters' && pct != null && item.capacityPages && (

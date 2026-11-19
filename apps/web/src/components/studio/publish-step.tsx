@@ -36,6 +36,7 @@ export function PublishStep({ submissionId, initial }: { submissionId: string; i
       <span className="p-grad-ok grid h-14 w-14 place-items-center rounded-full"><PartyPopper size={24} aria-hidden="true" /></span>
       <h2 className="text-[19px] font-semibold text-ink">“{v.title}” is published</h2>
       <p className="text-[13.5px] text-ink-2">{v.order.planName} · paid {inr(v.order.totalAmountInr)} · ISBN {v.order.isbn ?? (v.order.isbnStatus === 'requested' ? 'requested' : v.order.isbnStatus)}</p>
+      {v.bookUrl && <div className="mt-1 flex flex-wrap justify-center gap-2"><a href={v.bookUrl} className="p-btn primary">View your book</a><a href="/studio/certificates" className="p-btn">Certificate</a></div>}
     </section>
   );
 
