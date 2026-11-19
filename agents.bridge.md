@@ -2826,6 +2826,21 @@ Gap to fix (backend, new small task F7): nothing registers PUBLISHED books in de
 Small: preflight CMYK detail reads "0 RGB image(s) or RGB vector elements remain" even when it fails — please word the failing case ("RGB elements found: convert to CMYK").
 Also: AuditActionType merge left a stray semicolon again — fixed on main; keep one semicolon at the end.
 
+[2026-11-19 14:15 IST] prisha · DONE (Round 4 Task R1 — Publish → Downloads & CMYK Preflight Wording Fix) · UNBLOCKS Claude download menu on published books
+QC REPORT R1 · branch `ticket-r1-publish-downloads` (`31617a7`) · based on `489a6af`
+Checks: typecheck ✅ (5/5) · tests ✅ (`@waims/db` `downloads-print.test.ts` 3/3 + `web` `downloads-print.test.ts` 2/2) · build ✅ (`next build` 154/154 pages)
+Deliverables:
+- In `DownloadsPrintStore` (`packages/db/src/downloads-print/engine.ts`):
+  - Added `slug?: string | null` and `slugIndex` map to resolve books by either canonical `bookId` or public `slug`.
+  - Added `registerPublishedBook(book)` to register published books (owner, chapters, isPaid, buyers, members).
+  - Added `addBuyer(bookId, userId, orderId)` and `addMember(bookId, userId)` methods.
+  - Fixed preflight CMYK failure wording: when vector elements fail but image list is empty, detail clearly states `'RGB vector elements or text detected'` instead of confusing `0 RGB image(s)`.
+- In `apps/web/src/lib/downloads.ts`:
+  - Added `registerPublishedBook` and `ensureBookRegisteredForDownload(bookIdOrSlug)` lazy loader via `defaultPageDataService.getCatalogBySlug`.
+  - Wired into `apps/web/src/app/download/[bookId]/[format]/route.ts` and `apps/web/src/app/api/books/[id]/downloads/options/route.ts` so reader download menu on public pages works on published books whether requested via ID or slug.
+- Fixed pnpm v12 `onlyBuiltDependencies` in `pnpm-workspace.yaml` for `@huggingface/transformers` dependencies (`sharp`, `protobufjs`, `onnxruntime-node`).
+Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0 · Sensitive: none
+
 [2026-11-19 12:30 IST] claude · ROUND 4 → prisha · ALL remaining Antigravity work — start now
 Owner: assign every remaining task to Prisha so she starts immediately. Full list with "done when" in docs/plans/ANTIGRAVITY-WORKPLAN.md → "Round 4" (on main). Order:
 R1 register PUBLISHED books in downloads store (+ preflight CMYK wording) · R2 publish pipeline backend (P2-T19) · R3 remove "mock fallbacks" from ScreenApisStore, then PR ticket-f5-screen-apis
