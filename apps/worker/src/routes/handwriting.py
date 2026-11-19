@@ -15,7 +15,10 @@ from pydantic import BaseModel, Field
 from ..ai.handwriting import (
     HandwritingBackendUnavailableError,
     InvalidPngImageError,
+    TransliterationUnavailableError,
     default_handwriting_recognizer,
+    default_indic_xlit,
+    default_mixed_handwriting_engine,
 )
 
 router = APIRouter(prefix="/handwriting", tags=["Handwriting"])
@@ -84,3 +87,122 @@ def recognize_handwriting(req: HandwritingRecognizeRequest, request: Request):
         )
     except Exception:
         raise HTTPException(status_code=500, detail="Handwriting recognition failed")
+
+
+class WordImageInput(BaseModel):
+    id: str = Field(..., min_length=1, max_length=64)
+    imageBase64: str = Field(..., min_length=1)
+
+
+class RecognizeWordsRequest(BaseModel):
+    words: List[WordImageInput] = Field(..., min_length=1, max_length=40)
+    langHint: Literal["auto", "hi", "en"] = "auto"
+
+
+class WordCandidateResponse(BaseModel):
+    text: str
+    script: Literal["hi", "en"]
+    confidence: float
+    source: str
+    dictionaryBoosted: bool
+
+
+class RecognizedWordResponse(BaseModel):
+    wordId: str
+    best: str
+    script: Literal["hi", "en"]
+    confidence: float
+    candidates: List[WordCandidateResponse]
+    transliterationDevanagari: List[str]
+
+
+class RecognizeWordsResponse(BaseModel):
+    lineText: str
+    words: List[RecognizedWordResponse]
+    engine: str
+    latencyMs: int
+    stored: bool = False
+
+
+class TransliterateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=120)
+    topK: int = Field(default=3, ge=1, le=5)
+
+
+class TransliterateResponse(BaseModel):
+    sourceText: str
+    candidates: List[str]
+    engine: str = "ai4bharat-indicxlit-mit"
+
+
+@router.post("/recognize-words", response_model=RecognizeWordsResponse)
+def recognize_handwriting_words(req: RecognizeWordsRequest, request: Request):
+    """
+    P2-T27b Word-level mixed Hindi + English handwriting recognition.
+    Returns top-3 n-best candidates per word with Hunspell rescoring and optional IndicXlit toggle.
+    """
+    client_host = request.client.host if request.client else "unknown"
+    if not _check_rate_limit(client_host):
+        raise HTTPException(
+            status_code=429,
+            detail="Handwriting recognition rate limit exceeded",
+            headers={"Retry-After": "60"},
+        )
+
+    try:
+        res = default_mixed_handwriting_engine.recognize_words(
+            [(w.id, w.imageBase64) for w in req.words],
+            lang_hint=req.langHint,
+        )
+        return RecognizeWordsResponse(
+            lineText=res.lineText,
+            words=[
+                RecognizedWordResponse(
+                    wordId=w.wordId,
+                    best=w.best,
+                    script=w.script,
+                    confidence=w.confidence,
+                    candidates=[
+                        WordCandidateResponse(
+                            text=c.text,
+                            script=c.script,
+                            confidence=c.confidence,
+                            source=c.source,
+                            dictionaryBoosted=c.dictionaryBoosted,
+                        )
+                        for c in w.candidates
+                    ],
+                    transliterationDevanagari=w.transliterationDevanagari,
+                )
+                for w in res.words
+            ],
+            engine=res.engine,
+            latencyMs=res.latencyMs,
+            stored=False,
+        )
+    except InvalidPngImageError:
+        raise HTTPException(status_code=400, detail="Invalid PNG word image payload")
+    except HandwritingBackendUnavailableError:
+        raise HTTPException(status_code=503, detail="Mixed handwriting engine unavailable")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Word handwriting recognition failed")
+
+
+@router.post("/transliterate", response_model=TransliterateResponse)
+def transliterate_roman_to_devanagari(req: TransliterateRequest, request: Request):
+    """P2-T27b AI4Bharat IndicXlit (MIT) Roman-Hindi to Devanagari transliteration."""
+    client_host = request.client.host if request.client else "unknown"
+    if not _check_rate_limit(client_host):
+        raise HTTPException(
+            status_code=429,
+            detail="Transliteration rate limit exceeded",
+            headers={"Retry-After": "60"},
+        )
+
+    try:
+        candidates = default_indic_xlit.transliterate(req.text, top_k=req.topK)
+        return TransliterateResponse(sourceText=req.text, candidates=candidates)
+    except TransliterationUnavailableError:
+        raise HTTPException(status_code=503, detail="IndicXlit transliteration model unavailable")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Transliteration failed")
