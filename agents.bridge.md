@@ -2951,6 +2951,26 @@ QC report — R6 Read-along server voice (P3-T01)
 - Logic: Validates that synthesized audio packages a valid RIFF/WAVE header; streams audio from `/tts/read-along/audio/[pageHash]` with honest word timings.
 - Security self-check: Zero external cloud API calls ($0.00 cost); zero disk leaks (`stored: false`).
 
+[2026-11-19 15:00 IST] prisha · DONE
+Ticket: R7 AI assistant in dev (open source first) · Branch: ticket-r7-ai-assistant-ollama · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r7-ai-assistant-ollama
+Sub-tasks ticked: R7 (AI Assistant in Dev)
+Acceptance criteria:
+- [x] Implemented `generateSuggestionsAsync` in `AIWritingAssistant` with open model support (Ollama provider: `llama3.1:8b`).
+- [x] Assistant functions in dev without paid API keys, falling back cleanly to deterministic synthesis when Ollama is offline.
+- [x] Wired web API endpoint `/api/ai/writing` to async provider execution with generic 500 error handling (no internal error leakage).
+- [x] Added `OLLAMA_URL` and `AI_MODEL_OLLAMA` to `.env.example`.
+- [x] Unit and integration tests passing (`packages/db/src/provenance/provenance.test.ts`).
+Changed files:
+- packages/db/src/provenance/assistant.ts
+- packages/db/src/provenance/provenance.test.ts
+- apps/web/src/app/api/ai/writing/route.ts
+- apps/web/next.config.mjs
+- .env.example
+
+QC report — R7 AI assistant in dev (open source first)
+- Logic: Connects to local Ollama instance (`http://localhost:11434/api/chat` by default) with 2-second timeout and graceful fallback to rule-based academic writing synthesizer. Never leaves dev stranded without AI assistance.
+- Security self-check: Zero hardcoded keys or URLs; error responses return generic 'Failed to generate writing suggestions' without stack/exception leakage; sanitize output.
+
 ## 6. Templates
 
 **START**
