@@ -14,6 +14,14 @@ Object.assign(window.ROADMAP.meta, {
     <li><b>Deferred:</b> Hindi handwriting → text (no usable open model yet; Hindi kept as the writer's ink) · full testing pass.</li>
   </ul>
 
+  <h4>Update · 2026-11-19 night</h4>
+  <ul>
+    <li><b>GitHub:</b> everything on <code>main</code>; branches 75 → 4 (main, status, R12 redo, framework-upgrade PR #21); CI + Semgrep green after fixes (lint config, lazy secret, pinned actions, container hardening, updated worker tests).</li>
+    <li><b>Claude built:</b> publish step (P2-T29b) · paid book goes live (catalogue + certificate badge + reader) · public reader with paid preview · cover seal + barcode + cover in flip-book · Cite this + Book JSON-LD · Scholar tags + llms.txt · reader deep links.</li>
+    <li><b>Antigravity Round 6:</b> 17 tasks assigned (docs/plans/antigravity-round6.json): persistence, live payments, dev seed, Playwright, a11y audit, next-screen APIs, ASVS, follow, DPDP, editor backend, framework upgrade, ISBN/DOI, later backends, QA automation, GitHub tooling, docs.</li>
+    <li><b>Needs owner:</b> approve S1/S2/S11 when ready · tokens for S16 · lawyer agreement text · plan prices · ISBN registration · Razorpay test keys.</li>
+  </ul>
+
   <h4>1. Minutes of meeting (owner decisions)</h4>
   <ul>
     <li><b>Publishing model:</b> everything on WAIMS is published by WAIMS. No already-published books and no other publishers' listings. An author writes or uploads an <b>unpublished</b> manuscript → an editor approves → only then the author picks a plan, accepts the publishing agreement and pays. Copyright stays with the author.</li>

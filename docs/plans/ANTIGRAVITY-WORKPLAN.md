@@ -95,6 +95,41 @@ Round 4 result: R1–R11 + P2-T29 (clean commit) merged after QC. Claude fixed 3
 | S7 | **R4 licence links** | Exact licence page for IIIT-INDIC-HW-WORDS-Hindi and the model's LICENSE file, or mark "to confirm". | Doc updated |
 | S8 | **Phase 8 backend prep** | OWASP ASVS L2 checklist for backend items (auth, sessions, access control, input, crypto, logging) with pass/fail + fixes; load test plan for catalog, reader, checkout. | Checklist doc + fixes as PRs |
 
+## Round 6 — FULL backlog for Antigravity (posted 2026-11-19 night) · supersedes the order of Round 5
+
+Machine-readable spec with context files, steps, "done when", branch names and approvals: **`docs/plans/antigravity-round6.json`**. Work by `priority`. S1–S11 carry over from Round 5 (none started yet); S12–S17 are new. Claude reviews every PR before merge; tasks with `ownerApproval` wait for the owner.
+
+| Pri | ID | Task | Owner approval |
+|---|---|---|---|
+| 1 | S1 | Real Postgres persistence (redo R12) | yes |
+| 2 | S2 | Live payment session (provider test mode) | yes |
+| 3 | S3 | `pnpm dev:seed` demo data | — |
+| 4 | S4 | Playwright 2+ specs per Lane B screen | — |
+| 5 | S5 | axe + Lighthouse audit table (no UI edits) | — |
+| 6 | S6 | APIs for Claude's next screens (catalogue facets, reviews, analytics CSV, audio add-ons, unified booking, institution review, desk filters) | — |
+| 7 | S7 | Hindi model + dataset licence links | — |
+| 8 | S8 | OWASP ASVS L2 backend checklist + fixes + load-test plan | — |
+| 9 | S10 | Follow API | — |
+| 10 | S11 | DPDP rights engine real + IP-salt fix | yes |
+| 11 | S12 | Editor schema/validation/paste/Hindi tests + projects API | — |
+| 12 | S9 | Framework upgrade (one major at a time; Tailwind 4 needs Claude visual QC) | — |
+| 13 | S13 | ISBN/DOI assignment API | — |
+| 14 | S14 | Backends: profile builder, research dashboard, broadcasts, press release, copyright add-on, journals | — |
+| 15 | S15 | QA automation: link check, structured-data validation, phase regression packs | — |
+| 16 | S16 | GitHub tooling: issues import, Project views, Claude PR review | yes (tokens) |
+| 17 | S17 | Documentation drafts (PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, ROADMAP) | review |
+
+### Prompt to paste into Antigravity
+```text
+You are Antigravity (agent key: prisha) on WAIMS 2.0 (github.com/mr-vaibhav24/Waims-2). Lane A only: APIs, stores, workers, scripts, tests, docs — never pages, components or styles.
+1. git checkout main && git pull; pull the .status worktree; read AGENTS.md, docs/TEAM.md and the newest bridge messages.
+2. Open docs/plans/antigravity-round6.json. Follow "globalRules" exactly. Take tasks in "priority" order; for each: create the branch named in "branch" from main, read every file in "context", do every "steps" item, meet every "doneWhen".
+3. After each task: typecheck + lint (0 errors) + tests green, post QC REPORT + API contract in agents.bridge.md, open the PR (or post "BLOCKED: gh"), tick sub-tasks with --by prisha.
+4. Tasks with "ownerApproval": true — open the PR and say "NEEDS OWNER APPROVAL"; do not merge.
+5. Fail closed everywhere; never invent data; pin every GitHub Action to a SHA; read secrets at first use.
+Start with S1 now and post a START message in the bridge.
+```
+
 ## Always
 
 - Keep Playwright e2e specs current for every screen Claude merges; the CI audit job (axe + Lighthouse) must stay green.
