@@ -557,6 +557,7 @@ describe('P7-T04 Public REST API (OpenAPI) + API Keys', () => {
         const parts = ref.replace(/^#\//, '').split('/');
         let cursor: unknown = spec;
         for (const part of parts) {
+          // nosemgrep: prototype-pollution-loop -- test-only loop over fixed fixture keys
           cursor = (cursor as Record<string, unknown>)[part];
         }
         expect(cursor, `Unresolved OpenAPI $ref: ${ref}`).toBeDefined();

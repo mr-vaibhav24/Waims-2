@@ -217,6 +217,7 @@ export class HunspellEnglishDictionary {
     if (rule.strip && !stem.endsWith(rule.strip)) return null;
     if (rule.condition !== '.') {
       try {
+        // nosemgrep: detect-non-literal-regexp -- pattern comes from the bundled en_IN.aff dictionary we ship, never from user input
         if (!new RegExp(`${rule.condition}$`).test(stem)) return null;
       } catch {
         return null;

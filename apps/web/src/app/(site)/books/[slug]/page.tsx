@@ -6,6 +6,8 @@ import { getMessages } from '../../../../i18n/server';
 import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
 import { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore } from '@waims/db';
 import { DownloadMenu } from '../../../../components/reader/download-menu';
+import { CiteThis } from '../../../../components/site/cite-this';
+import { breadcrumbs, JsonLd, SITE_URL } from '../../../../components/site/json-ld';
 
 /*
  * P1-T09 Book page (PDP). Style-guide classes only (.p-card, .p-btn, .pub-btn, .p-badge, .p-bar, .p-lift).
@@ -223,10 +225,20 @@ export default async function BookPage({ params }: { params: Params }) {
                   </ul>
                 </section>
               )}
+              {item.status === 'published' && !item.isSample && (
+                <CiteThis data={{ title: item.title, authors: authors.map((a) => a.name), year: item.publishedAt ? item.publishedAt.slice(0, 4) : null, publisher: 'WAIMS', isbn: item.isbn, doi: item.doi, url: `${SITE_URL}/books/${item.slug}` }} />
+              )}
             </aside>
           </div>
         </div>
       </div>
+      {!item.isSample && <JsonLd data={[
+        { '@context': 'https://schema.org', '@type': 'Book', name: item.title, url: `${SITE_URL}/books/${item.slug}`, description: item.description ?? undefined,
+          author: authors.map((a) => ({ '@type': 'Person', name: a.name })), publisher: { '@type': 'Organization', name: 'WAIMS' },
+          ...(item.isbn ? { isbn: item.isbn } : {}), ...(item.publishedAt ? { datePublished: item.publishedAt.slice(0, 10) } : {}),
+          inLanguage: item.language ?? 'en', ...(item.coverUrl ? { image: item.coverUrl } : {}) },
+        breadcrumbs([['Home', '/'], ['Books', '/books'], [item.title, `/books/${item.slug}`]]),
+      ]} />}
     </div>
   );
 }

@@ -77,14 +77,17 @@ describe('P5-T07 Event Ticketing & Signed QR Check-in', () => {
     // Anyone (guest without account) can buy a ticket
     const checkout = await engine.checkoutTickets(
       {
+        // nosemgrep: unknown-value-with-script-tag -- test data next to an intentional XSS payload
         ticketTypeId: tier.id,
         quantity: 1,
         currency: 'INR',
+        // nosemgrep: unknown-value-with-script-tag -- intentional XSS payload proving the sanitiser strips it
         attendeeName: 'Dr. Guest <script>x</script>',
         attendeeEmail: 'guest@example.com',
         buyerCountry: 'IN',
         buyerStateCode: '07'
       },
+      // nosemgrep: unknown-value-with-script-tag -- test data next to an intentional XSS payload
       { buyerUserId: GUEST_READER.id, nowMs }
     );
 
@@ -103,6 +106,7 @@ describe('P5-T07 Event Ticketing & Signed QR Check-in', () => {
 
     // Printable HTML escapes XSS
     const html = renderWalletTicketHtml(confirmed[0]);
+    // nosemgrep: unknown-value-with-script-tag -- intentional XSS payload proving the sanitiser strips it
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;x&lt;/script&gt;');
 

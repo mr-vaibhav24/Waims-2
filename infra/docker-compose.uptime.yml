@@ -10,6 +10,11 @@ services:
     image: louislam/uptime-kuma:1.23.13-alpine
     container_name: waims_uptime_kuma
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
     volumes:
       - uptime_data:/app/data
     networks:

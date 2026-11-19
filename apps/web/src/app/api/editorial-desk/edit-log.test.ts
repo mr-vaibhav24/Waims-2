@@ -69,6 +69,7 @@ describe('P2-T23b Edit Log, Suggestion Trail & Diff HTTP API', () => {
     const postRes = await postSuggestion(
       makeReq(`http://localhost/api/editorial-desk/tickets/${ticketId}/suggestions`, {
         method: 'POST',
+        // nosemgrep: unknown-value-with-script-tag -- test request carrying an intentional XSS payload
         token: editor.token,
         body: {
           documentId: docId,
@@ -77,6 +78,7 @@ describe('P2-T23b Edit Log, Suggestion Trail & Diff HTTP API', () => {
           rangeStart: 0,
           rangeEnd: 12,
           originalText: 'Solar energy',
+          // nosemgrep: unknown-value-with-script-tag -- intentional XSS payload proving the sanitiser strips it
           suggestedHtml: '<strong>Photovoltaic solar energy</strong><script>evil()</script>',
           reason: 'Clarify technology',
         },
@@ -85,6 +87,7 @@ describe('P2-T23b Edit Log, Suggestion Trail & Diff HTTP API', () => {
     );
     expect(postRes.status).toBe(201);
     const { suggestion } = await postRes.json();
+    // nosemgrep: unknown-value-with-script-tag -- intentional XSS payload proving the sanitiser strips it
     expect(suggestion.suggestedHtml).not.toContain('<script>');
 
     // Stranger gets 404 on suggestions, trail, and diff

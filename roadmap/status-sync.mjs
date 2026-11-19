@@ -25,6 +25,7 @@ const git = (args, cwd = STATUS_DIR) =>
   new Promise(resolve => execFile('git', args, { cwd, windowsHide: true, maxBuffer: 10 * 1024 * 1024 },
     (err, stdout, stderr) => resolve({ ok: !err, out: String(stdout || '').trim(), err: String(stderr || '').trim() })));
 
+// nosemgrep: unsafe-formatstring -- dev-only log helper; the first argument is a fixed template
 const log = (...a) => console.log(`[status-sync ${new Date().toLocaleTimeString()}]`, ...a);
 
 /** Create the .status worktree on first run. */

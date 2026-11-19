@@ -8,6 +8,7 @@ const { server } = createWaimsCollabServer({ port, address });
 server
   .listen()
   .then(() => {
+    // nosemgrep: detect-insecure-websocket -- log text only; TLS (wss) is terminated by the Caddy proxy in front of this internal service
     console.log(`[waims-collab] Hocuspocus Yjs server listening on ws://${address}:${port}`);
   })
   .catch((err) => {
