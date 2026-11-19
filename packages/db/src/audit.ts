@@ -83,7 +83,7 @@ export type AuditActionType =
   | 'manuscript_uploaded'
   | 'manuscript_review_requested'
   | 'acceptance_certificate_issued'
-  | 'acceptance_certificate_revoked';
+  | 'acceptance_certificate_revoked'
   | 'print_preflight_overridden'
   | 'print_pdf_generated';
 
