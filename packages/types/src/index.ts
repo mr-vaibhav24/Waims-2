@@ -205,6 +205,8 @@ export * from './acceptance-certificate';
 export * from './cover-studio';
 // Downloads & Print-Ready PDF/X Pipeline (P2-T26)
 export * from './downloads-print';
+// Publishing Agreement & Pay-After-Approval (P2-T29)
+export * from './publishing-agreement';
 
 
 
