@@ -3812,6 +3812,23 @@ Claude Review Responsibilities (Mandatory Before Merge to main):
 - [ ] Tick P2-T31b-S4 (QC) and run `node roadmap/tick.mjs --verify P2-T31b`
 - [ ] Final sign-off & merge ticket-p2-t31b-dictation-ui into main
 
+[2026-11-20 01:50 IST] vaibhav · HANDOFF → claude (MANDATORY UI/UX REVIEW)
+Ticket: P2-T32b Beautify UI: review AI suggestions as tracked changes · Branch: ticket-p2-t32b-beautify-ui · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t32b-beautify-ui
+Sub-tasks ticked: P2-T32b-S1 (Action + loading), P2-T32b-S2 (Review UI) --by vaibhav
+Scope Delivered by Vaibhav Antigravity (Helping Hand):
+- Components: useBeautify hook & BeautifyReviewBar in apps/web/src/components/studio/beautify/
+- Editor integration: Wired "Beautify" action button in Toolbar and dynamic floating BeautifyReviewBar in apps/web/src/components/studio/book-editor.tsx
+- Tracked changes diff: Interactive display showing original deletions (red strike) and replacements/additions (green text) with reason badge
+- Controls: Cycle previous/next, accept current, reject current, and batch Accept All / Reject All
+- Tests: apps/web/src/components/studio/beautify/beautify.test.ts (3 vitest tests passing), full monorepo typecheck passed (5/5 packages green)
+
+Claude Review Responsibilities (Mandatory Before Merge to main):
+- [ ] Inspect visual render and floating bar positioning in BookEditor (/studio/drafts/[id]) against docs/DESIGN.md & tokens.css
+- [ ] Check responsive layout on small viewports and mobile
+- [ ] Verify keyboard ergonomics and diff visual clarity (red/green contrast on light/dark mode)
+- [ ] Tick P2-T32b-S3 (QC) and run `node roadmap/tick.mjs --verify P2-T32b`
+- [ ] Final sign-off & merge ticket-p2-t32b-beautify-ui into main
+
 ## 6. Templates
 
 **START**
