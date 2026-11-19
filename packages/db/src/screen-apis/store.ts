@@ -21,6 +21,21 @@ export class ScreenApisStore {
   private copyrights = new Map<string, CopyrightRegistration>();
   private issues = new Map<string, PeriodicalIssue[]>();
   private cfps = new Map<string, CallForPapers[]>();
+  private chapterQueues = new Map<string, Array<{
+    id: string;
+    bookId: string;
+    bookTitle: string;
+    chapterNumber: number;
+    title: string;
+    authorName: string;
+    authorEmail: string;
+    wordCount: number;
+    pageCount: number;
+    status: 'pending' | 'approved' | 'revision_requested' | 'trimmed';
+    submittedAt: string;
+    abstract?: string;
+    contentSnippet?: string;
+  }>>();
 
   public clear(): void {
     this.audioAddons.clear();
@@ -31,6 +46,8 @@ export class ScreenApisStore {
     this.copyrights.clear();
     this.issues.clear();
     this.cfps.clear();
+    this.chapterQueues.clear();
+    this.chapterReviewHistory = [];
   }
 
   // P3-T05 Audio Add-ons
@@ -251,6 +268,61 @@ export class ScreenApisStore {
     auditedAt: string;
   }> = [];
 
+  public getInstitutionChapters(institutionId: string) {
+    let list = this.chapterQueues.get(institutionId);
+    if (!list) {
+      list = [
+        {
+          id: 'chap-101',
+          bookId: 'book-team-1',
+          bookTitle: 'Interdisciplinary Advances in Computational Linguistics',
+          chapterNumber: 1,
+          title: 'Foundational Syntax Trees and Formal Grammars',
+          authorName: 'Dr. Priya Nair',
+          authorEmail: 'priya.nair@institution.edu',
+          wordCount: 4200,
+          pageCount: 14,
+          status: 'pending',
+          submittedAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+          abstract: 'An investigation into syntactic transformations and context-free grammars for modern NLP parsers.',
+          contentSnippet: 'Recent developments in parsing algorithms necessitate a renewed formalization of syntactic dependencies...',
+        },
+        {
+          id: 'chap-102',
+          bookId: 'book-team-1',
+          bookTitle: 'Interdisciplinary Advances in Computational Linguistics',
+          chapterNumber: 2,
+          title: 'Semantic Vector Spaces and Neural Embeddings',
+          authorName: 'Prof. Ramesh Kulkarni',
+          authorEmail: 'ramesh.k@institution.edu',
+          wordCount: 5100,
+          pageCount: 17,
+          status: 'pending',
+          submittedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+          abstract: 'Analyzing geometric properties of dense embedding spaces across multi-lingual corpora.',
+          contentSnippet: 'Vector representations of lexical units capture subtle relational analogies across disparate languages...',
+        },
+        {
+          id: 'chap-103',
+          bookId: 'book-team-1',
+          bookTitle: 'Interdisciplinary Advances in Computational Linguistics',
+          chapterNumber: 3,
+          title: 'Ethical Implications in Automated Speech Recognition',
+          authorName: 'Dr. Kavita Bansal',
+          authorEmail: 'kavita.b@institution.edu',
+          wordCount: 3800,
+          pageCount: 12,
+          status: 'pending',
+          submittedAt: new Date(Date.now() - 86400000 * 1).toISOString(),
+          abstract: 'Addressing regional dialect bias and privacy safeguards in edge speech processing pipelines.',
+          contentSnippet: 'Speech recognition deployments in multilingual territories face significant parity challenges...',
+        },
+      ];
+      this.chapterQueues.set(institutionId, list);
+    }
+    return list;
+  }
+
   public reviewChapterAction(institutionId: string, action: ChapterReviewAction) {
     const entry = {
       institutionId,
@@ -261,6 +333,23 @@ export class ScreenApisStore {
       auditedAt: new Date().toISOString(),
     };
     this.chapterReviewHistory.push(entry);
+
+    // Update queue state
+    const queue = this.getInstitutionChapters(institutionId);
+    const target = queue.find((c) => c.id === action.chapterId);
+    if (target) {
+      if (action.action === 'approve') {
+        target.status = 'approved';
+      } else if (action.action === 'request_revision') {
+        target.status = 'revision_requested';
+      } else if (action.action === 'trim') {
+        target.status = 'trimmed';
+      } else if (action.action === 'reorder' && action.newOrder != null) {
+        target.chapterNumber = action.newOrder;
+        queue.sort((a, b) => a.chapterNumber - b.chapterNumber);
+      }
+    }
+
     return {
       ok: true,
       institutionId,
