@@ -136,4 +136,74 @@ export class AIWritingAssistant {
       tokensUsed: 140,
     };
   }
+
+  /**
+   * Generates suggestions via local open model provider (Ollama) in development
+   * without paid API keys, falling back to deterministic synthesis when offline.
+   */
+  static async generateSuggestionsAsync(req: AIWritingRequest): Promise<AIWritingResponse> {
+    const text = req.selectedText.trim();
+    const count = Math.min(Math.max(req.variantsCount || 3, 1), 3);
+    const ollamaUrl = process.env.OLLAMA_URL?.replace(/\/$/, '') || 'http://localhost:11434';
+    const model = process.env.AI_MODEL_OLLAMA || 'llama3.1:8b';
+
+    // If Ollama is available, attempt local model execution
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+      const prompt = `Rewrite the following text with action "${req.action}". Produce exactly ${count} numbered academic variants, one per line (1. ... 2. ... 3. ...).\nText: "${text}"`;
+      const res = await fetch(`${ollamaUrl}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are an academic writing assistant for the WAIMS scholarly publishing platform. Output only the requested numbered suggestions in formal academic tone.',
+            },
+            { role: 'user', content: prompt },
+          ],
+          stream: false,
+          options: { temperature: 0.3, num_predict: 512 },
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = (await res.json()) as { message?: { content?: string } };
+        const content = data.message?.content?.trim();
+        if (content) {
+          const lines = content
+            .split('\n')
+            .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
+            .filter((l) => l.length > 5);
+
+          if (lines.length > 0) {
+            const suggestions: AIWritingSuggestion[] = lines.slice(0, count).map((t, i) => ({
+              id: `sug_${randomUUID().slice(0, 8)}`,
+              variantIndex: i,
+              text: t,
+              wordCountDelta: t.split(/\s+/).length - text.split(/\s+/).length,
+              summary: `Local open model suggestion (${model})`,
+            }));
+
+            return {
+              action: req.action,
+              suggestions,
+              model: `ollama/${model}`,
+              tokensUsed: Math.round(content.length / 4),
+            };
+          }
+        }
+      }
+    } catch {
+      // Fall through to deterministic fallback
+    }
+
+    return this.generateSuggestions(req);
+  }
 }

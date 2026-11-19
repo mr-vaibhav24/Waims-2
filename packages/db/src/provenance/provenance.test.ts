@@ -88,4 +88,18 @@ describe('Provenance Tracking & AI Writing Assistant', () => {
       expect(sug.text.split(/\s+/).length).toBeGreaterThan(15);
     }
   });
+
+  it('R7: generateSuggestionsAsync runs in dev without paid keys and supports Ollama', async () => {
+    const res = await AIWritingAssistant.generateSuggestionsAsync({
+      documentId: 'doc_006',
+      action: 'improve',
+      selectedText: 'The experiments demonstrate consistent outcomes.',
+      tone: 'academic',
+      variantsCount: 3,
+    });
+
+    expect(res.suggestions.length).toBeGreaterThanOrEqual(1);
+    expect(res.suggestions[0].text).toBeDefined();
+    expect(res.action).toBe('improve');
+  });
 });

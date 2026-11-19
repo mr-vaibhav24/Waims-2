@@ -110,7 +110,8 @@ describe('P5-T07 Event Ticketing & Signed QR Check-in', () => {
     expect(() => engine.checkInTicket(GUEST_READER, { qrToken })).toThrow(/check-in staff/i);
 
     // Tampered token rejected (A08)
-    expect(() => engine.checkInTicket(STAFF, { qrToken: `${qrToken.slice(0, -1)}f` })).toThrow(
+    const tamperedQr = `${qrToken.slice(0, -1)}${qrToken.endsWith('f') ? '0' : 'f'}`;
+    expect(() => engine.checkInTicket(STAFF, { qrToken: tamperedQr })).toThrow(
       /Invalid or tampered QR/i
     );
 
