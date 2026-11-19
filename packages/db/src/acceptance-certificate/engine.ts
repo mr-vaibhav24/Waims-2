@@ -297,6 +297,12 @@ export class AcceptanceCertificateStore {
     return record;
   }
 
+  public getBySubmissionId(submissionId: string): AcceptanceCertificateRecord | null {
+    const regNo = this.regNoBySubmission.get(submissionId);
+    if (!regNo) return null;
+    return this.certsByRegNo.get(regNo) ?? null;
+  }
+
   public verifyPublic(regNo: string): PublicAcceptanceVerification | null {
     const cert = this.certsByRegNo.get(regNo.trim().toUpperCase());
     if (!cert) return null;

@@ -85,7 +85,8 @@ export type AuditActionType =
   | 'acceptance_certificate_issued'
   | 'acceptance_certificate_revoked'
   | 'print_preflight_overridden'
-  | 'print_pdf_generated';
+  | 'print_pdf_generated'
+  | 'publication_published';
 
 export interface AuditPayload {
   actorId?: string;
