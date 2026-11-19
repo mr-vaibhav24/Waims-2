@@ -159,6 +159,7 @@
 | S5 | prisha | ticket-s5-a11y-audit | 2026-11-19 22:30 IST | review | ticket-s5-a11y-audit | S5 done (WCAG 2.2 AA & Lighthouse audit report for Claude; no UI edits); pushed |
 | S6 | prisha | ticket-s6-screen-apis-next10 | 2026-11-19 22:45 IST | review | ticket-s6-screen-apis-next10 | S6 done (10 backend endpoints & contracts for Claude's next screens, 14/14 tests pass); pushed |
 | S7 | prisha | ticket-s7-licence-links | 2026-11-19 22:50 IST | review | ticket-s7-licence-links | S7 done (verified licence links & audit status in docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md); pushed |
+| S8 | prisha | ticket-s8-asvs-backend | 2026-11-19 23:05 IST | review | ticket-s8-asvs-backend | S8 done (docs/security/ASVS-L2.md created, P8-T01-S1 & P8-T01-S3 ticked); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3521,6 +3522,22 @@ QC report — S7 Hindi handwriting licence proof
 - Logic: Thorough audit of HTR dependencies to protect WAIMS from non-commercial dataset contamination in production models.
 - Documentation: docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md updated.
 - Security / Compliance: Zero proprietary or non-commercial research models deployed without explicit institutional confirmation.
+```
+
+```
+[2026-11-19 23:05 IST] prisha · DONE
+Ticket: S8 (OWASP ASVS L2 backend checklist + load-test plan) · Branch: ticket-s8-asvs-backend · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s8-asvs-backend
+Sub-tasks ticked: P8-T01-S1, P8-T01-S3
+Acceptance criteria:
+- [x] Complete ASVS L2 checklist covering auth, sessions, access control, validation, crypto, logging, data protection, comms, files, and APIs with pass/fail and exact source file references.
+- [x] Comprehensive review of backend security architecture: zero high-severity vulnerabilities; defense-in-depth recommendations documented.
+- [x] Production k6 load-test plan with SLA targets (< 200 ms catalogue/reader, < 400 ms checkout, < 0.1% errors) and 4-stage execution model (warmup -> 100 VU peak -> 200 VU stress -> cooldown).
+- [x] docs/security/ASVS-L2.md created and committed.
+
+QC report — S8 OWASP ASVS L2 backend checklist + load-test plan
+- Architecture: Rigorous mapping against OWASP ASVS v4.0.3 Level 2 standard. Validated password hashing (scrypt + salt), 5-attempt brute-force lockout, mandatory admin 2FA, OWASP A01 404 IDOR isolation, HTML sanitization, parameterized queries, audit logging, and DPDP consent tracking.
+- Performance / Load: Documented k6 load test distribution and thresholds matching realistic academic traffic.
+- Security self-check: No secrets committed. No UI or application logic altered.
 ```
 
 ## 6. Templates
