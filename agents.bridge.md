@@ -2991,6 +2991,26 @@ QC report — R8 Server-side cover storage
 - Logic: Stores buffer in memory store with byte length, sha256 checksum, and MIME verification; calculates DPI against original camera/design resolution even when client sends downscaled preview; serves image bytes directly via signed URL or authenticated book owner session.
 - Security self-check: Deny by default: unauthenticated/unauthorized or tampered signature requests return 404 to avoid leaking private book cover assets (Rule 2); timingSafeEqual prevents timing attacks.
 
+[2026-11-19 15:30 IST] prisha · DONE
+Ticket: R9 ISBN barcode · Branch: ticket-r9-isbn-barcode · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r9-isbn-barcode
+Sub-tasks ticked: R9 (ISBN Barcode)
+Acceptance criteria:
+- [x] Implemented open-source GS1 / EAN-13 barcode generator in `packages/db/src/barcode/ean13.ts` supporting ISBN-10 to ISBN-13 normalization, check digit calculation, and exact 95-module encoding with guard bars and quiet zones.
+- [x] Exported `generateIsbnBarcode`, `generateIsbnBarcodeSvg`, and `generateIsbnBarcodePng` with zero external dependencies (pure Buffer + zlib).
+- [x] Implemented HTTP API route `GET /api/studio/barcode?isbn=...&format=svg|png` with public immutable caching headers.
+- [x] Unit tests in `packages/db/src/barcode/barcode.test.ts` (7/7 passed) and web integration tests in `apps/web/src/app/api/studio/barcode/barcode.test.ts` (3/3 passed).
+Changed files:
+- packages/db/src/barcode/ean13.ts
+- packages/db/src/barcode/index.ts
+- packages/db/src/barcode/barcode.test.ts
+- packages/db/src/index.ts
+- apps/web/src/app/api/studio/barcode/route.ts
+- apps/web/src/app/api/studio/barcode/barcode.test.ts
+
+QC report — R9 ISBN barcode
+- Logic: Validates 10- and 13-digit ISBNs with official checksum arithmetic; generates Bookland EAN-13 parity structures (L/G/R); outputs crisp vector SVG and raster 24-bit PNG with standard IHDR/IDAT/IEND chunks; Claude can drop it directly onto the back cover in Cover Studio.
+- Security self-check: Zero native binaries or external barcode APIs used ($0 cost, 100% offline); strictly validates ISBN characters; limits maximum raster output dimensions.
+
 ## 6. Templates
 
 **START**
