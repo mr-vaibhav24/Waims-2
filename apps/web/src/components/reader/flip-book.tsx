@@ -46,6 +46,20 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
     setTurning(dir); pageTurn();
     setTimeout(() => { setIdx(t); setTurning(null); }, 620);
   }, [idx, last, wide]);
+  // Deep links (P2-T11): #p=<page number> opens that page; the address bar follows the reader (no history spam)
+  const opened = React.useRef(false);
+  React.useEffect(() => {
+    if (opened.current || !pages.length) return;
+    opened.current = true;
+    const m = /(?:^|[#&])p=(\d{1,5})/.exec(window.location.hash);
+    if (m) { const i = pages.findIndex((x) => x.n === Number(m[1])); if (i > 0) setIdx(wide ? i - (i % 2) : i); }
+  }, [pages, wide]);
+  React.useEffect(() => {
+    const n = pages[idx]?.n;
+    if (!opened.current || n == null) return;
+    const url = `${window.location.pathname}${window.location.search}#p=${n}`;
+    if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(null, '', url);
+  }, [idx, pages]);
   const next = () => go(idx + step, 'next');
   const prev = () => go(idx - step, 'prev');
 

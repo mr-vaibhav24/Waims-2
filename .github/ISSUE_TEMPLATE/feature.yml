@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement for authors, readers, editors or staff
+title: "Feature: "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is this for, and what do they need?
+      placeholder: "As an author, I want to … so that …"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter?
+  - type: input
+    id: ticket
+    attributes:
+      label: Related roadmap ticket (if any)
+      placeholder: "e.g. P2-T25"
