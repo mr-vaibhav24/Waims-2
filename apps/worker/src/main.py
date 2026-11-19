@@ -22,7 +22,10 @@ from src.routes.distribution import router as distribution_router
 from src.routes.redirects import router as redirects_router
 from src.routes.dpdp import router as dpdp_router
 from src.routes.print_pipeline import router as print_pipeline_router
-from src.routes.dictation import router as dictation_router
+try:
+    from src.routes.dictation import router as dictation_router
+except ImportError:
+    dictation_router = None
 
 app = FastAPI(
     title="WAIMS 2.0 AI & Content Worker",

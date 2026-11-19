@@ -225,6 +225,5 @@ export * from './editorial-desk';
 export * from './edit-log';
 // Publish Pipeline Backend (P2-T19 / R2)
 export * from './publish-pipeline';
-// Editor Core Backend & Projects API (S12 / P2-T01 / P2-T02)
-export * from './editor-schema';
-export * from './projects';
+// ISBN / DOI Assignment (S13 / P2-T19-S3)
+export * from './isbn-doi';

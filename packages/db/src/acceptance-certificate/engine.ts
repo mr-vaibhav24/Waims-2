@@ -378,6 +378,25 @@ export class AcceptanceCertificateStore {
     return revoked;
   }
 
+  public updateIdentifiers(
+    submissionIdOrRegNo: string,
+    identifiers: { isbn?: string | null; doi?: string | null }
+  ): AcceptanceCertificateRecord | null {
+    const key = submissionIdOrRegNo.trim().toUpperCase();
+    let regNo = this.regNoBySubmission.get(submissionIdOrRegNo.trim());
+    if (!regNo) {
+      regNo = this.certsByRegNo.has(key) ? key : undefined;
+    }
+    if (!regNo) return null;
+    const cert = this.certsByRegNo.get(regNo);
+    if (!cert) return null;
+
+    if (identifiers.isbn !== undefined) cert.isbn = identifiers.isbn;
+    if (identifiers.doi !== undefined) cert.doi = identifiers.doi;
+    this.certsByRegNo.set(regNo, cert);
+    return cert;
+  }
+
   public clear(): void {
     this.certsByRegNo.clear();
     this.regNoBySubmission.clear();

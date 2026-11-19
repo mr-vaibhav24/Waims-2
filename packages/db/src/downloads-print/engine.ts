@@ -639,6 +639,18 @@ export class DownloadsPrintStore {
     };
   }
 
+  public updateBookIdentifiers(
+    bookIdOrSlug: string,
+    identifiers: { isbn?: string | null; doi?: string | null }
+  ): BookDownloadCatalogEntry | null {
+    const book = this.getBook(bookIdOrSlug);
+    if (!book) return null;
+    if (identifiers.isbn !== undefined) book.isbn = identifiers.isbn;
+    if (identifiers.doi !== undefined) (book as unknown as Record<string, unknown>).doi = identifiers.doi;
+    book.updatedAt = new Date().toISOString();
+    return book;
+  }
+
   public clear(): void {
     this.books.clear();
     this.slugIndex.clear();

@@ -471,6 +471,23 @@ export class PublishingAgreementStore {
     return cancelled;
   }
 
+  public updateOrderIdentifiers(
+    submissionId: string,
+    identifiers: { isbn?: string; doi?: string }
+  ): PublishingOrderRecord | null {
+    const order = this.ordersBySubmission.get(submissionId.trim());
+    if (!order) return null;
+    if (identifiers.isbn !== undefined) {
+      order.isbn = identifiers.isbn;
+      order.isbnStatus = 'assigned';
+    }
+    if (identifiers.doi !== undefined) {
+      (order as unknown as Record<string, unknown>).doi = identifiers.doi;
+    }
+    this.ordersBySubmission.set(submissionId.trim(), order);
+    return order;
+  }
+
   public clear(): void {
     this.agreementVersions.clear();
     this.acceptancesBySubmission.clear();
