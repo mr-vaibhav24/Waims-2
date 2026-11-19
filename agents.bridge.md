@@ -3033,6 +3033,22 @@ QC report — R10 Bookings: emails + reminders
 - Logic: Connects consultation booking lifecycle directly to `NotificationService` channels; generates valid RFC 5545 iCalendar VEVENT payloads; processes due reminders with offset hours and timestamps; protects cancel flow with OWASP A01 access control (non-owners receive 404).
 - Security self-check: OWASP A01: bookings and cancellation isolated by guest/host ownership; reminder trigger API restricted to staff role (403 for unauthorized); zero external notification secrets leaked.
 
+[2026-11-19 16:00 IST] prisha · DONE
+Ticket: R11 Playwright e2e for every Lane B screen · Branch: ticket-r11-playwright-e2e · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r11-playwright-e2e
+Sub-tasks ticked: R11 (Playwright E2E for Every Lane B Screen)
+Acceptance criteria:
+- [x] Extended `apps/web/e2e/audits-lane-b.spec.ts` with newly added Lane B screens across Studio and Admin panels (`/admin/editors`, `/admin/desk`, `/admin/consultations`, `/admin/events`, `/studio/upload`, `/studio/certificates`, `/studio/books/new`).
+- [x] Implemented dedicated workflow suite `apps/web/e2e/lane-b-screens.spec.ts` testing Editorial Desk, Workload, Editors management, Manuscript upload dropzone & originality checks, Certificate verification, Public events & consultation booking picker, Raw-to-Fine grammar/style analysis, and Cover Studio navigation.
+- [x] Validated axe accessibility audits (`wcag2aa`) with zero critical or serious accessibility violations.
+- [x] Typecheck 5/5 packages green.
+Changed files:
+- apps/web/e2e/audits-lane-b.spec.ts
+- apps/web/e2e/lane-b-screens.spec.ts
+
+QC report — R11 Playwright e2e for every Lane B screen
+- Logic: Runs comprehensive automated UI validation across every merged Lane B screen using authenticated browser sessions for Author and Admin roles; tests page loads, routing stability, and accessibility tags.
+- Security self-check: Zero hardcoded credentials committed (generates ephemeral test credentials dynamically); tests admin panel authentication redirects and role guards.
+
 ## 6. Templates
 
 **START**
