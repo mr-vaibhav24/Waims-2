@@ -60,6 +60,26 @@ The roadmap shows almost every Antigravity ticket as done. What is left is getti
 
 Automatic download: the owner's machine downloads every branch every 15 minutes (`scripts/sync-branches.ps1`). Just push your branch; no need to tell anyone to fetch.
 
+## Round 4 — ALL remaining Antigravity work (posted 2026-11-19) · start now, top to bottom
+
+Round 3 (F0–F6) status: F2 triage, F3, F5 contracts done; F4 plan waits for owner approval. Everything still open for Antigravity is below. Same rules: branch from `main`, tests, QC REPORT + contract in the bridge, PR, tick with `--by prisha`. Never build pages/components/styles.
+
+| # | Task | What to do | Done when |
+|---|---|---|---|
+| R1 | **Publish → downloads (F7)** | Register every **published** book in `defaultDownloadsPrintStore` (owner, chapters, isPaid, buyers, members), keyed by the id the public book page uses. Fix the preflight CMYK wording for the failing case. | Download menu works on a published book; test |
+| R2 | **Publish pipeline backend (P2-T19)** | On final approval + (when approved by owner) payment: create the public catalog entry, link the acceptance certificate, register downloads (R1), set `allowDownload` from the author's choice. | Approved test book appears in `/api/catalog` |
+| R3 | **F5 clean-up** | `ScreenApisStore` uses "mock fallbacks": remove all invented data; return empty lists / 404 so screens show real empty states. Then PR `ticket-f5-screen-apis`. | Grep shows no sample data outside the dev seed |
+| R4 | **Hindi handwriting model** | Claude is testing `paudelanil/trocr-devanagari-2` (MIT tentative, trained on IIIT-INDIC-HW-WORDS-Hindi). (a) Confirm the model + dataset licences allow commercial use; (b) if not, pick a commercially licensed Hindi dataset and fine-tune a TrOCR checkpoint; (c) run the 50-line benchmark and publish real numbers in `docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md`. | Licence note + measured accuracy |
+| R5 | **Worker dev setup** | `apps/worker/README.md` + `scripts/dev-worker.ps1`: venv, CPU torch, model download to `Research/_models`, env vars (`HANDWRITING_*`, `WORKER_URL`), `/health`. Model weights never in git. | Owner can start the worker with one command |
+| R6 | **Read-along server voice (P3-T01)** | Make the worker TTS run locally with an open model (Hindi + English), returning audio + word timings for the reader. | Listen uses server voice when the worker is up |
+| R7 | **AI assistant in dev (open source first)** | AI gateway provider for a local open model (e.g. Ollama) so the writing assistant works without paid keys; paid providers stay optional. | Assistant answers in dev with no paid key |
+| R8 | **Cover images stored server-side** | Store cover image bytes (private object storage or DB) with DPI data; accept the browser-downscaled copy + original pixel size so uploads are fast (today 5 MB takes ~20 s). Serve via signed URL to the owner. | Cover image reloads without the draft copy; upload < 3 s |
+| R9 | **ISBN barcode** | EAN-13 barcode generator (open-source, SVG/PNG) for the back cover when an ISBN is assigned. | Function + test; Claude places it in Cover Studio |
+| R10 | **Bookings: emails + reminders** | Booking confirmation + reminder emails with the `.ics`, cancellation notice; sign-in flow tested end to end. | Test with a signed-in guest |
+| R11 | **Playwright e2e for every Lane B screen** | Editors, desk (board/workload/ticket), grammar panel, tracked edits, upload, certificates + verify, events, consultations, Cover Studio, downloads & print, pen strip. Keep the CI audit (axe + Lighthouse) green. | Specs in CI, green |
+| R12 | **Postgres persistence (F4)** | Implement behind `DATABASE_URL` with in-memory fallback, reversible migrations — **merge only after owner approval**. | Data survives restart |
+| R13 | **P2-T29 publishing agreement** | Keep rebased on `main`; **merge only after owner approval** (payments + legal). | Ready for approval |
+
 ## Always
 
 - Keep Playwright e2e specs current for every screen Claude merges; the CI audit job (axe + Lighthouse) must stay green.
