@@ -83,6 +83,8 @@ export const UploadCoverAssetSchema = z.object({
   contentBase64: z.string().min(8),
   widthPx: z.number().int().positive().max(20_000).optional(),
   heightPx: z.number().int().positive().max(20_000).optional(),
+  originalWidthPx: z.number().int().positive().max(50_000).optional(),
+  originalHeightPx: z.number().int().positive().max(50_000).optional(),
   targetWidthMm: z.number().positive().max(600).default(158.4),
   targetHeightMm: z.number().positive().max(600).default(234.6),
 });
@@ -108,12 +110,15 @@ export interface CoverAssetRecord {
   sizeBytes: number;
   widthPx: number;
   heightPx: number;
+  originalWidthPx?: number;
+  originalHeightPx?: number;
   effectiveDpi: number;
   meetsPrintDpi: boolean;
   metadataStripped: boolean;
   isPublic: boolean;
   sha256: string;
   createdAt: string;
+  signedUrl?: string;
 }
 
 export interface CoverDpiReport {
