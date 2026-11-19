@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { Dropdown } from '@waims/ui';
-import { Check, CircleAlert, ImageUp, PartyPopper } from 'lucide-react';
+import { Check, CircleAlert, ImageUp, Palette, PartyPopper } from 'lucide-react';
 import { draftStore, type Draft } from './book-editor';
 import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { submitForReviewAction, type SubmitState } from '../../app/studio/actions';
@@ -94,7 +94,8 @@ export function PublishFlow({ draftId }: { draftId: string }) {
               )}
             </div>
             <div className="grid gap-2 text-[13px] text-ink-2">
-              <label className="p-btn w-fit cursor-pointer"><ImageUp size={15} aria-hidden="true" />Upload cover
+              <Link href={`/studio/books/${draftId}/cover`} className="p-btn primary w-fit"><Palette size={15} aria-hidden="true" />Design in Cover Studio</Link>
+              <label className="p-btn w-fit cursor-pointer"><ImageUp size={15} aria-hidden="true" />Upload a finished cover
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => {
                   const f = e.target.files?.[0]; if (!f) return;
                   if (f.size > 2_000_000) { alert('Please choose an image under 2 MB.'); return; }
