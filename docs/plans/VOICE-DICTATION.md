@@ -52,3 +52,10 @@ Browser (editor)                     Worker (FastAPI, GPU/CPU)                  
 | **P2-T32b** | B (Claude) | Beautify UI: "Beautify this chapter / selection", tracked-change review, accept all / one by one |
 
 The pen strip stays in the code behind a feature flag (`NEXT_PUBLIC_FEATURE_PEN=on`) and is hidden by default.
+
+## 4. MCP (owner note, 2026-11-20) — for reference
+
+MCP connects **AI agents** to tools; the author's in-browser dictation goes through our own worker, not MCP. MCP is still useful in two places:
+1. **Expose dictation as MCP tools.** Our WAIMS MCP server (P7-T06) can offer `transcribe_audio`, `beautify_text` and `voice_command` tools backed by the P2-T31/P2-T32 services, so AI assistants (and future integrations) reuse the same engines. Same auth, rate limits and fail-closed rules.
+2. **Open-source speech MCP servers** (e.g. Whisper-based ones) may be used by our *development* agents for testing. Rules from the MCP policy apply: open source, pinned version, official or reviewed source, no secrets in config, never in the production path without Claude's review.
+D1 (bake-off) should note any open-source speech MCP server worth reusing, with its licence.
