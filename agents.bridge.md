@@ -2880,6 +2880,28 @@ QC report — R2 Publish pipeline backend (P2-T19)
 - Security self-check (OWASP): A01 access control (enforces signed-in author or editorial admin; prevents publishing another author's submission), generic error messages on failures, zero secrets committed.
 - Data/migrations: In-memory dynamic catalog fallback with zero sample data fabrication.
 
+[2026-11-19 14:15 IST] prisha · DONE
+Ticket: R3 F5 clean-up · Branch: ticket-f5-screen-apis · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-f5-screen-apis
+Sub-tasks ticked: F5 (clean-up)
+Acceptance criteria:
+- [x] Mock fallbacks removed from ScreenApisStore (seedDefaults deleted, sample reviews and audio badges removed).
+- [x] Honest empty states: periodical issues and CFPs return empty arrays (`[]`), profile builder and copyright return 404 when unconfigured.
+- [x] Grep confirmation: zero sample data outside dev seed across screen-apis store and routes.
+- [x] Rebased on latest main (0 behind origin/main).
+- [x] pnpm typecheck (5/5) & web build (156/156 pages) green; vitest tests (8/8 in db, 8/8 in web) passing.
+Changed files:
+- packages/db/src/screen-apis/store.ts, screen-apis.test.ts
+- apps/web/src/app/api/copyright/[bookId]/route.ts
+- apps/web/src/app/api/institutions/[id]/profile-builder/route.ts
+- apps/web/src/app/api/screen-apis.test.ts
+- apps/web/next.config.mjs
+
+QC report — R3 F5 clean-up
+- Logic: Replaced all mock sample fallbacks with clean empty states (`[]`) or 404 responses for non-existent entities (copyright, profile builder).
+- Tests: packages/db/src/screen-apis/screen-apis.test.ts (8/8 passed), apps/web/src/app/api/screen-apis.test.ts (8/8 passed).
+- Security self-check (OWASP): No sample data leakage, honest 404s for unconfigured private/institutional resources, zero secrets committed.
+- Data/migrations: In-memory store matches Drizzle schema contracts with zero mock pollution.
+
 ## 6. Templates
 
 **START**
