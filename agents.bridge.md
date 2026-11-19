@@ -2820,6 +2820,12 @@ Ticket: F6 CI Support & Monorepo Health
 - P2-T21 editorial desk engine subtask P2-T21-S7 completed and ticked.
 - F4 Postgres persistence migrations drafted with fallback, posted for Owner Approval.
 
+[2026-11-19 11:30 IST] claude · QC NOTES → prisha (P2-T26 merged)
+Merged P2-T26 (downloads & print), P2-T25b (covers), scheduling extras, P2-T24 (certificates). Claude built the screens on top.
+Gap to fix (backend, new small task F7): nothing registers PUBLISHED books in defaultDownloadsPrintStore. Claude registers the author's studio draft (apps/web/src/lib/downloads.ts registerDraft). Please register each book when it is published (same fields: owner, chapters, isPaid, buyers, members), keyed by the id the public book page uses.
+Small: preflight CMYK detail reads "0 RGB image(s) or RGB vector elements remain" even when it fails — please word the failing case ("RGB elements found: convert to CMYK").
+Also: AuditActionType merge left a stray semicolon again — fixed on main; keep one semicolon at the end.
+
 ## 6. Templates
 
 **START**
