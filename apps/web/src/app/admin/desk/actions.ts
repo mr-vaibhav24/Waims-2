@@ -2,9 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { defaultEditorialDeskEngine } from '@waims/db';
+import { defaultAcceptanceCertificateStore, defaultEditorialDeskEngine } from '@waims/db';
 import { can, ReassignTicketSchema, TicketDecisionSchema, type UserRole } from '@waims/types';
 import { getPanelAccess } from '../../../components/panel/guard';
+import { issueIfApproved } from '../../../lib/certificates';
 
 /*
  * Editorial desk actions (P2-T21b over the P2-T21 engine). Reassign: editorial.reassign + admin role
@@ -44,6 +45,8 @@ export async function decisionAction(_: DeskState, form: FormData): Promise<Desk
   if (!ticketId || !body.success) return { ok: false, message: 'Choose a decision.' };
   try {
     await defaultEditorialDeskEngine.recordDecision(ticketId, body.data, u);
+    // Final approval → acceptance certificate (P2-T24); failure never blocks the decision
+    await issueIfApproved(ticketId, u).catch(() => null);
   } catch (e) {
     const c = codeOf(e);
     return { ok: false, message: c === 'FORBIDDEN' ? 'Only the assigned editor (or an admin) can decide at this stage.' : c === 'TICKET_NOT_FOUND' ? 'Ticket not found.' : 'Could not record the decision.' };
@@ -60,4 +63,28 @@ export async function slaSweepAction(_: DeskState): Promise<DeskState> {
     done();
     return { ok: true, message: `Checked ${s.checked}: ${s.warningsSent} reminders, ${s.overdueAlerted} overdue alerts, ${s.autoMoved} moved.` };
   } catch { return { ok: false, message: 'Sweep failed.' }; }
+}
+
+/** Issue the acceptance certificate for an approved ticket (if the automatic step was missed). */
+export async function issueCertificateAction(_: DeskState, form: FormData): Promise<DeskState> {
+  const u = await actor();
+  if (u.role !== 'admin' && u.role !== 'super_admin') return { ok: false, message: 'Only admins can issue certificates.' };
+  const ticketId = String(form.get('ticketId') ?? '');
+  const c = ticketId ? await issueIfApproved(ticketId, u) : null;
+  done(ticketId);
+  return c ? { ok: true, message: `Issued ${c.registrationNumber}.` } : { ok: false, message: 'Only approved work can get a certificate.' };
+}
+
+/** Revoke a certificate (admins only, reason kept and shown on the public verify page). */
+export async function revokeCertificateAction(_: DeskState, form: FormData): Promise<DeskState> {
+  const u = await actor();
+  if (u.role !== 'admin' && u.role !== 'super_admin') return { ok: false, message: 'Only admins can revoke certificates.' };
+  const regNo = String(form.get('regNo') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  if (reason.length < 5) return { ok: false, message: 'Give a reason (5+ characters). It is shown publicly.' };
+  try {
+    await defaultAcceptanceCertificateStore.revoke(regNo, { reason }, u);
+  } catch { return { ok: false, message: 'Could not revoke this certificate.' }; }
+  done(String(form.get('ticketId') ?? '') || undefined);
+  return { ok: true, message: 'Certificate revoked.' };
 }

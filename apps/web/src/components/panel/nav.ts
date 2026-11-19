@@ -5,7 +5,7 @@ import type { Permission } from '@waims/types';
  * the menu shows only what the signed-in role may open (deny by default). The same list guards
  * the routes in the layout, so a hidden menu item is also a blocked page.
  */
-export type NavIcon = 'home' | 'inbox' | 'book' | 'shield' | 'languages' | 'star' | 'building' | 'users' | 'wallet' | 'scroll' | 'settings' | 'key' | 'mail';
+export type NavIcon = 'home' | 'inbox' | 'book' | 'shield' | 'languages' | 'star' | 'building' | 'users' | 'wallet' | 'scroll' | 'settings' | 'key' | 'mail' | 'award';
 export interface NavItem { href: string; label: string; icon: NavIcon; any: Permission[] }
 export interface NavGroup { title?: string; items: NavItem[] }
 

@@ -15,6 +15,7 @@ export const STUDIO_NAV: NavGroup[] = [
   { title: 'Write', items: [
     { href: '/studio/books', label: 'My books', icon: 'book', any: [] },
     { href: '/studio/submissions', label: 'Submissions', icon: 'inbox', any: [] },
+    { href: '/studio/certificates', label: 'Certificates', icon: 'award', any: [] },
   ] },
   { title: 'Grow', items: [
     { href: '/studio/earnings', label: 'Earnings', icon: 'wallet', any: [] },

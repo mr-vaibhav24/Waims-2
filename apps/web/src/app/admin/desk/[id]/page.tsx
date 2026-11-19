@@ -5,7 +5,8 @@ import { can, type UserRole } from '@waims/types';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { getPanelAccess } from '../../../../components/panel/guard';
 import { COLUMNS, slaState, waitingLabel, WORK_TYPE } from '../shared';
-import { DecisionForm, ReassignDialog } from '../forms';
+import { CertificateAdmin, DecisionForm, ReassignDialog } from '../forms';
+import { certificateForSubmission } from '../../../../lib/certificates';
 
 /* One review ticket: status, SLA, timeline, decision (assigned editor) and reassign (admins). */
 export const dynamic = 'force-dynamic';
@@ -68,6 +69,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
             <div className="p-card-sep" />
             <Link href={`/admin/review/${t.submissionId}`} className="p-btn w-full justify-center"><FileText size={15} aria-hidden="true" />Open manuscript & comments</Link>
           </section>
+          {t.column === 'approved' && (me.role === 'admin' || me.role === 'super_admin') && (() => { const c = certificateForSubmission(t.submissionId); return <section className="p-card glass"><div className="p-card-title"><h3>Acceptance certificate</h3></div><CertificateAdmin ticketId={t.id} regNo={c?.registrationNumber ?? null} status={c?.status ?? null} /></section>; })()}
           {canReassign && open && editors.length > 0 && <section className="p-card glass"><div className="p-card-title"><h3>Reassign</h3></div><ReassignDialog ticketId={t.id} title={t.title} editors={editors} /></section>}
         </aside>
       </div>

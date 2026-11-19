@@ -5,7 +5,7 @@ import { useActionState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dropdown } from '@waims/ui';
 import { RefreshCw, X } from 'lucide-react';
-import { decisionAction, reassignAction, slaSweepAction, type DeskState } from './actions';
+import { decisionAction, issueCertificateAction, reassignAction, revokeCertificateAction, slaSweepAction, type DeskState } from './actions';
 
 const init: DeskState = { ok: false, message: '' };
 const Status = ({ s }: { s: DeskState }) => (s.message ? <p role="status" className={`text-[12.5px] ${s.ok ? 'text-ok' : 'text-danger'}`}>{s.message}</p> : null);
@@ -101,5 +101,34 @@ export function WorkloadLanes({ lanes, editors }: { lanes: { id: string; name: s
         </div>
       )}
     </>
+  );
+}
+
+/** Certificate box on the ticket page: issue (approved, none yet) or revoke with a public reason. */
+export function CertificateAdmin({ ticketId, regNo, status }: { ticketId: string; regNo: string | null; status: 'active' | 'revoked' | null }) {
+  const [si, issue, pi] = useActionState(issueCertificateAction, init);
+  const [sr, revoke, pr] = useActionState(revokeCertificateAction, init);
+  const [open, setOpen] = React.useState(false);
+  if (!regNo) return (
+    <form action={issue} className="grid gap-2">
+      <input type="hidden" name="ticketId" value={ticketId} />
+      <p className="text-[12.5px] text-ink-2">No certificate yet.</p>
+      <button className="p-btn primary w-full justify-center" disabled={pi}>{pi ? 'Issuing…' : 'Issue certificate'}</button>
+      <Status s={si} />
+    </form>
+  );
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-center gap-2"><span className={`p-badge ${status === 'active' ? 'ok' : 'danger'}`}>{status === 'active' ? 'Valid' : 'Revoked'}</span><span className="truncate font-mono text-[12px] text-ink-2">{regNo}</span></div>
+      <a href={`/verify/acceptance/${regNo}`} target="_blank" rel="noopener noreferrer" className="p-btn w-full justify-center">Open verify page</a>
+      {status === 'active' && (!open ? <button type="button" className="p-btn plain w-full justify-center text-danger" onClick={() => setOpen(true)}>Revoke…</button> : (
+        <form action={revoke} className="grid gap-2">
+          <input type="hidden" name="regNo" value={regNo} /><input type="hidden" name="ticketId" value={ticketId} />
+          <label className="p-field"><span className="text-[12px] text-ink-2">Reason (shown publicly)</span><input name="reason" className="p-input" required minLength={5} maxLength={300} autoFocus placeholder="e.g. Plagiarism found after acceptance" /></label>
+          <div className="flex gap-2"><button type="button" className="p-btn plain" onClick={() => setOpen(false)}>Cancel</button><button className="p-btn primary ml-auto" disabled={pr}>{pr ? 'Revoking…' : 'Revoke certificate'}</button></div>
+        </form>
+      ))}
+      <Status s={sr} />
+    </div>
   );
 }
