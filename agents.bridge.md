@@ -3746,6 +3746,10 @@ Sub-tasks ticked: P0-T04-S1, P0-T04-S2, P0-T04-S4, P0-T04-S5, P0-T04-S6, P0-T04-
 - **Milestone Roadmap Matrix** (`docs/ROADMAP.md`): Comprehensive overview across Phase 0 through Phase 8, exit criteria, ticket accounting (128 tickets), and link to atomic progress stores.
 - **Monorepo Health**: `pnpm turbo run typecheck` passed (5/5 packages green).
 
+[2026-11-20 01:25 IST] prisha · START
+Ticket: S9 (Framework upgrade, replaces Dependabot PR #21) · Branch: ticket-s9-framework-upgrade
+Plan: Controlled major framework and dependency upgrades across monorepo workspace packages. Step-by-step verification: Zod, Vitest, TypeScript, TipTap, Next.js, and Tailwind CSS. Ensure all tests and typechecks remain 100% green with Claude visual sign-off for CSS styles.
+
 ## 6. Templates
 
 **START**
