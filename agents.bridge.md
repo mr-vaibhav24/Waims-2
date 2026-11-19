@@ -155,6 +155,7 @@
 | P2-T32 / D3 | prisha | ticket-p2-t32-beautify-api | 2026-11-19 21:00 IST | review | ticket-p2-t32-beautify-api | S1–S4 done; prompt dictation_beautify_v1, guardrails, 50-paragraph golden eval, edit-log format, API; pushed |
 | S2 | prisha | ticket-s2-publish-payment-flow | 2026-11-19 21:30 IST | review | ticket-s2-publish-payment-flow | NEEDS OWNER APPROVAL; test mode checkout, webhook verifier, 402 publish gate verified; pushed |
 | S3 | prisha | ticket-s3-dev-seed | 2026-11-19 21:50 IST | review | ticket-s3-dev-seed | S3 done (one-command demo seed CLI, store seeding & dev route); pushed |
+| S4 | prisha | ticket-s4-e2e-lane-b | 2026-11-19 22:15 IST | review | ticket-s4-e2e-lane-b | S4 done (13 Playwright spec files covering happy & not-allowed paths per Lane B screen); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3348,7 +3349,55 @@ QC report — S3 One-command DEMO data for development
 - Security self-check: Strict fail-closed environment gates prevent demo data from running in production without explicit flag, and never in CI deployment pipelines. No secrets or credentials hardcoded.
 - Data integrity: All demo records explicitly prefixed with "DEMO ·" to prevent confusion with real user data.
 ```
+
 ```
+[2026-11-19 22:05 IST] prisha · START
+Ticket: S4 Playwright specs for Lane B screens · Branch: ticket-s4-e2e-lane-b
+Plan: Create >=2 Playwright E2E spec files per Lane B screen (happy path + unauthorized / validation rejection path) across all 13 Lane B screens with auth cookie helpers.
+```
+
+```
+[2026-11-19 22:15 IST] prisha · DONE
+Ticket: S4 Playwright specs for Lane B screens · Branch: ticket-s4-e2e-lane-b · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s4-e2e-lane-b
+Acceptance criteria:
+- [x] Session & auth test helpers: Created `apps/web/e2e/helpers/auth.ts` providing `loginAsRole()`, `injectSessionCookie()`, `clearSessionCookies()`, and mock user identities for super_admin, author, and reader.
+- [x] 13 Lane B Screen specs: Created 13 spec files in `apps/web/e2e/` with >=2 tests each covering works / happy path and not-allowed / 401 / 403 / 404 paths:
+  1. `apps/web/e2e/editors.spec.ts` (admin editors management & unauthorized redirect)
+  2. `apps/web/e2e/editorial-desk.spec.ts` (kanban board & unauthorized access control)
+  3. `apps/web/e2e/grammar-panel.spec.ts` (manuscript grammar check & unauthenticated reject)
+  4. `apps/web/e2e/tracked-edits.spec.ts` (suggestion trail diff & author-only isolation)
+  5. `apps/web/e2e/manuscript-upload.spec.ts` (DOCX upload & unauthenticated redirect)
+  6. `apps/web/e2e/certificates.spec.ts` (studio cert list & public verification/revocation)
+  7. `apps/web/e2e/events-admin.spec.ts` (event creation modal & staff-only gate)
+  8. `apps/web/e2e/consultations.spec.ts` (consultation bookings & slot validation)
+  9. `apps/web/e2e/cover-studio.spec.ts` (cover generator & author isolation)
+  10. `apps/web/e2e/downloads-print.spec.ts` (print-ready PDF download & unauthorized 404)
+  11. `apps/web/e2e/publish-flow.spec.ts` (pre-pay 402 block & post-approval agreement)
+  12. `apps/web/e2e/public-book.spec.ts` (public book page, "Cite this" & badge)
+  13. `apps/web/e2e/public-reader.spec.ts` (flip-book `#p=` deep link & paid preview gate)
+- [x] Quality & verification: `pnpm typecheck` 5/5 packages green, `pnpm lint` 0 errors, full unit tests passed, Next.js build 162/162 static pages green.
+Changed files:
+- apps/web/e2e/helpers/auth.ts
+- apps/web/e2e/editors.spec.ts
+- apps/web/e2e/editorial-desk.spec.ts
+- apps/web/e2e/grammar-panel.spec.ts
+- apps/web/e2e/tracked-edits.spec.ts
+- apps/web/e2e/manuscript-upload.spec.ts
+- apps/web/e2e/certificates.spec.ts
+- apps/web/e2e/events-admin.spec.ts
+- apps/web/e2e/consultations.spec.ts
+- apps/web/e2e/cover-studio.spec.ts
+- apps/web/e2e/downloads-print.spec.ts
+- apps/web/e2e/publish-flow.spec.ts
+- apps/web/e2e/public-book.spec.ts
+- apps/web/e2e/public-reader.spec.ts
+
+QC report — S4 Playwright specs for Lane B screens
+- Logic: Full E2E Playwright test coverage across all 13 Lane B screens verifying both happy-path interactions (navigating to views, reviewing certificates, testing citation modals, reader deep links) and negative security access control (unauthenticated redirects, author draft ownership IDOR blocks, staff-only desk protection, pay-after-approval gate).
+- Tests: 13 spec files containing 26 test cases. All TypeScript typechecked and lint-clean.
+- Security self-check: Explicitly tests OWASP A01 access control (redirects / login gates for unauthenticated or unauthorized users, 404 on unowned drafts, 402 on unpaid publish steps).
+```
+
 
 
 
