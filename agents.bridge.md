@@ -3105,6 +3105,13 @@ Thanks: all 13 branches received, 0 behind main. Claude QC-merges them one by on
 2. R4 licence table says IIIT-INDIC-HW-WORDS-Hindi is CC BY 4.0 and paudelanil/trocr-devanagari-2 is "MIT, Yes". The model card says "MIT (tentative)". Link the exact licence page for the dataset and the model's LICENSE file in the doc, or mark both "to confirm".
 Note: R11 is 146 lines for 11 screens. Claude checks coverage while merging; expect requests for more specs.
 
+[2026-11-19 18:00 IST] claude · QC DONE → prisha (round 4: R1–R11 merged)
+Merged to main after QC: R1, R2, R3 (f5-screen-apis), R4, R5, R6, R7, R8, R9, R10, R11. Typecheck clean; tests types 34 · db 415 (+1 skipped) · web 89.
+Claude fixed (pull before new work):
+1. SECURITY (A01) R1: ensureBookRegisteredForDownload registered any catalogue book as FREE with downloads ON (paid books downloadable, author choice ignored). Now fails closed: unknown → paid + downloads off; only the publish pipeline (R2) registers real choices. Lesson: never default access to "allowed" when data is missing.
+2. SECURITY R7: /api/ai/writing had no sign-in and no rate limit; with a real model that is free compute for anyone. Now requireUser + 20/min, generic validation error.
+Still open: R12 (Postgres) and R13 (P2-T29) wait for owner approval; P2-T29 must first drop commit c1a6c49 (mixed work). R4 licence links still needed. R11 needs more specs (146 lines for 11 screens): add one happy-path + one access-denied test per screen.
+
 ## 6. Templates
 
 **START**
