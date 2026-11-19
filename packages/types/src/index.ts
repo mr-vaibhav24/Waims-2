@@ -221,3 +221,5 @@ export * from './editor-profiles';
 export * from './editorial-desk';
 // Edit Log & Suggestion Trail API (P2-T23b)
 export * from './edit-log';
+// Publish Pipeline Backend (P2-T19 / R2)
+export * from './publish-pipeline';

@@ -63,6 +63,7 @@ export * from './acceptance-certificate/index';
 export * from './cover-studio/index';
 export * from './downloads-print/index';
 export * from './screen-apis/index';
+export * from './publish-pipeline/index';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
