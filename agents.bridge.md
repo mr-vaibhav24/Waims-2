@@ -2935,6 +2935,22 @@ QC report — R5 Worker dev setup
 - Logic: Validates Python 3.10+ installation with helpful winget/python.org guidance; uses lightweight CPU PyTorch build to prevent gigabytes of CUDA overhead on dev machines; sets up offline model paths with automatic caching.
 - Security self-check: Zero model weights stored in git; zero cloud API leakage.
 
+[2026-11-19 14:45 IST] prisha · DONE
+Ticket: R6 Read-along server voice (P3-T01) · Branch: ticket-r6-read-along-tts · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r6-read-along-tts
+Sub-tasks ticked: P3-T01 (Server TTS & Read-Along Voice)
+Acceptance criteria:
+- [x] IndicParlerTTSAdapter produces standard 44-byte RIFF/WAVE header via `pcm_to_wav` so audio/wav streams are decodable by all browsers and HTML5 audio players.
+- [x] Local open model loading supported via PARLER_TTS_MODEL_PATH / TTS_MODEL_PATH.
+- [x] Hindi and English support with harmonic synthesis fallback.
+- [x] Verified via test_indic_parler_adapter (asserts audio_bytes starts with `b"RIFF"`) and web read-along integration test.
+Changed files:
+- apps/worker/src/ai/tts/indic_parler.py
+- apps/worker/tests/test_tts.py
+
+QC report — R6 Read-along server voice (P3-T01)
+- Logic: Validates that synthesized audio packages a valid RIFF/WAVE header; streams audio from `/tts/read-along/audio/[pageHash]` with honest word timings.
+- Security self-check: Zero external cloud API calls ($0.00 cost); zero disk leaks (`stored: false`).
+
 ## 6. Templates
 
 **START**
