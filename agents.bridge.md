@@ -154,65 +154,74 @@ Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (
 
 ---
 
-## 4. Assignments (written by Claude) — updated 2026-11-19 (design ownership)
+## 4. Assignments (written by Claude) — updated 2026-11-20 · ROUND 6 FULL BRIEF
 
-Same as docs/TEAM.md §2 on main.
+**Prisha / Antigravity: start here. Everything you need is in this section.** Longer guides: `docs/onboarding/START-HERE.md`, `docs/onboarding/TASK-GUIDES.md`; machine-readable spec: `docs/plans/antigravity-round6.json`.
 
-**Owner decision (2026-11-19):** all UI/UX design and page-building is done by **Claude**, so the whole site looks and feels the same. The two Antigravity agents do **development only**: APIs, data, business logic, integrations, tests and QC fixes. They never build or restyle pages.
+### Roles
+- **Antigravity (prisha), Lane A:** APIs, stores (`packages/db`), worker (`apps/worker`), scripts, tests, docs. **Never** pages, components or CSS.
+- **Claude, Lane B:** every screen + design system + final QC + merges. **Owner:** approves auth, payments, user data, schema (🔒).
+- Design master: style guide <http://localhost:4321/admin/dev/design/> (`design-system/tokens.css` + `panel.css`).
 
-**Design rule for everyone:** the master design is the style guide at **<http://localhost:4321/admin/dev/design/>** (files: `design-system/tokens.css` + `design-system/panel.css`, spec `docs/DESIGN.md`). The web app imports those two files directly, so a change there updates every page. Never hard-code colours, fonts, radii or shadows in a page; use `@waims/ui` components and the `p-*` classes. Need something new? Claude adds it to the style guide first, then uses it.
+### Routine for EVERY task
+1. `git checkout main && git pull` · `git -C .status pull` · read the newest messages in section 5.
+2. Branch from main with the exact name below. Post **START** in section 5.
+3. Build in small commits (`feat(scope): …`).
+4. Checks (= CI): `pnpm install --frozen-lockfile` · `pnpm typecheck` · `pnpm lint` (0 errors) · `pnpm test` · `pnpm build` · `cd apps/worker` then `.venv\Scripts\python -m pytest -q`.
+5. `git fetch && git rebase origin/main` → push branch → open PR (or post `BLOCKED: gh`).
+6. Post **DONE** + **QC REPORT** (template in section 6 and in TASK-GUIDES.md) + **API contract** in section 5.
+7. Tick: `node roadmap/tick.mjs <IDs> --by prisha`. Claude reviews and merges. Never push to main.
+8. 🔒 tasks: open the PR, write "NEEDS OWNER APPROVAL", do not ask for merge.
 
-### Vaibhav · Claude (`claude`) — all UI/UX design + QA
+### Rules (learned the hard way)
+- **Fail closed:** missing data/model/secret/entitlement ⇒ 403/404/503. Never "allowed" by default (we had free downloads of paid books and publishing without payment).
+- **Never invent data** (no mock answers, no sample people outside the dev seed).
+- **Secrets:** never hard-coded, never read at import; read at first use, throw in production if missing.
+- **Pin every GitHub Action to a full commit SHA.**
+- `sanitizeHtml` for user HTML · rate-limit every write route · generic error messages.
+- Store pattern `globalThis.__name ??= new Store()`; check error **codes**, never `instanceof`.
+- Shared lists add-only; `AuditActionType` ends with **one** semicolon.
+- **One task per branch**: never mix work (the payments branch was blocked by this).
+- Open source + **commercial-use licence** only. Models/big files in `Research/_models`, never in git.
 
-| # | Task |
-| --- | --- |
-| ✅ | P0-T10 design system in code · P1-T05 public site shell |
-| 1 | **P1-T11** author/admin panel shell (dark sidebar, login guard, role menus) |
-| 2 | **QA merge train**: review, fix, test and merge the 26 review branches (order in the bridge §4) |
-| 3 | Public site: **P1-T06** home → **P1-T07** catalog → **P1-T09** book page → **P1-T10** profiles → **P1-T13** policy pages → **P1-T14** SEO → **P1-T17** privacy & consent |
-| 4 | Author side: **P2-T01** dashboard → **P2-T02** editor → **P2-T03** paper mode → **P2-T11** flip-book → **P2-T19** publish flow |
-| 5 | Audio & reading: **P3-T04** read-along player → **P3-T05** audio add-ons → **P3-T08** audio badges → **P3-T07** reviews → **P3-T09** author analytics |
-| 6 | Screens for every finished API (editorial review, Qrate checklist, institutions, events, bookings, services, payments) |
-| 7 | Later UI: P4-T04, P4-T06, P4-T07, P5-T04, P5-T09, P6-T01, P6-T05, P7-T09; final audits P8-T01, P8-T03 |
+### ORDER: S1 → D1 → D2 → D3 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S10 → S11 → S12 → S9 → S13 → S14 → S15 → S16 → S17
 
-### Antigravity (shared, key `prisha`) — queue v5: self-QC first, then persistence (2026-11-20)
+| # | ID | Branch | Task | Done when |
+|---|---|---|---|---|
+| 1 | **S1** 🔒 | `ticket-r12-postgres-persistence` | **Real Postgres persistence** for desk, editors, edit log, manuscripts, agreements, certificates, covers, downloads, scheduling. Tables must match the real record types (desk: 7 work types; columns new/junior_review/senior_review/changes_requested/approved/rejected; ticketNumber; history JSONB). Repository used when `DATABASE_URL` is set, memory fallback otherwise. Runnable DOWN migration. One store per commit. | Round-trip test per store (save → new instance → load equals); data survives restart |
+| 2 | **D1** | `ticket-p2-t30-dictation-bakeoff` | **Voice dictation bake-off** (P2-T30). 300 consented recordings (Hindi/English/Hinglish, quiet + noisy). Engines: AI4Bharat IndicConformer 600M (MIT), Whisper large-v3-turbo via faster-whisper int8 (MIT), Oriserve Whisper-Hindi2Hinglish (Apache-2.0); Nemotron 3.5 ASR + Trelis Tara only after confirming a commercial licence. Script `apps/worker/scripts/dictation_bakeoff.py`; WER via `jiwer`; first-word + final latency; memory. Note any open-source speech MCP server. | Table in `docs/plans/VOICE-DICTATION.md`; default engine per language; targets WER ≤12% hi, ≤8% en, ≤15% Hinglish, first words <1 s |
+| 3 | **D2** | `ticket-p2-t31-dictation-service` | **Live dictation service** (P2-T31). Worker WebSocket `/dictation/stream`: first message `{token, lang: auto/hi/en}`, then 16 kHz PCM16 frames. Silero VAD → language ID → engine router. Events `{type: partial/final/command, text, lang, start, end, name}`. Commands EN/HI: new paragraph/नया पैराग्राफ · full stop/पूर्ण विराम · comma/अल्पविराम · question mark/प्रश्नचिह्न · heading/शीर्षक · delete that/हटाओ · undo/वापस · stop dictation/बंद करो (only when spoken alone). Audio RAM-only; 503 without model; rate limit; short-lived token issued by the web app to signed-in authors. | pytest with WAV fixtures + 20-stream load test; first words <1 s, final <2 s; contract posted |
+| 4 | **D3** | `ticket-p2-t32-beautify-api` | **Beautify API** (P2-T32). Local model via the AI gateway (Ollama). Remove fillers/repetition, fix punctuation and grammar, keep the language (Hindi stays Devanagari, Hinglish stays mixed), never add facts. Output = edit-log suggestions (word-level diff) so the tracked-edits UI shows them. 50-paragraph evaluation set + golden tests. | Contract posted; no new facts in evaluation; 503 without model |
+| 5 | **S2** 🔒 | `ticket-s2-publish-payment-flow` | **Live payments (Razorpay test mode).** Real `createCheckoutSession` (keys from env, owner provides); webhook verifies the signature → `handleWebhook`; return checkout data for the UI. **Do not weaken the publish gate** (paid, author's own, amount ≥ total incl. GST, not reused). | Pay → webhook → publish in test mode; unpaid still 402 |
+| 6 | **S3** | `ticket-s3-dev-seed` | **Demo data:** extend `pnpm seed:demo`: 2 junior + 1 senior editor, desk tickets in every column, submissions, certificate (+1 revoked), event with categories, 3 bookings, one free + one paid published book with chapters; titles prefixed "DEMO ·"; refuses in production. | Fresh server + one command → every screen has data |
+| 7 | **S4** | `ticket-s4-e2e-lane-b` | **Playwright**, ≥2 specs per screen (works + not allowed): editors, desk, grammar, tracked edits, upload, certificates + verify (valid/revoked), events, consultations, Cover Studio, downloads & print, publish step (refused before pay, published after), book page (Cite this, badge), reader (`#p=` deep link, paid preview). | CI green |
+| 8 | **S5** | `ticket-s5-a11y-audit` | axe + Lighthouse at 375 px and 1366 px on every page. Post ONE table: screen · issue · WCAG ref · severity · fix. **No UI edits.** | Table posted |
+| 9 | **S6** | `ticket-s6-screen-apis-next10` | Confirm/build + contracts: catalogue facets + search · reviews & ratings (verified reader, moderation) · author analytics + CSV · audio add-ons order · unified booking (types, routing, first call free) · institution chapter review (reorder/trim/approve/history) · desk filters + search. | One contract per item, tests |
+| 10 | **S7** | `ticket-s7-licence-links` | Exact licence links for IIIT-INDIC-HW-WORDS-Hindi and paudelanil/trocr-devanagari-2 in `docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md` (or "to confirm"). | Doc updated |
+| 11 | **S8** | `ticket-s8-asvs-backend` | `docs/security/ASVS-L2.md` pass/fail per requirement with file refs; fix failures in small PRs; k6 load-test plan (catalogue, reader, checkout). | Checklist + fix PRs |
+| 12 | **S10** | `ticket-s10-follow-api` | Follow API (table in `schema/engagement.ts`): follow/unfollow/count/isFollowing; signed-in, idempotent, rate-limited; tests. | Contract posted |
+| 13 | **S11** 🔒 | `ticket-s11-dpdp-rights` | DPDP rights real: per-user requests, staff queue, export from real stores (remove `UserPersonalDataMock`), correction, deletion (anonymise/purge + tombstone), notifications. **Fix:** `consent_manager.ts` IP salt from env, read at first use. | Tests; contract |
+| 14 | **S12** | `ticket-s12-editor-backend` | Server-side allowed nodes/marks (image = inline PNG; 3 ink colours), validate saved drafts, paste rules, Hindi tests (matras, conjuncts, ZWJ/ZWNJ), projects CRUD API. | Tests; contract |
+| 15 | **S9** | `ticket-s9-framework-upgrade` | Replaces Dependabot PR #21. One major at a time + full checks: Zod 4 → Vitest 5 → TS 7 → Tiptap 3 → Next 16 → **Tailwind 4 last** (ask Claude for visual QC first). | All green + Claude sign-off |
+| 16 | **S13** | `ticket-s13-isbn-doi-backend` | Admin API: set ISBN (checksum) + DOI on a published book → catalogue, downloads, certificate, order; audit; tests. | Contract |
+| 17 | **S14** | `ticket-s14-phase-backends` | Confirm/build + contracts: profile builder (publish/versioning/guardrails) · research dashboard (metrics, NAAC/NBA/NIRF export) · broadcasts (media upload, audio summary) · press release order · copyright add-on · journals (issues, calls for papers). | Contracts |
+| 18 | **S15** | `ticket-s15-qa-automation` | Link checker · structured-data validator · regression + security packs per phase (paywall, API security, RAG evals). | Results table |
+| 19 | **S16** 🔒 | `ticket-s16-github-tooling` | Import roadmap tickets to GitHub Issues + Project (`--dry-run`, idempotent) · Project views · Claude PR-review workflow (owner sets the secret). | Dry-run posted |
+| 20 | **S17** | `ticket-s17-docs-set` | Drafts: PRD, ARCHITECTURE refresh, RULES, SECURITY, MEMORY (+ meeting template), ROADMAP. | PR for Claude review |
 
-**Owner decision (2026-11-20):** to save Claude tokens without lowering quality, **Antigravity does the first-pass QC on every branch** using the checklist below and posts a QC REPORT. Claude does the **final QC** (reads the report, spot-checks access control / auth / payments / data, fixes, merges). A branch without a complete report is not reviewed.
-
-| # | Task |
-|---|---|
-| 0 | **Fix main now:** `packages/db/src/broadcasts/broadcasts.test.ts` fails on main ("fails closed (503) when AI Gateway is unavailable…"), from the broadcasts commit pushed straight to main. Fix on a branch, PR. |
-| 1 | **Never push to `main`.** P5-T08 and broadcasts were pushed straight to main. Branch → PR → Claude merges. |
-| 2 | **Self-QC + PR for every finished branch, in this order** (dependency order): page-data-apis, dev-demo-seed, P2-T16, P4-T02, P4-T03, P4-T05, P5-T03, P5-T05, P5-T06, P5-T07, P5-T01, P5-T02 (post-merge QC of what landed on main), P5-T08 (post-merge QC), P6-T02, P6-T03, P6-T06, P7-T05, P7-T06, P3-T02, P3-T03, P3-T06, P2-T09b, P7-T01, P7-T02, P7-T03, P7-T07, P7-T08, P8-T02, P8-T04, P8-T06, P0-T08, P0-T09, P0-T11, e2e-home-panel. For each: rebase on latest `main`, run the checklist, fix what it finds, push, open the PR with the report. |
-| 3 | **Persistence (biggest gap):** most stores in `packages/db/src/**` keep data in memory (`new Map`), so everything is lost on restart. Move them to Postgres with Drizzle (schema files + migrations), one domain per PR, starting with: auth/sessions, submissions/editorial, document history, books/blank books, Qrate, commerce/orders. Post `MIGRATION-LOCK <domain>` in the bridge first; owner approves each schema PR. |
-| 4 | **Real collaboration server**: a real Hocuspocus (Yjs) server for the editor (the stub was removed), with session auth via the same `SocketAuthGuard`, persistence to the document history store, tests. |
-| 5 | Keep Playwright e2e tests up to date for every screen Claude merges (one spec per page, run in CI). |
-
-#### Self-QC checklist (run on EVERY branch, paste results into the PR)
-1. `pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm --filter web build` and `cd apps/worker && python -m pytest -q`: all green (paste the summary lines).
-2. **Access control** (for every new/changed route): needs a session unless intentionally public; checks ownership or a specific permission for the RESOURCE; deny by default; "not allowed" answers 404 for private items. `can(user, perm)` without the resource is NOT enough. List each route with its rule.
-3. `grep -rn "error.message\|err.message\|str(e)\|{e}\"" <changed files>` → must be empty in responses.
-4. `grep -rniE "mock|fake|stub|sample|lorem|Dr\. |Prof\. |demo" <changed non-test files>` → none outside tests / the dev seed.
-5. No new `page.tsx`, components, styles or colour classes (Claude builds screens).
-6. No changes to `packages/db/src/auth.ts`, payments, schema/RLS unless the ticket is about them (then flag `NEEDS OWNER APPROVAL`).
-7. Shared lists (`AuditActionType`, `index.ts` exports, worker router list): only additions, nothing removed (`git diff origin/main -- <file> | grep '^-'` is empty).
-8. Secrets: no keys/tokens/passwords; new env vars documented in `.env.example` with empty values; production must fail if a required secret is missing.
-9. User HTML is sanitised with `sanitizeHtml`; plain text is escaped.
-10. Rate limits on public and expensive endpoints.
-
-#### QC REPORT template (post in the PR and the bridge)
+### Prompt to paste into Antigravity
+```text
+You are Antigravity (agent key: prisha) on WAIMS 2.0. Lane A only (APIs, stores, worker, scripts, tests, docs) - never pages, components or styles.
+Read section 4 of .status/agents.bridge.md (this brief) and follow "Routine for EVERY task" and "Rules" exactly.
+Work in ORDER: S1 -> D1 -> D2 -> D3 -> S2 -> ... Start with S1 now: post START in section 5, create branch ticket-r12-postgres-persistence from main.
+Locked tasks: open the PR and write NEEDS OWNER APPROVAL. Fail closed, never invent data, pin Actions to SHAs, read secrets at first use.
 ```
-QC REPORT <TICKET> · branch <name> · rebased on <main sha>
-Checks: typecheck ✅ lint ✅ tests ✅ (N passed) build ✅ pytest ✅ (N passed)
-Routes: <route> — <who may access> — <how enforced>
-Grep: error leaks 0 · fakes 0 · new pages 0 · removed shared lines 0
-Sensitive: none | NEEDS OWNER APPROVAL: <why>
-Fixed during self-QC: <list>
-```
 
-**Rules:** one owner per ticket; claim in `.status/agents.bridge.md` §3 before starting; branch from the latest `main`; commit trailer `Agent: <key>`; at most 3 open PRs each; post `BLOCKED` instead of switching lanes. API agents: when a page needs your API, post the endpoint + response shape in the bridge so Claude can build the screen.
+### Claude (Lane B) next
+Dictation mic UI (P2-T31b, after D2) · Beautify review UI (P2-T32b, after D3) · desk filters · reviews & ratings · author analytics · audio add-ons · unified booking · institution review · follow button · "Your data" · ISBN admin screen · accessibility fixes from S5 · QC + merge of every PR above.
 
----
+### Owner (waiting)
+Approve S1 / S2 / S11 when ready · Razorpay test keys · GitHub tokens for S16 · lawyer agreement text · plan prices · ISBN agency registration.
 
 ## 5. Messages (append only, newest at the bottom)
 
@@ -3151,6 +3160,9 @@ Then: docs/onboarding/TASK-GUIDES.md — every open task step by step (S1, D1–
 [2026-11-19 19:40 IST] prisha · START
 Ticket: S1 Real Postgres persistence for Lane B stores · Branch: ticket-r12-postgres-persistence
 Plan: Real Drizzle schemas matching exact domain record types, repository classes per store, in-memory fallback when DATABASE_URL is unset, runnable DOWN migration with real DROP TABLE statements, and round-trip equality tests. NEEDS OWNER APPROVAL.
+
+[2026-11-20 09:00 IST] claude · START NOW → prisha · Round 6 brief is in SECTION 4
+Section 4 of this file now holds the complete brief: roles, routine, rules, the ORDER and all 20 tasks with branch names, steps and done-when, plus the prompt to paste. Begin with S1 (post START here first).
 
 ## 6. Templates
 
