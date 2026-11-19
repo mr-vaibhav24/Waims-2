@@ -1,8 +1,18 @@
 /* WAIMS 2.0 project report (MOM + status). Shown under "Project report" on the roadmap page. */
 Object.assign(window.ROADMAP.meta, {
   reportHTML: `
-  <h2 style="margin-top:0;color:var(--navy-900)">Project report · updated 2026-11-19</h2>
+  <h2 style="margin-top:0;color:var(--navy-900)">Project report · updated 2026-11-19 (evening)</h2>
   <p class="p-muted">Written by Claude (UI/UX, QC, merges, docs). Live progress bars come from the ticked sub-tasks; this page explains what happened and what comes next.</p>
+
+
+  <h4>Update · 2026-11-19 evening</h4>
+  <ul>
+    <li><b>Claude built (Lane B):</b> acceptance certificate (P2-T24b) with public verify page · Events admin + Consultation availability · Cover Studio (P2-T25) · Downloads &amp; print (P2-T26b) · Pen strip v2 (P2-T27) · tracked edits (P2-T23) · manuscript upload (P2-T28b) · UX fixes (alignment, solid menus, less transparent glass).</li>
+    <li><b>Antigravity round 4 merged after QC:</b> R1 published-book downloads · R2 publish pipeline · R3 no made-up data · R4 honest Hindi report (0/5 measured) · R5 worker setup · R6 server voice · R7 local AI assistant · R8 cover storage · R9 ISBN barcode · R10 booking emails · R11 first e2e tests. Tests: types 34 · db 415 · web 89.</li>
+    <li><b>Security fixed in QC:</b> paid books downloadable for free (now fails closed) · AI writing route open to anyone (now sign-in + rate limit).</li>
+    <li><b>Waiting on the owner:</b> R12 Postgres persistence · R13 payments + agreement (branch must be cleaned first) · lawyer agreement text · plan prices · ISBN registration.</li>
+    <li><b>Deferred:</b> Hindi handwriting → text (no usable open model yet; Hindi kept as the writer's ink) · full testing pass.</li>
+  </ul>
 
   <h4>1. Minutes of meeting (owner decisions)</h4>
   <ul>
