@@ -6,6 +6,7 @@ import { POST as uploadAsset } from './[id]/covers/upload/route';
 import { POST as duplicateCover } from './[id]/covers/[designId]/duplicate/route';
 import { POST as activateCover } from './[id]/covers/[designId]/activate/route';
 import { POST as renderCover } from './[id]/covers/[designId]/render/route';
+import { GET as getCoverAsset } from './[id]/covers/assets/[assetId]/route';
 
 function signIn(name: string, email: string): { token: string; userId: string } {
   const { user } = defaultAuthEngine.register({
@@ -125,5 +126,45 @@ describe('P2-T25b Cover Design Storage & Render HTTP API', () => {
     const { render } = await rend.json();
     expect(render.ebookCover.widthPx).toBe(1600);
     expect(render.printWrap.spineWidthMm).toBe(11);
+
+    // R8: Verify signed URL and direct image byte streaming
+    expect(asset.signedUrl).toBeDefined();
+    const assetUrl = new URL(`http://localhost${asset.signedUrl}`);
+    const expires = assetUrl.searchParams.get('expires');
+    const sig = assetUrl.searchParams.get('sig');
+
+    // 1. Valid signed URL serves image bytes without user session (200)
+    const signedRes = await getCoverAsset(
+      makeReq(`http://localhost/api/studio/books/${bookId}/covers/assets/${asset.id}?expires=${expires}&sig=${sig}`),
+      { params: Promise.resolve({ id: bookId, assetId: asset.id }) }
+    );
+    expect(signedRes.status).toBe(200);
+    expect(signedRes.headers.get('content-type')).toBe('image/png');
+
+    // 2. Tampered signature rejected (404)
+    const badSigRes = await getCoverAsset(
+      makeReq(`http://localhost/api/studio/books/${bookId}/covers/assets/${asset.id}?expires=${expires}&sig=deadbeef`),
+      { params: Promise.resolve({ id: bookId, assetId: asset.id }) }
+    );
+    expect(badSigRes.status).toBe(404);
+
+    // 3. Stranger without signature rejected (404)
+    const strangerRes = await getCoverAsset(
+      makeReq(`http://localhost/api/studio/books/${bookId}/covers/assets/${asset.id}`, {
+        token: stranger.token,
+      }),
+      { params: Promise.resolve({ id: bookId, assetId: asset.id }) }
+    );
+    expect(strangerRes.status).toBe(404);
+
+    // 4. Owner with session can load asset without signature (200)
+    const ownerRes = await getCoverAsset(
+      makeReq(`http://localhost/api/studio/books/${bookId}/covers/assets/${asset.id}`, {
+        token: owner.token,
+      }),
+      { params: Promise.resolve({ id: bookId, assetId: asset.id }) }
+    );
+    expect(ownerRes.status).toBe(200);
+    expect(ownerRes.headers.get('content-type')).toBe('image/png');
   });
 });

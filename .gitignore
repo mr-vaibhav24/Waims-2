@@ -186,3 +186,11 @@ apps/web/public/ort/
 # Local generated demo credentials (never commit)
 apps/web/.demo-accounts.local.json
 *.demo-accounts.local.json
+
+# ML / AI model weights & checkpoints (never in git - Task R5)
+Research/_models/
+_models/
+*.pt
+*.bin
+*.onnx
+*.safetensors

@@ -112,4 +112,62 @@ describe('P2-T25b Cover Design Storage, Spine/DPI Maths & Render Store', () => {
     expect(rendered.printWrap.dpiPassed).toBe(true);
     expect(Buffer.from(rendered.printWrap.pdfBase64, 'base64').toString('utf8').startsWith('%PDF-1.7')).toBe(true);
   });
+
+  it('R8: stores cover image bytes server-side, supports downscaled uploads with original DPI, and serves via signed URL', () => {
+    const owner = { id: 'author-r8', role: 'author' };
+    const stranger = { id: 'author-other', role: 'author' };
+    const bookId = 'book-cover-r8';
+
+    // Downscaled upload: 400x600 preview uploaded (< 100 KB) with original 2400x3600 px metadata
+    const downscaled = defaultCoverStudioStore.uploadAsset(
+      bookId,
+      {
+        filename: 'fast-cover.png',
+        contentBase64: makePngWithDimensions(400, 600),
+        originalWidthPx: 2400,
+        originalHeightPx: 3600,
+      },
+      owner
+    );
+
+    expect(downscaled.originalWidthPx).toBe(2400);
+    expect(downscaled.originalHeightPx).toBe(3600);
+    expect(downscaled.meetsPrintDpi).toBe(true);
+    expect(downscaled.signedUrl).toContain(`/api/studio/books/${bookId}/covers/assets/${downscaled.id}?`);
+
+    // Retrieve bytes via owner actor
+    const bytesByOwner = defaultCoverStudioStore.getAssetBytes(bookId, downscaled.id, { actor: owner });
+    expect(bytesByOwner.mimeType).toBe('image/png');
+    expect(bytesByOwner.buffer.length).toBeGreaterThan(0);
+
+    // Stranger actor gets 404 (private item concealed)
+    expect(() =>
+      defaultCoverStudioStore.getAssetBytes(bookId, downscaled.id, { actor: stranger })
+    ).toThrow();
+
+    // Retrieve bytes via valid signed URL
+    const url = new URL(`http://localhost${downscaled.signedUrl}`);
+    const expires = parseInt(url.searchParams.get('expires')!, 10);
+    const signature = url.searchParams.get('sig')!;
+
+    const bytesBySignedUrl = defaultCoverStudioStore.getAssetBytes(bookId, downscaled.id, {
+      sig: { expires, signature },
+    });
+    expect(bytesBySignedUrl.buffer.length).toBe(bytesByOwner.buffer.length);
+
+    // Tampered signature rejected with 404
+    const tamperedSig = `${signature.slice(0, -1)}${signature.endsWith('a') ? 'b' : 'a'}`;
+    expect(() =>
+      defaultCoverStudioStore.getAssetBytes(bookId, downscaled.id, {
+        sig: { expires, signature: tamperedSig },
+      })
+    ).toThrow();
+
+    // Expired signed URL rejected
+    expect(() =>
+      defaultCoverStudioStore.getAssetBytes(bookId, downscaled.id, {
+        sig: { expires: expires - 7200, signature },
+      })
+    ).toThrow();
+  });
 });

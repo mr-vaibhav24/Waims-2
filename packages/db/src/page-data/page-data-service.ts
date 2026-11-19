@@ -126,6 +126,9 @@ export class PageDataService {
   private testDataset: PageDataDataset | null = null;
   private devSampleProvider: (() => PageDataDataset | null) | null = null;
   private dbClient: DbClient | null = null;
+  private dynamicPublications = new Map<string, InternalBookMetaRecord>();
+  private dynamicAuthors = new Map<string, InternalAuthorMetaRecord>();
+  private dynamicChapters = new Map<string, InternalChapterRecord[]>();
 
   public setTestDataset(dataset: PageDataDataset | null): void {
     this.testDataset = dataset;
@@ -133,6 +136,59 @@ export class PageDataService {
 
   public registerDevSampleProvider(provider: (() => PageDataDataset | null) | null): void {
     this.devSampleProvider = provider;
+  }
+
+  public registerDynamicPublication(params: {
+    book: InternalBookMetaRecord;
+    author?: InternalAuthorMetaRecord;
+    chapters?: InternalChapterRecord[];
+  }): void {
+    this.dynamicPublications.set(params.book.id, params.book);
+    if (params.author) {
+      this.dynamicAuthors.set(params.author.id, params.author);
+    }
+    if (params.chapters && params.chapters.length > 0) {
+      this.dynamicChapters.set(params.book.id, params.chapters);
+    }
+  }
+
+  public clearDynamicPublications(): void {
+    this.dynamicPublications.clear();
+    this.dynamicAuthors.clear();
+    this.dynamicChapters.clear();
+  }
+
+  private mergeDynamic(base: Required<PageDataDataset>): Required<PageDataDataset> {
+    if (this.dynamicPublications.size === 0 && this.dynamicAuthors.size === 0) {
+      return base;
+    }
+    const pubMap = new Map<string, InternalBookMetaRecord>();
+    for (const p of base.publications) {
+      pubMap.set(p.id, p);
+    }
+    for (const p of this.dynamicPublications.values()) {
+      pubMap.set(p.id, p);
+    }
+
+    const authorMap = new Map<string, InternalAuthorMetaRecord>();
+    for (const a of base.authors) {
+      authorMap.set(a.id, a);
+    }
+    for (const a of this.dynamicAuthors.values()) {
+      authorMap.set(a.id, a);
+    }
+
+    const chapterList = [...base.chapters];
+    for (const chList of this.dynamicChapters.values()) {
+      chapterList.push(...chList);
+    }
+
+    return {
+      ...base,
+      publications: Array.from(pubMap.values()),
+      authors: Array.from(authorMap.values()),
+      chapters: chapterList
+    };
   }
 
   private getDbClient(): DbClient | null {
@@ -146,7 +202,7 @@ export class PageDataService {
 
   private async loadDataset(): Promise<Required<PageDataDataset>> {
     if (this.testDataset) {
-      return {
+      return this.mergeDynamic({
         authors: this.testDataset.authors ?? [],
         publications: this.testDataset.publications ?? [],
         chapters: this.testDataset.chapters ?? [],
@@ -155,7 +211,7 @@ export class PageDataService {
         institutionMemberships: this.testDataset.institutionMemberships ?? [],
         submissions: this.testDataset.submissions ?? [],
         sampleDataActive: Boolean(this.testDataset.sampleDataActive)
-      };
+      });
     }
 
     const db = this.getDbClient();
@@ -328,7 +384,7 @@ export class PageDataService {
             });
           }
 
-          return {
+          return this.mergeDynamic({
             authors: authorRecords,
             publications: pubRecords,
             chapters: chapterRecords,
@@ -355,7 +411,7 @@ export class PageDataService {
             })),
             submissions: subRows.map((s) => ({ id: s.id, status: s.status })),
             sampleDataActive: false
-          };
+          });
         }
       } catch {
         // Fall through cleanly if local dev DB is offline
@@ -369,7 +425,7 @@ export class PageDataService {
     if (allowSample && this.devSampleProvider) {
       const sample = this.devSampleProvider();
       if (sample) {
-        return {
+        return this.mergeDynamic({
           authors: sample.authors ?? [],
           publications: sample.publications ?? [],
           chapters: sample.chapters ?? [],
@@ -378,12 +434,12 @@ export class PageDataService {
           institutionMemberships: sample.institutionMemberships ?? [],
           submissions: sample.submissions ?? [],
           sampleDataActive: true
-        };
+        });
       }
     }
 
     // Honest empty default (zero fabricated production data)
-    return {
+    return this.mergeDynamic({
       authors: [],
       publications: [],
       chapters: [],
@@ -392,7 +448,7 @@ export class PageDataService {
       institutionMemberships: [],
       submissions: [],
       sampleDataActive: false
-    };
+    });
   }
 
   private mapPublication(
@@ -780,4 +836,6 @@ export class PageDataService {
   }
 }
 
-export const defaultPageDataService = new PageDataService();
+const g_pageData = globalThis as unknown as { __waimsPageDataService?: PageDataService };
+export const defaultPageDataService: PageDataService =
+  (g_pageData.__waimsPageDataService ??= new PageDataService());

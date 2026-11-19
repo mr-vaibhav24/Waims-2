@@ -13,11 +13,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const response = AIWritingAssistant.generateSuggestions(parsed.data);
+    const response = await AIWritingAssistant.generateSuggestionsAsync(parsed.data);
     return NextResponse.json({ success: true, data: response });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to generate writing suggestions' },
+      { success: false, error: 'Failed to generate writing suggestions' },
       { status: 500 }
     );
   }
