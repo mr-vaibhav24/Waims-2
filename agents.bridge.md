@@ -3011,6 +3011,28 @@ QC report — R9 ISBN barcode
 - Logic: Validates 10- and 13-digit ISBNs with official checksum arithmetic; generates Bookland EAN-13 parity structures (L/G/R); outputs crisp vector SVG and raster 24-bit PNG with standard IHDR/IDAT/IEND chunks; Claude can drop it directly onto the back cover in Cover Studio.
 - Security self-check: Zero native binaries or external barcode APIs used ($0 cost, 100% offline); strictly validates ISBN characters; limits maximum raster output dimensions.
 
+[2026-11-19 15:45 IST] prisha · DONE
+Ticket: R10 Bookings: emails + reminders · Branch: ticket-r10-booking-emails · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r10-booking-emails
+Sub-tasks ticked: R10 (Bookings: Emails + Reminders)
+Acceptance criteria:
+- [x] Booking confirmation email dispatched via `NotificationService` / `EmailChannelAdapter` with `.ics` calendar attachment details on booking creation.
+- [x] Multi-stage reminder engine implemented via `dispatchDueReminders` (24h and 1h prior to session), tracking reminder status ('scheduled' -> 'sent') with idempotent execution.
+- [x] Cancellation notice email dispatched with reason on booking cancellation.
+- [x] Implemented staff reminder dispatch route `POST /api/bookings/reminders/dispatch`.
+- [x] End-to-end tests passing with signed-in guest in `packages/db/src/scheduling-store/scheduling-store.test.ts` (3/3 passed) and `apps/web/src/app/api/bookings/v6-scheduling.test.ts` (3/3 passed).
+Changed files:
+- packages/types/src/notifications.ts
+- packages/db/src/notifications/service.ts
+- packages/db/src/notifications/whatsapp.ts
+- packages/db/src/scheduling-store/bookings-store.ts
+- packages/db/src/scheduling-store/scheduling-store.test.ts
+- apps/web/src/app/api/bookings/reminders/dispatch/route.ts
+- apps/web/src/app/api/bookings/v6-scheduling.test.ts
+
+QC report — R10 Bookings: emails + reminders
+- Logic: Connects consultation booking lifecycle directly to `NotificationService` channels; generates valid RFC 5545 iCalendar VEVENT payloads; processes due reminders with offset hours and timestamps; protects cancel flow with OWASP A01 access control (non-owners receive 404).
+- Security self-check: OWASP A01: bookings and cancellation isolated by guest/host ownership; reminder trigger API restricted to staff role (403 for unauthorized); zero external notification secrets leaked.
+
 ## 6. Templates
 
 **START**
