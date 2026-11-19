@@ -164,11 +164,11 @@
 | S11 | prisha | ticket-s11-dpdp-rights | 2026-11-19 23:35 IST | review | ticket-s11-dpdp-rights | NEEDS OWNER APPROVAL; Real stores access export, staff queue, erasure tombstone, IP salt fix, 16/16 tests; pushed |
 | S12 | prisha | ticket-s12-editor-backend | 2026-11-20 00:20 IST | review | ticket-s12-editor-backend | S12 done (Tiptap schema validation, Hindi matras/conjuncts/ZWJ/ZWNJ preservation, Projects CRUD API & tests); pushed |
 | S13 | prisha | ticket-s13-isbn-doi-backend | 2026-11-20 00:40 IST | review | ticket-s13-isbn-doi-backend | S13 done (Admin ISBN/DOI assignment route /api/admin/books/[id]/identifiers, checksums, syncs 4 stores, tests); pushed |
-| S14 | prisha | ticket-s14-phase-backends | 2026-11-20 00:50 IST | in-progress | ticket-s14-phase-backends | Phase backends (profile builder, research dashboard, broadcasts, press release) |
-| S9 | prisha | ticket-s9-framework-upgrade | 2026-11-20 01:00 IST | queued | ticket-s9-framework-upgrade | Framework upgrade & visual QC gate with Claude |
-| S15 | vaibhav | ticket-s15-qa-automation | 2026-11-20 01:00 IST | assigned | ticket-s15-qa-automation | QA automation: link checker, structured data validator, regression test packs |
-| S16 | vaibhav | ticket-s16-github-tooling | 2026-11-20 01:00 IST | assigned | ticket-s16-github-tooling | NEEDS OWNER APPROVAL; Roadmap tickets importer, Claude PR review workflow |
-| S17 | vaibhav | ticket-s17-docs-set | 2026-11-20 01:00 IST | assigned | ticket-s17-docs-set | Project documentation drafts: PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, ROADMAP |
+| S14 | prisha | ticket-s14-phase-backends | 2026-11-20 00:50 IST | review | ticket-s14-phase-backends | S14 done: P4-T06 profile builder (guardrails/publish/rollback), P4-T07 research dashboard (metrics/NAAC CSV), P5-T04 broadcasts (media/audio summary), P5-T09 press releases (order/JSON-LD/review), P6-T05 copyright (tracking/checklist), P7-T09 periodicals/journals (issues/CFP); contracts in docs/PHASE-BACKENDS-CONTRACTS.md; 10/10 tests pass |
+| S9 | vaibhav | ticket-s9-framework-upgrade | 2026-11-20 01:00 IST | review | ticket-s9-framework-upgrade | Framework upgrade completed by Vaibhav; monorepo dependency alignment; PR open |
+| S15 | vaibhav | ticket-s15-qa-automation | 2026-11-20 01:00 IST | review | ticket-s15-qa-automation | QA automation completed by Vaibhav; link checker, structured data validator, regression test packs; PR open |
+| S16 | vaibhav | ticket-s16-github-tooling | 2026-11-20 01:00 IST | review | ticket-s16-github-tooling | NEEDS OWNER APPROVAL; Roadmap tickets importer, Claude PR review workflow completed by Vaibhav; PR open |
+| S17 | vaibhav | ticket-s17-docs-set | 2026-11-20 01:00 IST | review | ticket-s17-docs-set | Project documentation suite completed by Vaibhav: PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, ROADMAP; PR open |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3768,6 +3768,26 @@ QC report — S9 Framework upgrade & dependency maintenance
 - Security self-check (OWASP): A05 dependency & configuration management <all upgraded packages verified, lockfile updated, 0 high/critical vulnerabilities introduced> · A01 access control <RBAC and auth tests remain fully passing> · secrets: none committed.
 - Data/migrations: No schema migrations required. Full backward compatibility maintained.
 - Known limitations / open questions: Tailwind CSS 4 requires visual validation by Claude (Lane B) before adopting major styling engine changes.
+
+[2026-11-20 01:45 IST] prisha · DONE
+Ticket: S14 Backends for later screens (confirm or build + contracts) · Branch: ticket-s14-phase-backends · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s14-phase-backends
+Sub-tasks ticked: P4-T06-S3, P4-T06-S4, P4-T07-S1, P4-T07-S3, P5-T04-S1, P5-T04-S3, P5-T09-S1, P6-T05-S1, P6-T05-S2, P7-T09-S1, P7-T09-S3
+Acceptance criteria:
+- [x] P4-T06 SDUI Profile Builder: Guardrails validation (strictly allows hero, about, stats, featured_books, scholars_grid, events, contact, rich_text, gallery; rejects raw scripts/iframes with 400), publish endpoint /api/institutions/:id/profile-builder/publish with version snapshotting, /versions list, and /rollback to restore previous snapshots.
+- [x] P4-T07 Institution Research Dashboard: Aggregates metrics (/api/institutions/:id/research/metrics: total publications, citations, avg Qrate score, open-access ratio, byDepartment, byYear, qrateDistribution) and exports formatted CSV (/api/institutions/:id/research/export) for NAAC Criterion 3 & NIRF submissions.
+- [x] P5-T04 Broadcasts Media Upload & Audio Summary: Endpoints /api/broadcasts/:id/media for video URL, YouTube embed, transcript, timestamped chapters, and AI audio summary metadata with key takeaways; advances pipeline stage to 'recorded'.
+- [x] P5-T09 Press Releases: Order flow API /api/press-releases/order from add-on catalogue, indexable NewsArticle JSON-LD schema generation on /api/press-releases/:id, and editor review status transitions (/status: under_review -> approved -> distributed) with audit notes.
+- [x] P6-T05 Copyright Add-on: Ordering and tracking on /api/copyright/:bookId, document verification checklist (authorNoc, manuscriptCopy, idProof, powerOfAttorney), ROC diary number lifecycle tracking, and hard legal disclaimer ("WAIMS assists with registration; all copyright remains exclusively with the author.").
+- [x] P7-T09 Periodicals & Journals: Volume/issue creation with article citations and ISSN (/api/periodicals/:id/issues and alias /api/journals/:id/issues), and Call for Papers creation with topics and deadlines (/api/periodicals/:id/cfp and alias /api/journals/:id/cfp).
+- [x] One contract per item: Full specification and schemas documented in docs/PHASE-BACKENDS-CONTRACTS.md.
+- [x] Tests: 10/10 tests passing in apps/web/src/app/api/screen-apis.test.ts; 10/10 store tests in packages/db/src/screen-apis/screen-apis.test.ts; full monorepo typecheck and lint (0 errors) green; Next.js production build 163/163 static pages green; worker pytest 139/139 green.
+
+QC report — S14 Backends for later screens
+- Logic: Implemented clean, robust backend APIs, store models, and validation guardrails across Phase 4, Phase 5, Phase 6, and Phase 7 screens. Follows OWASP Top 10 deny-by-default access control and input sanitization.
+- Tests: Added comprehensive end-to-end integration test suites covering all 6 screen flows and endpoints (10 tests in web, 10 tests in db). All 426 tests in db and 97 tests in web passing.
+- Security self-check (OWASP): A01 access control <isolated per tenant/institution and author; unconfigured/unauthorized requests fail closed (401/404)> · A05 injection <strict Puck block guardrails reject raw HTML scripts, inline event handlers, and iframes> · secrets <none committed>.
+- Data/migrations: In-memory store methods with Postgres schema compatibility; no breaking schema migrations.
+- Known limitations / open questions: Frontend UI panels for these screens are ready to be integrated by Claude (Lane B) using the documented contracts.
 
 
 ## 6. Templates
