@@ -28,3 +28,6 @@ WAIMS 2.0: book & article launch and publishing portal (Next.js + FastAPI worker
 
 ## Before you finish any task
 `pnpm typecheck && pnpm lint && pnpm test && pnpm --filter web build` and `cd apps/worker && python -m pytest -q` all green; tick sub-tasks with `node roadmap/tick.mjs <ID> --by <key>`; post DONE + QC REPORT in the bridge; commit trailer `Agent: <key>`.
+
+## New developers
+Read `docs/onboarding/START-HERE.md` (setup, architecture, workflow, rules) and `docs/onboarding/TASK-GUIDES.md` (every open task step by step). The machine-readable task spec is `docs/plans/antigravity-round6.json`.

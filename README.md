@@ -4,6 +4,8 @@ A modern book and article launch and publishing portal: an in-browser book edito
 
 > **Status:** Phase 0–2 foundations merged (monorepo, Docker dev services, CI, security baseline, schema, auth, RBAC, payments, media, AI gateway and more). See the roadmap for live progress.
 
+> **New to the project?** Start with [docs/onboarding/START-HERE.md](docs/onboarding/START-HERE.md), then pick your task in [docs/onboarding/TASK-GUIDES.md](docs/onboarding/TASK-GUIDES.md).
+
 ## Repository layout
 
 ```
