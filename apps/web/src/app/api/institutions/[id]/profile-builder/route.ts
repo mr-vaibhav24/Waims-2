@@ -5,6 +5,9 @@ import { ProfileBuilderDataSchema } from '@waims/types';
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const data = defaultScreenApisStore.getProfileBuilderData(id);
+  if (!data) {
+    return NextResponse.json({ error: 'Profile builder data not found' }, { status: 404 });
+  }
   return NextResponse.json(data);
 }
 

@@ -9,6 +9,9 @@ const SubmitCopyrightSchema = z.object({
 export async function GET(_request: Request, context: { params: Promise<{ bookId: string }> }) {
   const { bookId } = await context.params;
   const registration = defaultScreenApisStore.getCopyright(bookId);
+  if (!registration) {
+    return NextResponse.json({ error: 'Copyright registration not found' }, { status: 404 });
+  }
   return NextResponse.json(registration);
 }
 
