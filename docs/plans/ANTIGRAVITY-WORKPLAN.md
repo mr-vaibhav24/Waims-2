@@ -119,6 +119,9 @@ Machine-readable spec with context files, steps, "done when", branch names and a
 | 16 | S16 | GitHub tooling: issues import, Project views, Claude PR review | yes (tokens) |
 | 17 | S17 | Documentation drafts (PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, ROADMAP) | review |
 
+### Update 2026-11-20 · voice dictation added (owner priority)
+Pen/handwriting is paused. New tasks **D1** dictation bake-off (P2-T30), **D2** streaming dictation service (P2-T31), **D3** Beautify API (P2-T32) go right after S1. Plan: `docs/plans/VOICE-DICTATION.md`. New order: **S1 → D1 → D2 → D3 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S10 → S11 → S12 → S9 → S13 → S14 → S15 → S16 → S17**.
+
 ### Prompt to paste into Antigravity
 ```text
 You are Antigravity (agent key: prisha) on WAIMS 2.0 (github.com/mr-vaibhav24/Waims-2). Lane A only: APIs, stores, workers, scripts, tests, docs — never pages, components or styles.
@@ -127,7 +130,7 @@ You are Antigravity (agent key: prisha) on WAIMS 2.0 (github.com/mr-vaibhav24/Wa
 3. After each task: typecheck + lint (0 errors) + tests green, post QC REPORT + API contract in agents.bridge.md, open the PR (or post "BLOCKED: gh"), tick sub-tasks with --by prisha.
 4. Tasks with "ownerApproval": true — open the PR and say "NEEDS OWNER APPROVAL"; do not merge.
 5. Fail closed everywhere; never invent data; pin every GitHub Action to a SHA; read secrets at first use.
-Start with S1 now and post a START message in the bridge.
+Order: S1 → D1 → D2 → D3 → S2 → S3 … (see "order" in the JSON). Start with S1 now and post a START message in the bridge.
 ```
 
 ## Always

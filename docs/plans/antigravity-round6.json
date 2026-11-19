@@ -22,124 +22,363 @@
   ],
   "tasks": [
     {
-      "id": "S1", "priority": 1, "branch": "ticket-r12-postgres-persistence", "ownerApproval": true,
+      "id": "S1",
+      "priority": 1,
+      "branch": "ticket-r12-postgres-persistence",
+      "ownerApproval": true,
       "title": "Real Postgres persistence for Lane B stores (redo of R12)",
-      "context": ["packages/db/src/editorial-desk", "packages/db/src/editor-profiles", "packages/db/src/edit-log", "packages/db/src/manuscript-upload", "packages/db/src/publishing-agreement", "packages/db/src/acceptance-certificate", "packages/db/src/cover-studio", "packages/db/src/downloads-print", "packages/db/src/scheduling-store", "packages/db/drizzle"],
+      "context": [
+        "packages/db/src/editorial-desk",
+        "packages/db/src/editor-profiles",
+        "packages/db/src/edit-log",
+        "packages/db/src/manuscript-upload",
+        "packages/db/src/publishing-agreement",
+        "packages/db/src/acceptance-certificate",
+        "packages/db/src/cover-studio",
+        "packages/db/src/downloads-print",
+        "packages/db/src/scheduling-store",
+        "packages/db/drizzle"
+      ],
       "steps": [
         "For each store, write the table from the store's real record type (e.g. ReviewTicketRecord: 7 work types, columns new/junior_review/senior_review/changes_requested/approved/rejected, ticketNumber, history JSONB).",
         "Add a repository per store used when DATABASE_URL is set; keep the in-memory store as the fallback.",
         "Migration with a real DOWN section (executable SQL, not comments).",
         "Round-trip tests: save -> new store instance -> load deep-equals."
       ],
-      "doneWhen": ["Data survives a dev-server restart with DATABASE_URL set", "Round-trip test per store", "DOWN migration runs cleanly"],
+      "doneWhen": [
+        "Data survives a dev-server restart with DATABASE_URL set",
+        "Round-trip test per store",
+        "DOWN migration runs cleanly"
+      ],
       "unblocks": "Stable test data for every screen"
     },
     {
-      "id": "S2", "priority": 2, "branch": "ticket-s2-publish-payment-flow", "ownerApproval": true,
+      "id": "D1",
+      "priority": 2,
+      "branch": "ticket-p2-t30-dictation-bakeoff",
+      "title": "Voice dictation bake-off (P2-T30)",
+      "context": [
+        "docs/plans/VOICE-DICTATION.md",
+        "apps/worker (venv + models in Research/_models, never in git)"
+      ],
+      "steps": [
+        "Build a 300-utterance test set (Hindi, English, Hinglish; Indian accents; quiet + noisy) from consenting speakers.",
+        "Run: AI4Bharat IndicConformer 600M (MIT), Whisper large-v3-turbo via faster-whisper (MIT), Oriserve Whisper-Hindi2Hinglish (Apache-2.0); Nemotron 3.5 ASR and Trelis Tara only after confirming their licences allow commercial use.",
+        "Measure WER per language, first-word latency, final latency, CPU/GPU memory.",
+        "Licence table with exact links."
+      ],
+      "doneWhen": [
+        "Measured table added to docs/plans/VOICE-DICTATION.md",
+        "Default engine per language chosen (commercial licences only)"
+      ]
+    },
+    {
+      "id": "D2",
+      "priority": 3,
+      "branch": "ticket-p2-t31-dictation-service",
+      "title": "Streaming dictation service (P2-T31)",
+      "context": [
+        "docs/plans/VOICE-DICTATION.md",
+        "apps/worker/src/routes",
+        "apps/worker/src/security.py"
+      ],
+      "steps": [
+        "WebSocket stream of 16 kHz PCM; Silero VAD; per-utterance language ID (hi/en/mixed); engine router from D1.",
+        "Events: {type:'partial'|'final', text, lang, start, end}.",
+        "Voice commands EN + HI: new paragraph/नया पैराग्राफ, full stop/पूर्ण विराम, comma/अल्पविराम, question mark/प्रश्नचिह्न, heading, delete that/हटाओ, undo, stop dictation → emitted as {type:'command', name}.",
+        "RAM-only audio, internal token auth, rate limit, 503 when no model.",
+        "Post the WebSocket contract in the bridge."
+      ],
+      "doneWhen": [
+        "First words < 1 s, final < 2 s on the reference machine",
+        "pytest with recorded fixtures + 20-stream load test"
+      ]
+    },
+    {
+      "id": "D3",
+      "priority": 4,
+      "branch": "ticket-p2-t32-beautify-api",
+      "title": "Beautify API (P2-T32)",
+      "context": [
+        "packages/db/src/edit-log (suggestion format)",
+        "AI gateway + Ollama provider (R7)"
+      ],
+      "steps": [
+        "Prompt + guardrails: remove fillers/repetitions, fix punctuation and grammar, keep language (Hindi stays Hindi, Hinglish stays Hinglish), never add facts.",
+        "Return suggestions in the edit-log format so the tracked-edits UI can show them.",
+        "Evaluation set of 50 dictated paragraphs; golden-file tests."
+      ],
+      "doneWhen": [
+        "Contract posted",
+        "No new facts on the evaluation set"
+      ]
+    },
+    {
+      "id": "S2",
+      "priority": 5,
+      "branch": "ticket-s2-publish-payment-flow",
+      "ownerApproval": true,
       "title": "Live payment session for publishing (Razorpay / GoKwik test mode)",
-      "context": ["packages/db/src/payments", "packages/db/src/publishing-agreement/engine.ts (completeCheckoutAndPublish gate)", "apps/web/src/app/studio/submissions/[id]/publish-actions.ts"],
+      "context": [
+        "packages/db/src/payments",
+        "packages/db/src/publishing-agreement/engine.ts (completeCheckoutAndPublish gate)",
+        "apps/web/src/app/studio/submissions/[id]/publish-actions.ts"
+      ],
       "steps": [
         "Create the order with defaultPaymentEngine.createCheckout using the provider's real test API (keys from env, never in git).",
         "Webhook route: verify the provider signature, then mark the order paid (existing handleWebhook).",
         "Return { orderId, checkoutUrl | providerPayload } so the UI can open the provider checkout.",
         "Do not loosen the publish gate: order must be paid, owned by the author, amount >= total incl. GST, not reused."
       ],
-      "doneWhen": ["End-to-end test in provider test mode: pay -> webhook -> publish", "Unpaid checkout still returns 402"],
+      "doneWhen": [
+        "End-to-end test in provider test mode: pay -> webhook -> publish",
+        "Unpaid checkout still returns 402"
+      ],
       "unblocks": "Removing the dev-only 'Simulate payment' button"
     },
     {
-      "id": "S3", "priority": 3, "branch": "ticket-s3-dev-seed",
+      "id": "S3",
+      "priority": 6,
+      "branch": "ticket-s3-dev-seed",
       "title": "One-command DEMO data for development",
-      "steps": ["`pnpm dev:seed` creates clearly labelled DEMO books, editors (junior + senior), desk tickets in every column, submissions, a certificate, an event, consultation bookings, a published free book and a published paid book.", "Never runs in production builds (guard on NODE_ENV and an explicit flag)."],
-      "doneWhen": ["After a dev restart, every Lane B screen shows data after one command"]
+      "steps": [
+        "`pnpm dev:seed` creates clearly labelled DEMO books, editors (junior + senior), desk tickets in every column, submissions, a certificate, an event, consultation bookings, a published free book and a published paid book.",
+        "Never runs in production builds (guard on NODE_ENV and an explicit flag)."
+      ],
+      "doneWhen": [
+        "After a dev restart, every Lane B screen shows data after one command"
+      ]
     },
     {
-      "id": "S4", "priority": 4, "branch": "ticket-s4-e2e-lane-b",
+      "id": "S4",
+      "priority": 7,
+      "branch": "ticket-s4-e2e-lane-b",
       "title": "Playwright: 2+ specs per Lane B screen",
-      "context": ["apps/web/e2e"],
-      "steps": ["For each screen: one happy path + one access-denied path.", "Screens: editors, desk board/workload/ticket, grammar panel, tracked edits, upload, certificates + public verify (valid + revoked), events, consultations, Cover Studio (seal + 3D + print wrap), downloads & print, pen strip (Text + Handwriting), publish step (refused before payment, published after), public book page (Cite this, certificate badge), public reader (#p deep link, paid preview)."],
-      "doneWhen": ["CI green", "Covers P1-T07-S5, P1-T09-S6, P1-T10-S5"]
+      "context": [
+        "apps/web/e2e"
+      ],
+      "steps": [
+        "For each screen: one happy path + one access-denied path.",
+        "Screens: editors, desk board/workload/ticket, grammar panel, tracked edits, upload, certificates + public verify (valid + revoked), events, consultations, Cover Studio (seal + 3D + print wrap), downloads & print, pen strip (Text + Handwriting), publish step (refused before payment, published after), public book page (Cite this, certificate badge), public reader (#p deep link, paid preview)."
+      ],
+      "doneWhen": [
+        "CI green",
+        "Covers P1-T07-S5, P1-T09-S6, P1-T10-S5"
+      ]
     },
     {
-      "id": "S5", "priority": 5, "branch": "ticket-s5-a11y-audit",
+      "id": "S5",
+      "priority": 8,
+      "branch": "ticket-s5-a11y-audit",
       "title": "Accessibility + Lighthouse audit table (no UI edits)",
-      "steps": ["Run axe + Lighthouse at 375px and 1366px on every public and panel screen.", "Post ONE table in the bridge: screen | issue | WCAG ref | severity | suggested fix. Claude fixes the UI."],
-      "doneWhen": ["Table posted (feeds P0-T10-S7, P8-T03-S2)"]
+      "steps": [
+        "Run axe + Lighthouse at 375px and 1366px on every public and panel screen.",
+        "Post ONE table in the bridge: screen | issue | WCAG ref | severity | suggested fix. Claude fixes the UI."
+      ],
+      "doneWhen": [
+        "Table posted (feeds P0-T10-S7, P8-T03-S2)"
+      ]
     },
     {
-      "id": "S6", "priority": 6, "branch": "ticket-s6-screen-apis-next10",
+      "id": "S6",
+      "priority": 9,
+      "branch": "ticket-s6-screen-apis-next10",
       "title": "APIs for Claude's next screens (confirm or build, post contracts)",
-      "steps": ["Catalogue facets + search (P1-T07)", "Reviews & ratings: model, API, verified-reader rule, moderation queue, Review JSON-LD data (P3-T07-S1/S3/S4)", "Author analytics series + CSV export (P3-T09-S3)", "Audio add-ons order flow (P3-T05-S1)", "Unified booking: types, routing, first call free (P6-T01-S2/S3)", "Institution review: reorder, trim, approve + history (P4-T04)", "Desk filters + search (P2-T21b)"],
-      "doneWhen": ["One contract per screen in the bridge, tests per route"]
+      "steps": [
+        "Catalogue facets + search (P1-T07)",
+        "Reviews & ratings: model, API, verified-reader rule, moderation queue, Review JSON-LD data (P3-T07-S1/S3/S4)",
+        "Author analytics series + CSV export (P3-T09-S3)",
+        "Audio add-ons order flow (P3-T05-S1)",
+        "Unified booking: types, routing, first call free (P6-T01-S2/S3)",
+        "Institution review: reorder, trim, approve + history (P4-T04)",
+        "Desk filters + search (P2-T21b)"
+      ],
+      "doneWhen": [
+        "One contract per screen in the bridge, tests per route"
+      ]
     },
     {
-      "id": "S7", "priority": 7, "branch": "ticket-s7-licence-links",
+      "id": "S7",
+      "priority": 10,
+      "branch": "ticket-s7-licence-links",
       "title": "Hindi handwriting licence proof",
-      "steps": ["Link the exact licence page of IIIT-INDIC-HW-WORDS-Hindi and the LICENSE file of paudelanil/trocr-devanagari-2 in docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md, or mark both 'to confirm'."],
-      "doneWhen": ["Doc updated with links"]
+      "steps": [
+        "Link the exact licence page of IIIT-INDIC-HW-WORDS-Hindi and the LICENSE file of paudelanil/trocr-devanagari-2 in docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md, or mark both 'to confirm'."
+      ],
+      "doneWhen": [
+        "Doc updated with links"
+      ]
     },
     {
-      "id": "S8", "priority": 8, "branch": "ticket-s8-asvs-backend",
+      "id": "S8",
+      "priority": 11,
+      "branch": "ticket-s8-asvs-backend",
       "title": "OWASP ASVS L2 backend checklist + load-test plan (P8-T01-S1/S3)",
-      "steps": ["Checklist: auth, sessions, access control, input validation, crypto, logging, files, APIs — pass/fail with file references.", "Fix failures as separate small PRs.", "Load-test plan (k6 or autocannon) for catalogue, reader, checkout."],
-      "doneWhen": ["docs/security/ASVS-L2.md + fix PRs"]
+      "steps": [
+        "Checklist: auth, sessions, access control, input validation, crypto, logging, files, APIs — pass/fail with file references.",
+        "Fix failures as separate small PRs.",
+        "Load-test plan (k6 or autocannon) for catalogue, reader, checkout."
+      ],
+      "doneWhen": [
+        "docs/security/ASVS-L2.md + fix PRs"
+      ]
     },
     {
-      "id": "S9", "priority": 12, "branch": "ticket-s9-framework-upgrade",
-      "title": "Framework upgrade (replaces Dependabot PR #21)",
-      "steps": ["One major at a time with full tests after each: Zod 4 -> Vitest 5 -> TypeScript 7 -> Tiptap 3 -> Next 16 -> Tailwind 4 last.", "Tailwind 4: stop and ask Claude for a visual QC of every screen before merge."],
-      "doneWhen": ["All tests + build green; Claude visual sign-off"]
-    },
-    {
-      "id": "S10", "priority": 9, "branch": "ticket-s10-follow-api",
+      "id": "S10",
+      "priority": 12,
+      "branch": "ticket-s10-follow-api",
       "title": "Follow API for authors and institutions (P1-T10-S4)",
-      "context": ["packages/db/src/schema/engagement.ts (follows table)"],
-      "steps": ["Store + routes: follow, unfollow, count, isFollowing. Signed-in only, rate-limited, idempotent.", "Tests."],
-      "doneWhen": ["Contract posted; Claude builds the button"]
+      "context": [
+        "packages/db/src/schema/engagement.ts (follows table)"
+      ],
+      "steps": [
+        "Store + routes: follow, unfollow, count, isFollowing. Signed-in only, rate-limited, idempotent.",
+        "Tests."
+      ],
+      "doneWhen": [
+        "Contract posted; Claude builds the button"
+      ]
     },
     {
-      "id": "S11", "priority": 10, "branch": "ticket-s11-dpdp-rights", "ownerApproval": true,
+      "id": "S11",
+      "priority": 13,
+      "branch": "ticket-s11-dpdp-rights",
+      "ownerApproval": true,
       "title": "DPDP rights engine made real (P1-T17-S3/S4) + salt fix",
-      "context": ["packages/db/src/dpdp"],
-      "steps": ["Per-user request list, staff queue + status changes.", "Access/export from the real stores (remove UserPersonalDataMock).", "Correction; deletion workflow (anonymise vs purge per retention policy, audit tombstone); notifications.", "consent_manager: IP salt from env (read at first use, fail closed in production)."],
-      "doneWhen": ["Tests; contract posted; owner approves merge"]
+      "context": [
+        "packages/db/src/dpdp"
+      ],
+      "steps": [
+        "Per-user request list, staff queue + status changes.",
+        "Access/export from the real stores (remove UserPersonalDataMock).",
+        "Correction; deletion workflow (anonymise vs purge per retention policy, audit tombstone); notifications.",
+        "consent_manager: IP salt from env (read at first use, fail closed in production)."
+      ],
+      "doneWhen": [
+        "Tests; contract posted; owner approves merge"
+      ]
     },
     {
-      "id": "S12", "priority": 11, "branch": "ticket-s12-editor-backend",
+      "id": "S12",
+      "priority": 14,
+      "branch": "ticket-s12-editor-backend",
       "title": "Editor core backend (P2-T02-S1/S3/S5/S6) + projects API (P2-T01-S1/S5)",
-      "steps": ["Server-side schema of allowed Tiptap nodes/marks (incl. image = inline PNG only, textStyle colour = 3 ink colours).", "Server validation of every saved draft against it; paste sanitisation rules.", "Hindi input tests (matras, conjuncts, ZWJ/ZWNJ survive save/load).", "Projects CRUD API for the author dashboard (P2-T01-S1) with tests."],
-      "doneWhen": ["Tests green; contract posted"]
+      "steps": [
+        "Server-side schema of allowed Tiptap nodes/marks (incl. image = inline PNG only, textStyle colour = 3 ink colours).",
+        "Server validation of every saved draft against it; paste sanitisation rules.",
+        "Hindi input tests (matras, conjuncts, ZWJ/ZWNJ survive save/load).",
+        "Projects CRUD API for the author dashboard (P2-T01-S1) with tests."
+      ],
+      "doneWhen": [
+        "Tests green; contract posted"
+      ]
     },
     {
-      "id": "S13", "priority": 13, "branch": "ticket-s13-isbn-doi-backend",
+      "id": "S9",
+      "priority": 15,
+      "branch": "ticket-s9-framework-upgrade",
+      "title": "Framework upgrade (replaces Dependabot PR #21)",
+      "steps": [
+        "One major at a time with full tests after each: Zod 4 -> Vitest 5 -> TypeScript 7 -> Tiptap 3 -> Next 16 -> Tailwind 4 last.",
+        "Tailwind 4: stop and ask Claude for a visual QC of every screen before merge."
+      ],
+      "doneWhen": [
+        "All tests + build green; Claude visual sign-off"
+      ]
+    },
+    {
+      "id": "S13",
+      "priority": 16,
+      "branch": "ticket-s13-isbn-doi-backend",
       "title": "ISBN / DOI fields + admin assignment (P2-T19-S3)",
-      "steps": ["Admin API to assign an ISBN (checksum-validated) and DOI to a published book; updates catalogue, downloads record, certificate and publishing order.", "Audit event; tests."],
-      "doneWhen": ["Contract posted; Claude adds the admin screen + barcode appears on covers"]
+      "steps": [
+        "Admin API to assign an ISBN (checksum-validated) and DOI to a published book; updates catalogue, downloads record, certificate and publishing order.",
+        "Audit event; tests."
+      ],
+      "doneWhen": [
+        "Contract posted; Claude adds the admin screen + barcode appears on covers"
+      ]
     },
     {
-      "id": "S14", "priority": 14, "branch": "ticket-s14-phase-backends",
+      "id": "S14",
+      "priority": 17,
+      "branch": "ticket-s14-phase-backends",
       "title": "Backends for later screens (confirm or build + contracts)",
-      "steps": ["P4-T06 profile builder: publish + versioning + guardrails (S3/S4)", "P4-T07 research dashboard: metrics + NAAC/NBA/NIRF exports (S1/S3)", "P5-T04 broadcasts: media upload + audio summary (S1/S3)", "P5-T09 press release order flow (S1)", "P6-T05 copyright add-on order + tracking (S1/S2)", "P7-T09 journals: issue model + calls for papers (S1/S3)"],
-      "doneWhen": ["One contract per item"]
+      "steps": [
+        "P4-T06 profile builder: publish + versioning + guardrails (S3/S4)",
+        "P4-T07 research dashboard: metrics + NAAC/NBA/NIRF exports (S1/S3)",
+        "P5-T04 broadcasts: media upload + audio summary (S1/S3)",
+        "P5-T09 press release order flow (S1)",
+        "P6-T05 copyright add-on order + tracking (S1/S2)",
+        "P7-T09 journals: issue model + calls for papers (S1/S3)"
+      ],
+      "doneWhen": [
+        "One contract per item"
+      ]
     },
     {
-      "id": "S15", "priority": 15, "branch": "ticket-s15-qa-automation",
+      "id": "S15",
+      "priority": 18,
+      "branch": "ticket-s15-qa-automation",
       "title": "QA automation for phase sign-offs",
-      "steps": ["Link checker script over the public site (P1-T13-S6).", "Structured-data validation script for book/event pages (P1-T14-S6).", "Regression + security test packs per phase: P1-T18-S1/S3, P2-T20-S1/S2, P3-T10-S1/S2 (paywall), P5-T10-S1, P6-T07-S1, P7-T10-S1 (RAG evals)/S2 (API security)."],
-      "doneWhen": ["Scripts in /scripts, CI job optional; results table in the bridge"]
+      "steps": [
+        "Link checker script over the public site (P1-T13-S6).",
+        "Structured-data validation script for book/event pages (P1-T14-S6).",
+        "Regression + security test packs per phase: P1-T18-S1/S3, P2-T20-S1/S2, P3-T10-S1/S2 (paywall), P5-T10-S1, P6-T07-S1, P7-T10-S1 (RAG evals)/S2 (API security)."
+      ],
+      "doneWhen": [
+        "Scripts in /scripts, CI job optional; results table in the bridge"
+      ]
     },
     {
-      "id": "S16", "priority": 16, "branch": "ticket-s16-github-tooling", "ownerApproval": true,
+      "id": "S16",
+      "priority": 19,
+      "branch": "ticket-s16-github-tooling",
+      "ownerApproval": true,
       "title": "GitHub tooling (needs owner tokens)",
-      "steps": ["P0-T13: import roadmap tickets into GitHub Issues + Project, with dry-run and idempotency.", "P0-T01-S5: GitHub Project fields and views.", "P0-T07: Claude PR review workflow (API key as a repo secret set by the owner)."],
-      "doneWhen": ["Dry-run output posted; owner runs the real import"]
+      "steps": [
+        "P0-T13: import roadmap tickets into GitHub Issues + Project, with dry-run and idempotency.",
+        "P0-T01-S5: GitHub Project fields and views.",
+        "P0-T07: Claude PR review workflow (API key as a repo secret set by the owner)."
+      ],
+      "doneWhen": [
+        "Dry-run output posted; owner runs the real import"
+      ]
     },
     {
-      "id": "S17", "priority": 17, "branch": "ticket-s17-docs-set",
+      "id": "S17",
+      "priority": 20,
+      "branch": "ticket-s17-docs-set",
       "title": "Project documentation drafts (P0-T04)",
-      "steps": ["Draft PRD.md, ARCHITECTURE.md (diagrams + folder map), RULES.md, SECURITY.md, MEMORY.md (+ MOM template), ROADMAP.md from the code and roadmap data. Claude reviews; owner approves."],
-      "doneWhen": ["Drafts in docs/, PR open"]
+      "steps": [
+        "Draft PRD.md, ARCHITECTURE.md (diagrams + folder map), RULES.md, SECURITY.md, MEMORY.md (+ MOM template), ROADMAP.md from the code and roadmap data. Claude reviews; owner approves."
+      ],
+      "doneWhen": [
+        "Drafts in docs/, PR open"
+      ]
     }
   ],
-  "notForAntigravity": "Every page, component, style and UX decision (Claude). Owner sign-offs, real-author pilots, launch marketing (owner)."
+  "notForAntigravity": "Every page, component, style and UX decision (Claude). Owner sign-offs, real-author pilots, launch marketing (owner).",
+  "order": [
+    "S1",
+    "D1",
+    "D2",
+    "D3",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S10",
+    "S11",
+    "S12",
+    "S9",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17"
+  ]
 }

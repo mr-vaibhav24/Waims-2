@@ -507,6 +507,71 @@ window.ROADMAP.phases.push({
       security: ['Server re-checks approval and acceptance'],
       refs: ['docs/plans/MANUSCRIPT-UPLOAD-AND-PUBLISHING.md'],
       subtickets: RM_sub('P2-T29b', ['Approved card', 'Plans + agreement', 'Checkout + status', 'QC'])
+    },
+    {
+      id: 'P2-T30', title: 'Voice dictation bake-off: Hindi, English, Hinglish (open-source engines)', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 10,
+      dependsOn: [], branch: 'ticket-p2-t30-dictation-bakeoff', skills: [],
+      goal: 'Pick the most accurate, fast, open-source speech-to-text engine per language with measured numbers.',
+      scope: ['300-utterance test set (author-style dictation, Indian accents, quiet + noisy)', 'Engines: AI4Bharat IndicConformer (MIT), Whisper large-v3-turbo via faster-whisper (MIT), Oriserve Hindi2Hinglish (Apache-2.0), Nemotron 3.5 ASR (licence check), Trelis Tara (licence check)', 'WER + first-word latency + final latency + GPU/CPU cost', 'Licence table with links'],
+      tech: ['Python worker', 'faster-whisper', 'NeMo / sherpa-onnx'],
+      steps: ['Test set + consent', 'Run engines', 'Licence check', 'Report + defaults'],
+      acceptance: ['Measured table in docs/plans/VOICE-DICTATION.md', 'Defaults chosen per language; only commercially licensed engines'],
+      testing: ['Benchmark script reproducible'],
+      security: ['Test audio from consenting speakers only; not committed if personal'],
+      refs: ['docs/plans/VOICE-DICTATION.md'],
+      subtickets: RM_sub('P2-T30', ['Test set + consent', 'Run engines', 'Licence check', 'Report + defaults'])
+    },
+    {
+      id: 'P2-T31', title: 'Streaming dictation service: VAD, language ID, engine router, voice commands', priority: 'P0', lane: 'A', assignee: 'prisha', estimateHours: 16,
+      dependsOn: ['P2-T30'], branch: 'ticket-p2-t31-dictation-service', skills: [],
+      goal: 'Speak and see text in under a second, in the right language and format.',
+      scope: ['WebSocket audio stream (16 kHz PCM)', 'Silero VAD + per-utterance language ID (hi / en / mixed)', 'Engine router from P2-T30 defaults', 'Partial + final text events', 'Voice commands EN + HI (new paragraph, full stop, comma, question mark, heading, delete that, undo, stop)', 'RAM-only audio, fail closed when no model'],
+      tech: ['FastAPI WebSocket', 'faster-whisper', 'IndicConformer'],
+      steps: ['Stream + VAD', 'Language ID + router', 'Partial/final decoding', 'Voice commands', 'Contract + tests'],
+      acceptance: ['First words < 1 s, final < 2 s on the reference machine', 'Commands work in Hindi and English', '503 when no model; never invented text'],
+      testing: ['pytest with recorded fixtures', 'Load test 20 concurrent streams'],
+      security: ['Signed-in authors only; rate limit; audio never stored; consent required'],
+      refs: ['docs/plans/VOICE-DICTATION.md'],
+      subtickets: RM_sub('P2-T31', ['Stream + VAD', 'Language ID + router', 'Partial/final decoding', 'Voice commands', 'Contract + tests'])
+    },
+    {
+      id: 'P2-T31b', title: 'Dictation UI in the editor: mic, live text, language, commands', priority: 'P0', lane: 'B', assignee: 'claude', estimateHours: 8,
+      dependsOn: ['P2-T31'], branch: 'ticket-p2-t31b-dictation-ui', skills: ['frontend-design'],
+      goal: 'Dictating a chapter feels as easy as Wispr Flow.',
+      scope: ['Mic button with level meter + shortcut', 'Live grey partial text turning into ink', 'Language chip (Auto / हिन्दी / English)', 'Command hints sheet', 'Consent + offline states', 'Replaces the Pen toggle (pen behind a flag)'],
+      tech: ['Editor', 'AudioWorklet', 'WebSocket'],
+      steps: ['Mic + consent', 'Live text', 'Language + commands', 'QC'],
+      acceptance: ['Works with keyboard only', 'Clear state when the service is offline'],
+      testing: ['Playwright with a fake audio stream', 'Accessibility check'],
+      security: ['Mic only after explicit consent; stops on tab hide'],
+      refs: ['docs/plans/VOICE-DICTATION.md'],
+      subtickets: RM_sub('P2-T31b', ['Mic + consent', 'Live text', 'Language + commands', 'QC'])
+    },
+    {
+      id: 'P2-T32', title: 'Beautify API: AI cleanup of dictated text (local open model)', priority: 'P1', lane: 'A', assignee: 'prisha', estimateHours: 8,
+      dependsOn: ['P2-T31'], branch: 'ticket-p2-t32-beautify-api', skills: [],
+      goal: 'Turn spoken thoughts into clean prose without changing the author’s meaning.',
+      scope: ['Remove fillers and repetitions, fix punctuation and grammar (Hindi + English)', 'Keep the author’s voice and language; never add facts', 'Output as edit-log suggestions (P2-T23b format)', 'Local open LLM through the AI gateway (Ollama)'],
+      tech: ['AI gateway', 'Ollama'],
+      steps: ['Prompts + guardrails', 'Suggestion format', 'Evaluation set', 'Contract + tests'],
+      acceptance: ['No new facts on the evaluation set', 'Hindi stays Hindi; Hinglish stays Hinglish'],
+      testing: ['Golden-file tests'],
+      security: ['Signed-in authors only; rate limit; text not stored by the model host'],
+      refs: ['docs/plans/VOICE-DICTATION.md'],
+      subtickets: RM_sub('P2-T32', ['Prompts + guardrails', 'Suggestion format', 'Evaluation set', 'Contract + tests'])
+    },
+    {
+      id: 'P2-T32b', title: 'Beautify UI: review AI suggestions as tracked changes', priority: 'P1', lane: 'B', assignee: 'claude', estimateHours: 5,
+      dependsOn: ['P2-T32'], branch: 'ticket-p2-t32b-beautify-ui', skills: ['frontend-design'],
+      goal: 'The author stays in control of every AI change.',
+      scope: ['"Beautify this chapter / selection" action', 'Suggestions shown with the tracked-edits UI', 'Accept all / one by one, undo'],
+      tech: ['Editor', 'Tracked edits'],
+      steps: ['Action + loading', 'Review UI', 'QC'],
+      acceptance: ['Nothing changes until the author accepts'],
+      testing: ['Playwright journey'],
+      security: ['Server re-checks ownership'],
+      refs: ['docs/plans/VOICE-DICTATION.md'],
+      subtickets: RM_sub('P2-T32b', ['Action + loading', 'Review UI', 'QC'])
     }
   ]
 });

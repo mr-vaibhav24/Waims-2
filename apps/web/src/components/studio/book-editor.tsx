@@ -58,6 +58,9 @@ function Tool({ on, label, onClick, children, disabled }: { on?: boolean; label:
   );
 }
 
+/* Pen / handwriting input is paused (owner 2026-11-19: accuracy too low); voice dictation replaces it (docs/plans/VOICE-DICTATION.md). */
+const PEN_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PEN === 'on';
+
 interface ToolbarProps { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; ink: InkColor; onInk: (c: InkColor) => void; muted: boolean; onMute: () => void; mode: 'type' | 'pen'; onMode: (m: 'type' | 'pen') => void }
 function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode }: ToolbarProps) {
   if (!editor) return null;
@@ -65,11 +68,13 @@ function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode
   const s = { size: 16, strokeWidth: 1.75 } as const;
   return (
     <div role="toolbar" aria-label="Formatting" className="p-glass sticky top-2 z-30 flex flex-wrap items-center gap-0.5 rounded-[12px] p-1">
+      {PEN_ENABLED && (
       <div className="mr-1 flex rounded-[9px] bg-[var(--p-surface-2)] p-0.5" role="radiogroup" aria-label="Input mode">
-        {([['type', 'Type', Keyboard], ['pen', 'Pen', PenTool]] as const).map(([m, l, I]) => (
-          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => onMode(m)} className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-all ${mode === m ? 'bg-[var(--p-surface)] text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}><I size={14} strokeWidth={1.75} aria-hidden="true" />{l}</button>
-        ))}
-      </div>
+          {([['type', 'Type', Keyboard], ['pen', 'Pen', PenTool]] as const).map(([m, l, I]) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => onMode(m)} className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-all ${mode === m ? 'bg-[var(--p-surface)] text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}><I size={14} strokeWidth={1.75} aria-hidden="true" />{l}</button>
+          ))}
+        </div>
+      )}
         <Tool label="Heading" on={editor.isActive('heading', { level: 2 })} onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 {...s} /></Tool>
         <Tool label="Subheading" on={editor.isActive('heading', { level: 3 })} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading3 {...s} /></Tool>
         <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
