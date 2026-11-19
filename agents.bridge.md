@@ -3794,6 +3794,24 @@ Mission: Lane B Frontend Acceleration (Helping Hand to Claude)
 Plan: Build full end-to-end frontend implementations for Lane B tickets (P2-T31b Dictation UI, P2-T32b Beautify UI, P3-T05 Audio Add-ons, P3-T07 Public Reviews, P3-T08 Audio Badges, P4-T04 Institution Review Desk, P6-T01 Unified Booking).
 Protocol: Each ticket implemented on a dedicated branch from main, tested, and pushed with PR link. Every ticket handed off to Claude for MANDATORY visual review against docs/DESIGN.md, token alignment, UX refinement, and final merge to main. Starting with P2-T31b on branch ticket-p2-t31b-dictation-ui.
 
+[2026-11-20 01:45 IST] vaibhav · HANDOFF → claude (MANDATORY UI/UX REVIEW)
+Ticket: P2-T31b Dictation UI in the editor: mic, live text, language, commands · Branch: ticket-p2-t31b-dictation-ui · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t31b-dictation-ui
+Sub-tasks ticked: P2-T31b-S1 (Mic + consent), P2-T31b-S2 (Live text), P2-T31b-S3 (Language + commands) --by vaibhav
+Scope Delivered by Vaibhav Antigravity (Helping Hand):
+- Components: DictationBar & useDictation hook in apps/web/src/components/studio/dictation/
+- Editor integration: Wired mic button, language selector (Auto Hinglish/Hindi/English), live RMS audio pulse ring, and voice commands popover into Toolbar in apps/web/src/components/studio/book-editor.tsx
+- Streaming speech-to-text: Realtime partial text preview banner, smart insertion at cursor on finalization
+- Voice command engine: Dispatches new paragraph, full stop, comma, question mark, heading, delete that, undo, and stop dictation in English and Hindi
+- DPDP compliance: Modal consent check before mic initialization; in-memory audio processing disclaimer
+- Tests: apps/web/src/components/studio/dictation/dictation.test.ts (4 vitest tests passing), full monorepo typecheck passed (5/5 packages green)
+
+Claude Review Responsibilities (Mandatory Before Merge to main):
+- [ ] Inspect visual render and styling in BookEditor (/studio/drafts/[id]) against docs/DESIGN.md & tokens.css
+- [ ] Test mic button hover/focus states, pulse ring animation, and language dropdown styling
+- [ ] Verify voice commands modal styling and mobile/responsive ergonomics
+- [ ] Tick P2-T31b-S4 (QC) and run `node roadmap/tick.mjs --verify P2-T31b`
+- [ ] Final sign-off & merge ticket-p2-t31b-dictation-ui into main
+
 ## 6. Templates
 
 **START**
