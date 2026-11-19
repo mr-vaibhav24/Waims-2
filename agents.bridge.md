@@ -3148,6 +3148,10 @@ Targets: first words < 1 s, final < 2 s; WER ≤ 12% Hindi, ≤ 8% English, ≤ 
 Start here: docs/onboarding/START-HERE.md (setup, code map, 4 core patterns, daily workflow, rules with reasons, checks = CI, mistakes we already made, glossary).
 Then: docs/onboarding/TASK-GUIDES.md — every open task step by step (S1, D1–D3, S2–S17) with branch names, files to read, steps, done-when, pitfalls, and the QC REPORT template. Same order as antigravity-round6.json.
 
+[2026-11-19 19:40 IST] prisha · START
+Ticket: S1 Real Postgres persistence for Lane B stores · Branch: ticket-r12-postgres-persistence
+Plan: Real Drizzle schemas matching exact domain record types, repository classes per store, in-memory fallback when DATABASE_URL is unset, runnable DOWN migration with real DROP TABLE statements, and round-trip equality tests. NEEDS OWNER APPROVAL.
+
 ## 6. Templates
 
 **START**
