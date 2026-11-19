@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import {
   DEFAULT_CONSULTATION_HOST_ID,
+  EmailChannelAdapter,
   defaultAuthEngine,
   defaultConsultationBookingStore,
   defaultPublicEventStore,
@@ -16,6 +17,7 @@ import { GET as getAvailability, PUT as putAvailability } from './availability/r
 import { POST as createBooking } from './route';
 import { POST as cancelBooking } from './[id]/cancel/route';
 import { GET as getBookingIcs } from './[id]/ics/route';
+import { POST as dispatchReminders } from './reminders/dispatch/route';
 
 function signIn(name: string, email: string, role: 'author' | 'admin' = 'author'): string {
   defaultAuthEngine.register({ name, email, password: 'Str0ng!Passw0rd#2026', role });
@@ -123,6 +125,23 @@ describe('Queue v6 #7: /api/events and /api/bookings HTTP routes', () => {
     expect(book1.status).toBe(201);
     const { booking } = await book1.json();
 
+    // R10: Confirmation email sent with .ics
+    const sentEmails = EmailChannelAdapter.getSentEmails();
+    expect(sentEmails.some((e) => e.subject.includes('Confirmed'))).toBe(true);
+
+    // R10: Reminder dispatch API (admin only)
+    const slotStartMs = Date.parse(slots[0].startUtc);
+    const remRes = await dispatchReminders(
+      makeReq('http://localhost/api/bookings/reminders/dispatch', {
+        method: 'POST',
+        token: adminToken,
+        body: { nowMs: slotStartMs - 2 * 3600 * 1000 },
+      })
+    );
+    expect(remRes.status).toBe(200);
+    const remData = await remRes.json();
+    expect(remData.success).toBe(true);
+
     // Second booking for exact same slot -> 409 Conflict
     const book2 = await createBooking(
       makeReq('http://localhost/api/bookings', {
@@ -158,6 +177,7 @@ describe('Queue v6 #7: /api/events and /api/bookings HTTP routes', () => {
       { params: Promise.resolve({ id: booking.id }) }
     );
     expect(goodCancel.status).toBe(200);
+    expect(EmailChannelAdapter.getSentEmails().some((e) => e.subject.includes('Cancelled'))).toBe(true);
   });
 
   it('supports ported event categories, publish/close lifecycle, booking .ics, and host availability', async () => {

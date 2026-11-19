@@ -11,6 +11,7 @@ import {
   type TimeSlot,
 } from '@waims/types';
 import { SchedulingStoreError } from './events-store';
+import { NotificationService } from '../notifications/service';
 
 export const DEFAULT_CONSULTATION_HOST_ID = 'waims-editorial-desk';
 
@@ -273,6 +274,19 @@ export class ConsultationBookingStore {
         updatedAt: now,
       };
       this.bookingsById.set(id, record);
+
+      // Dispatch booking confirmation notification/email
+      void NotificationService.notify({
+        userId: guest.id,
+        userEmail: guest.email,
+        userName: guest.name,
+        event: 'scheduling.booking_confirmed',
+        category: 'scheduling',
+        title: `WAIMS Booking Confirmed: ${parsed.type.replace(/_/g, ' ')}`,
+        message: `Your booking for ${parsed.type.replace(/_/g, ' ')} on ${startIso} has been confirmed. Calendar invitation (.ics) is attached.`,
+        channels: ['email', 'in_app'],
+      });
+
       return record;
     } finally {
       this.inFlightLocks.delete(lockKey);
@@ -319,7 +333,61 @@ export class ConsultationBookingStore {
       updatedAt: new Date().toISOString(),
     };
     this.bookingsById.set(id, cancelled);
+
+    // Dispatch cancellation notice email
+    void NotificationService.notify({
+      userId: cancelled.guestId,
+      userEmail: cancelled.guestEmail,
+      userName: cancelled.guestName,
+      event: 'scheduling.booking_cancelled',
+      category: 'scheduling',
+      title: `WAIMS Booking Cancelled: ${cancelled.type.replace(/_/g, ' ')}`,
+      message: `Your booking for ${cancelled.type.replace(/_/g, ' ')} scheduled for ${cancelled.startUtc} has been cancelled.${cancelled.cancelReason ? ` Reason: ${cancelled.cancelReason}` : ''}`,
+      channels: ['email', 'in_app'],
+    });
+
     return cancelled;
+  }
+
+  /**
+   * Scans confirmed bookings and dispatches due reminder notifications (e.g. 24h, 1h).
+   */
+  public async dispatchDueReminders(options?: {
+    nowMs?: number;
+  }): Promise<Array<{ reminderId: string; bookingId: string; userEmail: string; offsetHours: number }>> {
+    const nowMs = options?.nowMs ?? Date.now();
+    const dispatched: Array<{ reminderId: string; bookingId: string; userEmail: string; offsetHours: number }> = [];
+
+    for (const booking of this.bookingsById.values()) {
+      if (booking.status !== 'confirmed') continue;
+
+      for (const reminder of booking.reminders) {
+        if (reminder.status === 'scheduled' && Date.parse(reminder.scheduledForUtc) <= nowMs) {
+          reminder.status = 'sent';
+          reminder.sentAtUtc = new Date(nowMs).toISOString();
+
+          await NotificationService.notify({
+            userId: booking.guestId,
+            userEmail: booking.guestEmail,
+            userName: booking.guestName,
+            event: 'scheduling.booking_reminder',
+            category: 'scheduling',
+            title: `WAIMS Booking Reminder: In ${reminder.offsetHours} hour(s)`,
+            message: `Reminder for your scheduled ${booking.type.replace(/_/g, ' ')} session starting at ${booking.startUtc}. Calendar invitation (.ics) is attached.`,
+            channels: ['email', 'in_app'],
+          });
+
+          dispatched.push({
+            reminderId: reminder.id,
+            bookingId: booking.id,
+            userEmail: booking.guestEmail,
+            offsetHours: reminder.offsetHours,
+          });
+        }
+      }
+    }
+
+    return dispatched;
   }
 
   public clear(): void {

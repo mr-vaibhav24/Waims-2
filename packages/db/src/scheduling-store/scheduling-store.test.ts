@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { EmailChannelAdapter } from '../notifications/email';
 import {
   ConsultationBookingStore,
   DEFAULT_CONSULTATION_HOST_ID,
@@ -129,5 +130,67 @@ describe('Queue v6 #7: PublicEventStore & ConsultationBookingStore', () => {
       toDate: '2026-12-07',
     });
     expect(afterCancel.some((s) => s.startUtc === slots[0].startUtc)).toBe(true);
+  });
+
+  it('R10: dispatches booking confirmation email with .ics, scheduled reminders, and cancellation notice', async () => {
+    EmailChannelAdapter.reset();
+
+    const startUtc = '2026-12-14T05:00:00.000Z'; // Monday 10:30 IST
+    const endUtc = '2026-12-14T05:30:00.000Z';
+    const guest = { id: 'guest-r10', email: 'scholar-r10@example.test', name: 'Dr. Scholar' };
+
+    // 1. Create booking -> dispatches confirmation email
+    const booking = bookings.createBooking(
+      {
+        hostId: DEFAULT_CONSULTATION_HOST_ID,
+        type: 'publishing_consultation',
+        startUtc,
+        endUtc,
+        notes: 'Discussion on monograph indexing.',
+      },
+      guest
+    );
+
+    // Allow async notification promise to flush
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(booking.status).toBe('confirmed');
+    expect(booking.icsContent).toContain('BEGIN:VCALENDAR');
+    expect(booking.icsContent).toContain('SUMMARY:WAIMS publishing consultation');
+    expect(booking.icsContent).toContain('UID:');
+
+    const emails = EmailChannelAdapter.getSentEmails();
+    expect(emails.length).toBeGreaterThanOrEqual(1);
+    const confirmEmail = emails.find((e) => e.recipient === guest.email && e.subject.includes('Confirmed'));
+    expect(confirmEmail).toBeDefined();
+
+    // 2. Scheduled reminders: 24h before and 1h before
+    // Simulate time advancing to 2h before the event (24h reminder is due, 1h is not)
+    const twoHoursBefore = Date.parse(startUtc) - 2 * 3600 * 1000;
+    const dispatched1 = await bookings.dispatchDueReminders({ nowMs: twoHoursBefore });
+    expect(dispatched1).toHaveLength(1);
+    expect(dispatched1[0].offsetHours).toBe(24);
+
+    const reminderEmails = EmailChannelAdapter.getSentEmails().filter((e) => e.subject.includes('Reminder'));
+    expect(reminderEmails).toHaveLength(1);
+
+    // Simulate time advancing to 30 mins before the event (1h reminder is now due)
+    const thirtyMinsBefore = Date.parse(startUtc) - 30 * 60 * 1000;
+    const dispatched2 = await bookings.dispatchDueReminders({ nowMs: thirtyMinsBefore });
+    expect(dispatched2).toHaveLength(1);
+    expect(dispatched2[0].offsetHours).toBe(1);
+
+    // Running again without time advance dispatches 0 (idempotent / already sent)
+    const dispatched3 = await bookings.dispatchDueReminders({ nowMs: thirtyMinsBefore });
+    expect(dispatched3).toHaveLength(0);
+
+    // 3. Cancel booking -> dispatches cancellation email
+    const cancelled = bookings.cancelBooking(booking.id, { id: guest.id, role: 'author' }, 'Schedule conflict');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(cancelled?.status).toBe('cancelled');
+
+    const cancelEmails = EmailChannelAdapter.getSentEmails().filter((e) => e.subject.includes('Cancelled'));
+    expect(cancelEmails).toHaveLength(1);
+    expect(cancelEmails[0].recipient).toBe(guest.email);
   });
 });
