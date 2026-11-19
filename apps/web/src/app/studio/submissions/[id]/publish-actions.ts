@@ -78,8 +78,33 @@ export async function acceptAgreementAction(submissionId: string, version: strin
   }
 }
 
+export interface RazorpayCheckoutOptions {
+  key: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  prefill: {
+    name: string;
+    email: string;
+  };
+}
+
 /** Creates a pending payment order for the chosen plan (amount incl. GST, decided on the server). */
-export async function startPaymentAction(submissionId: string, planId: string): Promise<{ ok: true; orderId: string; checkoutUrl: string; totalInr: number } | { ok: false; error: string }> {
+export async function startPaymentAction(
+  submissionId: string,
+  planId: string
+): Promise<
+  | {
+      ok: true;
+      orderId: string;
+      checkoutUrl: string;
+      totalInr: number;
+      razorpayOptions?: RazorpayCheckoutOptions;
+    }
+  | { ok: false; error: string }
+> {
   const u = await me();
   if (!okId(submissionId)) return { ok: false, error: 'Not found.' };
   const status = await loadPublishAction(submissionId);
@@ -98,7 +123,29 @@ export async function startPaymentAction(submissionId: string, planId: string): 
     // The payment engine keys orders by the author's id; keep that link exact for the publish gate
     const o = defaultPaymentEngine.getOrder(orderId) as { userId: string } | undefined;
     if (o) o.userId = u.id;
-    return { ok: true, orderId, checkoutUrl: r.checkoutUrl, totalInr: plan.totalInr };
+    const keyId =
+      ((r.rawProviderPayload as Record<string, unknown> | undefined)?.key_id as string) ||
+      process.env.RAZORPAY_KEY_ID ||
+      'rzp_test_waims_demo';
+
+    return {
+      ok: true,
+      orderId,
+      checkoutUrl: r.checkoutUrl,
+      totalInr: plan.totalInr,
+      razorpayOptions: {
+        key: keyId,
+        order_id: r.sessionId,
+        amount: Math.round(plan.totalInr * 100),
+        currency: 'INR',
+        name: 'WAIMS Publishing',
+        description: `Publishing package: ${plan.name}`,
+        prefill: {
+          name: u.name,
+          email: session?.email ?? 'author@example.invalid',
+        },
+      },
+    };
   } catch { return { ok: false, error: 'Could not start the payment. Please try again.' }; }
 }
 

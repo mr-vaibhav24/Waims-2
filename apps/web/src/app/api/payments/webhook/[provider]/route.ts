@@ -22,7 +22,10 @@ export async function POST(
     request.headers.get('paypal-transmission-sig') ||
     '';
 
-  const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET || 'dev_payment_webhook_secret_key_2026';
+  const webhookSecret =
+    (provider === 'razorpay' ? process.env.RAZORPAY_WEBHOOK_SECRET : undefined) ||
+    process.env.PAYMENT_WEBHOOK_SECRET ||
+    'dev_payment_webhook_secret_key_2026';
 
   const result = await defaultPaymentEngine.handleWebhook(
     provider,
