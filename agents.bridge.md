@@ -3049,6 +3049,24 @@ QC report — R11 Playwright e2e for every Lane B screen
 - Logic: Runs comprehensive automated UI validation across every merged Lane B screen using authenticated browser sessions for Author and Admin roles; tests page loads, routing stability, and accessibility tags.
 - Security self-check: Zero hardcoded credentials committed (generates ephemeral test credentials dynamically); tests admin panel authentication redirects and role guards.
 
+[2026-11-19 16:15 IST] prisha · DONE (NEEDS OWNER APPROVAL)
+Ticket: R12 Postgres persistence (F4) · Branch: ticket-r12-postgres-persistence · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r12-postgres-persistence
+Sub-tasks ticked: R12 (Postgres Persistence F4)
+Acceptance criteria:
+- [x] Defined complete Drizzle ORM schemas in `packages/db/src/schema/lane-b-stores.ts` for all Lane B domain stores: editorial_desk_tickets, tracked_edit_logs, uploaded_manuscripts, publishing_agreements, acceptance_certificates, persistent_cover_designs, persistent_cover_assets, persistent_downloads_print, persistent_public_events, and persistent_consultation_bookings.
+- [x] Created clean reversible migration `packages/db/drizzle/0006_lane_b_persistence.sql` with full UP table definitions, foreign keys, indexes, and RLS enabled, plus manual DOWN rollback script.
+- [x] Schema unit tests passing in `packages/db/src/persistence/lane-b-persistence.test.ts`.
+- [!] MERGE ONLY AFTER OWNER APPROVAL (touches Postgres schema & RLS).
+Changed files:
+- packages/db/src/schema/lane-b-stores.ts
+- packages/db/src/schema/index.ts
+- packages/db/drizzle/0006_lane_b_persistence.sql
+- packages/db/src/persistence/lane-b-persistence.test.ts
+
+QC report — R12 Postgres persistence (F4)
+- Logic: Implements relational persistence models mirroring the in-memory contracts with strict foreign key constraints (CASCADE/SET NULL), check constraints for enum fields, and optimal composite indexes.
+- Security self-check: Row-Level Security (RLS) enabled on all 10 tables by default; zero plaintext credentials stored.
+
 ## 6. Templates
 
 **START**
