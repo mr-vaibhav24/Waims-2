@@ -3708,6 +3708,27 @@ QC report — S15 QA automation
 Ticket: S16 GitHub tooling (needs owner tokens) 🔒 · Branch: ticket-s16-github-tooling
 Plan: Build idempotent roadmap-to-GitHub-Issues importer with --dry-run (P0-T13), GitHub Project v2 fields & views configuration generator (P0-T01-S5), and SHA-pinned Claude PR review GitHub Actions workflow (P0-T07). Post dry-run report for owner execution.
 
+[2026-11-20 01:10 IST] prisha · DONE
+Ticket: S16 (GitHub tooling) 🔒 · Branch: ticket-s16-github-tooling · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s16-github-tooling
+Status: NEEDS OWNER APPROVAL (Requires owner token to execute live import & setup Project v2)
+Sub-tasks ticked: P0-T01-S5, P0-T13-S1, P0-T13-S3, P0-T07-S2, P0-T07-S3
+
+### GitHub Tooling Summary & Dry-Run Report (Task S16)
+- **Roadmap Sync Importer** (`scripts/github-roadmap-sync.mjs`):
+  * Scanned and transformed 128 tickets across Phase 0 to Phase 8 into structured GitHub Issues.
+  * Formatted issues with Goal, Scope, Tech Stack, Acceptance Criteria, and sub-task checklists.
+  * Extracted labels: `phase:<p>`, `lane:<l>`, `priority:<pr>`, `agent:<a>`.
+  * Dry-run verified: 128 tickets ready for idempotent import via `node scripts/github-roadmap-sync.mjs --apply`.
+- **GitHub Project v2 Schema Generator** (`scripts/github-project-setup.mjs`):
+  * Configured 6 single-select fields: Status (5 options), Phase (9 options), Lane (4 options), Priority (3 options), QC Status (4 options), Estimate Hours (number).
+  * Generated 4 standard views: "Phase Roadmap", "Active Sprint Board", "Lane A vs B Delivery", "QC & Sign-Off Verification".
+- **Automated Claude PR Review Workflow** (`.github/workflows/claude-pr-review.yml`):
+  * Trigger: `pull_request` (opened, synchronize, reopened) targeting `main`.
+  * Actions pinned to immutable 40-character commit SHAs.
+  * Pre-review checks scan diff for unredacted secrets or pattern violations.
+  * Seamlessly posts Claude architectural review feedback using repo secret `ANTHROPIC_API_KEY`.
+- **Tests**: `apps/web/src/github-tooling.test.ts` (3/3 passing). Monorepo typecheck clean.
+
 ## 6. Templates
 
 **START**
