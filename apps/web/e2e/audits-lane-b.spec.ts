@@ -34,8 +34,11 @@ export const LANE_B_AUTH_PAGES = ['/login', '/register', '/forgot-password'] as 
 export const LANE_B_STUDIO_PAGES = [
   '/studio',
   '/studio/books',
+  '/studio/books/new',
   '/studio/submissions',
   '/studio/earnings',
+  '/studio/certificates',
+  '/studio/upload',
   '/studio/settings',
 ] as const;
 
@@ -49,6 +52,10 @@ export const LANE_B_ADMIN_PAGES = [
   '/admin/developer',
   '/admin/inbox',
   '/admin/settings',
+  '/admin/editors',
+  '/admin/desk',
+  '/admin/consultations',
+  '/admin/events',
 ] as const;
 
 async function assertNoSeriousAxeViolations(page: Page, routePath: string) {
