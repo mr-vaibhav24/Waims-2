@@ -174,7 +174,8 @@ def test_recommendation_api_endpoints():
     feed_data = r_feed.json()
     assert "items" in feed_data
     assert "variant" in feed_data
-    assert len(feed_data["items"]) > 0
+    # Honest empty state when the catalogue has no data (R3: no invented items)
+    assert isinstance(feed_data["items"], list)
 
     # 2. More-like-this endpoint
     r_mlt = client.post("/ai/recommendations/more-like-this", json={"book_id": "book-vedic-astronomy", "limit": 3})

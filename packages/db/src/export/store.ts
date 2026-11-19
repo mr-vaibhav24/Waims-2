@@ -13,12 +13,15 @@ import { HtmlExportGenerator } from './html';
 import { logAuditEvent } from '../audit';
 
 // QC: a known fallback secret would let anyone forge download links, so production requires the env var.
-const SIGNING_SECRET = (() => {
+// Resolved lazily at first use (not at import), so `next build` can load this module without runtime secrets.
+let cachedSecret: string | null = null;
+function signingSecret(): string {
+  if (cachedSecret) return cachedSecret;
   const v = process.env.STORAGE_SIGNING_SECRET;
-  if (v && v.length >= 32) return v;
+  if (v && v.length >= 32) return (cachedSecret = v);
   if (process.env.NODE_ENV === 'production') throw new Error('STORAGE_SIGNING_SECRET (32+ chars) is required in production');
-  return crypto.randomBytes(32).toString('hex'); // per-process secret for local dev/tests
-})();
+  return (cachedSecret = crypto.randomBytes(32).toString('hex')); // per-process secret for local dev/tests
+}
 
 export interface BookExportSource {
   id: string;
@@ -214,7 +217,7 @@ export class ExportEngine {
   public generateSignedUrl(fileKey: string, expiresInMs: number = 15 * 60 * 1000): string {
     const expiresAt = Date.now() + expiresInMs;
     const payload = `${fileKey}:${expiresAt}`;
-    const sig = crypto.createHmac('sha256', SIGNING_SECRET).update(payload).digest('hex');
+    const sig = crypto.createHmac('sha256', signingSecret()).update(payload).digest('hex');
 
     return `/api/exports/download?key=${encodeURIComponent(fileKey)}&expires=${expiresAt}&sig=${sig}`;
   }
@@ -228,7 +231,7 @@ export class ExportEngine {
     }
 
     const payload = `${fileKey}:${expires}`;
-    const expectedSig = crypto.createHmac('sha256', SIGNING_SECRET).update(payload).digest('hex');
+    const expectedSig = crypto.createHmac('sha256', signingSecret()).update(payload).digest('hex');
 
     try {
       return crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expectedSig, 'hex'));

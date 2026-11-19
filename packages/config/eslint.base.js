@@ -12,6 +12,9 @@ export const baseConfig = tseslint.config(
       '**/coverage/**',
       '**/.turbo/**',
       '**/next-env.d.ts',
+      '**/public/ort/**', // vendored minified runtime (transformers.js / onnx), not our code
+      '**/test-results/**',
+      '**/playwright-report/**',
     ],
   },
   js.configs.recommended,

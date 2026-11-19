@@ -18,7 +18,7 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const res = await fetchBook((await params).slug);
   if (res.state !== 'ok') return { title: 'Book' };
-  const { item, authors } = res.data;
+  const { item, authors } = res.data as typeof res.data & { item: { publishedAt?: string; isbn?: string | null; doi?: string | null; language?: string } };
   const description = (item.description || item.subtitle || `${item.title} on WAIMS`).slice(0, 300);
   return {
     title: item.title,
@@ -26,6 +26,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     alternates: { canonical: `/books/${item.slug}` },
     robots: item.isSample ? { index: false, follow: false } : undefined,
     openGraph: { type: 'book', title: item.title, description, images: item.coverUrl ? [item.coverUrl] : undefined, authors: authors.map((a) => a.name) },
+    // Google Scholar (Highwire Press) tags so published work is indexed as scholarly content (P1-T14)
+    other: item.isSample ? {} : {
+      citation_title: item.title,
+      citation_author: authors.map((a) => a.name),
+      citation_publisher: 'WAIMS',
+      ...(item.publishedAt ? { citation_publication_date: item.publishedAt.slice(0, 10).replace(/-/g, '/') } : {}),
+      ...(item.isbn ? { citation_isbn: item.isbn } : {}),
+      ...(item.doi ? { citation_doi: item.doi } : {}),
+      citation_language: item.language || 'en',
+    },
   };
 }
 

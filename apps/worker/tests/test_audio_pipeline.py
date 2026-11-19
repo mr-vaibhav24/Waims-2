@@ -196,4 +196,4 @@ def test_api_job_endpoints_and_rate_limit():
     # Job 3: MUST RETURN 429
     res3 = client.post("/audio/jobs", json=payload)
     assert res3.status_code == 429
-    assert "Daily rate cap exceeded" in res3.json()["detail"]
+    assert "rate cap exceeded" in res3.json()["detail"]

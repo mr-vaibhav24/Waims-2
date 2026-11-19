@@ -13,7 +13,7 @@ export default async function Consultations() {
   const today = new Date();
   const to = new Date(today.getTime() + 13 * 86_400_000);
   const iso = (d: Date) => d.toISOString().slice(0, 10);
-  let slots: { startUtc: string }[] = [];
+  let slots: { startUtc: string }[];
   try {
     slots = defaultConsultationBookingStore.getAvailableSlots({ hostId: DEFAULT_CONSULTATION_HOST_ID, fromDate: iso(today), toDate: iso(to), timezone: tz });
   } catch { slots = []; }

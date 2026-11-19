@@ -24,7 +24,7 @@ export function PrintCenter({ bookId, title }: { bookId: string; title: string }
 
   React.useEffect(() => { void getDownloadStateAction(bookId).then(setDl); }, [bookId]);
   const check = React.useCallback(async (r = req) => { setBusy('check'); setReport(await preflightAction(r)); setBusy(''); }, [req]);
-  React.useEffect(() => { void check(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { void check(); }, []);
 
   const set = (patch: Partial<PrintPreflightRequest>) => { const n = { ...req, ...patch }; setReq(n); setReport(null); void check(n); };
   const toggle = async () => {

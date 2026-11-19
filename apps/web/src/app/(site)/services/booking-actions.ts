@@ -16,7 +16,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 
 export async function getSlotsAction(): Promise<{ slots: Slot[]; signedIn: boolean }> {
   const now = new Date(), to = new Date(now.getTime() + 14 * 86_400_000);
-  let slots: Slot[] = [];
+  let slots: Slot[];
   try {
     slots = defaultConsultationBookingStore
       .getAvailableSlots({ hostId: DEFAULT_CONSULTATION_HOST_ID, fromDate: day(now), toDate: day(to), timezone: 'Asia/Kolkata' })
