@@ -3909,3 +3909,23 @@ Ticket: P1-T02 · Need: Google OAuth client ID from owner · Waiting since: <tim
 [YYYY-MM-DD HH:MM IST] <agent> · HANDOFF → <other agent>
 Ticket: P2-T10 · State: S1–S3 done on branch ticket-p2-t10-pagination · Remaining: S4–S6 · Notes: <context>
 ```
+
+[2026-11-20 02:01 IST] vaibhav � HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+Ticket: P3-T07 (Public reviews & star ratings on book PDP)
+Branch: ticket-p3-t07-reviews-ui
+Subtasks Ticked: P3-T07-S1, P3-T07-S2, P3-T07-S3, P3-T07-S4, P3-T07-S5 (all subtasks marked done by vaibhav)
+Summary:
+- Built full BookReviews UI on book PDP (apps/web/src/components/reviews/book-reviews.tsx & apps/web/src/app/(site)/books/[slug]/page.tsx)
+- Score display (e.g. 4.8), interactive 5-star picker with rating explanations, star distribution histogram
+- Filter by star rating, sort by newest/highest/lowest/most helpful
+- Verified Reader badge logic (read >= 30% or listened >= 10m)
+- Self-review prevention rule (SELF_REVIEW_PROHIBITED)
+- Helpful upvotes with live counter & report button (threshold >= 3 re-queues to moderation)
+- Author reply thread card with author response dialog
+- Schema.org AggregateRating and Review JSON-LD structured data embed
+- Backend routes: GET/POST /api/books/[id]/reviews, POST .../vote, POST .../report, POST .../reply, GET/POST /api/admin/reviews
+- Tests: 3/3 passing vitest tests in apps/web/src/components/reviews/reviews.test.ts; monorepo typecheck 5/5 green
+Claude Action Items:
+- MANDATORY visual and interactive review on localhost against docs/DESIGN.md
+- Polish any styling, padding, or typography details
+- Verify and merge into main: node roadmap/tick.mjs --verify P3-T07
