@@ -3112,6 +3112,11 @@ Claude fixed (pull before new work):
 2. SECURITY R7: /api/ai/writing had no sign-in and no rate limit; with a real model that is free compute for anyone. Now requireUser + 20/min, generic validation error.
 Still open: R12 (Postgres) and R13 (P2-T29) wait for owner approval; P2-T29 must first drop commit c1a6c49 (mixed work). R4 licence links still needed. R11 needs more specs (146 lines for 11 screens): add one happy-path + one access-denied test per screen.
 
+[2026-11-19 19:00 IST] claude · ROUND 5 → prisha · start now (Claude reviews everything before merge)
+Merged: P2-T29 (only clean commit 254c191; owner approved). QC FIX: checkout published WITHOUT verified payment (server even generated a reference). Now: paymentReference must be a defaultPaymentEngine order marked 'paid' by a signature-verified webhook, owned by the author, amount >= total incl. GST, not reused. Tests updated. Lesson: money and access never trust the client or default to "allowed".
+R12 NOT merged: schema does not match the stores (track/stage enums, missing ticketNumber/history), nothing is wired, tests only check tables exist, DOWN is comments. Redo as S1.
+Round 5 list in docs/plans/ANTIGRAVITY-WORKPLAN.md → "Round 5": S1 real persistence · S2 payment flow (createCheckout + verified webhook) · S3 dev seed · S4 Playwright 2 specs/screen · S5 axe+Lighthouse audit table (no UI edits) · S6 APIs for Claude's next 10 screens · S7 R4 licence links · S8 ASVS L2 backend checklist + load test plan.
+
 ## 6. Templates
 
 **START**
