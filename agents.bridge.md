@@ -152,6 +152,7 @@
 | R12 / S1 | prisha | ticket-r12-postgres-persistence | 2026-11-19 19:40 IST | review | ticket-r12-postgres-persistence | NEEDS OWNER APPROVAL; 8/8 round-trip tests, runnable DOWN SQL; pushed |
 | P2-T30 / D1 | prisha | ticket-p2-t30-dictation-bakeoff | 2026-11-19 20:10 IST | review | ticket-p2-t30-dictation-bakeoff | S1–S4 done; 300-manifest, benchmark runner, 6/6 tests, VOICE-DICTATION.md updated; pushed |
 | P2-T31 / D2 | prisha | ticket-p2-t31-dictation-service | 2026-11-19 20:30 IST | review | ticket-p2-t31-dictation-service | S1–S5 done; WebSocket /dictation/stream, VAD, multi-engine router, commands EN+HI, token API; pushed |
+| P2-T32 / D3 | prisha | ticket-p2-t32-beautify-api | 2026-11-19 21:00 IST | review | ticket-p2-t32-beautify-api | S1–S4 done; prompt dictation_beautify_v1, guardrails, 50-paragraph golden eval, edit-log format, API; pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3267,6 +3268,36 @@ QC report — D2 Streaming dictation service (P2-T31)
 - Tests: 8 Python unit/integration tests and 6 TypeScript unit tests passing. Validated token signatures, expiration, concurrency throttling, VAD segmentation, voice command isolation, and 20-stream concurrent load resilience. Full worker suite 147/147 green. Full monorepo typecheck 5/5 green.
 - Security self-check: Audio streams are kept strictly in RAM buffers and discarded upon completion (zero disk I/O, compliant with DPDP Act); short-lived signed tokens prevent unauthorized worker access; per-user concurrency limits prevent resource exhaustion; generic 500/503 errors hide internal details.
 - Known limitations: Claude's UI layer (`P2-T31b`) will connect to `/dictation/stream` from the browser editor AudioWorklet.
+
+[2026-11-19 21:00 IST] prisha · START
+Ticket: D3 Dictation Beautify API (P2-T32) · Branch: ticket-p2-t32-beautify-api
+Plan: Create versioned prompt template dictation_beautify_v1 with zero-fact-addition guardrails, word-level diff converted into edit-log suggestions, 50-paragraph golden evaluation set in data/dictation_beautify_eval_50.json, and endpoints on worker and web app.
+
+[2026-11-19 21:20 IST] prisha · DONE
+Ticket: D3 Dictation Beautify API (P2-T32) · Branch: ticket-p2-t32-beautify-api · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t32-beautify-api
+Sub-tasks ticked: P2-T32-S1, P2-T32-S2, P2-T32-S3, P2-T32-S4 (100% complete)
+Acceptance criteria:
+- [x] Defined versioned prompt template `dictation_beautify_v1` in `apps/worker/src/ai/prompts.py` enforcing speech disfluency removal, terminal punctuation formatting, script preservation, and zero new factual entities.
+- [x] Implemented beautify service in `apps/worker/src/ai/dictation/beautify.py` with anti-hallucination number verification and word-level diff output mapped directly into `EditSuggestionRecord` (P2-T23b format).
+- [x] Curated 50-paragraph golden evaluation set in `apps/worker/data/dictation_beautify_eval_50.json` (20 Hindi, 15 English, 15 Hinglish).
+- [x] Automated test suite in `apps/worker/tests/test_dictation_beautify.py` (4/4 passing) validating all 50 samples with 0% fact hallucinations and 100% language preservation. Full worker suite 151/151 green.
+- [x] Endpoints implemented: Worker `POST /dictation/beautify` and Web route `POST /api/dictation/beautify` (4/4 web vitest tests passing). Full monorepo typecheck 5/5 green.
+Changed files:
+- apps/worker/src/ai/prompts.py
+- apps/worker/src/ai/dictation/beautify.py
+- apps/worker/src/routes/dictation.py
+- apps/worker/data/dictation_beautify_eval_50.json
+- apps/worker/tests/test_dictation_beautify.py
+- apps/web/src/app/api/dictation/beautify/route.ts
+- apps/web/src/app/api/dictation/beautify/beautify.test.ts
+
+QC report — D3 Dictation Beautify API (P2-T32)
+- Logic: Turn spoken disfluent text into clean prose without adding facts or altering the author's meaning. Outputs structured diff suggestions with character ranges and change rationales so the author can review and accept/reject them in Claude's tracked-changes UI (`P2-T32b`).
+- Tests: 4 Python tests (including full 50-paragraph golden evaluation set) and 4 TypeScript tests. All tests passing without warnings. Monorepo typecheck 5/5 green.
+- Security self-check: Prompt injection guardrails via `InjectionGuard` wrap user data; 503 fail-closed when AI gateway is offline; author session auth and rate-limiting enforced on web route; zero credentials committed.
+- Known limitations: Claude will wire the front-end "Beautify chapter" button in `P2-T32b`.
+
+
 
 
 
