@@ -203,6 +203,8 @@ export * from './manuscript-upload';
 export * from './acceptance-certificate';
 // Cover Design Storage & Render API (P2-T25b)
 export * from './cover-studio';
+// Downloads & Print-Ready PDF/X Pipeline (P2-T26)
+export * from './downloads-print';
 
 
 
