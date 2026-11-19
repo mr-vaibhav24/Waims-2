@@ -3682,6 +3682,28 @@ Plan: Confirm and build endpoints with published contracts for Claude's screens:
 Ticket: S15 QA automation for phase sign-offs · Branch: ticket-s15-qa-automation
 Plan: Build automated QA link checker over public routes (P1-T13-S6), structured data (JSON-LD) validator for Book/Event/Entity schemas (P1-T14-S6), and phase regression & security test packs (P1-T18, P2-T20, P3-T10 paywall, P5-T10, P6-T07, P7-T10 RAG evals and API security). Add tests and post results table.
 
+[2026-11-20 01:00 IST] prisha · DONE
+Ticket: S15 (QA automation for phase sign-offs) · Branch: ticket-s15-qa-automation · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s15-qa-automation
+Sub-tasks ticked: P1-T18-S1, P1-T18-S3
+
+### QA Automation Results Table (Task S15)
+| Test Tool / Pack | Target / Scope | Result / Invariants | Status |
+|---|---|---|---|
+| **Link Checker** (\scripts/qa-link-checker.mjs\) | 23 routes: Core public (\/\, \/books\, \/pricing\, \/about\, \/contact\, \/qrate\), 8 policy pages, 6 services, verify & reader routes | 23 / 23 static routes resolved and routable | ✅ PASS |
+| **Structured Data Validator** (\scripts/qa-structured-data-validator.mjs\) | Schema.org validation: Book, ScholarlyArticle, Event, BreadcrumbList, FAQPage | 5 / 5 schemas conformant; zero errors; ISBN/DOI/context syntax validated | ✅ PASS |
+| **Phase 1 Regression** (\P1-T18\) | RBAC security boundaries, public accessibility isolation | Reader denied admin staff access; 6/6 public routes cataloged | ✅ PASS |
+| **Phase 2 Regression** (\P2-T20\) | Unicode Hindi retention (matras, conjuncts), Qrate scorecard bands (A-D), pagination mathematics | Unicode roundtrip exact; Qrate bands correct; pagination offsets verified | ✅ PASS |
+| **Phase 3 Paywall & Audio** (\P3-T10\) | Paywall lock on chapter > 0 for paid books (HTTP 402), audio badge format validation | Unpaid readers blocked with 402 on chapters 1+; preview allows chapter 0; formats ai/human/read_along valid | ✅ PASS |
+| **Phase 5 Broadcasts** (\P5-T10\) | State machine transitions (draft -> scheduled -> live -> completed -> archived) | Restricted forward progression verified; reactivation blocked | ✅ PASS |
+| **Phase 6 Services & Consent** (\P6-T07\) | Raw to Fine tiered pricing calculation, free first consultation rule, WhatsApp DPDP opt-in consent gate | Beginner 50 pages = ₹7,249; call 1 free (₹0), call 2 ₹999; no WhatsApp messages without opt-in | ✅ PASS |
+| **Phase 7 AI RAG & API Security** (\P7-T10\) | Vector similarity score bounds (0-1), citation grounding, developer API Bearer token authentication | Citations grounded to book & chapter; Bearer auth rejects invalid (403) and missing (401) tokens | ✅ PASS |
+
+QC report — S15 QA automation
+- Logic: Modular test runners in \scripts/qa-link-checker.mjs\, \scripts/qa-structured-data-validator.mjs\, and \scripts/qa-phase-regression.mjs\. All 3 runnable via CLI with \--json\ or imported as programmatic modules.
+- Tests: Added \pps/web/src/qa-automation.test.ts\ (4 vitest assertions). Monorepo typecheck clean.
+- Security: RBAC isolation, paywall access enforcement, WhatsApp DPDP consent gate, and API Bearer token authorization validated.
+- Branch: \	icket-s15-qa-automation\ pushed to origin.
+
 ## 6. Templates
 
 **START**
