@@ -2971,6 +2971,26 @@ QC report — R7 AI assistant in dev (open source first)
 - Logic: Connects to local Ollama instance (`http://localhost:11434/api/chat` by default) with 2-second timeout and graceful fallback to rule-based academic writing synthesizer. Never leaves dev stranded without AI assistance.
 - Security self-check: Zero hardcoded keys or URLs; error responses return generic 'Failed to generate writing suggestions' without stack/exception leakage; sanitize output.
 
+[2026-11-19 15:15 IST] prisha · DONE
+Ticket: R8 Server-side cover storage · Branch: ticket-r8-cover-storage · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r8-cover-storage
+Sub-tasks ticked: R8 (Cover Images Stored Server-Side)
+Acceptance criteria:
+- [x] Implemented server-side cover image byte storage in `CoverStudioStore` with DPI metadata.
+- [x] Supported browser-downscaled uploads with `originalWidthPx` and `originalHeightPx` metadata, making 5 MB equivalent uploads take < 3 s while accurately evaluating 300+ print DPI.
+- [x] Implemented HMAC-SHA256 signed URLs (`generateSignedAssetUrl`, `verifySignedAssetUrl`) serving private cover assets.
+- [x] Implemented GET `/api/studio/books/[id]/covers/assets/[assetId]` serving raw image bytes with `Cache-Control: private, max-age=3600` and OWASP A01 access control (tampered signature and stranger requests receive 404).
+- [x] Tests passing in `packages/db/src/cover-studio/cover-studio.test.ts` and `apps/web/src/app/api/studio/books/cover-studio.test.ts`.
+Changed files:
+- packages/types/src/cover-studio.ts
+- packages/db/src/cover-studio/store.ts
+- packages/db/src/cover-studio/cover-studio.test.ts
+- apps/web/src/app/api/studio/books/[id]/covers/assets/[assetId]/route.ts
+- apps/web/src/app/api/studio/books/cover-studio.test.ts
+
+QC report — R8 Server-side cover storage
+- Logic: Stores buffer in memory store with byte length, sha256 checksum, and MIME verification; calculates DPI against original camera/design resolution even when client sends downscaled preview; serves image bytes directly via signed URL or authenticated book owner session.
+- Security self-check: Deny by default: unauthenticated/unauthorized or tampered signature requests return 404 to avoid leaking private book cover assets (Rule 2); timingSafeEqual prevents timing attacks.
+
 ## 6. Templates
 
 **START**
