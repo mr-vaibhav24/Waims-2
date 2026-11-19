@@ -52,8 +52,8 @@ export function registerPublishedBook(book: {
     title: book.title || 'Untitled',
     authorName: book.authorName ?? 'WAIMS Author',
     isbn: book.isbn ?? null,
-    isPaid: Boolean(book.isPaid),
-    allowDownload: book.allowDownload ?? true,
+    isPaid: book.isPaid ?? true, // fail closed when unknown
+    allowDownload: book.allowDownload ?? false,
     buyerOrdersByUserId: book.buyerOrdersByUserId ?? {},
     memberUserIds: book.memberUserIds ?? [],
     chapters: (book.chapters ?? []).map((c, i) => ({
@@ -84,8 +84,10 @@ export async function ensureBookRegisteredForDownload(bookIdOrSlug: string): Pro
       title: detail.item.title,
       authorName: detail.item.authors[0]?.name ?? 'Author',
       isbn: detail.item.isbn,
-      isPaid: false, // Default catalogue items without explicit paywall are free for signed-in readers
-      allowDownload: true,
+      // QC (Claude): the catalogue carries no price or author download choice, so never guess.
+      // Fail closed: treat as paid with downloads OFF. The publish pipeline (R2) registers real choices.
+      isPaid: true,
+      allowDownload: false,
       chapters: detail.chapters.map((c) => ({
         id: c.id,
         title: c.title,
