@@ -4,12 +4,39 @@ import type {
   ConsentRecord,
 } from '@waims/types';
 
+/**
+ * Resolves the DPDP IP salt from environment variables.
+ * Fails closed in production if DPDP_IP_SALT is missing or shorter than 16 characters.
+ */
+export function resolveDpdpIpSalt(): string {
+  const envSalt = process.env.DPDP_IP_SALT || process.env.CONSENT_IP_SALT;
+  if (envSalt && envSalt.trim().length >= 16) {
+    return envSalt.trim();
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'FATAL: DPDP_IP_SALT environment variable is required and must be at least 16 characters in production.'
+    );
+  }
+
+  return 'waims_dpdp_dev_ip_salt_minimum_16_chars';
+}
+
 export class ConsentManager {
   private consentStore: Map<string, ConsentRecord[]> = new Map(); // userId -> ConsentRecord[]
-  private salt: string;
+  private customSalt?: string;
 
-  constructor(salt = 'waims_dpdp_salt_2026') {
-    this.salt = salt;
+  constructor(customSalt?: string) {
+    this.customSalt = customSalt;
+  }
+
+  /**
+   * Lazy evaluation of IP salt at first use.
+   */
+  private get salt(): string {
+    if (this.customSalt) return this.customSalt;
+    return resolveDpdpIpSalt();
   }
 
   public hashIp(ip: string): string {
@@ -75,5 +102,10 @@ export class ConsentManager {
   public getUserConsents(userId: string): ConsentRecord[] {
     return this.consentStore.get(userId) || [];
   }
+
+  public clear(): void {
+    this.consentStore.clear();
+  }
 }
 
+export const defaultConsentManager = new ConsentManager();
