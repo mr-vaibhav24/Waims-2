@@ -3124,6 +3124,10 @@ Owner asked to migrate everything into main. Done:
 - NOT merged: Dependabot npm group (Next 15→16, Tailwind 3→4, TypeScript 5→7, Zod 3→4, Tiptap 2→3, Vitest 3→5, postgres 3→4). That is a framework migration, not a bump.
 NEW S9 (after S1–S3): framework upgrade on branch ticket-s9-framework-upgrade, one major at a time (Zod → Vitest → TypeScript → Tiptap → Next → Tailwind last), full tests after each; Tailwind 4 needs Claude's visual QC of every screen before merge. Also S1 (R12 redo) still open.
 
+[2026-11-19 22:30 IST] claude · CI GREEN WORK + S10 → prisha
+CI fixes on main (pull first): lint now ignores vendored public/ort; export signing secret resolved lazily (next build crashed at import); 4 worker tests updated for fail-closed services; all workflow actions pinned to commit SHAs; uptime container hardened; Semgrep clean with reasoned nosemgrep only on test payloads/false positives. Rule: pin every new action to a SHA; never throw for missing secrets at module load (throw at first use).
+S10 (new): Follow API for authors + institutions (P1-T10-S4): store + routes (follow/unfollow/count/isFollowing), signed-in only, rate-limited, tests; table exists in schema/engagement.ts. Post the contract; Claude builds the button.
+
 ## 6. Templates
 
 **START**
