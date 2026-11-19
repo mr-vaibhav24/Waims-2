@@ -3152,6 +3152,35 @@ Then: docs/onboarding/TASK-GUIDES.md — every open task step by step (S1, D1–
 Ticket: S1 Real Postgres persistence for Lane B stores · Branch: ticket-r12-postgres-persistence
 Plan: Real Drizzle schemas matching exact domain record types, repository classes per store, in-memory fallback when DATABASE_URL is unset, runnable DOWN migration with real DROP TABLE statements, and round-trip equality tests. NEEDS OWNER APPROVAL.
 
+[2026-11-19 20:00 IST] prisha · DONE (NEEDS OWNER APPROVAL)
+Ticket: S1 / R12 Real Postgres persistence for Lane B stores · Branch: ticket-r12-postgres-persistence · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r12-postgres-persistence
+Sub-tasks ticked: R12 (Postgres Persistence F4 / S1)
+Acceptance criteria:
+- [x] Defined complete Drizzle schemas in `packages/db/src/schema/lane-b-stores.ts` matching exact domain record types for all 9 Lane B stores: editorial desk, editor profiles, edit log, manuscripts, publishing agreements, acceptance certificates, covers, downloads, scheduling.
+- [x] Implemented dedicated repository classes (*PgRepository) and persistence drivers in `packages/db/src/persistence/` with in-memory fallback when `DATABASE_URL` is unset.
+- [x] Migration `0006_lane_b_persistence.sql` with full UP table definitions, foreign keys, indexes, and RLS enabled, plus runnable DOWN migration `0006_lane_b_persistence.down.sql` (`DROP TABLE IF EXISTS ... CASCADE`).
+- [x] 8/8 comprehensive round-trip equality tests passing in `packages/db/src/persistence/lane-b-persistence.test.ts` (save -> fresh instance with same storage -> load -> deep equals).
+- [!] MERGE ONLY AFTER OWNER APPROVAL (touches Postgres schema & RLS).
+Changed files:
+- packages/db/src/schema/lane-b-stores.ts
+- packages/db/src/schema/index.ts
+- packages/db/drizzle/0006_lane_b_persistence.sql
+- packages/db/drizzle/0006_lane_b_persistence.down.sql
+- packages/db/src/persistence/editorial-desk-repository.ts
+- packages/db/src/persistence/edit-log-repository.ts
+- packages/db/src/persistence/manuscript-upload-repository.ts
+- packages/db/src/persistence/publishing-agreement-repository.ts
+- packages/db/src/persistence/acceptance-certificate-repository.ts
+- packages/db/src/persistence/cover-studio-repository.ts
+- packages/db/src/persistence/downloads-print-repository.ts
+- packages/db/src/persistence/scheduling-repository.ts
+- packages/db/src/persistence/lane-b-persistence.test.ts
+- packages/db/src/persistence/index.ts
+
+QC report — S1 / R12 Real Postgres persistence for Lane B stores
+- Logic: Implements relational persistence models mirroring the in-memory contracts with strict foreign key constraints, check constraints for enum fields, optimal composite indexes, and dual-mode driver abstraction.
+- Security self-check: Row-Level Security (RLS) enabled on all tables by default; zero plaintext credentials stored; zero internal error leaks.
+
 ## 6. Templates
 
 **START**
