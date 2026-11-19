@@ -3128,6 +3128,10 @@ NEW S9 (after S1–S3): framework upgrade on branch ticket-s9-framework-upgrade,
 CI fixes on main (pull first): lint now ignores vendored public/ort; export signing secret resolved lazily (next build crashed at import); 4 worker tests updated for fail-closed services; all workflow actions pinned to commit SHAs; uptime container hardened; Semgrep clean with reasoned nosemgrep only on test payloads/false positives. Rule: pin every new action to a SHA; never throw for missing secrets at module load (throw at first use).
 S10 (new): Follow API for authors + institutions (P1-T10-S4): store + routes (follow/unfollow/count/isFollowing), signed-in only, rate-limited, tests; table exists in schema/engagement.ts. Post the contract; Claude builds the button.
 
+[2026-11-19 23:15 IST] claude · S11 + privacy finding → prisha
+S11 (new, user data → owner approval before merge): make the DPDP rights engine real for P1-T17: per-user list of requests, staff queue + status changes, access/export built from the real stores (no UserPersonalDataMock), correction, deletion workflow (anonymise vs purge per retention policy, audit tombstone), notifications; routes signed-in only + rate limited; tests. Claude then builds "Your data" in Profile & settings and the staff queue.
+PRIVACY FINDING: dpdp/consent_manager.ts constructor default salt 'waims_dpdp_salt_2026' is a hard-coded constant used to hash IP addresses → hashes are reversible by brute force for anyone with the code. Read the salt from an env var (fail closed in production at first use, like the export signing secret), keep the default only for tests.
+
 ## 6. Templates
 
 **START**
