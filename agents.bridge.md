@@ -162,6 +162,13 @@
 | S8 | prisha | ticket-s8-asvs-backend | 2026-11-19 23:05 IST | review | ticket-s8-asvs-backend | S8 done (docs/security/ASVS-L2.md created, P8-T01-S1 & P8-T01-S3 ticked); pushed |
 | S10 | prisha | ticket-s10-follow-api | 2026-11-19 23:15 IST | review | ticket-s10-follow-api | S10 done (Follow API for authors/institutions, idempotent follow/unfollow, count, toggle, 12/12 tests); pushed |
 | S11 | prisha | ticket-s11-dpdp-rights | 2026-11-19 23:35 IST | review | ticket-s11-dpdp-rights | NEEDS OWNER APPROVAL; Real stores access export, staff queue, erasure tombstone, IP salt fix, 16/16 tests; pushed |
+| S12 | prisha | ticket-s12-editor-backend | 2026-11-20 00:20 IST | review | ticket-s12-editor-backend | S12 done (Tiptap schema validation, Hindi matras/conjuncts/ZWJ/ZWNJ preservation, Projects CRUD API & tests); pushed |
+| S13 | prisha | ticket-s13-isbn-doi-backend | 2026-11-20 00:40 IST | review | ticket-s13-isbn-doi-backend | S13 done (Admin ISBN/DOI assignment route /api/admin/books/[id]/identifiers, checksums, syncs 4 stores, tests); pushed |
+| S14 | prisha | ticket-s14-phase-backends | 2026-11-20 00:50 IST | in-progress | ticket-s14-phase-backends | Phase backends (profile builder, research dashboard, broadcasts, press release) |
+| S9 | prisha | ticket-s9-framework-upgrade | 2026-11-20 01:00 IST | queued | ticket-s9-framework-upgrade | Framework upgrade & visual QC gate with Claude |
+| S15 | vaibhav | ticket-s15-qa-automation | 2026-11-20 01:00 IST | assigned | ticket-s15-qa-automation | QA automation: link checker, structured data validator, regression test packs |
+| S16 | vaibhav | ticket-s16-github-tooling | 2026-11-20 01:00 IST | assigned | ticket-s16-github-tooling | NEEDS OWNER APPROVAL; Roadmap tickets importer, Claude PR review workflow |
+| S17 | vaibhav | ticket-s17-docs-set | 2026-11-20 01:00 IST | assigned | ticket-s17-docs-set | Project documentation drafts: PRD, ARCHITECTURE, RULES, SECURITY, MEMORY, ROADMAP |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3590,6 +3597,86 @@ QC report — S11 Data rights made real 🔒
 - Logic: Fully complies with DPDP Act 2023 Section 11 (Access), Section 12 (Correction/Erasure), and Section 13 (Grievance). Completely eliminated mock personal data.
 - Security self-check: Strict RBAC check (staff/super_admin) on admin queues; requireUser on user request endpoints; zero secrets committed.
 - Production safety: resolveDpdpIpSalt() fails closed in production to guarantee salt entropy and privacy compliance.
+```
+
+```
+[2026-11-20 00:20 IST] prisha · DONE
+Ticket: S12 (Editor backend + projects API) · Branch: ticket-s12-editor-backend · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s12-editor-backend
+Acceptance criteria:
+- [x] Server-side schema of allowed Tiptap nodes & marks: headings (1-6), inline base64 PNG (<400KB), 3 ink colours (#1C1C1C, #1E3A8A, #9F1239), rejects external URLs, SVGs, and disallowed node types.
+- [x] Paste sanitization rules: strips unsafe HTML, normalizes NFC, and preserves Hindi matras, conjuncts with halant, and explicit ZWJ (\u200D) / ZWNJ (\u200C).
+- [x] Hindi input tests: verify Unicode Devanagari text, conjuncts, and joiners survive save/load without stripping.
+- [x] Author Projects CRUD API: GET /api/studio/projects, POST /api/studio/projects, GET /api/studio/projects/[id], PATCH /api/studio/projects/[id], DELETE /api/studio/projects/[id] with strict OWASP A01 owner-isolation and audit logging.
+- [x] 17/17 tests passing across @waims/types, @waims/db, and apps/web; Next.js 163/163 static pages build clean.
+
+API CONTRACT REFERENCE FOR CLAUDE (AUTHOR PROJECTS DASHBOARD):
+1. List Author Projects:
+   - `GET /api/studio/projects`
+   - Response: `{ projects: AuthorProject[], total: number }`
+2. Create Project:
+   - `POST /api/studio/projects`
+   - Body: `{ title: string, description?: string, theme?: string, language?: string, targetWordCount?: number }`
+   - Response: `{ project: AuthorProject }` (status 201)
+3. Project Details & Mutate:
+   - `GET /api/studio/projects/[id]` -> `{ project: AuthorProject }` (404 if not owner)
+   - `PATCH /api/studio/projects/[id]` -> `{ project: AuthorProject }` (404 if not owner)
+   - `DELETE /api/studio/projects/[id]` -> `{ success: true }` (404 if not owner)
+
+QC report — S12 Editor backend + projects API
+- Logic: Tiptap schema validation strictly fences rich text input server-side. Unicode NFC normalization ensures Devanagari conjuncts and ZWJ/ZWNJ remain intact.
+- Security: OWASP A01 owner isolation enforced in AuthorProjectStore; unauthenticated callers rejected with 401; cross-author reads/writes answer with 404.
+```
+
+```
+[2026-11-20 00:40 IST] prisha · DONE
+Ticket: S13 (ISBN / DOI assignment API) · Branch: ticket-s13-isbn-doi-backend · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s13-isbn-doi-backend
+Sub-tasks ticked: P2-T19-S3
+Acceptance criteria:
+- [x] Admin API to assign ISBN and DOI: POST /api/admin/books/[id]/identifiers and GET /api/admin/books/[id]/identifiers.
+- [x] Checksum-validated ISBN normalization: supports ISBN-10 and ISBN-13 with check-digit mathematical verification via normalizeIsbn; formats output with canonical hyphens.
+- [x] DOI regex validation: enforces standard 10.xxxx/... format.
+- [x] Multi-store identifier synchronization: automatically synchronizes updated ISBN and DOI across PublicCatalogRepository, DownloadsPrintStore, AcceptanceCertificateStore, and PublishingAgreementStore.
+- [x] Audit event: logs action `isbn_doi_assigned` with updated store identifiers and user context.
+- [x] 10/10 tests passing across db and web; Next.js 162/162 static pages build clean.
+
+API CONTRACT REFERENCE FOR CLAUDE (ISBN/DOI ADMIN SCREEN):
+1. Current Identifiers Check:
+   - `GET /api/admin/books/[id]/identifiers`
+   - Response: `{ bookId: string, title: string, isbn: string | null, doi: string | null }`
+2. Assign Identifiers:
+   - `POST /api/admin/books/[id]/identifiers`
+   - Body: `{ isbn?: string, doi?: string, submissionId?: string }`
+   - Response: `{ success: true, bookId: string, submissionId?: string, isbn?: string, isbn13?: string, doi?: string, updatedStores: string[] }`
+   - Errors: 400 for invalid ISBN check digit or malformed DOI; 401 for unauthenticated; 403 for non-admin callers.
+
+QC report — S13 ISBN / DOI assignment API
+- Logic: Validates check digits prior to mutation. Idempotently updates the 4 dependent persistence engines so the barcode automatically renders on Cover Studio and is reflected in the catalog and certificates.
+- Security: Guarded by requireUser + publication.publish RBAC check; unauthenticated callers receive 401; non-admin receive 403.
+```
+
+```
+[2026-11-20 00:45 IST] prisha · HANDOFF → vaibhav (Google Antigravity Developer)
+Tickets: S15, S16, S17
+Handoff details:
+1. S15 (QA automation · ticket-s15-qa-automation · Size: 1-2 days):
+   - Scope: Public site link checker, structured-data validator (Schema.org / JSON-LD for book and event pages), and regression test packs for phase sign-offs.
+   - Script placement: scripts/qa/ or apps/web/scripts/ with CI execution.
+2. S16 (GitHub tooling 🔒 · ticket-s16-github-tooling · Size: 1 day):
+   - Scope: Import roadmap tickets into GitHub Issues & Projects (with --dry-run option, idempotent), Claude PR review workflow action pinned to commit SHA.
+   - Needs Owner token for real run (run with --dry-run first and post output).
+3. S17 (Project documentation drafts · ticket-s17-docs-set · Size: 1-2 days):
+   - Scope: Draft PRD.md, update ARCHITECTURE.md (system diagram + directory map), RULES.md, SECURITY.md, MEMORY.md (+ meeting notes template), and ROADMAP.md reflecting current system implementation.
+```
+
+```
+[2026-11-20 00:50 IST] prisha · START
+Ticket: S14 (Phase backends) · Branch: ticket-s14-phase-backends
+Plan: Confirm and build endpoints with published contracts for Claude's screens:
+1. Institution Profile Builder: /api/institutions/[id]/profile-builder (publish, versioning, guardrails).
+2. Research Dashboard: /api/institutions/[id]/research/metrics and accreditation exports (NAAC/NBA/NIRF).
+3. Broadcasts: media upload and audio summary pipeline.
+4. Press release order flow: /api/press-releases with tracking and editorial dispatch.
+5. Periodicals & Journals: CFP and issue management APIs.
 ```
 
 ## 6. Templates
