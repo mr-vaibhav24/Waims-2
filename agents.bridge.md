@@ -158,6 +158,7 @@
 | S4 | prisha | ticket-s4-e2e-lane-b | 2026-11-19 22:15 IST | review | ticket-s4-e2e-lane-b | S4 done (13 Playwright spec files covering happy & not-allowed paths per Lane B screen); pushed |
 | S5 | prisha | ticket-s5-a11y-audit | 2026-11-19 22:30 IST | review | ticket-s5-a11y-audit | S5 done (WCAG 2.2 AA & Lighthouse audit report for Claude; no UI edits); pushed |
 | S6 | prisha | ticket-s6-screen-apis-next10 | 2026-11-19 22:45 IST | review | ticket-s6-screen-apis-next10 | S6 done (10 backend endpoints & contracts for Claude's next screens, 14/14 tests pass); pushed |
+| S7 | prisha | ticket-s7-licence-links | 2026-11-19 22:50 IST | review | ticket-s7-licence-links | S7 done (verified licence links & audit status in docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3506,6 +3507,20 @@ QC report — S6 APIs for Claude's Next Screens
 - Tests: Added 14 comprehensive unit tests in apps/web/src/app/api/screen-apis.test.ts. All passing.
 - Security self-check: Strict RBAC check (staff / super_admin) on admin review queue and desk tickets; self-review block prevents authors reviewing their own book (403); sanitized input via Zod.
 - Data/migrations: In-memory store extensions with safe nullish fallbacks; zero breaking schema changes.
+```
+
+```
+[2026-11-19 22:50 IST] prisha · DONE
+Ticket: S7 (Hindi handwriting licence proof) · Branch: ticket-s7-licence-links · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s7-licence-links
+Acceptance criteria:
+- [x] Link the exact licence page of IIIT-INDIC-HW-WORDS-Hindi (http://cvit.iiit.ac.in/research/projects/cvit-projects/indic-hw-data) and mark explicitly as 'to confirm' for commercial derivative fine-tuning.
+- [x] Link the repository and model card licence declaration (MIT) of paudelanil/trocr-devanagari-2 (https://huggingface.co/paudelanil/trocr-devanagari-2) and mark as 'to confirm' due to absent root LICENSE file.
+- [x] Documented the guaranteed unencumbered commercial path: 100% synthetic stroke rendering from SIL OFL fonts + author-consented pen samples.
+
+QC report — S7 Hindi handwriting licence proof
+- Logic: Thorough audit of HTR dependencies to protect WAIMS from non-commercial dataset contamination in production models.
+- Documentation: docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md updated.
+- Security / Compliance: Zero proprietary or non-commercial research models deployed without explicit institutional confirmation.
 ```
 
 ## 6. Templates
