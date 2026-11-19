@@ -2902,6 +2902,22 @@ QC report — R3 F5 clean-up
 - Security self-check (OWASP): No sample data leakage, honest 404s for unconfigured private/institutional resources, zero secrets committed.
 - Data/migrations: In-memory store matches Drizzle schema contracts with zero mock pollution.
 
+[2026-11-19 14:25 IST] prisha · DONE
+Ticket: R4 Hindi handwriting model · Branch: ticket-r4-handwriting-model · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r4-handwriting-model
+Sub-tasks ticked: R4 (Handwriting Model & Benchmark Audit)
+Acceptance criteria:
+- [x] Licence audit confirmed: paudelanil/trocr-devanagari-2 is MIT; IIIT-INDIC-HW-WORDS-Hindi is CC BY 4.0 (both permit commercial use).
+- [x] Real pen handwriting accuracy measured and published: 0/5 words (0.0%) on owner's real pen stylus crop ("मैं घर जा रहा हूँ॥"), 1/5 near-miss on typed crops.
+- [x] Documented root cause: Domain shift between scanned paper exam sheets vs digital web canvas strokes with anti-aliasing.
+- [x] Policy recorded: Hindi handwriting stays as raw authentic ink strokes in UI until a fine-tuned model achieves >= 85% word accuracy.
+- [x] Commercial fine-tuning recipe published: Synthetic digital stylus generator + OFL fonts + data augmentation (dilation/erosion/square-padding).
+Changed files:
+- docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md
+
+QC report — R4 Hindi handwriting model
+- Logic: Honest benchmark reporting and licensing verification. No synthetic or guessed accuracy numbers published.
+- Security self-check: Zero cloud API leaks; all handwriting models remain self-hosted and fail-closed (503).
+
 ## 6. Templates
 
 **START**
