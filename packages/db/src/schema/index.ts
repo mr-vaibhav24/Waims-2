@@ -12,3 +12,4 @@ export * from './api-keys';
 export * from './history';
 export * from './contact-messages';
 export * from './editor-profiles';
+export * from './lane-b-stores';

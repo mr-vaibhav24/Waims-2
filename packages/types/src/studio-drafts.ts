@@ -13,6 +13,7 @@ export const StudioDraftChapterSchema = z.object({
   id: z.string().min(1).max(128),
   title: z.string().max(300),
   html: z.string(),
+  tiptapDoc: z.unknown().optional(),
 });
 export type StudioDraftChapter = z.infer<typeof StudioDraftChapterSchema>;
 

@@ -101,6 +101,24 @@ function buildIcs(booking: {
   ].join('\r\n');
 }
 
+export const CONSULTATION_HOST_ROUTING: Record<string, string> = {
+  publishing_help: 'waims-editorial-desk',
+  publishing_consultation: 'waims-editorial-desk',
+  editorial_consultation: 'waims-editorial-desk',
+  broadcast_prep: 'waims-broadcast-desk',
+  raw_to_fine: 'waims-raw-to-fine',
+  raw_to_fine_intake: 'waims-raw-to-fine',
+  website_development: 'waims-tech-consulting',
+  legal_copyright: 'waims-legal-desk',
+  accreditation_naac: 'waims-institutional-desk',
+  institution_demo: 'waims-institutional-desk',
+  general_consultation: 'waims-editorial-desk',
+};
+
+export function routeConsultationHost(type: string): string {
+  return CONSULTATION_HOST_ROUTING[type] ?? DEFAULT_CONSULTATION_HOST_ID;
+}
+
 export class ConsultationBookingStore {
   private readonly rulesByHost = new Map<string, HostAvailabilityRule>();
   private readonly bookingsById = new Map<string, BookingRecord>();
@@ -111,21 +129,49 @@ export class ConsultationBookingStore {
   }
 
   private seedDefaultHostRule(): void {
-    this.rulesByHost.set(
+    const hosts = [
       DEFAULT_CONSULTATION_HOST_ID,
-      HostAvailabilityRuleSchema.parse({
-        hostId: DEFAULT_CONSULTATION_HOST_ID,
-        timezone: 'Asia/Kolkata',
-        slotDurationMinutes: 30,
-        bufferMinutes: 10,
-        windows: [1, 2, 3, 4, 5].map((dayOfWeek) => ({
-          dayOfWeek,
-          startTime: '10:00',
-          endTime: '18:00',
-        })),
-        blackoutDates: [],
-      })
+      'waims-broadcast-desk',
+      'waims-raw-to-fine',
+      'waims-tech-consulting',
+      'waims-legal-desk',
+      'waims-institutional-desk',
+    ];
+    for (const hostId of hosts) {
+      this.rulesByHost.set(
+        hostId,
+        HostAvailabilityRuleSchema.parse({
+          hostId,
+          timezone: 'Asia/Kolkata',
+          slotDurationMinutes: 30,
+          bufferMinutes: 10,
+          windows: [1, 2, 3, 4, 5].map((dayOfWeek) => ({
+            dayOfWeek,
+            startTime: '10:00',
+            endTime: '18:00',
+          })),
+          blackoutDates: [],
+        })
+      );
+    }
+  }
+
+  /**
+   * P6-T01-S3: First consultation call is 100% free per customer (by ID or email) per type.
+   * Subsequent bookings of the same type are priced at ₹1,499 (149900 paise) + GST.
+   */
+  public checkFirstCallFree(guestIdOrEmail: string, type: string): { isFree: boolean; feePaise: number } {
+    const key = guestIdOrEmail.toLowerCase().trim();
+    const existing = Array.from(this.bookingsById.values()).filter(
+      (b) =>
+        b.type === type &&
+        b.status !== 'cancelled' &&
+        (b.guestId.toLowerCase() === key || b.guestEmail.toLowerCase() === key)
     );
+    if (existing.length === 0) {
+      return { isFree: true, feePaise: 0 };
+    }
+    return { isFree: false, feePaise: 149900 };
   }
 
   public setHostAvailability(input: HostAvailabilityRuleInput): HostAvailabilityRule {

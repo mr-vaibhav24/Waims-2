@@ -4,17 +4,20 @@ import {
   checkRateLimit,
 } from '@waims/types';
 import {
-  DataPrincipalRightsEngine,
+  defaultDataPrincipalRightsEngine as globalRightsEngine,
 } from '@waims/db';
-import { requireUser } from '@/lib/api-auth';
+import { requireUser } from '../../../../lib/api-auth';
 import { z } from 'zod';
-
-const g_dpdpRights = globalThis as unknown as { __waimsRightsEngine?: DataPrincipalRightsEngine };
-const globalRightsEngine = (g_dpdpRights.__waimsRightsEngine ??= new DataPrincipalRightsEngine());
 
 const SubmitRightRequestSchema = z.object({
   rightType: DataPrincipalRightTypeSchema,
   details: z.string().min(5),
+  corrections: z
+    .object({
+      name: z.string().optional(),
+      affiliation: z.string().optional(),
+    })
+    .optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -35,26 +38,22 @@ export async function POST(request: NextRequest) {
 
     const userId = auth.user.id;
     const userEmail = auth.user.email;
-    const { rightType, details } = parsed.data;
+    const { rightType, details, corrections } = parsed.data;
 
     const req = globalRightsEngine.submitRequest(userId, userEmail, rightType, details);
 
     if (rightType === 'access') {
-      const fulfilled = globalRightsEngine.fulfillAccessRequest(req.id, {
-        userId,
-        name: auth.user.name,
-        email: userEmail,
-        role: auth.user.role,
-        publishedBooks: [],
-        readingTelemetryMinutes: 0,
-      });
+      const fulfilled = globalRightsEngine.fulfillAccessRequest(req.id);
+      return NextResponse.json(fulfilled);
+    }
+
+    if (rightType === 'correction' && corrections) {
+      const fulfilled = globalRightsEngine.fulfillCorrectionRequest(req.id, corrections);
       return NextResponse.json(fulfilled);
     }
 
     if (rightType === 'erasure') {
-      const fulfilled = globalRightsEngine.fulfillErasureRequest(req.id, () => {
-        // Erasure callback executed by DPDP rights engine for signed-in user
-      });
+      const fulfilled = globalRightsEngine.fulfillErasureRequest(req.id);
       return NextResponse.json(fulfilled);
     }
 

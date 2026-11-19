@@ -23,6 +23,13 @@ export const OrderAudioAddonInputSchema = z.object({
 export type OrderAudioAddonInput = z.infer<typeof OrderAudioAddonInputSchema>;
 
 // P3-T07: Reviews & Ratings
+export const ReviewAuthorReplySchema = z.object({
+  authorName: z.string().min(1),
+  body: z.string().min(5).max(2000),
+  repliedAt: z.string(),
+});
+export type ReviewAuthorReply = z.infer<typeof ReviewAuthorReplySchema>;
+
 export const BookReviewSchema = z.object({
   id: z.string().min(1),
   bookId: z.string().min(1),
@@ -32,6 +39,9 @@ export const BookReviewSchema = z.object({
   title: z.string().min(3).max(120),
   body: z.string().min(10).max(2000),
   verifiedReader: z.boolean().default(false),
+  helpfulVotes: z.number().int().default(0),
+  reportedCount: z.number().int().default(0),
+  authorReply: ReviewAuthorReplySchema.optional(),
   status: z.enum(['pending', 'approved', 'rejected']).default('pending'),
   createdAt: z.string(),
 });
@@ -43,6 +53,16 @@ export const SubmitReviewInputSchema = z.object({
   body: z.string().min(10).max(2000),
 });
 export type SubmitReviewInput = z.infer<typeof SubmitReviewInputSchema>;
+
+export const ModerateReviewInputSchema = z.object({
+  action: z.enum(['approve', 'reject', 'flag']),
+});
+export type ModerateReviewInput = z.infer<typeof ModerateReviewInputSchema>;
+
+export const AuthorReplyInputSchema = z.object({
+  body: z.string().min(5).max(2000),
+});
+export type AuthorReplyInput = z.infer<typeof AuthorReplyInputSchema>;
 
 // P3-T08: Audio Badges
 export const AudioBadgeSchema = z.object({

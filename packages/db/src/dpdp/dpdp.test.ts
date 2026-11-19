@@ -4,10 +4,30 @@ import {
   DataPrincipalRightsEngine,
   RetentionJobManager,
   DataBreachReporter,
+  resolveDpdpIpSalt,
 } from './index';
 
 describe('P8-T04 DPDP Compliance Pass (May 2027 Obligations)', () => {
   describe('P8-T04-S1: Verifiable Consent Manager & Purpose Limitation', () => {
+    it('resolves salt from env and fails closed in production', () => {
+      const origEnv = process.env.NODE_ENV;
+      const origSalt = process.env.DPDP_IP_SALT;
+
+      try {
+        process.env.NODE_ENV = 'production';
+        delete process.env.DPDP_IP_SALT;
+        delete process.env.CONSENT_IP_SALT;
+        expect(() => resolveDpdpIpSalt()).toThrow(/FATAL: DPDP_IP_SALT/);
+
+        process.env.DPDP_IP_SALT = 'super_secret_production_salt_2026';
+        expect(resolveDpdpIpSalt()).toBe('super_secret_production_salt_2026');
+      } finally {
+        process.env.NODE_ENV = origEnv;
+        if (origSalt) process.env.DPDP_IP_SALT = origSalt;
+        else delete process.env.DPDP_IP_SALT;
+      }
+    });
+
     it('records consent with salted IP hash, timestamp, and purpose limitation', () => {
       const manager = new ConsentManager('test_salt_123');
       const rec = manager.recordConsent(
@@ -87,6 +107,36 @@ describe('P8-T04 DPDP Compliance Pass (May 2027 Obligations)', () => {
       expect(fulfilled.status).toBe('fulfilled');
       expect(fulfilled.auditTombstone).toBeDefined();
       expect(fulfilled.auditTombstone?.length).toBe(64); // SHA-256 hex string
+    });
+
+    it('fulfills Right to Correction and logs corrections', () => {
+      const engine = new DataPrincipalRightsEngine();
+      const req = engine.submitRequest('usr_corr_1', 'user@waims.org', 'correction', 'Fix surname typo');
+      const fulfilled = engine.fulfillCorrectionRequest(req.id, { name: 'Dr. Jane Doe', affiliation: 'IIT Delhi' });
+      expect(fulfilled.status).toBe('fulfilled');
+      expect(fulfilled.details).toContain('Dr. Jane Doe');
+    });
+
+    it('manages staff queue with status updates and filtering', () => {
+      const engine = new DataPrincipalRightsEngine();
+      const r1 = engine.submitRequest('usr_1', 'u1@waims.org', 'access', 'Access data');
+      const r2 = engine.submitRequest('usr_2', 'u2@waims.org', 'erasure', 'Erase data');
+
+      expect(engine.listPendingRequests()).toHaveLength(2);
+
+      engine.updateRequestStatus(r1.id, 'in_progress', 'Assigned to compliance officer');
+      expect(engine.getRequest(r1.id)?.status).toBe('in_progress');
+
+      engine.updateRequestStatus(r1.id, 'fulfilled', 'Delivered export archive');
+      expect(engine.getRequest(r1.id)?.status).toBe('fulfilled');
+
+      const remainingPending = engine.listPendingRequests();
+      expect(remainingPending).toHaveLength(1);
+      expect(remainingPending[0].id).toBe(r2.id);
+
+      const user1Reqs = engine.listUserRequests('usr_1');
+      expect(user1Reqs).toHaveLength(1);
+      expect(user1Reqs[0].status).toBe('fulfilled');
     });
 
     it('executes automated retention runs according to statutory thresholds', () => {

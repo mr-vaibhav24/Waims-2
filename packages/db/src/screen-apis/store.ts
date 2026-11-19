@@ -97,8 +97,14 @@ export class ScreenApisStore {
     bookId: string,
     userId: string,
     userName: string,
-    input: SubmitReviewInput
+    input: SubmitReviewInput,
+    options?: { authorId?: string; isVerifiedReader?: boolean }
   ): BookReview {
+    // P3-T07: Authors cannot review their own work
+    if (options?.authorId && options.authorId === userId) {
+      throw new Error('SELF_REVIEW_PROHIBITED');
+    }
+
     const review: BookReview = {
       id: `rev-${crypto.randomUUID().slice(0, 8)}`,
       bookId,
@@ -107,7 +113,9 @@ export class ScreenApisStore {
       rating: input.rating,
       title: input.title,
       body: input.body,
-      verifiedReader: true,
+      verifiedReader: options?.isVerifiedReader ?? true,
+      helpfulVotes: 0,
+      reportedCount: 0,
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
@@ -117,23 +125,111 @@ export class ScreenApisStore {
     return review;
   }
 
+  public voteReviewHelpful(reviewId: string): BookReview | null {
+    for (const list of this.reviews.values()) {
+      const r = list.find((item) => item.id === reviewId);
+      if (r) {
+        r.helpfulVotes = (r.helpfulVotes || 0) + 1;
+        return r;
+      }
+    }
+    return null;
+  }
+
+  public reportReview(reviewId: string): BookReview | null {
+    for (const list of this.reviews.values()) {
+      const r = list.find((item) => item.id === reviewId);
+      if (r) {
+        r.reportedCount = (r.reportedCount || 0) + 1;
+        // Automatically hide and require re-moderation after 3 reports
+        if (r.reportedCount >= 3) {
+          r.status = 'pending';
+        }
+        return r;
+      }
+    }
+    return null;
+  }
+
+  public addAuthorReply(
+    reviewId: string,
+    authorName: string,
+    body: string
+  ): BookReview | null {
+    for (const list of this.reviews.values()) {
+      const r = list.find((item) => item.id === reviewId);
+      if (r) {
+        r.authorReply = {
+          authorName,
+          body,
+          repliedAt: new Date().toISOString(),
+        };
+        return r;
+      }
+    }
+    return null;
+  }
+
   public listPendingReviews(): BookReview[] {
     const all: BookReview[] = [];
     for (const list of this.reviews.values()) {
-      all.push(...list.filter((r) => r.status === 'pending'));
+      all.push(...list.filter((r) => r.status === 'pending' || (r.reportedCount ?? 0) > 0));
     }
     return all;
   }
 
-  public moderateReview(reviewId: string, status: 'approved' | 'rejected'): BookReview | null {
-    for (const list of this.reviews.values()) {
-      const r = list.find((item) => item.id === reviewId);
-      if (r) {
+  public moderateReview(
+    reviewId: string,
+    status: 'approved' | 'rejected' | 'pending' | 'deleted'
+  ): BookReview | null {
+    for (const [bookId, list] of this.reviews.entries()) {
+      const idx = list.findIndex((item) => item.id === reviewId);
+      if (idx !== -1) {
+        if (status === 'deleted') {
+          const removed = list.splice(idx, 1)[0];
+          this.reviews.set(bookId, list);
+          return removed;
+        }
+        const r = list[idx];
         r.status = status;
         return r;
       }
     }
     return null;
+  }
+
+  public getReviewJsonLd(bookId: string, bookTitle: string) {
+    const { reviews, averageRating, totalCount } = this.getBookReviews(bookId);
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Book',
+      name: bookTitle,
+      ...(totalCount > 0
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: averageRating,
+              reviewCount: totalCount,
+              bestRating: 5,
+              worstRating: 1,
+            },
+            review: reviews.map((r) => ({
+              '@type': 'Review',
+              reviewRating: {
+                '@type': 'Rating',
+                ratingValue: r.rating,
+                bestRating: 5,
+              },
+              author: {
+                '@type': 'Person',
+                name: r.userName,
+              },
+              reviewBody: r.body,
+              datePublished: r.createdAt.slice(0, 10),
+            })),
+          }
+        : {}),
+    };
   }
 
   // P3-T08 Audio Badges
@@ -146,8 +242,37 @@ export class ScreenApisStore {
   }
 
   // P4-T04 Institution Review Action
+  private chapterReviewHistory: Array<{
+    institutionId: string;
+    chapterId: string;
+    action: string;
+    newOrder?: number;
+    feedback?: string;
+    auditedAt: string;
+  }> = [];
+
   public reviewChapterAction(institutionId: string, action: ChapterReviewAction) {
-    return { ok: true, institutionId, action: action.action, chapterId: action.chapterId };
+    const entry = {
+      institutionId,
+      chapterId: action.chapterId,
+      action: action.action,
+      newOrder: action.newOrder,
+      feedback: action.feedback,
+      auditedAt: new Date().toISOString(),
+    };
+    this.chapterReviewHistory.push(entry);
+    return {
+      ok: true,
+      institutionId,
+      action: action.action,
+      chapterId: action.chapterId,
+      historyCount: this.chapterReviewHistory.filter((h) => h.institutionId === institutionId).length,
+      auditedAt: entry.auditedAt,
+    };
+  }
+
+  public getChapterReviewHistory(institutionId: string) {
+    return this.chapterReviewHistory.filter((h) => h.institutionId === institutionId);
   }
 
   // P4-T06 Profile Builder Data

@@ -91,7 +91,10 @@ export type AuditActionType =
   | 'publishing_agreement_accepted'
   | 'publishing_package_paid'
   | 'publication_publish_triggered'
-  | 'publishing_cancelled_breach';
+  | 'publishing_cancelled_breach'
+  | 'project_created'
+  | 'project_updated'
+  | 'project_deleted';
 
 export interface AuditPayload {
   actorId?: string;

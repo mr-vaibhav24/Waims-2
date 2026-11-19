@@ -5,7 +5,13 @@ export const BookingTypeSchema = z.enum([
   'editorial_consultation',
   'publishing_consultation',
   'institution_demo',
-  'raw_to_fine_intake'
+  'raw_to_fine_intake',
+  'publishing_help',
+  'raw_to_fine',
+  'website_development',
+  'legal_copyright',
+  'accreditation_naac',
+  'general_consultation'
 ]);
 export type BookingType = z.infer<typeof BookingTypeSchema>;
 
@@ -54,6 +60,8 @@ export const CreateBookingRequestSchema = z.object({
   endUtc: z.string().datetime({ offset: true }),
   guestTimezone: z.string().min(1).default('Asia/Kolkata'),
   notes: z.string().trim().max(1000).optional(),
+  requirements: z.string().trim().max(2000).optional(),
+  attachmentUrls: z.array(z.string()).default([]),
   requireMeetLink: z.boolean().default(false)
 });
 export type CreateBookingRequest = z.input<typeof CreateBookingRequestSchema>;

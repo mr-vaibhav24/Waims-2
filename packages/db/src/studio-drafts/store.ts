@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
-  sanitizeHtml,
+  sanitizeEditorPasteHtml,
+  validateTiptapDoc,
   STUDIO_DRAFT_MAX_BYTES,
   STUDIO_DRAFT_MAX_CHAPTERS,
   type SaveStudioDraftRequest,
@@ -14,7 +15,8 @@ export type StudioDraftErrorCode =
   | 'NOT_FOUND'
   | 'TOO_LARGE'
   | 'TOO_MANY_CHAPTERS'
-  | 'VERSION_CONFLICT';
+  | 'VERSION_CONFLICT'
+  | 'INVALID_TIPTAP_DOC';
 
 export class StudioDraftError extends Error {
   public readonly code: StudioDraftErrorCode;
@@ -69,11 +71,24 @@ export class StudioDraftStore {
       );
     }
 
-    const sanitizedChapters = input.chapters.map((ch) => ({
-      id: ch.id.trim(),
-      title: ch.title.trim(),
-      html: sanitizeHtml(ch.html),
-    }));
+    const sanitizedChapters = input.chapters.map((ch) => {
+      if (ch.tiptapDoc) {
+        const val = validateTiptapDoc(ch.tiptapDoc);
+        if (!val.valid) {
+          throw new StudioDraftError(
+            'INVALID_TIPTAP_DOC',
+            `Invalid Tiptap doc in chapter "${ch.title || ch.id}": ${val.errors.join('; ')}`,
+            400
+          );
+        }
+      }
+      return {
+        id: ch.id.trim(),
+        title: ch.title.trim(),
+        html: sanitizeEditorPasteHtml(ch.html),
+        tiptapDoc: ch.tiptapDoc,
+      };
+    });
 
     const payload = {
       title: input.title.trim(),

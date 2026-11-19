@@ -402,6 +402,14 @@ export class InMemoryAuthEngine {
     return true;
   }
 
+  public revokeAllUserSessions(userId: string): void {
+    const tokens = this.sessionsByUser.get(userId);
+    if (!tokens) return;
+    for (const t of Array.from(tokens)) {
+      this.revokeSession(t);
+    }
+  }
+
   public listSessions(userId: string): StoredSession[] {
     const tokens = this.sessionsByUser.get(userId);
     if (!tokens) return [];

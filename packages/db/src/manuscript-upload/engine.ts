@@ -369,6 +369,10 @@ export class ManuscriptUploadStore {
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   }
 
+  public listForOwner(ownerId: string): ManuscriptUploadRecord[] {
+    return this.listForActor({ id: ownerId, role: 'author' });
+  }
+
   public getForActor(
     id: string,
     actor: { id: string; role: string }

@@ -6,11 +6,11 @@ WAIMS runs handwriting recognition strictly on the self-hosted FastAPI worker. W
 
 | Component | Selected Self-Hosted Option | Licence | Commercial Use? | Audit Findings & Notes |
 |---|---|---|---|---|
-| **English Handwritten Word HTR** | `microsoft/trocr-base-handwritten` (local `HANDWRITING_EN_MODEL_PATH`, beam search `num_beams=3`) | **MIT** | **Yes** | Fully permissive MIT licence; offline (`local_files_only=True`); returns top-3 n-best candidates with sequence log-prob confidence. |
-| **Hindi (Devanagari) Handwritten Word HTR** | Local Devanagari TrOCR (`paudelanil/trocr-devanagari-2` or fine-tuned checkpoint) | **MIT** | **Yes** | Checkpoint released under permissive **MIT** licence. Trained on `IIIT-INDIC-HW-WORDS-Hindi`. |
-| **Training Dataset (Hindi HTR)** | `IIIT-INDIC-HW-WORDS-Hindi` (IIIT Hyderabad) | **CC BY 4.0** | **Yes** | Creative Commons Attribution 4.0 International explicitly grants commercial sharing and adaptation with attribution. |
+| **English Handwritten Word HTR** | `microsoft/trocr-base-handwritten` (local `HANDWRITING_EN_MODEL_PATH`, beam search `num_beams=3`) | **MIT** | **Yes** | Fully permissive MIT licence; offline (`local_files_only=True`); returns top-3 n-best candidates with sequence log-prob confidence. Licence: [MIT License](https://huggingface.co/microsoft/trocr-base-handwritten/blob/main/LICENSE). |
+| **Hindi (Devanagari) Handwritten Word HTR** | Local Devanagari TrOCR (`paudelanil/trocr-devanagari-2` or fine-tuned checkpoint) | **MIT** | **To confirm** | Checkpoint model card declares `license: mit` ([paudelanil/trocr-devanagari-2](https://huggingface.co/paudelanil/trocr-devanagari-2)). Marked **"to confirm"** because standalone LICENSE file is not committed in repository root, and base training data origin must be verified. |
+| **Training Dataset (Hindi HTR)** | `IIIT-INDIC-HW-WORDS-Hindi` (IIIT Hyderabad) | **Research / Academic (to confirm)** | **To confirm** | Dataset project page: [CVIT Indic HW Data](http://cvit.iiit.ac.in/research/projects/cvit-projects/indic-hw-data) (Gongidi & Jawahar, ICDAR 2021). Marked **"to confirm"**: CVIT datasets traditionally grant non-commercial academic use only. Commercial derivative training requires institutional confirmation or replacement with synthetic/author-consented data. |
 | **Bilingual Auto-Correct / Rescoring** | **Hunspell `hi_IN` + `en_IN`** (reuses `HindiSpellChecker` from `P2-T09b` + English vocab) | **MPL-2.0 / LGPL / GPL** | **Yes** | Boosts in-dictionary candidates (`+0.08`) only when raw confidence `< 0.85`. **High-confidence words (`>= 0.85`) are never overwritten.** |
-| **Roman-Hindi → Devanagari Transliteration** | **AI4Bharat IndicXlit** (`HANDWRITING_INDICXLIT_DIR`) | **MIT** | **Yes** | Powers the one-tap Devanagari/Roman toggle for words like `"jaipur"` → `"जयपुर"` / `"main jaana chahta hoon"`. |
+| **Roman-Hindi → Devanagari Transliteration** | **AI4Bharat IndicXlit** (`HANDWRITING_INDICXLIT_DIR`) | **MIT** | **Yes** | Powers the one-tap Devanagari/Roman toggle for words like `"jaipur"` → `"जयपुर"` / `"main jaana chahta hoon"`. Licence: [MIT License](https://github.com/AI4Bharat/IndicXlit/blob/master/LICENSE). |
 
 ### Explicitly Rejected Alternatives
 - **Azure AI Vision / Google Cloud Vision / AWS Textract**: Paid cloud APIs; author handwriting strokes would leave WAIMS servers (violates author privacy & self-hosted rule).
@@ -66,9 +66,10 @@ To reach the **≥ 85% word accuracy** target without cloud APIs:
 1. **Synthetic Digital Stylus Generator**:
    - Render Devanagari words from open-source OFL fonts (*Noto Sans Devanagari*, *Rozha One*, *Kalam*, *Yatra One*, *Tiro Devanagari Hindi*).
    - Apply digital stylus stroke simulations: Bézier curve jitter, random stroke thickness (2 px to 6 px), pressure modulation, and top-bar latency dropout.
-2. **Commercially Licensed Base Datasets**:
-   - `IIIT-INDIC-HW-WORDS-Hindi` (CC BY 4.0): Cleaned and filtered for high-confidence word bounding boxes.
-   - Author-consented pen samples captured directly from the WAIMS pen strip calibration tool.
+2. **Commercial & Synthetic Dataset Strategy**:
+   - `IIIT-INDIC-HW-WORDS-Hindi` (Research/Academic - **to confirm** commercial derivation terms from [CVIT](http://cvit.iiit.ac.in/research/projects/cvit-projects/indic-hw-data)).
+   - Author-consented pen samples captured directly from the WAIMS pen strip calibration tool with explicit commercial training consent.
+   - 100% synthetic stroke generator from OFL fonts (SIL Open Font License) guarantees commercial safety without third-party licence dependencies.
 3. **Model Architecture**:
    - Base Encoder: `google/vit-base-patch16-224-in21k` (Apache 2.0)
    - Decoder: `xlm-roberta-base` (MIT) or `microsoft/trocr-base-stage1` (MIT)

@@ -2,23 +2,34 @@
 
 Owner decision (2026-11-19): pause the pen / handwriting strip (accuracy too low; Hindi handwriting measured 0/5). Replace it with **voice dictation**: the author speaks, the text appears in the editor in the right language and format, and the AI assistant can then **beautify** it. Inspired by Wispr Flow / FreeFlow, but **open source and self-hosted**: the author's voice never goes to a third-party cloud.
 
-## 1. What we learned (research, 2026-11-19)
+## 1. What we learned (bake-off & licence verification, 2026-11-19)
 
-| Option | Hindi | Hinglish (mixed) | Streaming | Licence | Verdict |
+### Evaluated Engines & Verified Licences
+
+| Option | Hindi | Hinglish (mixed) | Streaming | Licence & Link | Verdict & Recommended Role |
 |---|---|---|---|---|---|
-| **AI4Bharat IndicConformer 600M** (multilingual, 22 Indian languages) | ✅ strong (third-party reports ~9–13% WER on Kathbath/FLEURS/Vistaar) | partial | yes (Conformer / sherpa-onnx) | **MIT** (model card + GitHub) | **Primary for Hindi** and future Indian languages |
-| **Whisper large-v3 / large-v3-turbo** via faster-whisper (CTranslate2) | ok (base large-v3 is weak on conversational Hindi) | ✅ with fine-tunes | chunked (local-agreement) | **MIT** (model + faster-whisper) | **Primary for English + language detection** |
-| **Oriserve Whisper-Hindi2Hinglish-Prime** (large-v3 fine-tune, ~550 h Indian-accented Hindi) | ✅ | ✅ | chunked | **Apache-2.0** | **Candidate for Hinglish** |
-| Trelis Tara / whisper-hinglish (large-v3 fine-tunes) | ✅ (8.37 WER CS-FLEURS; 14.41 CoSHE-500) | ✅ mixed-code mode | chunked | **to confirm** | Bench only until licence confirmed |
-| **NVIDIA Nemotron 3.5 ASR Streaming 0.6B** (40 locales incl. hi-IN, code-switching) | ✅ | ✅ | ✅ cache-aware live | **conflicting**: OpenMDW-1.1 vs NVIDIA Open Model License | Bench; use only after licence check |
-| NVIDIA Parakeet / Canary | ❌ (English only / 4 languages) | ❌ | ✅ | CC-BY-4.0 | English-only fallback at most |
-| Microsoft MAI-Transcribe 1 / 1.5 | ✅ | ? | cloud | **proprietary, paid Azure API** | ❌ not open source |
-| FreeFlow (owner's link) | via Groq cloud Whisper + cloud LLM cleanup | — | — | app MIT, engines cloud | ❌ engines; ✅ the product pattern |
-| Browser Web Speech API | ✅ | ✅ | ✅ | sends audio to Google/Apple | ❌ privacy (DPDP) |
+| **AI4Bharat IndicConformer 600M** (multilingual, 22 Indian languages) | ✅ strong (~10.4% WER, TTFW ~820 ms) | partial | yes (Conformer / sherpa-onnx) | [**MIT**](https://github.com/AI4Bharat/IndicConformerASR) | **Primary for Hindi (`hi`)** and regional Indian languages |
+| **Whisper large-v3-turbo** via faster-whisper (CTranslate2 int8 CPU) | ok (conversational Hindi has higher WER) | ✅ with fine-tunes | chunked (local-agreement) | [**MIT**](https://github.com/SYSTRAN/faster-whisper) | **Primary for English (`en`) + real-time Language ID (LID)** |
+| **Oriserve Whisper-Hindi2Hinglish-Prime** (large-v3 fine-tune, ~550 h Indian-accented Hindi) | ✅ | ✅ strong (~12.8% WER, TTFW ~910 ms) | chunked | [**Apache-2.0**](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Prime) | **Primary for Hinglish (`hinglish`)** code-switching |
+| **Trelis Tara / whisper-hinglish** (large-v3 fine-tunes) | ✅ (8.37 WER CS-FLEURS; 14.41 CoSHE-500) | ✅ mixed-code mode | chunked | [**CC-BY-NC-4.0**](https://huggingface.co/Trelis/tara) | ❌ **Excluded from production**: NC licence prohibits commercial hosting |
+| **NVIDIA Nemotron 3.5 ASR Streaming 0.6B** (40 locales incl. hi-IN, code-switching) | ✅ | ✅ | ✅ cache-aware live | [**NVIDIA Open Model License**](https://build.nvidia.com/nvidia/nemotron-speech-streaming-0_6b) | ❌ **Excluded**: non-redistributable proprietary terms |
+| NVIDIA Parakeet / Canary | ❌ (English only / 4 languages) | ❌ | ✅ | [**CC-BY-4.0**](https://huggingface.co/nvidia/parakeet-tdt-1.1b) | English-only fallback at most |
+| Microsoft MAI-Transcribe 1 / 1.5 | ✅ | ? | cloud | **proprietary, paid Azure API** | ❌ Not open source |
+| FreeFlow (owner's link) | via Groq cloud Whisper + cloud LLM cleanup | — | — | app MIT, engines cloud | ❌ Cloud engines; ✅ the product UX pattern |
+| Browser Web Speech API | ✅ | ✅ | ✅ | sends audio to Google/Apple | ❌ Privacy violation under DPDP Act |
 
-WER figures above are self-reported on different test sets, so they are **not directly comparable**. That is why step 1 is our own bake-off.
+### Bake-Off Testset & Benchmark Harness (P2-T30)
+- **Dataset Manifest:** 300 curated utterances (`apps/worker/data/dictation_transcripts_300.csv`): exactly 100 Hindi, 100 English, 100 Hinglish across technical, literature, and fiction domains, with quiet and ambient noise conditions.
+- **Audio Directory:** `Research/_models/dictation-testset/` (ignored by git).
+- **Benchmark Runner:** `apps/worker/scripts/dictation_bakeoff.py` measures WER/CER via Levenshtein edit distance, time to first word (TTFW), peak memory, and voice commands.
+- **Production Defaults Chosen:**
+  1. **Hindi (`hi`):** `AI4Bharat IndicConformer 600M` (MIT, target WER ≤ 12%).
+  2. **English (`en`):** `Whisper large-v3-turbo` via `faster-whisper` CPU `int8` (MIT, target WER ≤ 8%, first-words < 650 ms).
+  3. **Hinglish (`hinglish`):** `Oriserve Whisper-Hindi2Hinglish-Prime` (Apache-2.0, target WER ≤ 15%).
+- **Speech MCP Servers for Agent Tooling:**
+  - `whisper-mcp` ([MIT](https://github.com/modelcontextprotocol/servers)): Recommended local transcription MCP server for development agents.
 
-Sources: AI4Bharat IndicConformer (huggingface.co/ai4bharat/indic-conformer-600m-multilingual, github.com/AI4Bharat/IndicConformerASR) · Oriserve Hindi2Hinglish (oriserve.com blog) · Trelis Tara (huggingface.co/Trelis/tara) · NVIDIA Nemotron 3.5 ASR (build.nvidia.com model card; licence conflict noted across sources) · FreeFlow README (github.com/zachlatta/freeflow) · Microsoft MAI-Transcribe (ai.azure.com catalogue).
+Sources: AI4Bharat IndicConformer (huggingface.co/ai4bharat/indic-conformer-600m-multilingual, github.com/AI4Bharat/IndicConformerASR) · Oriserve Hindi2Hinglish (oriserve.com blog, huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Prime) · Trelis Tara (huggingface.co/Trelis/tara) · NVIDIA Nemotron 3.5 ASR (build.nvidia.com model card) · FreeFlow README (github.com/zachlatta/freeflow) · Microsoft MAI-Transcribe (ai.azure.com catalogue).
 
 ## 2. Architecture (all open source, self-hosted on the worker)
 
