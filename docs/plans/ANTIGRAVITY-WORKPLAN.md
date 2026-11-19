@@ -80,6 +80,21 @@ Round 3 (F0–F6) status: F2 triage, F3, F5 contracts done; F4 plan waits for ow
 | R12 | **Postgres persistence (F4)** | Implement behind `DATABASE_URL` with in-memory fallback, reversible migrations — **merge only after owner approval**. | Data survives restart |
 | R13 | **P2-T29 publishing agreement** | Keep rebased on `main`; **merge only after owner approval** (payments + legal). | Ready for approval |
 
+## Round 5 (posted 2026-11-19 evening) · start now · Claude does the final review of everything
+
+Round 4 result: R1–R11 + P2-T29 (clean commit) merged after QC. Claude fixed 3 security issues (downloads failed open, AI route open, checkout published without verified payment). R12 was not merged (see S1).
+
+| # | Task | What to do | Done when |
+|---|---|---|---|
+| S1 | **R12 redo: real persistence** | Schema must match the real records (desk ticket: 7 work types, real columns new/junior_review/…, ticketNumber, history; same for every store). Wire each store to Postgres when `DATABASE_URL` is set (in-memory fallback otherwise). Real DOWN migration (not comments). Round-trip tests: save → restart store → load equals. | Tests prove save/load per store; owner approves merge |
+| S2 | **Payment flow for publishing** | Create the publishing order via `defaultPaymentEngine.createCheckout` (Razorpay/GoKwik test mode), return the checkout session to the UI, and confirm via the verified webhook route → then call checkout with that `paymentReference`. Contract in the bridge. | End-to-end test in provider test mode |
+| S3 | **Dev seed for UI testing** | `pnpm dev:seed`: clearly labelled DEMO books, editors, desk tickets, submissions, certificates, events, bookings (dev only, never in production builds). | After a dev restart, every Lane B screen has data in one command |
+| S4 | **Playwright expansion (R11)** | For each Lane B screen: one happy path + one access-denied test; include certificate verify (valid + revoked), payment refused without verified payment. | ≥ 2 specs per screen, CI green |
+| S5 | **Pre-QC audit for Claude** | Run axe + Lighthouse on every screen at phone (375) and desktop width; post one table: screen · issue · severity. Do NOT change UI code; Claude fixes. | Table in the bridge |
+| S6 | **APIs for Claude's next 10 screens** | Confirm or build + post contracts: catalog filters + search (P1-T07), book page data incl. reviews/audio badge (P1-T09/P3-T07/P3-T08), author analytics (P3-T09), audio add-ons (P3-T05), unified booking types + first call free (P6-T01), institution review (P4-T04), desk filters/search (P2-T21b). | One contract per screen |
+| S7 | **R4 licence links** | Exact licence page for IIIT-INDIC-HW-WORDS-Hindi and the model's LICENSE file, or mark "to confirm". | Doc updated |
+| S8 | **Phase 8 backend prep** | OWASP ASVS L2 checklist for backend items (auth, sessions, access control, input, crypto, logging) with pass/fail + fixes; load test plan for catalog, reader, checkout. | Checklist doc + fixes as PRs |
+
 ## Always
 
 - Keep Playwright e2e specs current for every screen Claude merges; the CI audit job (axe + Lighthouse) must stay green.
