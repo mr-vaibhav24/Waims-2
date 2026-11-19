@@ -154,6 +154,7 @@
 | P2-T31 / D2 | prisha | ticket-p2-t31-dictation-service | 2026-11-19 20:30 IST | review | ticket-p2-t31-dictation-service | S1–S5 done; WebSocket /dictation/stream, VAD, multi-engine router, commands EN+HI, token API; pushed |
 | P2-T32 / D3 | prisha | ticket-p2-t32-beautify-api | 2026-11-19 21:00 IST | review | ticket-p2-t32-beautify-api | S1–S4 done; prompt dictation_beautify_v1, guardrails, 50-paragraph golden eval, edit-log format, API; pushed |
 | S2 | prisha | ticket-s2-publish-payment-flow | 2026-11-19 21:30 IST | review | ticket-s2-publish-payment-flow | NEEDS OWNER APPROVAL; test mode checkout, webhook verifier, 402 publish gate verified; pushed |
+| S3 | prisha | ticket-s3-dev-seed | 2026-11-19 21:50 IST | review | ticket-s3-dev-seed | S3 done (one-command demo seed CLI, store seeding & dev route); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3321,6 +3322,32 @@ QC report — S2 Live Payment Session (Provider Test Mode)
 - Tests: Added `apps/web/src/app/api/payments/razorpay-live-flow.test.ts` covering Razorpay paise conversion, invalid webhook signature rejection (401), valid webhook event processing with signature verification, and 402 payment gate enforcement for unapproved or unpaid submissions. All 3 vitest tests passing.
 - Security self-check: OWASP A01 access control enforced; A07 authentication verified; payment references cryptographically signed and non-reusable; zero real secrets committed (only documentation and placeholders).
 - Owner approval: Flagged `NEEDS OWNER APPROVAL` as this touches payment processing, live checkout webhooks, and publication authorization.
+```
+
+```
+[2026-11-19 21:50 IST] prisha · DONE
+Ticket: S3 One-command DEMO data for development · Branch: ticket-s3-dev-seed · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s3-dev-seed
+Acceptance criteria:
+- [x] One-command CLI: Extended `scripts/seed-demo.mjs` (`pnpm dev:seed` and `pnpm seed:demo`) to populate all Lane B stores and schemas with rich, clearly labelled DEMO data.
+- [x] Live store population: Implemented `seedDemoDataThroughStores()` in `packages/db/src/seed/demo-seed.ts` seeding: 2 junior + 1 senior editor, desk tickets in EVERY column (`new`, `junior_review`, `senior_review`, `changes_requested`, `approved`, `rejected`), submissions & agreements, 1 active + 1 revoked certificate, 1 public event with 3 categories, 3 consultation bookings, 1 free + 1 paid published book with chapters and downloads enabled, and sample cover studio design.
+- [x] Web route: Created `POST /api/dev/seed` (and `GET /api/dev/seed`) in `apps/web/src/app/api/dev/seed/route.ts` with test suite `route.test.ts` (4/4 vitest tests passing).
+- [x] Security guards: Strictly refuses to run in production (`NODE_ENV=production` or `WAIMS_ENVIRONMENT=production`) unless `--force-demo` is passed; permanently refuses in CI deployment pipelines.
+- [x] Tests & Build: Added unit test suite in `packages/db/src/seed/demo-seed.test.ts` (8/8 vitest tests passing). Monorepo typecheck 5/5 green, lint 0 errors, next build 163/163 pages green, worker pytest 139/139 green.
+Changed files:
+- package.json
+- scripts/seed-demo.mjs
+- packages/db/src/seed/index.ts
+- packages/db/src/seed/demo-seed.ts
+- packages/db/src/seed/demo-seed.test.ts
+- apps/web/src/app/api/dev/seed/route.ts
+- apps/web/src/app/api/dev/seed/route.test.ts
+
+QC report — S3 One-command DEMO data for development
+- Logic: Populates real domain stores and database schemas with comprehensive sample records across all Lane B screens so that after restart or running one command, every editorial, author, reviewer, reader, and event screen displays populated state.
+- Tests: Added `packages/db/src/seed/demo-seed.test.ts` (8 tests) and `apps/web/src/app/api/dev/seed/route.test.ts` (4 tests). Full repo tests passing (424 db tests + 94 web tests + 139 worker tests).
+- Security self-check: Strict fail-closed environment gates prevent demo data from running in production without explicit flag, and never in CI deployment pipelines. No secrets or credentials hardcoded.
+- Data integrity: All demo records explicitly prefixed with "DEMO ·" to prevent confusion with real user data.
+```
 ```
 
 
