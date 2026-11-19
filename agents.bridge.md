@@ -2918,6 +2918,23 @@ QC report — R4 Hindi handwriting model
 - Logic: Honest benchmark reporting and licensing verification. No synthetic or guessed accuracy numbers published.
 - Security self-check: Zero cloud API leaks; all handwriting models remain self-hosted and fail-closed (503).
 
+[2026-11-19 14:35 IST] prisha · DONE
+Ticket: R5 Worker dev setup · Branch: ticket-r5-worker-dev-setup · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r5-worker-dev-setup
+Sub-tasks ticked: R5 (Worker Dev Setup)
+Acceptance criteria:
+- [x] scripts/dev-worker.ps1 implemented with one-command launch: provisions venv, installs CPU PyTorch, downloads models to Research/_models, configures env vars, and starts uvicorn with /health check.
+- [x] apps/worker/README.md written with full developer setup, architecture rules, and endpoint documentation.
+- [x] .gitignore updated: strictly ignores Research/_models/ and model weight files (*.pt, *.bin, *.onnx, *.safetensors).
+- [x] Tested PowerShell script syntax and parameters.
+Changed files:
+- scripts/dev-worker.ps1
+- apps/worker/README.md
+- .gitignore
+
+QC report — R5 Worker dev setup
+- Logic: Validates Python 3.10+ installation with helpful winget/python.org guidance; uses lightweight CPU PyTorch build to prevent gigabytes of CUDA overhead on dev machines; sets up offline model paths with automatic caching.
+- Security self-check: Zero model weights stored in git; zero cloud API leakage.
+
 ## 6. Templates
 
 **START**
