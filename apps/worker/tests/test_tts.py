@@ -19,6 +19,7 @@ def test_indic_parler_adapter():
     assert res.engine_name == "indic_parler"
     assert res.duration_seconds > 0
     assert len(res.audio_bytes) > 0
+    assert res.audio_bytes[:4] == b"RIFF"
     assert res.estimated_cost_usd == 0.00
     assert res.audio_format == "wav"
 
