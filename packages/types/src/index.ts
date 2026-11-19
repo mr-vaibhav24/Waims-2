@@ -225,3 +225,5 @@ export * from './editorial-desk';
 export * from './edit-log';
 // Publish Pipeline Backend (P2-T19 / R2)
 export * from './publish-pipeline';
+// Follow API for Authors and Institutions (P1-T10-S4 / S10)
+export * from './follows';
