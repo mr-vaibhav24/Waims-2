@@ -206,28 +206,28 @@ export class ScreenApisStore {
       name: bookTitle,
       ...(totalCount > 0
         ? {
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: averageRating,
-              reviewCount: totalCount,
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: averageRating,
+            reviewCount: totalCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: reviews.map((r) => ({
+            '@type': 'Review',
+            reviewRating: {
+              '@type': 'Rating',
+              ratingValue: r.rating,
               bestRating: 5,
-              worstRating: 1,
             },
-            review: reviews.map((r) => ({
-              '@type': 'Review',
-              reviewRating: {
-                '@type': 'Rating',
-                ratingValue: r.rating,
-                bestRating: 5,
-              },
-              author: {
-                '@type': 'Person',
-                name: r.userName,
-              },
-              reviewBody: r.body,
-              datePublished: r.createdAt.slice(0, 10),
-            })),
-          }
+            author: {
+              '@type': 'Person',
+              name: r.userName,
+            },
+            reviewBody: r.body,
+            datePublished: r.createdAt.slice(0, 10),
+          })),
+        }
         : {}),
     };
   }

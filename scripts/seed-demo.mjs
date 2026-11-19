@@ -134,7 +134,7 @@ async function syncPostgresDirectly() {
         ('00000000-0000-4000-8000-000000000701', 'DEMO · Open Access Scholarly Research Guide', 'demo-open-access-research-guide', 'individual', 'published', 'en', true),
         ('00000000-0000-4000-8000-000000000702', 'DEMO · Classical Indian Philosophy: A Contemporary Perspective', 'demo-classical-indian-philosophy', 'individual', 'published', 'en', true)
       ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, status = EXCLUDED.status;
-    `.catch(() => {});
+    `.catch(() => { });
 
     await sql.end({ timeout: 2 });
     console.log(`[seed:demo] Postgres sample publications synced.`);
