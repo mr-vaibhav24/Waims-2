@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { defaultAuthEngine, defaultPublishingAgreementStore } from '@waims/db';
+import { defaultAuthEngine, defaultPaymentEngine, defaultPublishingAgreementStore } from '@waims/db';
 import { GET as getAgreement } from '../../publishing/agreement/route';
 import { PUT as putAgreement } from '../../admin/publishing/agreement/route';
 import { GET as getStatus } from './[submissionId]/status/route';
@@ -138,11 +138,21 @@ describe('P2-T29 Publishing Agreement & Pay-After-Approval HTTP API', () => {
     );
     expect(accRes.status).toBe(201);
 
+    // QC: unpaid checkout is refused (402); then a verified paid order (full amount incl. GST) publishes
+    const unpaid = await checkoutPublish(
+      makeReq('http://localhost/api/studio/publish/sub-ok/checkout', { method: 'POST', token: authorA.token, body: { planId: 'individual_author', paymentReference: 'ord-none' } }),
+      { params: Promise.resolve({ submissionId: 'sub-ok' }) }
+    );
+    expect(unpaid.status).toBe(402);
+    const plan = defaultPublishingAgreementStore.getPublishablePlans().find((p) => p.id === 'individual_author')!;
+    (defaultPaymentEngine as unknown as { orders: Map<string, unknown> }).orders.set('ord-web-paid', {
+      orderId: 'ord-web-paid', userId: authorA.userId, amount: plan.priceInr + Math.round(plan.priceInr * 0.18), currency: 'INR', status: 'paid', provider: 'razorpay', createdAt: new Date(), updatedAt: new Date(),
+    });
     const payRes = await checkoutPublish(
       makeReq('http://localhost/api/studio/publish/sub-ok/checkout', {
         method: 'POST',
         token: authorA.token,
-        body: { planId: 'individual_author' },
+        body: { planId: 'individual_author', paymentReference: 'ord-web-paid' },
       }),
       { params: Promise.resolve({ submissionId: 'sub-ok' }) }
     );

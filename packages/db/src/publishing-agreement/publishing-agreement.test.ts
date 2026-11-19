@@ -1,3 +1,4 @@
+import { defaultPaymentEngine } from '../payments/index';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { defaultPublishingAgreementStore } from './engine';
 
@@ -59,9 +60,17 @@ describe('P2-T29 Publishing Agreement & Pay-After-Approval Engine', () => {
     );
     expect(acceptance.agreementChecksum).toBe(active.sha256Checksum);
 
+    // QC: no verified payment -> refused (402 PAYMENT_NOT_VERIFIED)
+    await expect(defaultPublishingAgreementStore.completeCheckoutAndPublish(
+      'sub-approved', { planId: 'student_author', paymentReference: 'ord-unpaid' }, { id: 'author-1', name: 'Author One', role: 'author' }
+    )).rejects.toMatchObject({ code: 'PAYMENT_NOT_VERIFIED' });
+    // A provider webhook (signature-verified in PaymentEngine) marked this order paid for the full amount
+    (defaultPaymentEngine as unknown as { orders: Map<string, unknown> }).orders.set('ord-paid-1', {
+      orderId: 'ord-paid-1', userId: 'author-1', amount: 999 + Math.round(999 * 0.18), currency: 'INR', status: 'paid', provider: 'razorpay', createdAt: new Date(), updatedAt: new Date(),
+    });
     const order = await defaultPublishingAgreementStore.completeCheckoutAndPublish(
       'sub-approved',
-      { planId: 'student_author' },
+      { planId: 'student_author', paymentReference: 'ord-paid-1' },
       { id: 'author-1', name: 'Author One', role: 'author' }
     );
     expect(order.status).toBe('published');

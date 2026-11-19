@@ -335,18 +335,20 @@ export class PublishingAgreementStore {
 
     const baseAmountInr = plan.priceInr;
 
+    const gstAmountInr = Math.round(baseAmountInr * 0.18);
+    const totalAmountInr = baseAmountInr + gstAmountInr;
+
     // QC (Claude, owner-approved merge): NEVER publish on an unverified payment. The reference must be a
-    // real order in the payment engine that a signature-verified provider webhook marked 'paid', owned by
-    // this author, for at least the package price. Free (0 INR) plans need no payment.
-    if (baseAmountInr > 0) {
+    // real order that a signature-verified provider webhook marked 'paid', owned by this author, covering
+    // the full amount incl. GST, and not already used for another publication. Free plans need no payment.
+    if (totalAmountInr > 0) {
       const ref = parsed.paymentReference?.trim();
-      const order = ref ? defaultPaymentEngine.getOrder(ref) : undefined;
-      if (!order || order.status !== 'paid' || order.userId !== sub.authorId || order.amount < baseAmountInr) {
+      const paid = ref ? defaultPaymentEngine.getOrder(ref) : undefined;
+      const reused = ref ? [...this.ordersBySubmission.values()].some((o) => o.paymentReference === ref) : false;
+      if (!paid || paid.status !== 'paid' || paid.userId !== sub.authorId || paid.amount < totalAmountInr || reused) {
         throw new PublishingAgreementError('PAYMENT_NOT_VERIFIED', 'Payment has not been verified for this publishing package', 402);
       }
     }
-    const gstAmountInr = Math.round(baseAmountInr * 0.18);
-    const totalAmountInr = baseAmountInr + gstAmountInr;
     const now = new Date().toISOString();
     const assignedIsbn = parsed.assignIsbnNow?.trim() || null;
 
@@ -362,7 +364,7 @@ export class PublishingAgreementStore {
       totalAmountInr,
       agreementAcceptanceId: acceptance.id,
       agreementVersion: acceptance.agreementVersion,
-      paymentReference: baseAmountInr > 0 ? parsed.paymentReference!.trim() : (parsed.paymentReference ?? 'free_plan'),
+      paymentReference: totalAmountInr > 0 ? parsed.paymentReference!.trim() : (parsed.paymentReference ?? 'free_plan'),
       status: 'published',
       isbnStatus: assignedIsbn ? 'assigned' : 'requested',
       isbn: assignedIsbn,
