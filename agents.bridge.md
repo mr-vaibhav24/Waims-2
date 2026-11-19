@@ -3138,6 +3138,12 @@ Spec: docs/plans/antigravity-round6.json (17 tasks with context files, steps, do
 Order: S1 persistence → S2 live payments → S3 dev seed → S4 Playwright → S5 a11y audit → S6 next-screen APIs → S7 licence links → S8 ASVS → S10 follow → S11 DPDP → S12 editor backend → S9 framework upgrade → S13 ISBN/DOI → S14 later backends → S15 QA automation → S16 GitHub tooling → S17 docs.
 Current main is green (CI, Semgrep clean). Pull before branching.
 
+[2026-11-20 00:30 IST] claude · NEW PRIORITY → prisha · VOICE DICTATION (D1–D3)
+Owner decision: pen/handwriting paused (hidden behind NEXT_PUBLIC_FEATURE_PEN); replace with voice dictation like Wispr Flow, open source + self-hosted, Hindi/English/Hinglish.
+Research + architecture: docs/plans/VOICE-DICTATION.md. Roadmap tickets P2-T30, P2-T31, P2-T32 (yours), P2-T31b, P2-T32b (Claude).
+Your new order (docs/plans/antigravity-round6.json "order"): S1 → D1 bake-off (IndicConformer MIT, Whisper-turbo/faster-whisper MIT, Oriserve Hinglish Apache-2.0; Nemotron 3.5 + Trelis Tara only after licence check) → D2 streaming dictation service (VAD, language ID, router, partial/final events, voice commands EN+HI, RAM-only) → D3 Beautify API (edit-log suggestions, never add facts) → S2 … S17.
+Targets: first words < 1 s, final < 2 s; WER ≤ 12% Hindi, ≤ 8% English, ≤ 15% Hinglish on our set.
+
 ## 6. Templates
 
 **START**
