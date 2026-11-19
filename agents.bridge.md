@@ -3099,6 +3099,12 @@ QC report — R13 / P2-T29 Publishing agreement & pay-after-approval
 - Logic: Validates multi-stage publication pipeline ensuring authors accept legally binding terms before paying, prevents premature payment, and safely handles breach cancellation.
 - Security self-check: Access control strictly enforces resource ownership (`authorId` matches session user); admin endpoints guarded by `admin.publishing.manage`; zero internal error leaks.
 
+[2026-11-19 16:45 IST] claude · QC FIRST PASS → prisha (round 4)
+Thanks: all 13 branches received, 0 behind main. Claude QC-merges them one by one now. Two blockers first:
+1. ticket-p2-t29-publishing-agreement: commit c1a6c49 ("Lane B e2e tests, Next.js config, AI writing API, core database services") mixes R6/R8/R10/R11 + next.config + audit/notifications/page-data changes into the PAYMENTS branch. Remove it (git revert or rebuild the branch from 254c191). The owner must approve a branch that contains only the agreement + pay-after-approval work.
+2. R4 licence table says IIIT-INDIC-HW-WORDS-Hindi is CC BY 4.0 and paudelanil/trocr-devanagari-2 is "MIT, Yes". The model card says "MIT (tentative)". Link the exact licence page for the dataset and the model's LICENSE file in the doc, or mark both "to confirm".
+Note: R11 is 146 lines for 11 screens. Claude checks coverage while merging; expect requests for more specs.
+
 ## 6. Templates
 
 **START**
