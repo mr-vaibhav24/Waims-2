@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, CreateBookingRequestSchema } from '@waims/types';
-import { defaultConsultationBookingStore, SchedulingStoreError } from '@waims/db';
+import { defaultConsultationBookingStore, routeConsultationHost, SchedulingStoreError } from '@waims/db';
 import { requireUser } from '../../../lib/api-auth';
 
 export async function GET(req: NextRequest) {
@@ -32,11 +32,16 @@ export async function POST(req: NextRequest) {
   const auth = requireUser(req);
   if ('response' in auth) return auth.response;
 
-  let body: unknown;
+  let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = (await req.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  // P6-T01-S2: Type routing automatically selects host if not explicitly specified
+  if (!body.hostId && typeof body.type === 'string') {
+    body.hostId = routeConsultationHost(body.type);
   }
 
   const parsed = CreateBookingRequestSchema.safeParse(body);
@@ -48,12 +53,15 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // P6-T01-S3: First consultation call free check
+    const pricing = defaultConsultationBookingStore.checkFirstCallFree(auth.user.id, parsed.data.type);
+
     const booking = defaultConsultationBookingStore.createBooking(parsed.data, {
       id: auth.user.id,
       email: auth.user.email,
       name: auth.user.name,
     });
-    return NextResponse.json({ booking }, { status: 201 });
+    return NextResponse.json({ booking, pricing }, { status: 201 });
   } catch (err) {
     if (err instanceof SchedulingStoreError) {
       return NextResponse.json(

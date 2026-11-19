@@ -101,6 +101,10 @@ export class StudioDraftStore {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
+  public listForOwner(ownerId: string): StudioDraft[] {
+    return this.listByOwner(ownerId);
+  }
+
   public getForOwner(id: string, ownerId: string): StudioDraft | null {
     if (!SAFE_DRAFT_ID.test(id)) return null;
     const draft = this.drafts.get(id);
