@@ -26,7 +26,7 @@ export function DownloadMenu({ bookId, watermarked, className = '' }: { bookId: 
     <div ref={ref} className={`relative inline-block ${className}`}>
       <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="p-btn"><Download size={15} aria-hidden="true" />Download<ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></button>
       {open && (
-        <div role="menu" className="absolute right-0 z-30 mt-2 w-[280px] overflow-hidden rounded-[14px] border border-[var(--p-border)] bg-[var(--p-surface)]/95 p-1.5 shadow-[0_24px_48px_-20px_rgba(15,23,42,.45)] backdrop-blur">
+        <div role="menu" className="absolute right-0 z-30 mt-2 w-[280px] overflow-hidden p-popover p-1.5">
           {ITEMS.map(({ format, label, hint, icon: I }) => (
             <a key={format} role="menuitem" href={`/download/${encodeURIComponent(bookId)}/${format}`} onClick={() => setOpen(false)}
               className="flex items-start gap-3 rounded-[10px] px-3 py-2.5 text-inherit no-underline transition-colors hover:bg-[var(--p-hover)]">

@@ -14,15 +14,17 @@ interface NativeRecognizer { startDrawing(h?: object): { addStroke(s: unknown): 
 type ImageToText = (img: unknown) => Promise<{ generated_text: string }[]>;
 type Model = { pipe: ImageToText; fromCanvas: (c: HTMLCanvasElement) => unknown };
 
-let native: Promise<NativeRecognizer | null> | null = null;
+const natives = new Map<string, Promise<NativeRecognizer | null>>();
 let model: Promise<Model> | null = null;
 
-function getNative(): Promise<NativeRecognizer | null> {
+function getNative(lang = 'en'): Promise<NativeRecognizer | null> {
+  let native = natives.get(lang);
   native ??= (async () => {
     const nav = navigator as unknown as { createHandwritingRecognizer?: (c: object) => Promise<NativeRecognizer>; queryHandwritingRecognizer?: (c: object) => Promise<unknown> };
     if (!nav.createHandwritingRecognizer || !nav.queryHandwritingRecognizer) return null;
-    try { return (await nav.queryHandwritingRecognizer({ languages: ['en'] })) ? await nav.createHandwritingRecognizer({ languages: ['en'] }) : null; } catch { return null; }
+    try { return (await nav.queryHandwritingRecognizer({ languages: [lang] })) ? await nav.createHandwritingRecognizer({ languages: [lang] }) : null; } catch { return null; }
   })();
+  natives.set(lang, native);
   return native;
 }
 
@@ -59,8 +61,12 @@ function toCanvas(paths: Path2D[], bbox: { x: number; y: number; w: number; h: n
   return c;
 }
 
-export async function recognize(strokes: Pt[][], paths: Path2D[], bbox: { x: number; y: number; w: number; h: number }, onStatus?: Status): Promise<string> {
-  const n = await getNative();
+/** True when this browser can read Hindi handwriting on the device (built-in recognizer). */
+export async function canReadHindiOnDevice(): Promise<boolean> { return !!(await getNative('hi')); }
+
+export async function recognize(strokes: Pt[][], paths: Path2D[], bbox: { x: number; y: number; w: number; h: number }, onStatus?: Status, lang: 'en' | 'hi' = 'en'): Promise<string> {
+  const n = await getNative(lang);
+  if (!n && lang === 'hi') return ''; // no on-device Hindi model: never guess
   if (n) {
     const d = n.startDrawing({ recognitionType: 'text' });
     const S = (window as unknown as { HandwritingStroke: new () => { addPoint(p: { x: number; y: number; t: number }): void } }).HandwritingStroke;

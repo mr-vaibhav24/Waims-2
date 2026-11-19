@@ -6,6 +6,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
 import TextStyle from '@tiptap/extension-text-style';
+import Image from '@tiptap/extension-image';
 import { Color } from '@tiptap/extension-color';
 import { Dropdown } from '@waims/ui';
 import { isMuted, keyClick, setMuted } from './sounds';
@@ -120,7 +121,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount, TextStyle, Color],
+    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount, TextStyle, Color, Image.configure({ inline: true, allowBase64: true, HTMLAttributes: { class: 'hand-ink', alt: 'Handwriting' } })],
     editorProps: {
       attributes: { class: 'min-h-[60vh] outline-none', 'aria-label': 'Chapter text' },
       handleKeyDown: (_v, e) => { if (e.ctrlKey || e.metaKey) return false; if (e.key === ' ' || e.key === 'Enter') keyClick('space'); else if (e.key === 'Backspace' || e.key === 'Delete') keyClick('delete'); else if (e.key.length === 1) keyClick('key'); return false; },
@@ -175,6 +176,11 @@ export function BookEditor({ draftId }: { draftId: string }) {
     const marks = penInk === 'black' ? [] : [{ type: 'textStyle', attrs: { color: INK[penInk].hex } }];
     editor.chain().focus().insertContent({ type: 'text', text: t, marks }).run();
   };
+  // "Keep my handwriting": the ink itself, as an inline PNG on the ruled line (sanitiser allows only this)
+  const insertInk = (png: string) => {
+    if (!editor || !/^data:image\/png;base64,/.test(png)) return;
+    editor.chain().focus().insertContent([{ type: 'image', attrs: { src: png, alt: 'Handwriting' } }, { type: 'text', text: ' ' }]).run();
+  };
   const setChapters = (chapters: Chapter[]) => persist({ ...draft, chapters });
   const addChapter = () => { setChapters([...draft.chapters, { id: uid(), title: `Chapter ${draft.chapters.length + 1}`, html: '' }]); setActive(draft.chapters.length); };
   const removeChapter = (i: number) => {
@@ -227,7 +233,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
         <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`}>
           <div className={`waims-prose ${FONT_CLASS[font]}`}><EditorContent editor={editor} /></div>
         </div>
-        {mode === 'pen' && <PenStrip ink={INK[penInk].hex} onText={insertWritten} onUndo={() => editor?.chain().focus().undo().run()} />}
+        {mode === 'pen' && <PenStrip ink={INK[penInk].hex} onText={insertWritten} onInk={insertInk} onUndo={() => editor?.chain().focus().undo().run()} />}
       </div>
     </div>
   );

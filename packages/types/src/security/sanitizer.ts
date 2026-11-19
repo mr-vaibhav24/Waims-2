@@ -35,6 +35,15 @@ function safeInk(attrs: string): string | null {
   return c ? INK_COLORS[c[1]!] ?? null : null;
 }
 
+// Handwriting kept as ink (pen strip "Keep my handwriting"): ONLY an inline PNG, size-capped.
+// No SVG (it can carry script), no remote URLs (tracking), no other attributes.
+const INK_PNG = /^data:image\/png;base64,[A-Za-z0-9+/]{16,400000}={0,2}$/;
+function safeInkImage(attrs: string): string | null {
+  const m = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+  const src = m ? (m[1] ?? m[2] ?? '') : '';
+  return INK_PNG.test(src) ? src : null;
+}
+
 function escapeText(text: string): string {
   return text
     .replace(/&(?!(#\d{1,7}|#x[0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]{1,31});)/g, '&amp;')
@@ -61,6 +70,11 @@ export function sanitizeHtml(input: string): string {
     last = (m.index ?? 0) + m[0].length;
     const closing = m[1] === '/';
     const tag = (m[2] ?? '').toLowerCase();
+    if (tag === 'img') {
+      const ink = closing ? null : safeInkImage(m[3] ?? '');
+      if (ink) out += `<img src="${ink}" alt="Handwriting" class="hand-ink">`;
+      continue;
+    }
     if (!ALLOWED_TAGS.has(tag)) continue;
     if (closing) {
       if (!VOID_TAGS.has(tag)) out += `</${tag}>`;

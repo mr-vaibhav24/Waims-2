@@ -530,9 +530,9 @@ button.p-item:hover{background:var(--p-side-hover)}
 .p-dd-opt[aria-selected="true"]{background:rgba(26,26,26,.07)}
 [data-theme="dark"] .p-dd-opt.active,[data-theme="dark"] .p-dd-opt:hover,[data-theme="dark"] .p-dd-opt[aria-selected="true"]{background:rgba(255,255,255,.08)}
 
-.p-glass{background:linear-gradient(160deg,rgba(255,255,255,.80),rgba(255,255,255,.58));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+.p-glass{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.80));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
   border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(26,26,26,.05),0 10px 28px -14px rgba(26,26,26,.22);border-radius:14px}
-[data-theme="dark"] .p-glass{background:linear-gradient(160deg,rgba(40,40,44,.70),rgba(24,24,27,.55));border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px -14px rgba(0,0,0,.7)}
+[data-theme="dark"] .p-glass{background:linear-gradient(160deg,rgba(40,40,44,.90),rgba(24,24,27,.82));border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px -14px rgba(0,0,0,.7)}
 
 /* Hover lift for clickable cards (book tiles, stat tiles, links). Not on form cards. */
 .p-lift{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
@@ -701,3 +701,11 @@ button.p-item:hover{background:var(--p-side-hover)}
 .p-grad-ok{background:linear-gradient(135deg,#34D399 0%,#10B981 45%,#047857 100%);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px rgba(16,185,129,.55)}
 .p-line-ok{background:linear-gradient(90deg,#10B981,#34D399)}
 .p-line-todo{background:repeating-linear-gradient(90deg,var(--p-border) 0 6px,transparent 6px 10px)}
+
+/* ===== v0.9.1 — popovers (menus, pickers): nearly solid so text behind never shows through (owner feedback) ===== */
+.p-popover{background:rgba(255,255,255,.98);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--p-border);border-radius:14px;box-shadow:0 24px 48px -18px rgba(15,23,42,.38),0 2px 6px rgba(15,23,42,.06)}
+[data-theme="dark"] .p-popover{background:rgba(30,30,34,.98);border-color:rgba(255,255,255,.1);box-shadow:0 24px 48px -18px rgba(0,0,0,.8)}
+
+/* ===== v0.9.2 — handwriting kept as ink (pen strip): sits on the ruled line like the writer's own hand ===== */
+.hand-ink{display:inline-block;height:1.9em;width:auto;max-width:100%;vertical-align:-.55em;margin:0 .1em;pointer-events:auto}
+.ProseMirror .hand-ink.ProseMirror-selectednode{outline:2px solid var(--p-accent,#3B5BDB);outline-offset:2px;border-radius:4px}

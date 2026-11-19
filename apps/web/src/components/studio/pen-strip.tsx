@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { getStroke } from 'perfect-freehand';
 import { Check, Loader2, Pencil, RotateCcw, Trash2, X } from 'lucide-react';
-import { recognize, warmUp, type Pt } from './handwriting';
+import { canReadHindiOnDevice, recognize, warmUp, type Pt } from './handwriting';
 import { penDown, penMove, penUp } from './sounds';
 import { recognizeWordsAction, type WordGuess } from '../../app/studio/handwriting-actions';
 
@@ -58,7 +58,16 @@ function cropPng(ss: Stroke[]): string {
   return c.toDataURL('image/png');
 }
 
-export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: string) => void; onUndo: () => void }) {
+/** The writer's own ink as a transparent PNG (2× for sharp text), trimmed to the line. */
+function inkPng(ss: Stroke[], color: string): string {
+  const b = boxOf(ss); const k = 2;
+  const c = document.createElement('canvas'); c.width = Math.ceil(b.w * k); c.height = Math.ceil(b.h * k);
+  const x = c.getContext('2d')!; x.scale(k, k); x.translate(-b.x, -b.y); x.fillStyle = color;
+  for (const s of ss) x.fill(new Path2D(svgPath(outline(s.pts, s.pen))));
+  return c.toDataURL('image/png');
+}
+
+export function PenStrip({ ink, onText, onInk, onUndo }: { ink: string; onText: (t: string) => void; onInk?: (png: string) => void; onUndo: () => void }) {
   const svg = React.useRef<SVGSVGElement>(null);
   const [strokes, setStrokes] = React.useState<Stroke[]>([]);
   const [live, setLive] = React.useState<Stroke | null>(null);
@@ -69,6 +78,7 @@ export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: str
   const [editing, setEditing] = React.useState<string | null>(null);
   const [engine, setEngine] = React.useState<'server' | 'device' | null>(null);
   const [hint, setHint] = React.useState<Hint>('auto');
+  const [keepInk, setKeepInk] = React.useState(false); // place the handwriting itself on the page
   const [last, setLast] = React.useState('');
   const [error, setError] = React.useState('');
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -101,6 +111,7 @@ export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: str
   const read = React.useCallback(async () => {
     const all = latest.current;
     if (!all.length) return;
+    if (keepInk && onInk) { onInk(inkPng(all, ink)); setLast('handwriting'); setStrokes([]); return; }
     const groups = segment(all);
     setBusy(true); setError('');
     try {
@@ -117,19 +128,27 @@ export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: str
         });
       } else {
         setEngine('device');
-        out = [];
-        for (const [i, g] of groups.entries()) {
-          const t = await recognize(g.map((s) => s.pts), g.map((s) => new Path2D(svgPath(outline(s.pts, s.pen)))), boxOf(g), setModel);
-          out.push({ id: ids[i]!, strokes: g, box: boxOf(g), options: t ? [t] : [], chosen: t, script: /[ऀ-ॿ]/.test(t) ? 'hi' : 'en', low: !t });
+        const lang = hint === 'hi' ? 'hi' : 'en';
+        if (lang === 'hi' && !(await canReadHindiOnDevice())) {
+          // Hindi needs the WAIMS handwriting service; never insert an English guess for Hindi ink
+          setError('hindi-offline');
+          return;
         }
+        // One pass for the whole line (much faster than word by word), then one chip per word
+        const raw = await recognize(all.map((s) => s.pts), all.map((s) => new Path2D(svgPath(outline(s.pts, s.pen)))), boxOf(all), setModel, lang);
+        const tokens = raw.split(/\s+/).filter((t) => /[\p{L}\p{N}]/u.test(t)); // drop symbol-only guesses like "#" or quotes
+        out = tokens.map((t, i) => ({ id: `w${i + 1}`, strokes: [], box: boxOf(all), options: [t], chosen: t, script: /[ऀ-ॿ]/.test(t) ? 'hi' as const : 'en' as const, low: false }));
       }
-      if (out.every((w) => !w.chosen)) { setError('Could not read that. Try writing a little larger.'); setWords(null); }
-      else setWords(out);
+      if (out.every((w) => !w.chosen)) {
+        setError(hint === 'en' ? 'Could not read that. Try writing a little larger.' : 'Could not read that. If you wrote in Hindi, the handwriting service is offline right now; English works on this device.');
+        setWords(null); return;
+      }
+      setWords(out.filter((w) => w.chosen));
       setStrokes([]);
     } catch {
       setError('Handwriting recognition could not start. Check your connection for the one-time model download.');
     } finally { setBusy(false); }
-  }, [hint]);
+  }, [hint, keepInk, onInk, ink]);
 
   const schedule = () => { clearTimeout(timer.current); timer.current = setTimeout(() => void read(), PAUSE_MS); };
 
@@ -178,7 +197,7 @@ export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: str
                 </button>
               )}
               {openWord === w.id && (
-                <div role="menu" className="absolute bottom-10 left-0 z-30 grid min-w-[180px] gap-0.5 rounded-[12px] border border-[var(--p-border)] bg-[var(--p-surface)]/95 p-1 shadow-[0_18px_40px_-18px_rgba(15,23,42,.45)] backdrop-blur">
+                <div role="menu" className="absolute bottom-10 left-0 z-30 grid min-w-[180px] gap-0.5 p-popover p-1">
                   {w.options.filter((o) => o !== w.chosen).map((o) => (
                     <button key={o} type="button" role="menuitem" onClick={() => choose(w.id, o)} className="rounded-[8px] px-2.5 py-1.5 text-left text-[14px] text-ink hover:bg-[var(--p-hover)]">{o}<span className="ml-2 text-[11px] text-ink-2">{/[ऀ-ॿ]/.test(o) ? 'हिन्दी' : 'English'}</span></button>
                   ))}
@@ -209,15 +228,24 @@ export function PenStrip({ ink, onText, onUndo }: { ink: string; onText: (t: str
       </div>
 
       <div className="flex flex-wrap items-center gap-2 px-1 text-[12px] text-ink-2">
-        <div className="grid grid-cols-3 gap-0.5 rounded-[8px] bg-[var(--p-surface-2)] p-0.5" role="radiogroup" aria-label="Handwriting language">
+        {!keepInk && <div className="grid grid-cols-3 gap-0.5 rounded-[8px] bg-[var(--p-surface-2)] p-0.5" role="radiogroup" aria-label="Handwriting language">
           {([['auto', 'Auto'], ['hi', 'हिन्दी'], ['en', 'English']] as const).map(([k, l]) => (
             <button key={k} type="button" role="radio" aria-checked={hint === k} onClick={() => setHint(k)} className={`rounded-[6px] px-2 py-0.5 text-[12px] transition-all ${hint === k ? 'bg-[var(--p-surface)] font-semibold text-ink shadow-sm' : 'text-ink-2'}`}>{l}</button>
           ))}
-        </div>
+        </div>}
+        {onInk && (
+          <div className="grid grid-cols-2 gap-0.5 rounded-[8px] bg-[var(--p-surface-2)] p-0.5" role="radiogroup" aria-label="What to place on the page">
+            {([[false, 'Text'], [true, 'Handwriting']] as const).map(([v, l]) => (
+              <button key={l} type="button" role="radio" aria-checked={keepInk === v} onClick={() => setKeepInk(v)} className={`rounded-[6px] px-2 py-0.5 text-[12px] transition-all ${keepInk === v ? 'bg-[var(--p-surface)] font-semibold text-ink shadow-sm' : 'text-ink-2'}`}>{l}</button>
+            ))}
+          </div>
+        )}
         <span role="status" aria-live="polite" className="flex items-center gap-1.5">
           {busy ? <><Loader2 size={13} className="animate-spin" aria-hidden="true" />{model === 'loading' ? 'Getting handwriting ready (one-time download)…' : 'Reading your handwriting…'}</>
+            : error === 'hindi-offline' ? <span className="text-ink">Reading Hindi needs the handwriting service (offline now). <button type="button" className="font-semibold text-accent underline-offset-2 hover:underline" onClick={() => { setKeepInk(true); setError(''); if (onInk && latest.current.length) { onInk(inkPng(latest.current, ink)); setLast('handwriting'); setStrokes([]); } }}>Keep it as handwriting</button></span>
             : error ? <span className="text-danger">{error}</span>
             : words ? <>Check the words, then press <b className="text-ink">Enter</b> or keep writing</>
+            : last === 'handwriting' ? <>Added your handwriting to the page</>
             : last ? <>Added “<b className="text-ink">{last}</b>”</>
             : model === 'loading' ? <><Loader2 size={13} className="animate-spin" aria-hidden="true" />Preparing handwriting recognition…</>
             : 'Tap the page to choose where text goes.'}

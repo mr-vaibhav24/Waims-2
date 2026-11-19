@@ -140,3 +140,15 @@ describe('sanitizeHtml editor ink colours', () => {
     expect(sanitizeHtml('<p style="color:#9f1239">x</p>')).toBe('<p>x</p>');
   });
 });
+
+describe('sanitizeHtml · handwriting ink images', () => {
+  const png = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  it('keeps an inline PNG as a plain ink image', () => {
+    expect(sanitizeHtml(`<p><img src="${png}" onerror="alert(1)" width="900"></p>`)).toBe(`<p><img src="${png}" alt="Handwriting" class="hand-ink"></p>`);
+  });
+  it('drops SVG, remote, javascript and malformed images', () => {
+    for (const src of ['data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+', 'https://evil.example/t.png', 'javascript:alert(1)', 'data:image/png;base64,"><script>']) {
+      expect(sanitizeHtml(`<img src="${src}">`)).not.toContain('<img');
+    }
+  });
+});
