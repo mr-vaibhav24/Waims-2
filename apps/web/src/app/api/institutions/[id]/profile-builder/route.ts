@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { defaultScreenApisStore } from '@waims/db';
-import { ProfileBuilderDataSchema } from '@waims/types';
+import { ProfileBuilderDataSchema, validateProfileBuilderGuardrails } from '@waims/types';
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -19,10 +19,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid profile builder data', details: parsed.error.issues }, { status: 400 });
     }
+
+    const guardrail = validateProfileBuilderGuardrails(parsed.data.puckBlocks);
+    if (!guardrail.valid) {
+      return NextResponse.json({ error: 'Guardrail violation', details: guardrail.errors }, { status: 400 });
+    }
+
     const saved = defaultScreenApisStore.saveProfileBuilderData(parsed.data);
     return NextResponse.json({ ok: true, data: saved });
-  } catch {
-    return NextResponse.json({ error: 'Failed to save profile builder data' }, { status: 500 });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Failed to save profile builder data';
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
-

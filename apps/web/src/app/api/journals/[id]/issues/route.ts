@@ -1,2 +1,1 @@
-export { GET } from '../../../periodicals/[id]/issues/route';
-
+export { GET, POST } from '../../../periodicals/[id]/issues/route';
