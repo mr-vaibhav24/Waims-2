@@ -3929,3 +3929,18 @@ Claude Action Items:
 - MANDATORY visual and interactive review on localhost against docs/DESIGN.md
 - Polish any styling, padding, or typography details
 - Verify and merge into main: node roadmap/tick.mjs --verify P3-T07
+
+[2026-11-20 02:06 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+Ticket: P3-T08 (Audio panel & availability badges)
+Branch: ticket-p3-t08-audio-badges-ui
+Subtasks Ticked: P3-T08-S1, P3-T08-S2 (all subtasks marked done by vaibhav)
+Summary:
+- Built Audio Library listing page at /audio (apps/web/src/app/(site)/audio/page.tsx) with search, language, format (studio audiobook, AI narration, read-along sync, audio summary), and duration filters
+- Built floating & inline MiniAudioPlayer (apps/web/src/components/audio/mini-audio-player.tsx) with scrub slider, playback rate switcher (0.75x–2x), volume/mute, and 5-min free sample preview security cap
+- Created AudioBadgeIndicator format badges (apps/web/src/components/audio/audio-badge.tsx) and wired to BookCard on catalog cards and book PDP
+- Extended ScreenApisStore with listAudioBadges() and GET /api/audio/badges & POST /api/books/[id]/audio/badge
+- Tests: 3/3 passing vitest tests in apps/web/src/components/audio/audio-badges.test.ts; monorepo typecheck 5/5 green
+Claude Action Items:
+- MANDATORY visual and interactive review on localhost against docs/DESIGN.md
+- Polish audio card styles, wave animations, and player dock UI
+- Verify and merge into main: node roadmap/tick.mjs --verify P3-T08
