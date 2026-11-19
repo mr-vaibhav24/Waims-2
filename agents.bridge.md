@@ -3729,6 +3729,10 @@ Sub-tasks ticked: P0-T01-S5, P0-T13-S1, P0-T13-S3, P0-T07-S2, P0-T07-S3
   * Seamlessly posts Claude architectural review feedback using repo secret `ANTHROPIC_API_KEY`.
 - **Tests**: `apps/web/src/github-tooling.test.ts` (3/3 passing). Monorepo typecheck clean.
 
+[2026-11-20 01:15 IST] prisha · START
+Ticket: S17 (Project documentation drafts) · Branch: ticket-s17-docs-set
+Plan: Author complete master documentation set: docs/PRD.md (vision, 9 roles, funnels, business model), docs/ARCHITECTURE.md refresh (system diagrams, monorepo folder map, store topology, worker, collab, security boundaries), docs/RULES.md (coding, fail-closed, singletons, add-only unions), docs/SECURITY.md (ASVS L2 mapping, threat vectors, DPDP compliance runbook), docs/MEMORY.md (ADRs and meeting template), and docs/ROADMAP.md (Phase 0 to Phase 8 milestone matrix).
+
 ## 6. Templates
 
 **START**
