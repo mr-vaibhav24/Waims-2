@@ -3733,6 +3733,19 @@ Sub-tasks ticked: P0-T01-S5, P0-T13-S1, P0-T13-S3, P0-T07-S2, P0-T07-S3
 Ticket: S17 (Project documentation drafts) · Branch: ticket-s17-docs-set
 Plan: Author complete master documentation set: docs/PRD.md (vision, 9 roles, funnels, business model), docs/ARCHITECTURE.md refresh (system diagrams, monorepo folder map, store topology, worker, collab, security boundaries), docs/RULES.md (coding, fail-closed, singletons, add-only unions), docs/SECURITY.md (ASVS L2 mapping, threat vectors, DPDP compliance runbook), docs/MEMORY.md (ADRs and meeting template), and docs/ROADMAP.md (Phase 0 to Phase 8 milestone matrix).
 
+[2026-11-20 01:20 IST] prisha · DONE
+Ticket: S17 (Project documentation drafts, P0-T04) · Branch: ticket-s17-docs-set · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s17-docs-set
+Sub-tasks ticked: P0-T04-S1, P0-T04-S2, P0-T04-S4, P0-T04-S5, P0-T04-S6, P0-T04-S7
+
+### Master Documentation Suite Summary (Task S17)
+- **Product Requirements Document** (`docs/PRD.md`): Covers mission, 7 user personas, discovery & publishing funnels, functional specifications across Phases 1-8, non-functional performance/security metrics, and revenue model.
+- **Architecture & System Specification** (`docs/ARCHITECTURE.md`): Refreshed with full Mermaid system topology diagram, monorepo directory layout, store singleton conventions (`globalThis.__name ??= new Store()`), error code contracts, and sequence diagrams for publishing and desk intake.
+- **Engineering Rules & Conventions** (`docs/RULES.md`): Single source of truth for fail-closed principles, zero invented data, add-only shared unions, sanitizeHtml user HTML handling, rate limiting, and commit trailer conventions.
+- **Security Policy & ASVS L2 Checklist** (`docs/SECURITY.md`): Vulnerability disclosure policy, OWASP Top 10 mitigation matrix, OWASP ASVS Level 2 checklist verification, and statutory DPDP Act 2023 compliance runbook.
+- **Architecture Decision Records & Memory Log** (`docs/MEMORY.md`): Documents ADRs 001-007 (monorepo, handwriting, dictation, in-memory store fallback, barcode SVG, post-acceptance pricing, DPDP tombstones) and standard Minutes of Meeting (MOM) template.
+- **Milestone Roadmap Matrix** (`docs/ROADMAP.md`): Comprehensive overview across Phase 0 through Phase 8, exit criteria, ticket accounting (128 tickets), and link to atomic progress stores.
+- **Monorepo Health**: `pnpm turbo run typecheck` passed (5/5 packages green).
+
 ## 6. Templates
 
 **START**
