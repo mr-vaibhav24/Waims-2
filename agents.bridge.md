@@ -3789,6 +3789,10 @@ QC report — S14 Backends for later screens
 - Data/migrations: In-memory store methods with Postgres schema compatibility; no breaking schema migrations.
 - Known limitations / open questions: Frontend UI panels for these screens are ready to be integrated by Claude (Lane B) using the documented contracts.
 
+[2026-11-20 01:35 IST] vaibhav · START
+Mission: Lane B Frontend Acceleration (Helping Hand to Claude)
+Plan: Build full end-to-end frontend implementations for Lane B tickets (P2-T31b Dictation UI, P2-T32b Beautify UI, P3-T05 Audio Add-ons, P3-T07 Public Reviews, P3-T08 Audio Badges, P4-T04 Institution Review Desk, P6-T01 Unified Booking).
+Protocol: Each ticket implemented on a dedicated branch from main, tested, and pushed with PR link. Every ticket handed off to Claude for MANDATORY visual review against docs/DESIGN.md, token alignment, UX refinement, and final merge to main. Starting with P2-T31b on branch ticket-p2-t31b-dictation-ui.
 
 ## 6. Templates
 
