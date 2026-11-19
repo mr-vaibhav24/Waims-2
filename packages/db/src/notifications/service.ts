@@ -27,9 +27,12 @@ export class NotificationService {
 
     for (const channel of requestedChannels) {
       if (channel === 'email') {
-        // Security is always delivered. Other categories respect user opt-out.
+        // Security, system, and scheduling are always delivered. Other categories respect user opt-out.
         const isOptedOut =
-          payload.category !== 'security' && !prefs.email[payload.category as keyof typeof prefs.email];
+          payload.category !== 'security' &&
+          payload.category !== 'system' &&
+          payload.category !== 'scheduling' &&
+          prefs.email[payload.category as keyof typeof prefs.email] === false;
 
         if (isOptedOut) {
           skippedChannels.push('email (opted-out)');
@@ -41,7 +44,10 @@ export class NotificationService {
         }
       } else if (channel === 'in_app') {
         const isOptedOut =
-          payload.category !== 'security' && !prefs.inApp[payload.category as keyof typeof prefs.inApp];
+          payload.category !== 'security' &&
+          payload.category !== 'system' &&
+          payload.category !== 'scheduling' &&
+          prefs.inApp[payload.category as keyof typeof prefs.inApp] === false;
 
         if (isOptedOut) {
           skippedChannels.push('in_app (opted-out)');

@@ -6,6 +6,7 @@ export const NotificationCategorySchema = z.enum([
   'commerce',
   'marketing',
   'system',
+  'scheduling',
 ]);
 export type NotificationCategory = z.infer<typeof NotificationCategorySchema>;
 
@@ -22,6 +23,9 @@ export const NotificationEventTypeSchema = z.enum([
   'commerce.order_paid',
   'security.new_login',
   'security.account_locked',
+  'scheduling.booking_confirmed',
+  'scheduling.booking_reminder',
+  'scheduling.booking_cancelled',
 ]);
 export type NotificationEventType = z.infer<typeof NotificationEventTypeSchema>;
 

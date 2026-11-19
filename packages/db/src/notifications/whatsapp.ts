@@ -19,7 +19,10 @@ const EVENT_TO_TEMPLATE: Record<NotificationEventType, WhatsAppTemplateName> = {
   'editorial.status_changed': 'waims_booking_confirmed_v1',
   'commerce.order_paid': 'waims_commerce_receipt_v1',
   'security.new_login': 'waims_security_alert_v1',
-  'security.account_locked': 'waims_security_alert_v1'
+  'security.account_locked': 'waims_security_alert_v1',
+  'scheduling.booking_confirmed': 'waims_booking_confirmed_v1',
+  'scheduling.booking_reminder': 'waims_booking_confirmed_v1',
+  'scheduling.booking_cancelled': 'waims_booking_confirmed_v1',
 };
 
 function assertValidTimeZone(tz: string): void {
