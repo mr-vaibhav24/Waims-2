@@ -3944,3 +3944,21 @@ Claude Action Items:
 - MANDATORY visual and interactive review on localhost against docs/DESIGN.md
 - Polish audio card styles, wave animations, and player dock UI
 - Verify and merge into main: node roadmap/tick.mjs --verify P3-T08
+
+[2026-11-20 02:11 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+Ticket: P4-T04 (Institution admin review: reorder, trim, approve, audit log)
+Branch: ticket-p4-t04-institution-review-ui
+Subtasks Ticked: P4-T04-S1, P4-T04-S2, P4-T04-S3 (all subtasks marked done by vaibhav)
+Summary:
+- Built ManuscriptReviewDesk component (apps/web/src/components/institution/manuscript-review-desk.tsx)
+- Reorder chapters up/down with live position indicators and immediate state updates
+- Trim feedback and revision request modals capturing detailed editorial guidance
+- One-click approve chapter action with status badges
+- Level-2 Audit Trail sidebar logging every administrative review action, newOrder, feedback, and ISO timestamp
+- API endpoints: GET/POST /api/institutions/:id/reviews connected to ScreenApisStore
+- Integrated review desk routes at /admin/institutions/:id/reviews and /institutions/:id/reviews, with direct navigation link from institution overview
+- Tests: 3/3 passing vitest tests in apps/web/src/components/institution/institution-reviews.test.ts; monorepo typecheck 5/5 green
+Claude Action Items:
+- MANDATORY visual and interactive review on localhost against docs/DESIGN.md
+- Polish spacing, audit log timeline badges, and trim dialog styling
+- Verify and merge into main: node roadmap/tick.mjs --verify P4-T04
