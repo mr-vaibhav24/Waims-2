@@ -60,7 +60,7 @@ export default async function ReadPage({ params }: { params: Promise<{ slug: str
         </div>
       )}
       {result.ok
-        ? <FlipBook title={item.title} pages={result.pages} toc={result.toc} actions={book.allowDownload ? <DownloadMenu bookId={item.id} watermarked={book.isPaid} /> : undefined} />
+        ? <FlipBook title={item.title} cover={item.coverUrl && /^https:\/\//.test(item.coverUrl) ? item.coverUrl : null} pages={result.pages} toc={result.toc} actions={book.allowDownload ? <DownloadMenu bookId={item.id} watermarked={book.isPaid} /> : undefined} />
         : <p className="text-ink-2">The pages could not be laid out. Please try again later.</p>}
     </section>
   );

@@ -72,3 +72,16 @@ export async function printPdfAction(bookId: string, designId: string): Promise<
   if (!okId(bookId) || !okId(designId)) return null;
   try { const r = defaultCoverStudioStore.renderOutputs(bookId, designId, u); return { ...r.printWrap }; } catch { return null; }
 }
+
+/** Certificate seal (when this book has an active acceptance certificate) and ISBN barcode (when an ISBN exists). */
+export async function coverExtrasAction(bookId: string): Promise<{ seal: string | null; barcode: string | null; isbn: string | null }> {
+  const u = await me();
+  if (!okId(bookId)) return { seal: null, barcode: null, isbn: null };
+  const { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore, renderAcceptanceShareCards, generateIsbnBarcodeSvg } = await import('@waims/db');
+  const cert = defaultAcceptanceCertificateStore.listForAuthor(u).find((c) => c.publicationId === bookId && c.status === 'active') ?? null;
+  const isbn = cert?.isbn ?? defaultDownloadsPrintStore.getBook(bookId)?.isbn ?? null;
+  const toUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+  let barcode: string | null = null;
+  if (isbn) { try { barcode = toUrl(generateIsbnBarcodeSvg({ isbn, width: 240, height: 140 })); } catch { barcode = null; } }
+  return { seal: cert ? toUrl(renderAcceptanceShareCards(cert).coverSealSvg) : null, barcode, isbn };
+}

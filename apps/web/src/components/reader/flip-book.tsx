@@ -13,7 +13,11 @@ import { useReadAlong } from './read-along';
  * prefers reduced motion. Keyboard (←/→, Home/End), swipe, chapter jump, page slider, font size.
  * Page HTML is sanitised on the server before it reaches this component.
  */
-export function FlipBook({ title, pages, toc, actions }: { title: string; pages: ReaderPage[]; toc: { title: string; page: number }[]; actions?: React.ReactNode }) {
+type FbPage = ReaderPage & { cover?: string };
+export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { title: string; pages: ReaderPage[]; toc: { title: string; page: number }[]; actions?: React.ReactNode; cover?: string | null }) {
+  // The front cover (when the author has one) is page one, drawn edge to edge
+  const pages: FbPage[] = React.useMemo(() => (cover ? [{ n: 0, label: 'Cover', header: '', html: '', chapterStart: false, chapterTitle: null, cover }, ...inputPages] : inputPages), [cover, inputPages]);
+  const shift = cover ? 1 : 0;
   const [wide, setWide] = React.useState(true);
   const [idx, setIdx] = React.useState(0); // index of the left (or only) page
   const [turning, setTurning] = React.useState<null | 'next' | 'prev'>(null);
@@ -61,7 +65,12 @@ export function FlipBook({ title, pages, toc, actions }: { title: string; pages:
     try { if (!document.fullscreenElement) { await root.current?.requestFullscreen(); setFull(true); } else { await document.exitFullscreen(); setFull(false); } } catch { /* unsupported */ }
   };
 
-  const Page = ({ p, side }: { p?: ReaderPage; side: 'l' | 'r' | 'one' }) => (
+  const Page = ({ p, side }: { p?: FbPage; side: 'l' | 'r' | 'one' }) => p?.cover ? (
+    <div data-page-index={pages.indexOf(p)} className={`relative h-full overflow-hidden bg-[#1C1C1C] ${side === 'l' ? 'rounded-l-[6px]' : side === 'r' ? 'rounded-r-[6px]' : 'rounded-[6px]'}`}>
+      <img src={p.cover} alt={`Cover of ${title}`} className="h-full w-full object-cover" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/30 to-transparent" />
+    </div>
+  ) : (
     <div data-page-index={p ? pages.indexOf(p) : undefined} className={`relative flex h-full flex-col overflow-hidden bg-[#FFFDF8] px-8 pb-6 pt-5 ${side === 'l' ? 'rounded-l-[6px] shadow-[inset_-18px_0_24px_-20px_rgba(0,0,0,.25)]' : side === 'r' ? 'rounded-r-[6px] shadow-[inset_18px_0_24px_-20px_rgba(0,0,0,.25)]' : 'rounded-[6px]'}`}>
       {p ? <>
         <div className="mb-3 truncate text-center text-[10.5px] uppercase tracking-[.14em] text-[#8A8A8A]">{p.chapterStart ? ' ' : p.header}</div>
@@ -89,7 +98,7 @@ export function FlipBook({ title, pages, toc, actions }: { title: string; pages:
     <div ref={root} className={`grid gap-3 ${full ? 'h-screen content-center bg-[#1B1B1C] p-6' : ''}`}>
       <div className="p-glass relative z-30 flex flex-wrap items-center gap-2 rounded-[12px] px-3 py-2">
         <b className="mr-2 truncate text-[13.5px] text-ink">{title || 'Untitled'}</b>
-        {toc.length > 1 && <div className="w-56"><Dropdown aria-label="Jump to chapter" value={String(curChapter?.page ?? 1)} onChange={(v) => go(Number(v) - 1)} options={toc.map((c) => ({ value: String(c.page), label: c.title }))} /></div>}
+        {toc.length > 1 && <div className="w-56"><Dropdown aria-label="Jump to chapter" value={String(curChapter?.page ?? 1)} onChange={(v) => go(Number(v) - 1 + shift)} options={toc.map((c) => ({ value: String(c.page), label: c.title }))} /></div>}
         {read.supported && (
           <span className="flex items-center gap-1.5">
             <button type="button" onClick={read.toggle} aria-pressed={read.playing} className={`p-btn slim ${read.playing ? 'primary' : ''}`}>

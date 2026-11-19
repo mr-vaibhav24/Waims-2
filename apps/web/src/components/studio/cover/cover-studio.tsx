@@ -6,7 +6,7 @@ import type { CoverAssetRecord, CoverDesignRecord, CoverLayer, PaperStock } from
 import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Copy, Crosshair, Download, FileImage, ImageUp, Layers, Loader2, Printer, Ruler, Trash2, Type } from 'lucide-react';
 import { pullDraft, pushDraft, type SyncDraft } from '../draft-sync';
 import { draftStore } from '../book-editor';
-import { activateDesignAction, createDesignAction, deleteDesignAction, duplicateDesignAction, loadCoversAction, printPdfAction, updateDesignAction, uploadCoverImageAction } from '../../../app/studio/books/[id]/cover/actions';
+import { activateDesignAction, coverExtrasAction, createDesignAction, deleteDesignAction, duplicateDesignAction, loadCoversAction, printPdfAction, updateDesignAction, uploadCoverImageAction } from '../../../app/studio/books/[id]/cover/actions';
 import { downscale, renderBack, renderFront, svgToPng, svgUrl, TEMPLATES, templateById, type CoverImage, type CoverText } from './templates';
 
 /*
@@ -39,12 +39,16 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
   const [msg, setMsg] = React.useState<{ tone: 'ok' | 'danger'; text: string } | null>(null);
   const [busy, setBusy] = React.useState('');
   const [loading, setLoading] = React.useState(true);
+  const [extras, setExtras] = React.useState<{ seal: string | null; barcode: string | null; isbn: string | null }>({ seal: null, barcode: null, isbn: null });
+  const [showSeal, setShowSeal] = React.useState(false);
+  const sealRef = React.useRef(false); sealRef.current = showSeal;
 
   const flash = (tone: 'ok' | 'danger', t: string) => { setMsg({ tone, text: t }); window.setTimeout(() => setMsg(null), 3500); };
   const layersFor = React.useCallback((x: CoverText, i: CoverImage | null, assetId?: string): CoverLayer[] => {
     const L = (kind: CoverLayer['kind'], surface: CoverLayer['surface'], extra: Partial<CoverLayer> = {}) => ({ id: kind, kind, surface, xMm: 0, yMm: 0, zoom: 1, rotationDeg: 0, brightness: 1, contrast: 1, ...extra }) as CoverLayer;
     const out = [L('title', 'front', { text: x.title }), L('subtitle', 'front', { text: x.subtitle }), L('author', 'front', { text: x.author }), L('back_blurb', 'back', { text: x.blurb })];
     if (i) out.unshift(L('background_image', 'front', { assetId, zoom: i.zoom }));
+    if (sealRef.current) out.push(L('acceptance_seal', 'front'));
     return out;
   }, []);
 
@@ -55,6 +59,7 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
       const dr = await pullDraft(bookId);
       const meta = (dr?.meta ?? {}) as Record<string, unknown>;
       const ws = await loadCoversAction(bookId);
+      void coverExtrasAction(bookId).then((x) => live && setExtras(x));
       if (!live) return;
       setDraft(dr);
       let list = ws?.designs ?? [];
@@ -68,6 +73,7 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
       setText({ title: layerText(active, 'title') ?? baseText.title, subtitle: layerText(active, 'subtitle') ?? baseText.subtitle, author: layerText(active, 'author') ?? baseText.author, blurb: layerText(active, 'back_blurb') ?? baseText.blurb });
       const src = typeof meta.coverImage === 'string' ? meta.coverImage : null;
       const bgLayer = active?.layers.find((l) => l.kind === 'background_image');
+      setShowSeal(!!active?.layers.some((l) => l.kind === 'acceptance_seal'));
       setImg(src && bgLayer ? { src, focalX: active!.focalPoint.x, focalY: active!.focalPoint.y, zoom: bgLayer.zoom } : null);
       setLoading(false);
     })();
@@ -91,8 +97,9 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
 
   const assetId = d?.layers.find((l) => l.kind === 'background_image')?.assetId;
   const t = templateById(d?.templateId ?? 'classic-serif');
-  const front = React.useMemo(() => renderFront(t, text, img), [t, text, img]);
-  const back = React.useMemo(() => renderBack(t, text), [t, text]);
+  const seal = showSeal ? extras.seal : null;
+  const front = React.useMemo(() => renderFront(t, text, img, 600, 900, seal), [t, text, img, seal]);
+  const back = React.useMemo(() => renderBack(t, text, 600, 900, extras.barcode), [t, text, extras.barcode]);
   const asset = assets.find((a) => a.id === assetId);
 
   const setTextField = (k: keyof CoverText, v: string) => { const nx = { ...text, [k]: v }; setText(nx); persist({ layers: layersFor(nx, img, assetId) }); };
@@ -189,6 +196,13 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
                   </button>
                 ))}
               </div>
+              {extras.seal ? (
+                <label className="flex cursor-pointer items-center gap-3 rounded-[12px] border border-[var(--p-border)] p-2.5 transition-colors hover:bg-[var(--p-hover)]">
+                  <img src={extras.seal} alt="" className="h-10 w-10" />
+                  <span className="min-w-0 flex-1 text-[12.5px]"><b className="block text-ink">Acceptance seal</b><span className="text-ink-2">Show “Accepted by WAIMS” on the front cover</span></span>
+                  <input type="checkbox" className="h-4 w-4 accent-[var(--p-accent)]" checked={showSeal} onChange={(e) => { sealRef.current = e.target.checked; setShowSeal(e.target.checked); persist({ layers: layersFor(text, img, assetId) }); }} />
+                </label>
+              ) : <p className="rounded-[10px] bg-[var(--p-surface-2)] px-3 py-2 text-[12px] text-ink-2">The acceptance seal becomes available after an editor accepts your book.</p>}
               <div className="grid gap-2">
                 <p className="text-[12px] font-semibold text-ink">Your designs</p>
                 {designs.map((x) => (
@@ -259,6 +273,7 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
                 ))}
               </dl>
               <p className="text-[11.5px] text-ink-2">Spine width updates from your page count and paper. Keep text inside the dashed safe area.</p>
+              <p className="rounded-[10px] bg-[var(--p-surface-2)] px-3 py-2 text-[12px] text-ink-2">{extras.barcode ? <>ISBN <b className="text-ink">{extras.isbn}</b>: barcode placed on the back cover.</> : 'The ISBN barcode is added to the back cover automatically once your ISBN is assigned.'}</p>
             </div>
           )}
         </section>
