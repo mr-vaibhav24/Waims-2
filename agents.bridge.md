@@ -153,6 +153,7 @@
 | P2-T30 / D1 | prisha | ticket-p2-t30-dictation-bakeoff | 2026-11-19 20:10 IST | review | ticket-p2-t30-dictation-bakeoff | S1–S4 done; 300-manifest, benchmark runner, 6/6 tests, VOICE-DICTATION.md updated; pushed |
 | P2-T31 / D2 | prisha | ticket-p2-t31-dictation-service | 2026-11-19 20:30 IST | review | ticket-p2-t31-dictation-service | S1–S5 done; WebSocket /dictation/stream, VAD, multi-engine router, commands EN+HI, token API; pushed |
 | P2-T32 / D3 | prisha | ticket-p2-t32-beautify-api | 2026-11-19 21:00 IST | review | ticket-p2-t32-beautify-api | S1–S4 done; prompt dictation_beautify_v1, guardrails, 50-paragraph golden eval, edit-log format, API; pushed |
+| S2 | prisha | ticket-s2-publish-payment-flow | 2026-11-19 21:30 IST | review | ticket-s2-publish-payment-flow | NEEDS OWNER APPROVAL; test mode checkout, webhook verifier, 402 publish gate verified; pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3296,6 +3297,31 @@ QC report — D3 Dictation Beautify API (P2-T32)
 - Tests: 4 Python tests (including full 50-paragraph golden evaluation set) and 4 TypeScript tests. All tests passing without warnings. Monorepo typecheck 5/5 green.
 - Security self-check: Prompt injection guardrails via `InjectionGuard` wrap user data; 503 fail-closed when AI gateway is offline; author session auth and rate-limiting enforced on web route; zero credentials committed.
 - Known limitations: Claude will wire the front-end "Beautify chapter" button in `P2-T32b`.
+```
+
+```
+[2026-11-19 21:30 IST] prisha · DONE
+Ticket: S2 Live Payment Session (Provider Test Mode) · Branch: ticket-s2-publish-payment-flow · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s2-publish-payment-flow
+Status: NEEDS OWNER APPROVAL
+Acceptance criteria:
+- [x] Provider test mode: Wired Razorpay adapter in `packages/db/src/payments/razorpay.ts` to support live test API (`POST https://api.razorpay.com/v1/orders`), paise calculation, robust `orderId` extraction, and fallback simulation when offline.
+- [x] Webhook verifier: Updated `apps/web/src/app/api/payments/webhook/[provider]/route.ts` to compute and check HMAC-SHA256 signatures against `RAZORPAY_WEBHOOK_SECRET` before dispatching to `PaymentEngine`.
+- [x] Server action: `initiatePublishCheckout` in `apps/web/src/app/studio/submissions/[id]/publish-actions.ts` creates real provider checkout sessions and returns `razorpayOptions` ready for client-side modal popup.
+- [x] Security gate: `completeCheckoutAndPublish` strictly gates publishing: 1) submission must be approved (`approved: true`), 2) agreement must be accepted, 3) payment reference must exist in `PaymentEngine`, 4) payment status must be `'paid'` (verified via signature webhook), 5) payment amount must cover total including 18% GST, 6) payment reference cannot be reused.
+- [x] Config & Tests: Documented test credentials in `.env.example`; added comprehensive integration tests in `apps/web/src/app/api/payments/razorpay-live-flow.test.ts` (3/3 vitest tests passing). Full repo typecheck 5/5 green.
+Changed files:
+- .env.example
+- packages/db/src/payments/razorpay.ts
+- apps/web/src/app/api/payments/webhook/[provider]/route.ts
+- apps/web/src/app/studio/submissions/[id]/publish-actions.ts
+- apps/web/src/app/api/payments/razorpay-live-flow.test.ts
+
+QC report — S2 Live Payment Session (Provider Test Mode)
+- Logic: Validates approved submissions and required fee payments via live payment provider test mode. Securely parses webhooks with HMAC-SHA256 verification and verifies payment receipt against DB before book publication is finalized.
+- Tests: Added `apps/web/src/app/api/payments/razorpay-live-flow.test.ts` covering Razorpay paise conversion, invalid webhook signature rejection (401), valid webhook event processing with signature verification, and 402 payment gate enforcement for unapproved or unpaid submissions. All 3 vitest tests passing.
+- Security self-check: OWASP A01 access control enforced; A07 authentication verified; payment references cryptographically signed and non-reusable; zero real secrets committed (only documentation and placeholders).
+- Owner approval: Flagged `NEEDS OWNER APPROVAL` as this touches payment processing, live checkout webhooks, and publication authorization.
+```
 
 
 
