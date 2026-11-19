@@ -81,7 +81,9 @@ export type AuditActionType =
   | 'editorial_routing_rule_updated'
   | 'editorial_sla_auto_moved'
   | 'manuscript_uploaded'
-  | 'manuscript_review_requested';
+  | 'manuscript_review_requested'
+  | 'acceptance_certificate_issued'
+  | 'acceptance_certificate_revoked';
 
 export interface AuditPayload {
   actorId?: string;

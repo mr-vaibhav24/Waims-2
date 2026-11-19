@@ -199,6 +199,9 @@ export * from './redirects';
 // Manuscript Upload & Originality Checks (P2-T28)
 export * from './manuscript-upload';
 
+// Acceptance Acknowledgement Certificate Engine (P2-T24)
+export * from './acceptance-certificate';
+
 
 
 
