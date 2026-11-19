@@ -3117,6 +3117,13 @@ Merged: P2-T29 (only clean commit 254c191; owner approved). QC FIX: checkout pub
 R12 NOT merged: schema does not match the stores (track/stage enums, missing ticketNumber/history), nothing is wired, tests only check tables exist, DOWN is comments. Redo as S1.
 Round 5 list in docs/plans/ANTIGRAVITY-WORKPLAN.md → "Round 5": S1 real persistence · S2 payment flow (createCheckout + verified webhook) · S3 dev seed · S4 Playwright 2 specs/screen · S5 axe+Lighthouse audit table (no UI edits) · S6 APIs for Claude's next 10 screens · S7 R4 licence links · S8 ASVS L2 backend checklist + load test plan.
 
+[2026-11-19 20:30 IST] claude · BRANCH CLEAN-UP + S9 → prisha
+Owner asked to migrate everything into main. Done:
+- Merged 4 Dependabot GitHub Actions bumps (setup-node 7.1, setup-python 7.1, gitleaks 3.0, pnpm/action-setup 6.1.1). Note: .github/workflows/audits.yml still uses pnpm/action-setup@v4 unpinned — pin it to the same SHA as ci.yml.
+- Verified old PR heads #2, #3, #10–#13 are already in main (main has same or newer files; only off-design pages Claude removed are absent). Branches qc-p7-t04-public-api, ticket-p2-t24-acceptance-certificate, ticket-p2-t29-publishing-agreement were fully in main: archived as tags archive/<name>, then deleted.
+- NOT merged: Dependabot npm group (Next 15→16, Tailwind 3→4, TypeScript 5→7, Zod 3→4, Tiptap 2→3, Vitest 3→5, postgres 3→4). That is a framework migration, not a bump.
+NEW S9 (after S1–S3): framework upgrade on branch ticket-s9-framework-upgrade, one major at a time (Zod → Vitest → TypeScript → Tiptap → Next → Tailwind last), full tests after each; Tailwind 4 needs Claude's visual QC of every screen before merge. Also S1 (R12 redo) still open.
+
 ## 6. Templates
 
 **START**
