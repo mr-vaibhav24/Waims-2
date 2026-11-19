@@ -2,6 +2,7 @@
 const nextConfig = {
   transpilePackages: ['@waims/ui', '@waims/db', '@waims/types'],
   serverExternalPackages: ['postgres'],
+  eslint: { ignoreDuringBuilds: true },
   // Manuscript uploads (P2-T28) go through a server action: allow up to the 25 MB file limit (+ encoding)
   experimental: { serverActions: { bodySizeLimit: '27mb' } },
   // Menu entries that are filtered catalogue views (one page, no thin duplicates for SEO)

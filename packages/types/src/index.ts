@@ -205,6 +205,8 @@ export * from './acceptance-certificate';
 export * from './cover-studio';
 // Downloads & Print-Ready PDF/X Pipeline (P2-T26)
 export * from './downloads-print';
+// Screen APIs (Task F5 for Claude's Screens)
+export * from './screen-apis';
 
 
 
