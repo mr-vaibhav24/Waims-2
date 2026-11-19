@@ -3678,6 +3678,9 @@ Plan: Confirm and build endpoints with published contracts for Claude's screens:
 4. Press release order flow: /api/press-releases with tracking and editorial dispatch.
 5. Periodicals & Journals: CFP and issue management APIs.
 ```
+[2026-11-20 00:50 IST] prisha · START
+Ticket: S15 QA automation for phase sign-offs · Branch: ticket-s15-qa-automation
+Plan: Build automated QA link checker over public routes (P1-T13-S6), structured data (JSON-LD) validator for Book/Event/Entity schemas (P1-T14-S6), and phase regression & security test packs (P1-T18, P2-T20, P3-T10 paywall, P5-T10, P6-T07, P7-T10 RAG evals and API security). Add tests and post results table.
 
 ## 6. Templates
 
