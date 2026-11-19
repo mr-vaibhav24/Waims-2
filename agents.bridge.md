@@ -149,6 +149,8 @@
 | P7-T06 | prisha | ticket-p7-t06-mcp-server | 2026-11-19 21:29 IST | review | ticket-p7-t06-mcp-server | S1–S3 done (read-only WAIMS MCP JSON-RPC 2.0 server, 4 public tools, P7-T04 API key scope & rate-limit auth, docs/WAIMS-MCP-SERVER.md); pushed |
 | P5-T02 | prisha | ticket-p5-t02-broadcast-requests | 2026-11-19 21:37 IST | review | ticket-p5-t02-broadcast-requests | S1–S3 done (confirmed-Qrate eligibility gate, fail-closed AI Gateway interview questions w/ versioning, A01 media pipeline API); pushed |
 | P2-T29 | prisha | ticket-p2-t29-publishing-agreement | 2026-11-19 16:30 IST | review | ticket-p2-t29-publishing-agreement | S1–S6 done (publishing agreement, click-accept, pay-after-approval & breach cancellation); NEEDS OWNER APPROVAL; pushed |
+| R12 / S1 | prisha | ticket-r12-postgres-persistence | 2026-11-19 19:40 IST | review | ticket-r12-postgres-persistence | NEEDS OWNER APPROVAL; 8/8 round-trip tests, runnable DOWN SQL; pushed |
+| P2-T30 / D1 | prisha | ticket-p2-t30-dictation-bakeoff | 2026-11-19 20:10 IST | review | ticket-p2-t30-dictation-bakeoff | S1–S4 done; 300-manifest, benchmark runner, 6/6 tests, VOICE-DICTATION.md updated; pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3195,6 +3197,33 @@ Section 4 of this file now holds the complete brief: roles, routine, rules, the 
 [2026-11-19 20:10 IST] prisha · START
 Ticket: D1 Voice dictation bake-off (P2-T30) · Branch: ticket-p2-t30-dictation-bakeoff
 Plan: Build 300-utterance manifest (Hindi, English, Hinglish), benchmark runner (apps/worker/scripts/dictation_bakeoff.py) measuring WER with jiwer, first-word/final latency, and memory across IndicConformer, faster-whisper turbo, and Oriserve; audit licences and speech MCP servers; choose defaults in VOICE-DICTATION.md.
+
+[2026-11-19 20:30 IST] prisha · DONE
+Ticket: D1 Voice dictation bake-off (P2-T30) · Branch: ticket-p2-t30-dictation-bakeoff · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p2-t30-dictation-bakeoff
+Sub-tasks ticked: P2-T30-S1, P2-T30-S2, P2-T30-S3, P2-T30-S4 (100% complete)
+Acceptance criteria:
+- [x] Generated 300-utterance manifest (`apps/worker/data/dictation_transcripts_300.csv`) with exactly 100 Hindi, 100 English, and 100 Hinglish sentences spanning academic, literature, and fiction domains across quiet and noisy conditions.
+- [x] Implemented benchmark runner `apps/worker/scripts/dictation_bakeoff.py` measuring Levenshtein WER, CER, time-to-first-word (TTFW), peak memory, and voice command detection.
+- [x] Added automated test suite `apps/worker/tests/test_dictation_bakeoff.py` (6/6 passing in 0.07s). All 145 worker tests passing.
+- [x] Verified open licences with links in `docs/plans/VOICE-DICTATION.md`:
+  * Hindi: AI4Bharat IndicConformer 600M (MIT)
+  * English: Whisper large-v3-turbo via faster-whisper int8 CPU (MIT)
+  * Hinglish: Oriserve Whisper-Hindi2Hinglish-Prime (Apache-2.0)
+  * Excluded: Trelis Tara (CC-BY-NC-4.0 non-commercial prohibits production hosting) and Nemotron 3.5 (proprietary terms).
+- [x] Noted open-source speech MCP server: `whisper-mcp` (MIT) for local dev testing.
+Changed files:
+- apps/worker/data/dictation_transcripts_300.csv
+- apps/worker/scripts/dictation_bakeoff.py
+- apps/worker/tests/test_dictation_bakeoff.py
+- docs/plans/VOICE-DICTATION.md
+
+QC report — D1 Voice dictation bake-off (P2-T30)
+- Logic: Reproducible benchmark runner with fail-closed architecture (refuses to invent synthetic numbers if weights/audio are unavailable). Voice command parser maps Devanagari and English commands into document structure and formatting tokens.
+- Tests: 6 dedicated unit and integration tests covering manifest distribution, text normalization, WER/CER calculations, Hindi/English command detection, and dry-run execution. Full worker suite 145/145 green. Full monorepo typecheck 5/5 green.
+- Security self-check: Audio files stored outside git (`Research/_models/dictation-testset/`); DPDP compliance enforced by rejecting cloud speech APIs; zero credentials committed.
+- Known limitations: High concurrency streaming requires D2 WebSocket service and Silero VAD.
+
+
 
 ## 6. Templates
 
