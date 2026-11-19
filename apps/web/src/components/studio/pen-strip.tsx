@@ -230,7 +230,7 @@ export function PenStrip({ ink, onText, onInk, onUndo }: { ink: string; onText: 
       <div className="flex flex-wrap items-center gap-2 px-1 text-[12px] text-ink-2">
         {!keepInk && <div className="grid grid-cols-3 gap-0.5 rounded-[8px] bg-[var(--p-surface-2)] p-0.5" role="radiogroup" aria-label="Handwriting language">
           {([['auto', 'Auto'], ['hi', 'हिन्दी'], ['en', 'English']] as const).map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={hint === k} onClick={() => setHint(k)} className={`rounded-[6px] px-2 py-0.5 text-[12px] transition-all ${hint === k ? 'bg-[var(--p-surface)] font-semibold text-ink shadow-sm' : 'text-ink-2'}`}>{l}</button>
+            <button key={k} type="button" role="radio" aria-checked={hint === k} onClick={() => { setHint(k); if (k === 'hi' && onInk) setKeepInk(true); }} className={`rounded-[6px] px-2 py-0.5 text-[12px] transition-all ${hint === k ? 'bg-[var(--p-surface)] font-semibold text-ink shadow-sm' : 'text-ink-2'}`}>{l}</button>
           ))}
         </div>}
         {onInk && (
@@ -245,6 +245,7 @@ export function PenStrip({ ink, onText, onInk, onUndo }: { ink: string; onText: 
             : error === 'hindi-offline' ? <span className="text-ink">Reading Hindi needs the handwriting service (offline now). <button type="button" className="font-semibold text-accent underline-offset-2 hover:underline" onClick={() => { setKeepInk(true); setError(''); if (onInk && latest.current.length) { onInk(inkPng(latest.current, ink)); setLast('handwriting'); setStrokes([]); } }}>Keep it as handwriting</button></span>
             : error ? <span className="text-danger">{error}</span>
             : words ? <>Check the words, then press <b className="text-ink">Enter</b> or keep writing</>
+            : keepInk && hint === 'hi' && !last ? <>Hindi is kept in your own handwriting. Typed Hindi from handwriting is coming soon.</>
             : last === 'handwriting' ? <>Added your handwriting to the page</>
             : last ? <>Added “<b className="text-ink">{last}</b>”</>
             : model === 'loading' ? <><Loader2 size={13} className="animate-spin" aria-hidden="true" />Preparing handwriting recognition…</>
