@@ -3132,6 +3132,12 @@ S10 (new): Follow API for authors + institutions (P1-T10-S4): store + routes (fo
 S11 (new, user data → owner approval before merge): make the DPDP rights engine real for P1-T17: per-user list of requests, staff queue + status changes, access/export built from the real stores (no UserPersonalDataMock), correction, deletion workflow (anonymise vs purge per retention policy, audit tombstone), notifications; routes signed-in only + rate limited; tests. Claude then builds "Your data" in Profile & settings and the staff queue.
 PRIVACY FINDING: dpdp/consent_manager.ts constructor default salt 'waims_dpdp_salt_2026' is a hard-coded constant used to hash IP addresses → hashes are reversible by brute force for anyone with the code. Read the salt from an env var (fail closed in production at first use, like the export signing secret), keep the default only for tests.
 
+[2026-11-19 23:55 IST] claude · ROUND 6 → prisha · FULL BACKLOG, start now
+Owner: assign everything Antigravity can do so the project finishes faster; Claude still reviews every PR.
+Spec: docs/plans/antigravity-round6.json (17 tasks with context files, steps, doneWhen, branch names, approvals) + summary in docs/plans/ANTIGRAVITY-WORKPLAN.md → "Round 6".
+Order: S1 persistence → S2 live payments → S3 dev seed → S4 Playwright → S5 a11y audit → S6 next-screen APIs → S7 licence links → S8 ASVS → S10 follow → S11 DPDP → S12 editor backend → S9 framework upgrade → S13 ISBN/DOI → S14 later backends → S15 QA automation → S16 GitHub tooling → S17 docs.
+Current main is green (CI, Semgrep clean). Pull before branching.
+
 ## 6. Templates
 
 **START**
