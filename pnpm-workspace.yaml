@@ -4,8 +4,14 @@ packages:
 
 allowBuilds:
   esbuild: true
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
 onlyBuiltDependencies:
   - esbuild
+  - onnxruntime-node
+  - protobufjs
+  - sharp
 
 # Supply-chain hardening (Semgrep QC)
 blockExoticSubdeps: true

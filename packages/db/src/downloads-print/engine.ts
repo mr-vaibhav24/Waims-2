@@ -31,6 +31,7 @@ export class DownloadsPrintError extends Error {
 
 export interface BookDownloadCatalogEntry {
   bookId: string;
+  slug?: string | null;
   ownerId: string;
   title: string;
   authorName: string;
@@ -124,7 +125,11 @@ export function runPrintPreflight(rawInput: PrintPreflightRequest): PrintPreflig
     severity: 'error',
     detail: noRgb
       ? `All elements converted to CMYK (${input.iccProfile})`
-      : `${rgbImages.length} RGB image(s) or RGB vector elements remain`,
+      : rgbImages.length > 0 && input.hasRgbElements
+        ? `${rgbImages.length} RGB image(s) and RGB vector elements detected`
+        : rgbImages.length > 0
+          ? `${rgbImages.length} RGB image(s) remain in RGB colour space`
+          : 'RGB vector elements or text detected',
     fixHint: noRgb
       ? undefined
       : `Convert document through Ghostscript CMYK pipeline using ${input.iccProfile} ICC profile.`,
@@ -319,6 +324,7 @@ export function buildPrintReadyPdfBuffer(
 
 export class DownloadsPrintStore {
   private readonly books = new Map<string, BookDownloadCatalogEntry>();
+  private readonly slugIndex = new Map<string, string>();
 
   public registerBook(entry: Omit<BookDownloadCatalogEntry, 'updatedAt'>): BookDownloadCatalogEntry {
     const rec: BookDownloadCatalogEntry = {
@@ -326,11 +332,67 @@ export class DownloadsPrintStore {
       updatedAt: new Date().toISOString(),
     };
     this.books.set(entry.bookId, rec);
+    if (entry.slug) {
+      this.slugIndex.set(entry.slug, entry.bookId);
+    }
     return rec;
   }
 
-  public getBook(bookId: string): BookDownloadCatalogEntry | null {
-    return this.books.get(bookId) ?? null;
+  public registerPublishedBook(book: {
+    id: string;
+    slug?: string;
+    ownerId: string;
+    title: string;
+    authorName: string;
+    isbn?: string | null;
+    isPaid?: boolean;
+    allowDownload?: boolean;
+    buyerOrdersByUserId?: Record<string, string>;
+    memberUserIds?: string[];
+    chapters: Array<{ id: string; title: string; html?: string; contentHtml?: string; order?: number }>;
+  }): BookDownloadCatalogEntry {
+    return this.registerBook({
+      bookId: book.id,
+      slug: book.slug,
+      ownerId: book.ownerId,
+      title: book.title || 'Untitled',
+      authorName: book.authorName,
+      isbn: book.isbn ?? null,
+      isPaid: Boolean(book.isPaid),
+      allowDownload: book.allowDownload ?? true,
+      buyerOrdersByUserId: book.buyerOrdersByUserId ?? {},
+      memberUserIds: book.memberUserIds ?? [],
+      chapters: book.chapters.map((c, i) => ({
+        id: c.id,
+        title: c.title,
+        html: c.html || c.contentHtml || '',
+        order: c.order ?? i + 1,
+      })),
+    });
+  }
+
+  public addBuyer(bookId: string, userId: string, orderId: string): void {
+    const b = this.getBook(bookId);
+    if (!b) return;
+    b.buyerOrdersByUserId[userId] = orderId;
+    b.updatedAt = new Date().toISOString();
+  }
+
+  public addMember(bookId: string, userId: string): void {
+    const b = this.getBook(bookId);
+    if (!b) return;
+    if (!b.memberUserIds.includes(userId)) {
+      b.memberUserIds.push(userId);
+      b.updatedAt = new Date().toISOString();
+    }
+  }
+
+  public getBook(bookIdOrSlug: string): BookDownloadCatalogEntry | null {
+    const direct = this.books.get(bookIdOrSlug);
+    if (direct) return direct;
+    const fromSlug = this.slugIndex.get(bookIdOrSlug);
+    if (fromSlug) return this.books.get(fromSlug) ?? null;
+    return null;
   }
 
   public setAllowDownload(
@@ -338,7 +400,7 @@ export class DownloadsPrintStore {
     allowDownload: boolean,
     actor: { id: string; role: string }
   ): BookDownloadCatalogEntry {
-    const book = this.books.get(bookId);
+    const book = this.getBook(bookId);
     const isStaff = actor.role === 'admin' || actor.role === 'super_admin';
     if (!book || (!isStaff && book.ownerId !== actor.id)) {
       throw new DownloadsPrintError('BOOK_NOT_FOUND', 'Book not found', 404);
@@ -348,7 +410,7 @@ export class DownloadsPrintStore {
       allowDownload,
       updatedAt: new Date().toISOString(),
     };
-    this.books.set(bookId, updated);
+    this.books.set(book.bookId, updated);
     return updated;
   }
 
@@ -356,7 +418,7 @@ export class DownloadsPrintStore {
     bookId: string,
     user: { id: string; email: string; name: string; role: string }
   ): { book: BookDownloadCatalogEntry; watermarked: boolean; orderId: string | null } {
-    const book = this.books.get(bookId);
+    const book = this.getBook(bookId);
     if (!book) {
       throw new DownloadsPrintError('BOOK_NOT_FOUND', 'Book not found', 404);
     }
@@ -487,7 +549,7 @@ export class DownloadsPrintStore {
 
   public assertCanAccessPrint(bookId: string, actor: { id: string; role: string }): BookDownloadCatalogEntry | null {
     const isStaff = actor.role === 'admin' || actor.role === 'super_admin';
-    const book = this.books.get(bookId) ?? null;
+    const book = this.getBook(bookId) ?? null;
     if (isStaff) return book;
     if (book && book.ownerId === actor.id) return book;
     // Public/readers/strangers can NEVER access print-ready files!
@@ -579,6 +641,7 @@ export class DownloadsPrintStore {
 
   public clear(): void {
     this.books.clear();
+    this.slugIndex.clear();
   }
 }
 

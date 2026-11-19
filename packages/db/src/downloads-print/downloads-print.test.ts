@@ -98,6 +98,21 @@ describe('P2-T26 Downloads & Print-Ready PDF/X Pipeline', () => {
     });
     expect(failed.passed).toBe(false);
     expect(failed.errorsCount).toBeGreaterThanOrEqual(3);
+    const cmykCheck = failed.checks.find((c) => c.id === 'cmyk_colorspace');
+    expect(cmykCheck?.detail).toBe('1 RGB image(s) and RGB vector elements detected');
+
+    // Vector-only RGB failure wording check (R1)
+    const failedVectorOnly = runPrintPreflight({
+      workFormat: 'book_interior',
+      standard: 'PDF/X-4',
+      iccProfile: 'FOGRA39',
+      bleedMm: 3,
+      hasRgbElements: true,
+      images: [],
+    });
+    const cmykVector = failedVectorOnly.checks.find((c) => c.id === 'cmyk_colorspace');
+    expect(cmykVector?.passed).toBe(false);
+    expect(cmykVector?.detail).toBe('RGB vector elements or text detected');
 
     // Public/reader cannot generate print PDF -> 404 PRINT_ACCESS_DENIED
     await expect(
@@ -155,5 +170,41 @@ describe('P2-T26 Downloads & Print-Ready PDF/X Pipeline', () => {
     );
     expect(a4.geometry.trimWidthMm).toBe(210);
     expect(a4.geometry.trimHeightMm).toBe(297);
+  });
+
+  it('R1: registers published books by id and slug, managing buyers and members', () => {
+    defaultDownloadsPrintStore.registerPublishedBook({
+      id: 'pub-book-100',
+      slug: 'ancient-indian-physics',
+      ownerId: 'author-88',
+      title: 'Ancient Indian Physics',
+      authorName: 'Dr. Arya',
+      isbn: '978-81-990001-3-0',
+      isPaid: true,
+      allowDownload: true,
+      chapters: [{ id: 'ch-1', title: 'Atoms and Motion', html: '<p>Vaisheshika sutras.</p>' }],
+    });
+
+    const buyer = { id: 'reader-buyer', email: 'b@test.com', name: 'Buyer', role: 'reader' };
+    const member = { id: 'reader-member', email: 'm@test.com', name: 'Member', role: 'reader' };
+
+    // Initially denied for paid book before purchase/membership
+    expect(() => defaultDownloadsPrintStore.checkReaderEntitlement('pub-book-100', buyer)).toThrow();
+    expect(() => defaultDownloadsPrintStore.checkReaderEntitlement('ancient-indian-physics', buyer)).toThrow();
+
+    // Add buyer via slug lookup
+    defaultDownloadsPrintStore.addBuyer('ancient-indian-physics', 'reader-buyer', 'ORD-555');
+    const entBuyer = defaultDownloadsPrintStore.checkReaderEntitlement('ancient-indian-physics', buyer);
+    expect(entBuyer.watermarked).toBe(true);
+    expect(entBuyer.orderId).toBe('ORD-555');
+
+    // Add member via id lookup
+    defaultDownloadsPrintStore.addMember('pub-book-100', 'reader-member');
+    const entMember = defaultDownloadsPrintStore.checkReaderEntitlement('ancient-indian-physics', member);
+    expect(entMember.watermarked).toBe(true);
+
+    // List download options via slug
+    const opts = defaultDownloadsPrintStore.listReaderDownloadOptions('ancient-indian-physics', buyer);
+    expect(opts).toHaveLength(3);
   });
 });

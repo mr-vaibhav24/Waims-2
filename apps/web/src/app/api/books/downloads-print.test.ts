@@ -141,4 +141,36 @@ describe('P2-T26 Downloads & Print-Ready PDF/X HTTP API', () => {
     expect(okPrint.status).toBe(200);
     expect((await okPrint.json()).print.iccProfile).toBe('FOGRA39');
   });
+
+  it('R1: allows public published book downloads via slug', async () => {
+    const s = `${Date.now()}-${Math.random()}`;
+    const reader = signIn('Reader Pub', `dp-pub-${s}@example.test`, 'reader');
+    const slug = `solar-energy-${s}`;
+
+    defaultDownloadsPrintStore.registerPublishedBook({
+      id: `book-pub-${s}`,
+      slug,
+      ownerId: 'author-pub',
+      title: 'Solar Energy Revolution',
+      authorName: 'Sunil Verma',
+      isPaid: false,
+      allowDownload: true,
+      chapters: [{ id: 'ch-1', title: 'Solar Tech', html: '<p>PV Cells.</p>' }],
+    });
+
+    const optsRes = await getDownloadOptions(
+      makeReq(`http://localhost/api/books/${slug}/downloads/options`, { token: reader.token }),
+      { params: Promise.resolve({ id: slug }) }
+    );
+    expect(optsRes.status).toBe(200);
+    const { options } = await optsRes.json();
+    expect(options).toHaveLength(3);
+
+    const dlRes = await downloadFormat(
+      makeReq(`http://localhost${options[0].downloadUrl}`, { token: reader.token }),
+      { params: Promise.resolve({ id: slug, format: 'pdf_single' }) }
+    );
+    expect(dlRes.status).toBe(200);
+    expect(dlRes.headers.get('content-type')).toBe('application/pdf');
+  });
 });
