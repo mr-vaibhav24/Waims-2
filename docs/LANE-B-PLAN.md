@@ -113,3 +113,17 @@ Next: P2-T23 tracked edits (after P2-T23b) · P2-T28b manuscript upload (after P
 - Next: P2-T24b certificate, admin events + availability, P2-T25, P2-T26b, P2-T27, P2-T29b (owner approval), desk filters.
 - Project report for the owner: roadmap page → "Project report" (`roadmap/data/report.js`).
 - **Hindi handwriting → text (deferred, owner 2026-11-19):** tested `paudelanil/trocr-devanagari-2` on real pen writing: 0/5 words. Pen strip keeps Hindi as the writer's own ink until Antigravity R4 delivers a commercially licensed model with ≥ 85% word accuracy. Test again then.
+
+## Lane B UI/UX queue (2026-11-19 evening) — next 10, in order
+1. **P2-T29b Publish step** — plans unlock after approval → agreement (plain summary + full text, click-accept) → pay (provider checkout) → status (published, ISBN requested). Needs Antigravity S2 for the live payment session.
+2. **P2-T19 Public reading after publish** — book page + reader for pipeline-published books, Download button (author's choice), certificate badge.
+3. **Cover polish** — certificate seal + ISBN barcode on the cover (P2-T24b S4, P2-T25 S4), cover in flip-book preview (P2-T25 S5).
+4. **P2-T21b Desk filters + search** — editor, work type, client, overdue, text search; saved filters.
+5. **P1-T09 Book page (PDP)** — layout polish, reviews & ratings (P3-T07), audio badge (P3-T08), structured data.
+6. **P1-T07 Catalogue filters** — facet filters, sort, search, empty states, SEO-safe URLs.
+7. **P3-T09 Author analytics** — reads, listens, downloads, earnings over time (charts per design system).
+8. **P3-T05 Audio add-ons** — order AI narration / human narration / read-along sync from the author dashboard.
+9. **P6-T01 Unified consultation booking** — type dropdown, first call free, routing.
+10. **P4-T04 Institution admin review** — reorder, trim, approve chapters, audit log.
+
+Later: P4-T06 profile builder · P4-T07 research dashboard · P5-T04 broadcasts · P5-T09 press release · P6-T05 copyright add-on · P7-T09 journals & magazines · P1-T10 profiles · P1-T13 trust pages · P1-T14 SEO pass · P8-T03 accessibility audit (WCAG 2.2 AA) · deferred testing pass.
