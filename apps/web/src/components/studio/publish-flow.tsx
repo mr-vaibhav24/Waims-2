@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { Dropdown } from '@waims/ui';
-import { Check, CircleAlert, ImageUp, Palette, PartyPopper } from 'lucide-react';
+import { Check, CircleAlert, ImageUp, Palette, PartyPopper, Printer } from 'lucide-react';
 import { draftStore, type Draft } from './book-editor';
 import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { submitForReviewAction, type SubmitState } from '../../app/studio/actions';
@@ -121,6 +121,7 @@ export function PublishFlow({ draftId }: { draftId: string }) {
           </div>
           {meta.pricing === 'paid' && <div className="p-field max-w-[220px]"><label htmlFor="pf-price">Price (₹, incl. GST)</label><input id="pf-price" className="p-input" inputMode="decimal" value={meta.price} onChange={(e) => set({ price: e.target.value.replace(/[^\d.]/g, '').slice(0, 8) })} /></div>}
           <p className="text-[12.5px] text-ink-2">Qrate scores are independent of price and payment.</p>
+          <Link href={`/studio/books/${draftId}/print`} className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"><Printer size={14} aria-hidden="true" />Downloads & print settings</Link>
         </>}
 
         {step === 3 && <>

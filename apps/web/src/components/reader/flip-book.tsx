@@ -13,7 +13,7 @@ import { useReadAlong } from './read-along';
  * prefers reduced motion. Keyboard (←/→, Home/End), swipe, chapter jump, page slider, font size.
  * Page HTML is sanitised on the server before it reaches this component.
  */
-export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPage[]; toc: { title: string; page: number }[] }) {
+export function FlipBook({ title, pages, toc, actions }: { title: string; pages: ReaderPage[]; toc: { title: string; page: number }[]; actions?: React.ReactNode }) {
   const [wide, setWide] = React.useState(true);
   const [idx, setIdx] = React.useState(0); // index of the left (or only) page
   const [turning, setTurning] = React.useState<null | 'next' | 'prev'>(null);
@@ -99,6 +99,7 @@ export function FlipBook({ title, pages, toc }: { title: string; pages: ReaderPa
             {read.voices.length > 1 && <div className="hidden w-[170px] md:block"><Dropdown aria-label="Voice" value={read.voice} onChange={read.setVoice} options={read.voices.map((v) => ({ value: v.name, label: `${v.name.replace(/^Microsoft |^Google /, '').replace(/ Online.*$/, '').slice(0, 22)} · ${v.lang}` }))} /></div>}
           </span>
         )}
+        {actions}
         <span className="ml-auto flex items-center gap-1">
           <Type size={14} className="text-ink-2" aria-hidden="true" />
           {[0.9, 1, 1.15, 1.3].map((s) => <button key={s} type="button" onClick={() => setFont(s)} aria-pressed={scale === s} aria-label={`Text size ${Math.round(s * 100)}%`} className={`h-7 min-w-7 rounded-[6px] px-1.5 text-[12px] ${scale === s ? 'bg-ink text-white' : 'text-ink-2 hover:bg-[var(--p-surface-2)]'}`} style={{ fontSize: `${10 + s * 3}px` }}>A</button>)}
