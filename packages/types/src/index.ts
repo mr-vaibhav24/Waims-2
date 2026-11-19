@@ -201,6 +201,8 @@ export * from './manuscript-upload';
 
 // Acceptance Acknowledgement Certificate Engine (P2-T24)
 export * from './acceptance-certificate';
+// Cover Design Storage & Render API (P2-T25b)
+export * from './cover-studio';
 
 
 
