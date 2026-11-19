@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Headphones } from 'lucide-react';
 import type { CatalogItem } from '../../lib/catalog';
 import type { Messages } from '../../i18n/messages';
 
@@ -22,6 +22,12 @@ export function BookCard({ item, t }: { item: CatalogItem; t: Messages }) {
       <div className="flex flex-wrap gap-1">
         <span className={`p-badge ${tone}`}>{statusLabel}</span>
         {item.qrate && <span className="p-badge brand">Qrate {item.qrate.overallGrade}</span>}
+        {item.hasAudio && (
+          <span className="p-badge info inline-flex items-center gap-1">
+            <Headphones size={11} aria-hidden="true" />
+            Audio
+          </span>
+        )}
         {item.isSample && <span className="p-badge warn">Sample</span>}
       </div>
       <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{item.title}</h3>

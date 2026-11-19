@@ -241,6 +241,20 @@ export class ScreenApisStore {
     this.audioBadges.set(badge.bookId, badge);
   }
 
+  public listAudioBadges(filters?: { language?: string; stream?: string; maxDuration?: number }): AudioBadge[] {
+    let list = Array.from(this.audioBadges.values());
+    if (filters?.language) {
+      list = list.filter((b) => !b.language || b.language === filters.language);
+    }
+    if (filters?.stream) {
+      list = list.filter((b) => !b.stream || b.stream.toLowerCase() === filters.stream?.toLowerCase());
+    }
+    if (filters?.maxDuration) {
+      list = list.filter((b) => (b.durationMinutes ?? 0) <= filters.maxDuration!);
+    }
+    return list;
+  }
+
   // P4-T04 Institution Review Action
   private chapterReviewHistory: Array<{
     institutionId: string;

@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft, BadgeCheck, BookOpen, FileText, PenLine, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, BookOpen, FileText, Headphones, PenLine, ShoppingBag } from 'lucide-react';
 import { getMessages } from '../../../../i18n/server';
 import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
-import { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore } from '@waims/db';
+import { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore, defaultScreenApisStore } from '@waims/db';
 import { DownloadMenu } from '../../../../components/reader/download-menu';
 import { CiteThis } from '../../../../components/site/cite-this';
 import { breadcrumbs, JsonLd, SITE_URL } from '../../../../components/site/json-ld';
+import { AudioBadgeIndicator } from '../../../../components/audio/audio-badge';
 
 /*
  * P1-T09 Book page (PDP). Style-guide classes only (.p-card, .p-btn, .pub-btn, .p-badge, .p-bar, .p-lift).
@@ -67,6 +68,7 @@ export default async function BookPage({ params }: { params: Params }) {
   const { item, chapters, authors, sampleDataActive } = res.data;
   // Download menu only when the author allowed it (fails closed); certificate badge when one is active
   const dl = defaultDownloadsPrintStore.getBook(item.id);
+  const audioBadge = defaultScreenApisStore.getAudioBadge(item.id);
   const cert = defaultAcceptanceCertificateStore.listForAuthor({ id: 'system', role: 'super_admin' }).find((x) => x.publicationId === item.id && x.status === 'active') ?? null;
   const statusLabel: Record<CatalogItem['status'], string> = { published: c.statusPublished, accepting_chapters: c.statusOpen, pre_launch: c.statusPre };
   const statusTone: Record<CatalogItem['status'], string> = { published: 'ok', accepting_chapters: 'brand', pre_launch: 'info' };
@@ -119,9 +121,10 @@ export default async function BookPage({ params }: { params: Params }) {
         {/* Main */}
         <div className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className={`p-badge ${statusTone[item.status]}`}>{statusLabel[item.status]}</span>
               {item.qrate && <span className="p-badge brand">Qrate {item.qrate.overallGrade}</span>}
+              <AudioBadgeIndicator badge={audioBadge} />
             </div>
             <h1 className="text-[clamp(24px,3vw,34px)] font-bold leading-tight tracking-tight text-ink">{item.title}</h1>
             {item.hindiTitle && <p lang="hi" className="text-[17px] text-ink-2">{item.hindiTitle}</p>}
@@ -137,6 +140,12 @@ export default async function BookPage({ params }: { params: Params }) {
               {item.status === 'published' && <Link href={`/read/${encodeURIComponent(item.slug)}`} className="pub-btn prim"><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />{b.read}</Link>}
               {item.status === 'accepting_chapters' && <Link href={`/register?next=${encodeURIComponent(`/books/${item.slug}`)}`} className="pub-btn prim"><PenLine size={18} strokeWidth={1.75} aria-hidden="true" />{b.contribute}</Link>}
               {item.status === 'published' && <Link href="/pricing" className="pub-btn sec2"><ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />{b.buy}</Link>}
+              {audioBadge.hasAudio && (
+                <Link href="/audio" className="pub-btn sec2">
+                  <Headphones size={18} strokeWidth={1.75} aria-hidden="true" />
+                  Listen
+                </Link>
+              )}
               {item.status === 'published' && dl?.allowDownload && <DownloadMenu bookId={item.id} watermarked={dl.isPaid} />}
             </div>
             {cert && (
