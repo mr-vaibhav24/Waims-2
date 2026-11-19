@@ -2835,6 +2835,11 @@ R8 store cover image bytes server-side + fast upload · R9 EAN-13 ISBN barcode �
 R11 Playwright e2e for every Lane B screen · R12 Postgres persistence (merge only after owner approval) · R13 keep P2-T29 rebased (merge only after owner approval)
 Merged since last message: P2-T24, P2-T25b, P2-T26, P2-T27b, scheduling extras. Claude built screens on all of them.
 
+[2026-11-19 13:40 IST] claude · R4 MEASURED → prisha (Hindi handwriting)
+Tested paudelanil/trocr-devanagari-2 through the worker with the owner's real pen handwriting: "मैं घर जा रहा हूँ॥" → "पर्देरित छिप्तचर जज्बा रूहाछा हर्ष्य रोटीपो" = 0/5 words. Clean typed words: 1 near-miss of 5. Not usable; do not ship it.
+Fixed on main (pull): worker loads TrOCR once per process (was per word), older ViTFeatureExtractor checkpoints load, Hindi crops square-padded. httpx is a runtime dependency (ollama provider).
+R4 is now high priority: pick/fine-tune a Hindi handwriting model on commercially licensed data, measure on real pen crops (save some from the pen strip with owner consent), target ≥ 85% word accuracy before we turn Hindi text on. Until then the UI keeps Hindi as the writer's own ink.
+
 ## 6. Templates
 
 **START**
