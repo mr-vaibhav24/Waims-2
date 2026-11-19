@@ -112,3 +112,4 @@ Next: P2-T23 tracked edits (after P2-T23b) · P2-T28b manuscript upload (after P
 - Design system: `p-grad-ok`, `p-line-ok`, `p-line-todo`.
 - Next: P2-T24b certificate, admin events + availability, P2-T25, P2-T26b, P2-T27, P2-T29b (owner approval), desk filters.
 - Project report for the owner: roadmap page → "Project report" (`roadmap/data/report.js`).
+- **Hindi handwriting → text (deferred, owner 2026-11-19):** tested `paudelanil/trocr-devanagari-2` on real pen writing: 0/5 words. Pen strip keeps Hindi as the writer's own ink until Antigravity R4 delivers a commercially licensed model with ≥ 85% word accuracy. Test again then.
