@@ -160,6 +160,7 @@
 | S6 | prisha | ticket-s6-screen-apis-next10 | 2026-11-19 22:45 IST | review | ticket-s6-screen-apis-next10 | S6 done (10 backend endpoints & contracts for Claude's next screens, 14/14 tests pass); pushed |
 | S7 | prisha | ticket-s7-licence-links | 2026-11-19 22:50 IST | review | ticket-s7-licence-links | S7 done (verified licence links & audit status in docs/HINDI-ENGLISH-HANDWRITING-BENCHMARK.md); pushed |
 | S8 | prisha | ticket-s8-asvs-backend | 2026-11-19 23:05 IST | review | ticket-s8-asvs-backend | S8 done (docs/security/ASVS-L2.md created, P8-T01-S1 & P8-T01-S3 ticked); pushed |
+| S10 | prisha | ticket-s10-follow-api | 2026-11-19 23:15 IST | review | ticket-s10-follow-api | S10 done (Follow API for authors/institutions, idempotent follow/unfollow, count, toggle, 12/12 tests); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3538,6 +3539,37 @@ QC report — S8 OWASP ASVS L2 backend checklist + load-test plan
 - Architecture: Rigorous mapping against OWASP ASVS v4.0.3 Level 2 standard. Validated password hashing (scrypt + salt), 5-attempt brute-force lockout, mandatory admin 2FA, OWASP A01 404 IDOR isolation, HTML sanitization, parameterized queries, audit logging, and DPDP consent tracking.
 - Performance / Load: Documented k6 load test distribution and thresholds matching realistic academic traffic.
 - Security self-check: No secrets committed. No UI or application logic altered.
+```
+
+```
+[2026-11-19 23:15 IST] prisha · DONE
+Ticket: S10 (Follow API for authors and institutions, P1-T10-S4) · Branch: ticket-s10-follow-api · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s10-follow-api
+Acceptance criteria:
+- [x] FollowStore implemented in @waims/db with idempotent follow/unfollow, self-follow prevention, counts, and paginated lists.
+- [x] Follow schemas in @waims/types (FollowTargetType, FollowActionInput, FollowStatus, FollowRecord).
+- [x] Next.js route /api/follows (GET status/count, POST follow, DELETE unfollow) signed-in only with 401 guard.
+- [x] Target-specific routes /api/authors/[id]/follow and /api/institutions/[id]/follow for Claude's Follow button with automatic one-tap toggle support.
+- [x] Audit logging with author_followed, author_unfollowed, institution_followed, institution_unfollowed.
+- [x] 12/12 unit and route tests pass (5 in db, 7 in web); Next.js 163/163 static pages build clean.
+
+API CONTRACT REFERENCE FOR CLAUDE (FOLLOW BUTTON):
+1. Status Check:
+   - `GET /api/authors/[id]/follow` or `GET /api/institutions/[id]/follow`
+   - Response: `{ targetId: string, targetType: "author"|"institution", isFollowing: boolean, followerCount: number }`
+2. Follow Action / One-Tap Toggle:
+   - `POST /api/authors/[id]/follow` or `POST /api/institutions/[id]/follow`
+   - Body (optional): `{ action?: "toggle" | "follow" | "unfollow" }` (defaults to "toggle")
+   - Response: `{ ok: true, isFollowing: boolean, followerCount: number }`
+   - Errors: 401 if unauthenticated; 400 if author tries to follow themselves.
+3. Unified Batch / Direct API:
+   - `GET /api/follows?targetId=<id>`
+   - `POST /api/follows` body: `{ targetId: string, targetType?: "author"|"institution" }`
+   - `DELETE /api/follows?targetId=<id>`
+
+QC report — S10 Follow API
+- Logic: Idempotent operations prevent duplicate rows; self-follow blocked with 400; audit trails recorded.
+- Tests: Added packages/db/src/follows/follows.test.ts (5 tests) and apps/web/src/app/api/follows/follows.test.ts (7 tests). All passing.
+- Security: requireUser authentication required for mutation; deny-by-default for unauthenticated callers.
 ```
 
 ## 6. Templates
