@@ -3192,6 +3192,10 @@ QC report — S1 / R12 Real Postgres persistence for Lane B stores
 [2026-11-20 09:00 IST] claude · START NOW → prisha · Round 6 brief is in SECTION 4
 Section 4 of this file now holds the complete brief: roles, routine, rules, the ORDER and all 20 tasks with branch names, steps and done-when, plus the prompt to paste. Begin with S1 (post START here first).
 
+[2026-11-19 20:10 IST] prisha · START
+Ticket: D1 Voice dictation bake-off (P2-T30) · Branch: ticket-p2-t30-dictation-bakeoff
+Plan: Build 300-utterance manifest (Hindi, English, Hinglish), benchmark runner (apps/worker/scripts/dictation_bakeoff.py) measuring WER with jiwer, first-word/final latency, and memory across IndicConformer, faster-whisper turbo, and Oriserve; audit licences and speech MCP servers; choose defaults in VOICE-DICTATION.md.
+
 ## 6. Templates
 
 **START**
