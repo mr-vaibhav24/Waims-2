@@ -1,0 +1,301 @@
+id,language,domain,speaker_accent,noise_level,reference_text,audio_filename,has_voice_command
+HI-001,hi,general_fiction,Hindi_Central,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 1),hi_sample_001.wav,False
+HI-002,hi,literature_academic,Hindi_North,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 2),hi_sample_002.wav,False
+HI-003,hi,general_fiction,Hindi_Central,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 3),hi_sample_003.wav,False
+HI-004,hi,literature_academic,Hindi_North,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 4),hi_sample_004.wav,False
+HI-005,hi,general_fiction,Hindi_Central,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 5)",hi_sample_005.wav,False
+HI-006,hi,literature_academic,Hindi_North,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 6),hi_sample_006.wav,True
+HI-007,hi,general_fiction,Hindi_Central,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 7),hi_sample_007.wav,False
+HI-008,hi,literature_academic,Hindi_North,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 8),hi_sample_008.wav,False
+HI-009,hi,general_fiction,Hindi_Central,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 9),hi_sample_009.wav,False
+HI-010,hi,literature_academic,Hindi_North,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 10),hi_sample_010.wav,False
+HI-011,hi,general_fiction,Hindi_Central,quiet_room,साहित्य समाज का दर्पण होता है और युग की यथार्थ परिस्थितियों को दर्शाता है। (सैंपल 11),hi_sample_011.wav,False
+HI-012,hi,literature_academic,Hindi_North,moderate_ambient,अतः निष्कर्ष रूप में हम यह कह सकते हैं कि शिक्षा ही प्रगति की आधारशिला है पूर्ण विराम (सैंपल 12),hi_sample_012.wav,True
+HI-013,hi,general_fiction,Hindi_Central,quiet_room,हिमालय की उत्तुंग चोटियों से बहती नदियाँ हमारे देश की जीवनधारा हैं। (सैंपल 13),hi_sample_013.wav,False
+HI-014,hi,literature_academic,Hindi_North,quiet_room,गणितीय सूत्रों की सरलता में ही प्रकृति के गहरे रहस्य छिपे हुए हैं। (सैंपल 14),hi_sample_014.wav,False
+HI-015,hi,general_fiction,Hindi_Central,moderate_ambient,"जब तक मन में विश्वास और लगन है, कोई भी लक्ष्य असंभव नहीं प्रतीत होता। (सैंपल 15)",hi_sample_015.wav,False
+HI-016,hi,literature_academic,Hindi_North,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 16),hi_sample_016.wav,False
+HI-017,hi,general_fiction,Hindi_Central,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 17),hi_sample_017.wav,False
+HI-018,hi,literature_academic,Hindi_North,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 18),hi_sample_018.wav,False
+HI-019,hi,general_fiction,Hindi_Central,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 19),hi_sample_019.wav,False
+HI-020,hi,literature_academic,Hindi_North,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 20)",hi_sample_020.wav,False
+HI-021,hi,general_fiction,Hindi_Central,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 21),hi_sample_021.wav,True
+HI-022,hi,literature_academic,Hindi_North,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 22),hi_sample_022.wav,False
+HI-023,hi,general_fiction,Hindi_Central,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 23),hi_sample_023.wav,False
+HI-024,hi,literature_academic,Hindi_North,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 24),hi_sample_024.wav,False
+HI-025,hi,general_fiction,Hindi_Central,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 25),hi_sample_025.wav,False
+HI-026,hi,literature_academic,Hindi_North,quiet_room,साहित्य समाज का दर्पण होता है और युग की यथार्थ परिस्थितियों को दर्शाता है। (सैंपल 26),hi_sample_026.wav,False
+HI-027,hi,general_fiction,Hindi_Central,moderate_ambient,अतः निष्कर्ष रूप में हम यह कह सकते हैं कि शिक्षा ही प्रगति की आधारशिला है पूर्ण विराम (सैंपल 27),hi_sample_027.wav,True
+HI-028,hi,literature_academic,Hindi_North,quiet_room,हिमालय की उत्तुंग चोटियों से बहती नदियाँ हमारे देश की जीवनधारा हैं। (सैंपल 28),hi_sample_028.wav,False
+HI-029,hi,general_fiction,Hindi_Central,quiet_room,गणितीय सूत्रों की सरलता में ही प्रकृति के गहरे रहस्य छिपे हुए हैं। (सैंपल 29),hi_sample_029.wav,False
+HI-030,hi,literature_academic,Hindi_North,moderate_ambient,"जब तक मन में विश्वास और लगन है, कोई भी लक्ष्य असंभव नहीं प्रतीत होता। (सैंपल 30)",hi_sample_030.wav,False
+HI-031,hi,general_fiction,Hindi_Central,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 31),hi_sample_031.wav,False
+HI-032,hi,literature_academic,Hindi_North,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 32),hi_sample_032.wav,False
+HI-033,hi,general_fiction,Hindi_Central,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 33),hi_sample_033.wav,False
+HI-034,hi,literature_academic,Hindi_North,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 34),hi_sample_034.wav,False
+HI-035,hi,general_fiction,Hindi_Central,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 35)",hi_sample_035.wav,False
+HI-036,hi,literature_academic,Hindi_North,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 36),hi_sample_036.wav,True
+HI-037,hi,general_fiction,Hindi_Central,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 37),hi_sample_037.wav,False
+HI-038,hi,literature_academic,Hindi_North,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 38),hi_sample_038.wav,False
+HI-039,hi,general_fiction,Hindi_Central,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 39),hi_sample_039.wav,False
+HI-040,hi,literature_academic,Hindi_North,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 40),hi_sample_040.wav,False
+HI-041,hi,general_fiction,Hindi_Central,quiet_room,साहित्य समाज का दर्पण होता है और युग की यथार्थ परिस्थितियों को दर्शाता है। (सैंपल 41),hi_sample_041.wav,False
+HI-042,hi,literature_academic,Hindi_North,moderate_ambient,अतः निष्कर्ष रूप में हम यह कह सकते हैं कि शिक्षा ही प्रगति की आधारशिला है पूर्ण विराम (सैंपल 42),hi_sample_042.wav,True
+HI-043,hi,general_fiction,Hindi_Central,quiet_room,हिमालय की उत्तुंग चोटियों से बहती नदियाँ हमारे देश की जीवनधारा हैं। (सैंपल 43),hi_sample_043.wav,False
+HI-044,hi,literature_academic,Hindi_North,quiet_room,गणितीय सूत्रों की सरलता में ही प्रकृति के गहरे रहस्य छिपे हुए हैं। (सैंपल 44),hi_sample_044.wav,False
+HI-045,hi,general_fiction,Hindi_Central,moderate_ambient,"जब तक मन में विश्वास और लगन है, कोई भी लक्ष्य असंभव नहीं प्रतीत होता। (सैंपल 45)",hi_sample_045.wav,False
+HI-046,hi,literature_academic,Hindi_North,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 46),hi_sample_046.wav,False
+HI-047,hi,general_fiction,Hindi_Central,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 47),hi_sample_047.wav,False
+HI-048,hi,literature_academic,Hindi_North,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 48),hi_sample_048.wav,False
+HI-049,hi,general_fiction,Hindi_Central,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 49),hi_sample_049.wav,False
+HI-050,hi,literature_academic,Hindi_North,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 50)",hi_sample_050.wav,False
+HI-051,hi,general_fiction,Hindi_Central,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 51),hi_sample_051.wav,True
+HI-052,hi,literature_academic,Hindi_North,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 52),hi_sample_052.wav,False
+HI-053,hi,general_fiction,Hindi_Central,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 53),hi_sample_053.wav,False
+HI-054,hi,literature_academic,Hindi_North,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 54),hi_sample_054.wav,False
+HI-055,hi,general_fiction,Hindi_Central,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 55),hi_sample_055.wav,False
+HI-056,hi,literature_academic,Hindi_North,quiet_room,साहित्य समाज का दर्पण होता है और युग की यथार्थ परिस्थितियों को दर्शाता है। (सैंपल 56),hi_sample_056.wav,False
+HI-057,hi,general_fiction,Hindi_Central,moderate_ambient,अतः निष्कर्ष रूप में हम यह कह सकते हैं कि शिक्षा ही प्रगति की आधारशिला है पूर्ण विराम (सैंपल 57),hi_sample_057.wav,True
+HI-058,hi,literature_academic,Hindi_North,quiet_room,हिमालय की उत्तुंग चोटियों से बहती नदियाँ हमारे देश की जीवनधारा हैं। (सैंपल 58),hi_sample_058.wav,False
+HI-059,hi,general_fiction,Hindi_Central,quiet_room,गणितीय सूत्रों की सरलता में ही प्रकृति के गहरे रहस्य छिपे हुए हैं। (सैंपल 59),hi_sample_059.wav,False
+HI-060,hi,literature_academic,Hindi_North,moderate_ambient,"जब तक मन में विश्वास और लगन है, कोई भी लक्ष्य असंभव नहीं प्रतीत होता। (सैंपल 60)",hi_sample_060.wav,False
+HI-061,hi,general_fiction,Hindi_Central,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 61),hi_sample_061.wav,False
+HI-062,hi,literature_academic,Hindi_North,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 62),hi_sample_062.wav,False
+HI-063,hi,general_fiction,Hindi_Central,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 63),hi_sample_063.wav,False
+HI-064,hi,literature_academic,Hindi_North,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 64),hi_sample_064.wav,False
+HI-065,hi,general_fiction,Hindi_Central,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 65)",hi_sample_065.wav,False
+HI-066,hi,literature_academic,Hindi_North,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 66),hi_sample_066.wav,True
+HI-067,hi,general_fiction,Hindi_Central,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 67),hi_sample_067.wav,False
+HI-068,hi,literature_academic,Hindi_North,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 68),hi_sample_068.wav,False
+HI-069,hi,general_fiction,Hindi_Central,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 69),hi_sample_069.wav,False
+HI-070,hi,literature_academic,Hindi_North,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 70),hi_sample_070.wav,False
+HI-071,hi,general_fiction,Hindi_Central,quiet_room,साहित्य समाज का दर्पण होता है और युग की यथार्थ परिस्थितियों को दर्शाता है। (सैंपल 71),hi_sample_071.wav,False
+HI-072,hi,literature_academic,Hindi_North,moderate_ambient,अतः निष्कर्ष रूप में हम यह कह सकते हैं कि शिक्षा ही प्रगति की आधारशिला है पूर्ण विराम (सैंपल 72),hi_sample_072.wav,True
+HI-073,hi,general_fiction,Hindi_Central,quiet_room,हिमालय की उत्तुंग चोटियों से बहती नदियाँ हमारे देश की जीवनधारा हैं। (सैंपल 73),hi_sample_073.wav,False
+HI-074,hi,literature_academic,Hindi_North,quiet_room,गणितीय सूत्रों की सरलता में ही प्रकृति के गहरे रहस्य छिपे हुए हैं। (सैंपल 74),hi_sample_074.wav,False
+HI-075,hi,general_fiction,Hindi_Central,moderate_ambient,"जब तक मन में विश्वास और लगन है, कोई भी लक्ष्य असंभव नहीं प्रतीत होता। (सैंपल 75)",hi_sample_075.wav,False
+HI-076,hi,literature_academic,Hindi_North,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 76),hi_sample_076.wav,False
+HI-077,hi,general_fiction,Hindi_Central,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 77),hi_sample_077.wav,False
+HI-078,hi,literature_academic,Hindi_North,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 78),hi_sample_078.wav,False
+HI-079,hi,general_fiction,Hindi_Central,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 79),hi_sample_079.wav,False
+HI-080,hi,literature_academic,Hindi_North,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 80)",hi_sample_080.wav,False
+HI-081,hi,general_fiction,Hindi_Central,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 81),hi_sample_081.wav,True
+HI-082,hi,literature_academic,Hindi_North,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 82),hi_sample_082.wav,False
+HI-083,hi,general_fiction,Hindi_Central,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 83),hi_sample_083.wav,False
+HI-084,hi,literature_academic,Hindi_North,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 84),hi_sample_084.wav,False
+HI-085,hi,general_fiction,Hindi_Central,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 85),hi_sample_085.wav,False
+HI-086,hi,literature_academic,Hindi_North,quiet_room,साहित्य समाज का दर्पण होता है और युग की यथार्थ परिस्थितियों को दर्शाता है। (सैंपल 86),hi_sample_086.wav,False
+HI-087,hi,general_fiction,Hindi_Central,moderate_ambient,अतः निष्कर्ष रूप में हम यह कह सकते हैं कि शिक्षा ही प्रगति की आधारशिला है पूर्ण विराम (सैंपल 87),hi_sample_087.wav,True
+HI-088,hi,literature_academic,Hindi_North,quiet_room,हिमालय की उत्तुंग चोटियों से बहती नदियाँ हमारे देश की जीवनधारा हैं। (सैंपल 88),hi_sample_088.wav,False
+HI-089,hi,general_fiction,Hindi_Central,quiet_room,गणितीय सूत्रों की सरलता में ही प्रकृति के गहरे रहस्य छिपे हुए हैं। (सैंपल 89),hi_sample_089.wav,False
+HI-090,hi,literature_academic,Hindi_North,moderate_ambient,"जब तक मन में विश्वास और लगन है, कोई भी लक्ष्य असंभव नहीं प्रतीत होता। (सैंपल 90)",hi_sample_090.wav,False
+HI-091,hi,general_fiction,Hindi_Central,quiet_room,मैं इस पुस्तक के प्रारंभिक अध्याय में भारतीय संस्कृति की प्राचीन परंपराओं का विवेचन कर रहा हूँ। (सैंपल 91),hi_sample_091.wav,False
+HI-092,hi,literature_academic,Hindi_North,quiet_room,यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता और मानवीय चेतना के परस्पर संबंधों पर आधारित है। (सैंपल 92),hi_sample_092.wav,False
+HI-093,hi,general_fiction,Hindi_Central,moderate_ambient,लेखक ने अपने जीवन के संस्मरणों को अत्यंत भावुकता और सरलता के साथ प्रस्तुत किया है। (सैंपल 93),hi_sample_093.wav,False
+HI-094,hi,literature_academic,Hindi_North,quiet_room,गाँव की पगडंडियों से लेकर महानगरों की गगनचुंबी इमारतों तक का सफर बहुत लंबा था। (सैंपल 94),hi_sample_094.wav,False
+HI-095,hi,general_fiction,Hindi_Central,quiet_room,"विज्ञान और दर्शन जब एक धरातल पर मिलते हैं, तब ज्ञान का नया प्रकाश प्रस्फुटित होता है। (सैंपल 95)",hi_sample_095.wav,False
+HI-096,hi,literature_academic,Hindi_North,moderate_ambient,यहाँ नया पैराग्राफ शुरू किया जाना चाहिए क्योंकि विषय में परिवर्तन हो रहा है। (सैंपल 96),hi_sample_096.wav,True
+HI-097,hi,general_fiction,Hindi_Central,quiet_room,क्या इस सिद्धांत को व्यवहारिक जीवन में पूर्ण रूप से लागू किया जा सकता है? (सैंपल 97),hi_sample_097.wav,False
+HI-098,hi,literature_academic,Hindi_North,quiet_room,इतिहास साक्षी है कि विचारों की शक्ति किसी भी अस्त्र से अधिक प्रभावशाली होती है। (सैंपल 98),hi_sample_098.wav,False
+HI-099,hi,general_fiction,Hindi_Central,moderate_ambient,संविधान के मूल सिद्धांतों का पालन प्रत्येक नागरिक का परम कर्तव्य है। (सैंपल 99),hi_sample_099.wav,False
+HI-100,hi,literature_academic,Hindi_North,quiet_room,पर्यावरण संरक्षण केवल सरकार की जिम्मेदारी नहीं बल्कि जन-जन का संकल्प होना चाहिए। (सैंपल 100),hi_sample_100.wav,False
+EN-001,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 1)",en_sample_001.wav,False
+EN-002,en,technical_academic,Indian_English_Metro,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 2),en_sample_002.wav,False
+EN-003,en,creative_nonfiction,Indian_English_Southern,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 3),en_sample_003.wav,True
+EN-004,en,technical_academic,Indian_English_Metro,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 4),en_sample_004.wav,False
+EN-005,en,creative_nonfiction,Indian_English_Southern,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 5)",en_sample_005.wav,False
+EN-006,en,technical_academic,Indian_English_Metro,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 6),en_sample_006.wav,False
+EN-007,en,creative_nonfiction,Indian_English_Southern,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 7)",en_sample_007.wav,False
+EN-008,en,technical_academic,Indian_English_Metro,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 8),en_sample_008.wav,False
+EN-009,en,creative_nonfiction,Indian_English_Southern,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 9),en_sample_009.wav,False
+EN-010,en,technical_academic,Indian_English_Metro,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 10)",en_sample_010.wav,True
+EN-011,en,creative_nonfiction,Indian_English_Southern,quiet_room,Every researcher in the department contributed to the empirical validation of the hypothesis. (Sample 11),en_sample_011.wav,False
+EN-012,en,technical_academic,Indian_English_Metro,office_ambient,"Effective technical communication requires precision, brevity, and accessible structure. (Sample 12)",en_sample_012.wav,False
+EN-013,en,creative_nonfiction,Indian_English_Southern,quiet_room,The dataset was curated from peer-reviewed publications spanning the past two decades. (Sample 13),en_sample_013.wav,False
+EN-014,en,technical_academic,Indian_English_Metro,quiet_room,We must carefully distinguish between correlation and causation in observational studies. (Sample 14),en_sample_014.wav,False
+EN-015,en,creative_nonfiction,Indian_English_Southern,office_ambient,Modern operating systems provide robust isolation primitives to protect kernel integrity. (Sample 15),en_sample_015.wav,False
+EN-016,en,technical_academic,Indian_English_Metro,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 16)",en_sample_016.wav,False
+EN-017,en,creative_nonfiction,Indian_English_Southern,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 17),en_sample_017.wav,False
+EN-018,en,technical_academic,Indian_English_Metro,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 18),en_sample_018.wav,True
+EN-019,en,creative_nonfiction,Indian_English_Southern,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 19),en_sample_019.wav,False
+EN-020,en,technical_academic,Indian_English_Metro,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 20)",en_sample_020.wav,False
+EN-021,en,creative_nonfiction,Indian_English_Southern,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 21),en_sample_021.wav,False
+EN-022,en,technical_academic,Indian_English_Metro,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 22)",en_sample_022.wav,False
+EN-023,en,creative_nonfiction,Indian_English_Southern,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 23),en_sample_023.wav,False
+EN-024,en,technical_academic,Indian_English_Metro,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 24),en_sample_024.wav,False
+EN-025,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 25)",en_sample_025.wav,True
+EN-026,en,technical_academic,Indian_English_Metro,quiet_room,Every researcher in the department contributed to the empirical validation of the hypothesis. (Sample 26),en_sample_026.wav,False
+EN-027,en,creative_nonfiction,Indian_English_Southern,office_ambient,"Effective technical communication requires precision, brevity, and accessible structure. (Sample 27)",en_sample_027.wav,False
+EN-028,en,technical_academic,Indian_English_Metro,quiet_room,The dataset was curated from peer-reviewed publications spanning the past two decades. (Sample 28),en_sample_028.wav,False
+EN-029,en,creative_nonfiction,Indian_English_Southern,quiet_room,We must carefully distinguish between correlation and causation in observational studies. (Sample 29),en_sample_029.wav,False
+EN-030,en,technical_academic,Indian_English_Metro,office_ambient,Modern operating systems provide robust isolation primitives to protect kernel integrity. (Sample 30),en_sample_030.wav,False
+EN-031,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 31)",en_sample_031.wav,False
+EN-032,en,technical_academic,Indian_English_Metro,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 32),en_sample_032.wav,False
+EN-033,en,creative_nonfiction,Indian_English_Southern,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 33),en_sample_033.wav,True
+EN-034,en,technical_academic,Indian_English_Metro,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 34),en_sample_034.wav,False
+EN-035,en,creative_nonfiction,Indian_English_Southern,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 35)",en_sample_035.wav,False
+EN-036,en,technical_academic,Indian_English_Metro,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 36),en_sample_036.wav,False
+EN-037,en,creative_nonfiction,Indian_English_Southern,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 37)",en_sample_037.wav,False
+EN-038,en,technical_academic,Indian_English_Metro,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 38),en_sample_038.wav,False
+EN-039,en,creative_nonfiction,Indian_English_Southern,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 39),en_sample_039.wav,False
+EN-040,en,technical_academic,Indian_English_Metro,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 40)",en_sample_040.wav,True
+EN-041,en,creative_nonfiction,Indian_English_Southern,quiet_room,Every researcher in the department contributed to the empirical validation of the hypothesis. (Sample 41),en_sample_041.wav,False
+EN-042,en,technical_academic,Indian_English_Metro,office_ambient,"Effective technical communication requires precision, brevity, and accessible structure. (Sample 42)",en_sample_042.wav,False
+EN-043,en,creative_nonfiction,Indian_English_Southern,quiet_room,The dataset was curated from peer-reviewed publications spanning the past two decades. (Sample 43),en_sample_043.wav,False
+EN-044,en,technical_academic,Indian_English_Metro,quiet_room,We must carefully distinguish between correlation and causation in observational studies. (Sample 44),en_sample_044.wav,False
+EN-045,en,creative_nonfiction,Indian_English_Southern,office_ambient,Modern operating systems provide robust isolation primitives to protect kernel integrity. (Sample 45),en_sample_045.wav,False
+EN-046,en,technical_academic,Indian_English_Metro,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 46)",en_sample_046.wav,False
+EN-047,en,creative_nonfiction,Indian_English_Southern,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 47),en_sample_047.wav,False
+EN-048,en,technical_academic,Indian_English_Metro,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 48),en_sample_048.wav,True
+EN-049,en,creative_nonfiction,Indian_English_Southern,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 49),en_sample_049.wav,False
+EN-050,en,technical_academic,Indian_English_Metro,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 50)",en_sample_050.wav,False
+EN-051,en,creative_nonfiction,Indian_English_Southern,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 51),en_sample_051.wav,False
+EN-052,en,technical_academic,Indian_English_Metro,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 52)",en_sample_052.wav,False
+EN-053,en,creative_nonfiction,Indian_English_Southern,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 53),en_sample_053.wav,False
+EN-054,en,technical_academic,Indian_English_Metro,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 54),en_sample_054.wav,False
+EN-055,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 55)",en_sample_055.wav,True
+EN-056,en,technical_academic,Indian_English_Metro,quiet_room,Every researcher in the department contributed to the empirical validation of the hypothesis. (Sample 56),en_sample_056.wav,False
+EN-057,en,creative_nonfiction,Indian_English_Southern,office_ambient,"Effective technical communication requires precision, brevity, and accessible structure. (Sample 57)",en_sample_057.wav,False
+EN-058,en,technical_academic,Indian_English_Metro,quiet_room,The dataset was curated from peer-reviewed publications spanning the past two decades. (Sample 58),en_sample_058.wav,False
+EN-059,en,creative_nonfiction,Indian_English_Southern,quiet_room,We must carefully distinguish between correlation and causation in observational studies. (Sample 59),en_sample_059.wav,False
+EN-060,en,technical_academic,Indian_English_Metro,office_ambient,Modern operating systems provide robust isolation primitives to protect kernel integrity. (Sample 60),en_sample_060.wav,False
+EN-061,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 61)",en_sample_061.wav,False
+EN-062,en,technical_academic,Indian_English_Metro,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 62),en_sample_062.wav,False
+EN-063,en,creative_nonfiction,Indian_English_Southern,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 63),en_sample_063.wav,True
+EN-064,en,technical_academic,Indian_English_Metro,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 64),en_sample_064.wav,False
+EN-065,en,creative_nonfiction,Indian_English_Southern,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 65)",en_sample_065.wav,False
+EN-066,en,technical_academic,Indian_English_Metro,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 66),en_sample_066.wav,False
+EN-067,en,creative_nonfiction,Indian_English_Southern,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 67)",en_sample_067.wav,False
+EN-068,en,technical_academic,Indian_English_Metro,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 68),en_sample_068.wav,False
+EN-069,en,creative_nonfiction,Indian_English_Southern,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 69),en_sample_069.wav,False
+EN-070,en,technical_academic,Indian_English_Metro,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 70)",en_sample_070.wav,True
+EN-071,en,creative_nonfiction,Indian_English_Southern,quiet_room,Every researcher in the department contributed to the empirical validation of the hypothesis. (Sample 71),en_sample_071.wav,False
+EN-072,en,technical_academic,Indian_English_Metro,office_ambient,"Effective technical communication requires precision, brevity, and accessible structure. (Sample 72)",en_sample_072.wav,False
+EN-073,en,creative_nonfiction,Indian_English_Southern,quiet_room,The dataset was curated from peer-reviewed publications spanning the past two decades. (Sample 73),en_sample_073.wav,False
+EN-074,en,technical_academic,Indian_English_Metro,quiet_room,We must carefully distinguish between correlation and causation in observational studies. (Sample 74),en_sample_074.wav,False
+EN-075,en,creative_nonfiction,Indian_English_Southern,office_ambient,Modern operating systems provide robust isolation primitives to protect kernel integrity. (Sample 75),en_sample_075.wav,False
+EN-076,en,technical_academic,Indian_English_Metro,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 76)",en_sample_076.wav,False
+EN-077,en,creative_nonfiction,Indian_English_Southern,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 77),en_sample_077.wav,False
+EN-078,en,technical_academic,Indian_English_Metro,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 78),en_sample_078.wav,True
+EN-079,en,creative_nonfiction,Indian_English_Southern,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 79),en_sample_079.wav,False
+EN-080,en,technical_academic,Indian_English_Metro,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 80)",en_sample_080.wav,False
+EN-081,en,creative_nonfiction,Indian_English_Southern,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 81),en_sample_081.wav,False
+EN-082,en,technical_academic,Indian_English_Metro,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 82)",en_sample_082.wav,False
+EN-083,en,creative_nonfiction,Indian_English_Southern,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 83),en_sample_083.wav,False
+EN-084,en,technical_academic,Indian_English_Metro,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 84),en_sample_084.wav,False
+EN-085,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 85)",en_sample_085.wav,True
+EN-086,en,technical_academic,Indian_English_Metro,quiet_room,Every researcher in the department contributed to the empirical validation of the hypothesis. (Sample 86),en_sample_086.wav,False
+EN-087,en,creative_nonfiction,Indian_English_Southern,office_ambient,"Effective technical communication requires precision, brevity, and accessible structure. (Sample 87)",en_sample_087.wav,False
+EN-088,en,technical_academic,Indian_English_Metro,quiet_room,The dataset was curated from peer-reviewed publications spanning the past two decades. (Sample 88),en_sample_088.wav,False
+EN-089,en,creative_nonfiction,Indian_English_Southern,quiet_room,We must carefully distinguish between correlation and causation in observational studies. (Sample 89),en_sample_089.wav,False
+EN-090,en,technical_academic,Indian_English_Metro,office_ambient,Modern operating systems provide robust isolation primitives to protect kernel integrity. (Sample 90),en_sample_090.wav,False
+EN-091,en,creative_nonfiction,Indian_English_Southern,quiet_room,"In this opening chapter, we investigate the foundational principles of distributed systems. (Sample 91)",en_sample_091.wav,False
+EN-092,en,technical_academic,Indian_English_Metro,quiet_room,The author presents a compelling narrative that bridges historical context and future projections. (Sample 92),en_sample_092.wav,False
+EN-093,en,creative_nonfiction,Indian_English_Southern,office_ambient,Please insert a new paragraph here to clearly delineate the methodology from the discussion. (Sample 93),en_sample_093.wav,True
+EN-094,en,technical_academic,Indian_English_Metro,quiet_room,Quantitative measurements reveal a statistically significant correlation between latency and throughput. (Sample 94),en_sample_094.wav,False
+EN-095,en,creative_nonfiction,Indian_English_Southern,quiet_room,"Can these algorithmic optimizations be sustained under high concurrency workloads, question mark (Sample 95)",en_sample_095.wav,False
+EN-096,en,technical_academic,Indian_English_Metro,office_ambient,Academic integrity demands rigorous citation of prior art and honest acknowledgement of limitations. (Sample 96),en_sample_096.wav,False
+EN-097,en,creative_nonfiction,Indian_English_Southern,quiet_room,"The architecture consists of three decoupled layers: data ingestion, processing, and presentation. (Sample 97)",en_sample_097.wav,False
+EN-098,en,technical_academic,Indian_English_Metro,quiet_room,He walked toward the riverbank as the golden dusk settled across the tranquil valley. (Sample 98),en_sample_098.wav,False
+EN-099,en,creative_nonfiction,Indian_English_Southern,office_ambient,Machine learning models must be resilient against adversarial inputs and distributional shift. (Sample 99),en_sample_099.wav,False
+EN-100,en,technical_academic,Indian_English_Metro,quiet_room,"In conclusion, the proposed approach achieves state-of-the-art accuracy with minimal computational overhead, full stop (Sample 100)",en_sample_100.wav,True
+HG-001,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 1)",hg_sample_001.wav,True
+HG-002,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 2),hg_sample_002.wav,False
+HG-003,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 3),hg_sample_003.wav,False
+HG-004,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 4),hg_sample_004.wav,True
+HG-005,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 5)",hg_sample_005.wav,False
+HG-006,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 6),hg_sample_006.wav,False
+HG-007,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 7),hg_sample_007.wav,False
+HG-008,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 8)",hg_sample_008.wav,True
+HG-009,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 9),hg_sample_009.wav,False
+HG-010,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 10),hg_sample_010.wav,False
+HG-011,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Indian authors ke liye bilingual publishing platform provide karna ek revolutionary step hai. (Item 11),hg_sample_011.wav,False
+HG-012,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Agar hum cache layer integrate karte hain toh database load significantly reduce ho jayega. (Item 12),hg_sample_012.wav,False
+HG-013,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Conference presentation ke liye hume visual diagrams aur flowcharts include karne honge. (Item 13),hg_sample_013.wav,False
+HG-014,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Audio recording ke time background noise suppress karne ke liye filter apply karo. (Item 14),hg_sample_014.wav,False
+HG-015,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,"Final conclusion yeh hai ki open-source models commercial applications ke liye fully viable hain, full stop (Item 15)",hg_sample_015.wav,True
+HG-016,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 16)",hg_sample_016.wav,True
+HG-017,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 17),hg_sample_017.wav,False
+HG-018,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 18),hg_sample_018.wav,False
+HG-019,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 19),hg_sample_019.wav,True
+HG-020,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 20)",hg_sample_020.wav,False
+HG-021,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 21),hg_sample_021.wav,False
+HG-022,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 22),hg_sample_022.wav,False
+HG-023,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 23)",hg_sample_023.wav,True
+HG-024,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 24),hg_sample_024.wav,False
+HG-025,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 25),hg_sample_025.wav,False
+HG-026,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Indian authors ke liye bilingual publishing platform provide karna ek revolutionary step hai. (Item 26),hg_sample_026.wav,False
+HG-027,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Agar hum cache layer integrate karte hain toh database load significantly reduce ho jayega. (Item 27),hg_sample_027.wav,False
+HG-028,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Conference presentation ke liye hume visual diagrams aur flowcharts include karne honge. (Item 28),hg_sample_028.wav,False
+HG-029,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Audio recording ke time background noise suppress karne ke liye filter apply karo. (Item 29),hg_sample_029.wav,False
+HG-030,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,"Final conclusion yeh hai ki open-source models commercial applications ke liye fully viable hain, full stop (Item 30)",hg_sample_030.wav,True
+HG-031,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 31)",hg_sample_031.wav,True
+HG-032,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 32),hg_sample_032.wav,False
+HG-033,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 33),hg_sample_033.wav,False
+HG-034,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 34),hg_sample_034.wav,True
+HG-035,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 35)",hg_sample_035.wav,False
+HG-036,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 36),hg_sample_036.wav,False
+HG-037,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 37),hg_sample_037.wav,False
+HG-038,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 38)",hg_sample_038.wav,True
+HG-039,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 39),hg_sample_039.wav,False
+HG-040,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 40),hg_sample_040.wav,False
+HG-041,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Indian authors ke liye bilingual publishing platform provide karna ek revolutionary step hai. (Item 41),hg_sample_041.wav,False
+HG-042,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Agar hum cache layer integrate karte hain toh database load significantly reduce ho jayega. (Item 42),hg_sample_042.wav,False
+HG-043,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Conference presentation ke liye hume visual diagrams aur flowcharts include karne honge. (Item 43),hg_sample_043.wav,False
+HG-044,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Audio recording ke time background noise suppress karne ke liye filter apply karo. (Item 44),hg_sample_044.wav,False
+HG-045,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,"Final conclusion yeh hai ki open-source models commercial applications ke liye fully viable hain, full stop (Item 45)",hg_sample_045.wav,True
+HG-046,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 46)",hg_sample_046.wav,True
+HG-047,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 47),hg_sample_047.wav,False
+HG-048,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 48),hg_sample_048.wav,False
+HG-049,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 49),hg_sample_049.wav,True
+HG-050,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 50)",hg_sample_050.wav,False
+HG-051,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 51),hg_sample_051.wav,False
+HG-052,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 52),hg_sample_052.wav,False
+HG-053,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 53)",hg_sample_053.wav,True
+HG-054,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 54),hg_sample_054.wav,False
+HG-055,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 55),hg_sample_055.wav,False
+HG-056,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Indian authors ke liye bilingual publishing platform provide karna ek revolutionary step hai. (Item 56),hg_sample_056.wav,False
+HG-057,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Agar hum cache layer integrate karte hain toh database load significantly reduce ho jayega. (Item 57),hg_sample_057.wav,False
+HG-058,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Conference presentation ke liye hume visual diagrams aur flowcharts include karne honge. (Item 58),hg_sample_058.wav,False
+HG-059,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Audio recording ke time background noise suppress karne ke liye filter apply karo. (Item 59),hg_sample_059.wav,False
+HG-060,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,"Final conclusion yeh hai ki open-source models commercial applications ke liye fully viable hain, full stop (Item 60)",hg_sample_060.wav,True
+HG-061,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 61)",hg_sample_061.wav,True
+HG-062,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 62),hg_sample_062.wav,False
+HG-063,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 63),hg_sample_063.wav,False
+HG-064,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 64),hg_sample_064.wav,True
+HG-065,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 65)",hg_sample_065.wav,False
+HG-066,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 66),hg_sample_066.wav,False
+HG-067,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 67),hg_sample_067.wav,False
+HG-068,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 68)",hg_sample_068.wav,True
+HG-069,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 69),hg_sample_069.wav,False
+HG-070,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 70),hg_sample_070.wav,False
+HG-071,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Indian authors ke liye bilingual publishing platform provide karna ek revolutionary step hai. (Item 71),hg_sample_071.wav,False
+HG-072,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Agar hum cache layer integrate karte hain toh database load significantly reduce ho jayega. (Item 72),hg_sample_072.wav,False
+HG-073,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Conference presentation ke liye hume visual diagrams aur flowcharts include karne honge. (Item 73),hg_sample_073.wav,False
+HG-074,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Audio recording ke time background noise suppress karne ke liye filter apply karo. (Item 74),hg_sample_074.wav,False
+HG-075,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,"Final conclusion yeh hai ki open-source models commercial applications ke liye fully viable hain, full stop (Item 75)",hg_sample_075.wav,True
+HG-076,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 76)",hg_sample_076.wav,True
+HG-077,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 77),hg_sample_077.wav,False
+HG-078,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 78),hg_sample_078.wav,False
+HG-079,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 79),hg_sample_079.wav,True
+HG-080,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 80)",hg_sample_080.wav,False
+HG-081,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 81),hg_sample_081.wav,False
+HG-082,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 82),hg_sample_082.wav,False
+HG-083,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 83)",hg_sample_083.wav,True
+HG-084,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 84),hg_sample_084.wav,False
+HG-085,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 85),hg_sample_085.wav,False
+HG-086,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Indian authors ke liye bilingual publishing platform provide karna ek revolutionary step hai. (Item 86),hg_sample_086.wav,False
+HG-087,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Agar hum cache layer integrate karte hain toh database load significantly reduce ho jayega. (Item 87),hg_sample_087.wav,False
+HG-088,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Conference presentation ke liye hume visual diagrams aur flowcharts include karne honge. (Item 88),hg_sample_088.wav,False
+HG-089,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Audio recording ke time background noise suppress karne ke liye filter apply karo. (Item 89),hg_sample_089.wav,False
+HG-090,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,"Final conclusion yeh hai ki open-source models commercial applications ke liye fully viable hain, full stop (Item 90)",hg_sample_090.wav,True
+HG-091,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Maine chapter two me machine learning model ka training pipeline explain kiya hai, full stop (Item 91)",hg_sample_091.wav,True
+HG-092,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Iss project ke liye hume local server pe PostgreSQL database configure karna hoga. (Item 92),hg_sample_092.wav,False
+HG-093,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Writer ne apne novel me Mumbai ke daily life ki ground reality depict ki hai. (Item 93),hg_sample_093.wav,False
+HG-094,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Please new paragraph add karo taaki introduction aur literature review alag ho sake. (Item 94),hg_sample_094.wav,True
+HG-095,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,"Kya iska implementation real-time streaming data ke saath efficiently work karega, question mark (Item 95)",hg_sample_095.wav,False
+HG-096,hinglish,tech_author_dictation,Hinglish_Urban,cafeteria_ambient,Testing ke dauran humne notice kiya ki network latency ki wajah se response delay ho raha tha. (Item 96),hg_sample_096.wav,False
+HG-097,hinglish,conversational_draft,Hinglish_Bilingual,quiet_room,Yeh concept samajhne ke liye pehle basic computer science concepts clear hone chahiye. (Item 97),hg_sample_097.wav,False
+HG-098,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,"Hume user privacy maintain karne ke liye client side encryption use karni padegi, full stop (Item 98)",hg_sample_098.wav,True
+HG-099,hinglish,conversational_draft,Hinglish_Bilingual,cafeteria_ambient,Editor ne review comments me terminology standardise karne ka suggestion diya hai. (Item 99),hg_sample_099.wav,False
+HG-100,hinglish,tech_author_dictation,Hinglish_Urban,quiet_room,Agla section start karne se pehle hum preliminary results summarize kar lete hain. (Item 100),hg_sample_100.wav,False
