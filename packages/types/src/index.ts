@@ -207,6 +207,8 @@ export * from './cover-studio';
 export * from './downloads-print';
 // Screen APIs (Task F5 for Claude's Screens)
 export * from './screen-apis';
+// Publishing Agreement & Pay-After-Approval (P2-T29)
+export * from './publishing-agreement';
 
 
 
