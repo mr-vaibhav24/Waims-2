@@ -157,6 +157,7 @@
 | S3 | prisha | ticket-s3-dev-seed | 2026-11-19 21:50 IST | review | ticket-s3-dev-seed | S3 done (one-command demo seed CLI, store seeding & dev route); pushed |
 | S4 | prisha | ticket-s4-e2e-lane-b | 2026-11-19 22:15 IST | review | ticket-s4-e2e-lane-b | S4 done (13 Playwright spec files covering happy & not-allowed paths per Lane B screen); pushed |
 | S5 | prisha | ticket-s5-a11y-audit | 2026-11-19 22:30 IST | review | ticket-s5-a11y-audit | S5 done (WCAG 2.2 AA & Lighthouse audit report for Claude; no UI edits); pushed |
+| S6 | prisha | ticket-s6-screen-apis-next10 | 2026-11-19 22:45 IST | review | ticket-s6-screen-apis-next10 | S6 done (10 backend endpoints & contracts for Claude's next screens, 14/14 tests pass); pushed |
 
 Status values: `in-progress` · `blocked` · `review` (PR open) · `needs-fix` (Claude QC found blocking issues) · `done` (merged and verified by Claude) · `released` (claim given up)
 
@@ -3462,6 +3463,49 @@ QC report — S5 Accessibility + Lighthouse audit
 - Logic: Full audit report of WCAG 2.2 Level AA and mobile/desktop Lighthouse standards. Focuses on actionable remediation items for Claude (Lane B) covering keyboard traps, color contrast ratios, screen reader announcement isolation, and mobile reflow.
 - Tests: Audited all public and studio/admin screens at 375 px and 1366 px. P0-T10-S7 and P8-T03-S1 ticked in roadmap.
 - Security self-check: No secrets committed. No UI or application logic altered.
+```
+
+```
+[2026-11-19 22:45 IST] prisha · DONE
+Ticket: S6 (APIs for Claude's Next Screens) · Branch: ticket-s6-screen-apis-next10 · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-s6-screen-apis-next10
+Acceptance criteria:
+- [x] P1-T07: GET /api/catalog/facets returns aggregated stream, language, workType, and pricing facet counts.
+- [x] P3-T07: Reviews API: GET /api/books/[id]/reviews (with format=jsonld Schema.org support), POST /api/books/[id]/reviews (blocks author self-review with 403), POST /api/books/[id]/reviews/[reviewId]/vote, POST /api/books/[id]/reviews/[reviewId]/reply.
+- [x] P3-T07 Moderation: GET /api/admin/reviews (staff queue), POST /api/admin/reviews/[id]/moderate (action: approve | reject | flag).
+- [x] P3-T09: Author analytics: GET /api/studio/analytics/series, GET /api/studio/analytics/export (CSV), and parameterized /api/analytics/author/[id]/series & export.
+- [x] P6-T01: Unified consultation pricing: GET /api/services/consultation/pricing (first call free per service type, ₹1,499 subsequently), auto-routing host table integrated into POST /api/bookings.
+- [x] P4-T04: Institution chapter review: GET /api/institutions/[id]/submissions/review returns audit history, POST updates decision with audit log trail.
+- [x] P2-T21b: Editorial desk tickets: GET /api/admin/editorial-desk/tickets flat paginated list with stage/workType/overdue filters.
+- [x] No UI files touched; 14/14 tests in apps/web/src/app/api/screen-apis.test.ts pass; Next.js 168/168 static pages build clean.
+
+API CONTRACT REFERENCE FOR CLAUDE (LANE B UI):
+1. Catalog Facets:
+   - Endpoint: `GET /api/catalog/facets`
+   - Response: `{ streams: Array<{ value, count }>, languages: Array<{ value, count }>, types: Array<{ value, count }>, pricing: Array<{ value, count }> }`
+2. Book Reviews:
+   - Moderation Queue: `GET /api/admin/reviews` -> `{ reviews: BookReview[], totalCount: number }`
+   - Moderation Action: `POST /api/admin/reviews/[id]/moderate` body: `{ action: "approve" | "reject" | "flag" }` -> `{ ok: true, review }`
+   - JSON-LD: `GET /api/books/[id]/reviews?format=jsonld` -> Schema.org Book object with `aggregateRating` and `review` array
+   - Helpful Vote: `POST /api/books/[id]/reviews/[reviewId]/vote` -> `{ ok: true, helpfulVotes }`
+   - Author Reply: `POST /api/books/[id]/reviews/[reviewId]/reply` body: `{ body: string, authorName?: string }` -> `{ ok: true, review }`
+3. Author Analytics:
+   - Series: `GET /api/studio/analytics/series?days=7|30|90` -> `{ authorId, days, summary: { views, reads, completions, listenMinutes }, dailySeries: Array<{ date, views, reads, completions, listenMinutes }>, trafficSources: Array<{ source, count }> }`
+   - CSV Export: `GET /api/studio/analytics/export?days=30` -> `Content-Type: text/csv` attachment
+4. Consultation Pricing & Host Routing:
+   - Pricing Check: `GET /api/services/consultation/pricing?type=publishing_help&guestId=...` -> `{ type, isFirstCallFree: boolean, fee: 0 | 1499, currency: "INR" }`
+   - Booking: `POST /api/bookings` automatically maps `type` to host and computes price if not specified.
+5. Institution Chapter Review:
+   - Review History: `GET /api/institutions/[id]/submissions/review?chapterId=...` -> `{ history: Array<{ id, decision, feedback, reviewerId, createdAt }> }`
+   - Action: `POST /api/institutions/[id]/submissions/review` body: `{ submissionId, chapterId, decision: "approve"|"changes_requested"|"reject", feedback: string }`
+6. Editorial Desk Tickets Flat List:
+   - Endpoint: `GET /api/admin/editorial-desk/tickets?page=1&limit=25&stage=&type=&editor=&overdue=true|false&q=`
+   - Response: `{ tickets: ReviewTicketRecord[], pagination: { page, limit, total, totalPages, hasNext, hasPrev }, countsByStage: { [stage]: count } }`
+
+QC report — S6 APIs for Claude's Next Screens
+- Logic: Full typed contracts in @waims/types, store handlers in @waims/db, Next.js route handlers with requireUser / can() RBAC guards and OWASP A01 isolation.
+- Tests: Added 14 comprehensive unit tests in apps/web/src/app/api/screen-apis.test.ts. All passing.
+- Security self-check: Strict RBAC check (staff / super_admin) on admin review queue and desk tickets; self-review block prevents authors reviewing their own book (403); sanitized input via Zod.
+- Data/migrations: In-memory store extensions with safe nullish fallbacks; zero breaking schema changes.
 ```
 
 ## 6. Templates
