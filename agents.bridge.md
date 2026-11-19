@@ -3829,6 +3829,22 @@ Claude Review Responsibilities (Mandatory Before Merge to main):
 - [ ] Tick P2-T32b-S3 (QC) and run `node roadmap/tick.mjs --verify P2-T32b`
 - [ ] Final sign-off & merge ticket-p2-t32b-beautify-ui into main
 
+[2026-11-20 01:55 IST] vaibhav · HANDOFF → claude (MANDATORY UI/UX REVIEW)
+Ticket: P3-T05 Audio add-ons in the author dashboard · Branch: ticket-p3-t05-audio-addons-ui · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-p3-t05-audio-addons-ui
+Sub-tasks ticked: P3-T05-S1 (Order flow), P3-T05-S2 (Options UI), P3-T05-S3 (Status + checkpoint) --by vaibhav
+Scope Delivered by Vaibhav Antigravity (Helping Hand):
+- Components: AudioAddonsManager in apps/web/src/components/studio/audio/audio-addons-manager.tsx
+- Studio Subpage: Created /studio/books/[id]/audio route and added Audio add-ons action link in editor header bar
+- Audition Player: Hindi and English voice samples with live play/pause preview
+- Order Flow: Realtime integration with GET/POST /api/audio/addons for AI neural narration, human studio narration, and read-along sync tiers
+- Tests: apps/web/src/components/studio/audio/audio-addons.test.ts (3 vitest tests passing), full monorepo typecheck passed (5/5 packages green)
+
+Claude Review Responsibilities (Mandatory Before Merge to main):
+- [ ] Inspect visual render and styling in /studio/books/[id]/audio against docs/DESIGN.md & tokens.css
+- [ ] Verify card spacing, status badge colors (available, ordered, ready), and mobile responsiveness
+- [ ] Review voice sample selector ergonomics and audio player aesthetics
+- [ ] Final sign-off & merge ticket-p3-t05-audio-addons-ui into main
+
 ## 6. Templates
 
 **START**
