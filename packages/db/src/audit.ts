@@ -94,7 +94,8 @@ export type AuditActionType =
   | 'publishing_cancelled_breach'
   | 'project_created'
   | 'project_updated'
-  | 'project_deleted';
+  | 'project_deleted'
+  | 'isbn_doi_assigned';
 
 export interface AuditPayload {
   actorId?: string;

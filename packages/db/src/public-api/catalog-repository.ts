@@ -615,6 +615,22 @@ export class PublicCatalogRepository {
     return null;
   }
 
+  public updateBookIdentifiers(
+    idOrSlug: string,
+    identifiers: { isbn?: string | null; doi?: string | null }
+  ): InternalPublicationRecord | null {
+    const needle = idOrSlug.trim().toLowerCase();
+    for (const pub of this.publications.values()) {
+      if (pub.id.toLowerCase() === needle || pub.slug.toLowerCase() === needle) {
+        if (identifiers.isbn !== undefined) pub.isbn = identifiers.isbn;
+        if (identifiers.doi !== undefined) pub.doi = identifiers.doi;
+        this.publications.set(pub.id, pub);
+        return pub;
+      }
+    }
+    return null;
+  }
+
   public listAuthors(rawQuery: PublicAuthorsQuery = {}): {
     data: PublicAuthorProfile[];
     pagination: PaginationMeta;
