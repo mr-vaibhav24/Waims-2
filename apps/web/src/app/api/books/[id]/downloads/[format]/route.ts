@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, DigitalDownloadFormatSchema } from '@waims/types';
 import { defaultDownloadsPrintStore, verifyDownloadToken } from '@waims/db';
 import { requireUser } from '../../../../../../lib/api-auth';
+import { ensureBookRegisteredForDownload } from '../../../../../../lib/downloads';
 
 function readErrorMeta(err: unknown): { code: string; status: number } | null {
   if (typeof err === 'object' && err !== null && 'code' in err && 'status' in err) {
@@ -29,6 +30,7 @@ export async function GET(
   if ('response' in auth) return auth.response;
 
   const { id: bookId, format: rawFormat } = await context.params;
+  await ensureBookRegisteredForDownload(bookId);
   const parsedFormat = DigitalDownloadFormatSchema.safeParse(rawFormat);
   if (!parsedFormat.success) {
     return NextResponse.json(

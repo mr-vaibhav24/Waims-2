@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { defaultDownloadsPrintStore } from '@waims/db';
 import { DigitalDownloadFormatSchema } from '@waims/types';
-import { downloader } from '../../../../lib/downloads';
+import { downloader, ensureBookRegisteredForDownload } from '../../../../lib/downloads';
 
 /*
  * Reader download (P2-T26b): signed-in reader; entitlement re-checked on every request (free →
@@ -15,6 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ bookId: 
   if (!user) return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(new URL(req.url).pathname)}`, req.url));
   const f = DigitalDownloadFormatSchema.safeParse(format);
   if (!f.success || !/^[A-Za-z0-9_-]{1,80}$/.test(bookId)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  await ensureBookRegisteredForDownload(bookId);
   try {
     const r = defaultDownloadsPrintStore.renderDigitalDownload(bookId, f.data, user);
     return new NextResponse(new Uint8Array(r.buffer), { headers: { 'Content-Type': r.contentType, 'Content-Disposition': `attachment; filename="${r.filename}"`, 'Cache-Control': 'private, no-store' } });
