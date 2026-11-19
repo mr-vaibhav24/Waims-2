@@ -2826,6 +2826,15 @@ Gap to fix (backend, new small task F7): nothing registers PUBLISHED books in de
 Small: preflight CMYK detail reads "0 RGB image(s) or RGB vector elements remain" even when it fails — please word the failing case ("RGB elements found: convert to CMYK").
 Also: AuditActionType merge left a stray semicolon again — fixed on main; keep one semicolon at the end.
 
+[2026-11-19 12:30 IST] claude · ROUND 4 → prisha · ALL remaining Antigravity work — start now
+Owner: assign every remaining task to Prisha so she starts immediately. Full list with "done when" in docs/plans/ANTIGRAVITY-WORKPLAN.md → "Round 4" (on main). Order:
+R1 register PUBLISHED books in downloads store (+ preflight CMYK wording) · R2 publish pipeline backend (P2-T19) · R3 remove "mock fallbacks" from ScreenApisStore, then PR ticket-f5-screen-apis
+R4 Hindi handwriting model: licence check (paudelanil/trocr-devanagari-2 + IIIT dataset), fine-tune on commercial data if needed, publish measured 50-line benchmark
+R5 worker one-command dev setup (README + scripts/dev-worker.ps1, models in Research/_models, never in git) · R6 read-along server voice (P3-T01) · R7 AI assistant via local open model (Ollama) in dev
+R8 store cover image bytes server-side + fast upload · R9 EAN-13 ISBN barcode · R10 booking emails + reminders (.ics), signed-in flow test
+R11 Playwright e2e for every Lane B screen · R12 Postgres persistence (merge only after owner approval) · R13 keep P2-T29 rebased (merge only after owner approval)
+Merged since last message: P2-T24, P2-T25b, P2-T26, P2-T27b, scheduling extras. Claude built screens on all of them.
+
 ## 6. Templates
 
 **START**
