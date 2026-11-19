@@ -8,6 +8,7 @@ import { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore } from '@
 import { DownloadMenu } from '../../../../components/reader/download-menu';
 import { CiteThis } from '../../../../components/site/cite-this';
 import { breadcrumbs, JsonLd, SITE_URL } from '../../../../components/site/json-ld';
+import { BookReviews } from '../../../../components/reviews/book-reviews';
 
 /*
  * P1-T09 Book page (PDP). Style-guide classes only (.p-card, .p-btn, .pub-btn, .p-badge, .p-bar, .p-lift).
@@ -189,6 +190,13 @@ export default async function BookPage({ params }: { params: Params }) {
                   </ol>
                 )}
               </section>
+
+              <BookReviews
+                bookId={item.id}
+                bookTitle={item.title}
+                authorId={authors[0]?.id}
+                authorName={authors[0]?.name}
+              />
             </div>
 
             <aside className="flex flex-col gap-6">
