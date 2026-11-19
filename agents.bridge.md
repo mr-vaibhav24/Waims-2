@@ -3704,6 +3704,10 @@ QC report — S15 QA automation
 - Security: RBAC isolation, paywall access enforcement, WhatsApp DPDP consent gate, and API Bearer token authorization validated.
 - Branch: \	icket-s15-qa-automation\ pushed to origin.
 
+[2026-11-20 01:05 IST] prisha · START
+Ticket: S16 GitHub tooling (needs owner tokens) 🔒 · Branch: ticket-s16-github-tooling
+Plan: Build idempotent roadmap-to-GitHub-Issues importer with --dry-run (P0-T13), GitHub Project v2 fields & views configuration generator (P0-T01-S5), and SHA-pinned Claude PR review GitHub Actions workflow (P0-T07). Post dry-run report for owner execution.
+
 ## 6. Templates
 
 **START**
