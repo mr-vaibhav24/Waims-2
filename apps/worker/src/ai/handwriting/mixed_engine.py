@@ -223,6 +223,40 @@ class BilingualHunspellRescorer:
         return rescored[:3]
 
 
+def _square_pad(image):
+    """Tight crop + aspect-preserving resize into a white 224x224 square (TrOCR-Devanagari card)."""
+    from PIL import Image, ImageOps  # type: ignore
+    bb = ImageOps.invert(image.convert("L")).getbbox()
+    if bb:
+        image = image.crop((max(0, bb[0] - 6), max(0, bb[1] - 6), bb[2] + 6, bb[3] + 6))
+    w, h = image.size
+    s = 224 / max(w, h)
+    image = image.resize((max(1, int(w * s)), max(1, int(h * s))))
+    pad = Image.new("RGB", (224, 224), (255, 255, 255))
+    pad.paste(image, ((224 - image.size[0]) // 2, (224 - image.size[1]) // 2))
+    return pad
+
+
+_TROCR_CACHE: Dict[str, Tuple[object, object]] = {}
+
+
+def _load_trocr(model_path: str, processor_cls, model_cls):
+    """Load each local TrOCR checkpoint once per worker process (was: once per word, seconds each)."""
+    hit = _TROCR_CACHE.get(model_path)
+    if hit is None:
+        try:
+            processor = processor_cls.from_pretrained(model_path, local_files_only=True)
+        except ValueError:
+            # Older checkpoints (e.g. ViTFeatureExtractor configs): build the processor from its parts
+            from transformers import AutoTokenizer, ViTImageProcessor  # type: ignore
+            processor = processor_cls(image_processor=ViTImageProcessor.from_pretrained(model_path, local_files_only=True),
+                                      tokenizer=AutoTokenizer.from_pretrained(model_path, local_files_only=True))
+        model = model_cls.from_pretrained(model_path, local_files_only=True)
+        model.eval()
+        hit = _TROCR_CACHE[model_path] = (processor, model)
+    return hit
+
+
 class IndicXlitTransliterator:
     """Self-hosted AI4Bharat IndicXlit (MIT) Roman-Hindi -> Devanagari transliterator."""
 
@@ -340,8 +374,9 @@ class MixedHandwritingEngine:
         source = "indic-trocr-hi" if script == "hi" else "trocr-base-handwritten-en"
         with io.BytesIO(png_bytes) as buf:
             image = Image.open(buf).convert("RGB")
-            processor = TrOCRProcessor.from_pretrained(model_path, local_files_only=True)
-            model = VisionEncoderDecoderModel.from_pretrained(model_path, local_files_only=True)
+            if script == "hi":
+                image = _square_pad(image)
+            processor, model = _load_trocr(model_path, TrOCRProcessor, VisionEncoderDecoderModel)
             pixel_values = processor(images=image, return_tensors="pt").pixel_values
             outputs = model.generate(
                 pixel_values,
