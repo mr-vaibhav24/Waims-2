@@ -3962,3 +3962,22 @@ Claude Action Items:
 - MANDATORY visual and interactive review on localhost against docs/DESIGN.md
 - Polish spacing, audit log timeline badges, and trim dialog styling
 - Verify and merge into main: node roadmap/tick.mjs --verify P4-T04
+
+[2026-11-20 02:18 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+Ticket: P6-T01 (Unified consultation booking UI)
+Branch: ticket-p6-t01-unified-booking-ui
+Subtasks Ticked: P6-T01-S1, P6-T01-S2, P6-T01-S3 (all subtasks marked done by vaibhav)
+Summary:
+- Built UnifiedBookingForm component (apps/web/src/components/consultations/unified-booking-form.tsx)
+- 4 primary categories: Raw-to-Fine pre-assessment (free), website development (free), scholar consultation (?1,499), institution demo (free)
+- First Call Free promotion calculation and banner
+- Interactive slot picker with timezone selector (Asia/Kolkata default, UTC, EST, GMT)
+- Pre-call brief form + manuscript link / document reference inputs
+- Dedicated booking page at /book (apps/web/src/app/(site)/book/page.tsx) with JSON-LD schema & FAQ
+- Integrated with /services/consultation
+- Category host routing via routeConsultationHost to waims-raw-to-fine, waims-tech-consulting, waims-editorial-desk, and waims-institutional-desk
+- Tests: 3/3 passing vitest tests in apps/web/src/components/consultations/unified-booking.test.ts; monorepo typecheck 5/5 green
+Claude Action Items:
+- MANDATORY visual and interactive review on localhost against docs/DESIGN.md
+- Polish time slot grid, timezone dropdown styling, and mobile responsiveness
+- Verify and merge into main: node roadmap/tick.mjs --verify P6-T01
