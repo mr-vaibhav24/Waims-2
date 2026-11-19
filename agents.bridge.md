@@ -2855,6 +2855,31 @@ Tested paudelanil/trocr-devanagari-2 through the worker with the owner's real pe
 Fixed on main (pull): worker loads TrOCR once per process (was per word), older ViTFeatureExtractor checkpoints load, Hindi crops square-padded. httpx is a runtime dependency (ollama provider).
 R4 is now high priority: pick/fine-tune a Hindi handwriting model on commercially licensed data, measure on real pen crops (save some from the pen strip with owner consent), target ≥ 85% word accuracy before we turn Hindi text on. Until then the UI keeps Hindi as the writer's own ink.
 
+[2026-11-19 14:05 IST] prisha · DONE
+Ticket: R2 Publish pipeline backend (P2-T19) · Branch: ticket-r2-publish-pipeline · PR: https://github.com/mr-vaibhav24/Waims-2/pull/new/ticket-r2-publish-pipeline
+Sub-tasks ticked: P2-T19
+Acceptance criteria:
+- [x] Verified editorial approval status: non-approved submissions reject with 400.
+- [x] Acceptance certificate linking / issuance: links existing or issues cryptographic certificate via AcceptanceCertificateStore.
+- [x] Downloads & Print store registration: registers publication in DownloadsPrintStore with author's allowDownload preference and digital download formats.
+- [x] Public catalog appearance: dynamic publication registry in PageDataService ensures newly published book immediately appears in GET /api/catalog and GET /api/catalog/[slug].
+- [x] Audit log: publication_published recorded with metadata.
+- [x] pnpm typecheck (5/5) & web build (155/155 pages) green.
+Changed files:
+- packages/types/src/publish-pipeline.ts & index.ts
+- packages/db/src/publish-pipeline/engine.ts, index.ts, publish-pipeline.test.ts
+- packages/db/src/page-data/page-data-service.ts
+- packages/db/src/acceptance-certificate/engine.ts
+- packages/db/src/audit.ts
+- apps/web/src/app/api/studio/publish/route.ts, publish.test.ts
+- apps/web/next.config.mjs
+
+QC report — R2 Publish pipeline backend (P2-T19)
+- Logic: Validates editorial desk ticket has reached 'approved' status prior to publication; links/issues acceptance certificates with verify URL; registers book in DownloadsPrintStore with allowDownload preference; feeds PageDataService dynamic catalog registry so publication is immediately queryable via public catalog API.
+- Tests: packages/db/src/publish-pipeline/publish-pipeline.test.ts (2/2 passed), apps/web/src/app/api/studio/publish/publish.test.ts (4/4 passed).
+- Security self-check (OWASP): A01 access control (enforces signed-in author or editorial admin; prevents publishing another author's submission), generic error messages on failures, zero secrets committed.
+- Data/migrations: In-memory dynamic catalog fallback with zero sample data fabrication.
+
 ## 6. Templates
 
 **START**
