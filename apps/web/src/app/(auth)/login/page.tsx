@@ -1,6 +1,16 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { AuthShell } from '../../../components/auth/auth-shell';
+import { AuthAlert, PasswordInput } from '../../../components/auth/auth-fields';
+
+/** Only same-site relative paths are allowed as a return address. */
+function safeNext(): string {
+  const n = new URLSearchParams(window.location.search).get('next') ?? '';
+  return /^\/(?!\/)[\w\-./?=&#%]*$/.test(n) ? n : '/';
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -12,94 +22,47 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
-
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Authentication failed');
-      } else if (data.requiresTwoFactor) {
-        window.location.href = '/verify-2fa';
-      } else {
-        window.location.href = '/';
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setError(data.error || 'Email or password is incorrect.');
+      else if (data.requiresTwoFactor) window.location.href = '/verify-2fa';
+      else window.location.href = safeNext();
     } catch {
-      setError('A network error occurred. Please try again.');
+      setError('We couldn’t reach the server. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-slate-900 text-white">
-      <div className="w-full max-w-md p-8 bg-slate-800 rounded-xl shadow-xl border border-slate-700">
-        <h1 className="text-2xl font-bold mb-2">Sign in to WAIMS</h1>
-        <p className="text-sm text-slate-400 mb-6">World Academic Publishing & Book Launch Portal</p>
-
-        {error && (
-          <div role="alert" className="p-3 mb-4 rounded bg-red-900/50 border border-red-700 text-red-200 text-sm">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              placeholder="author@university.edu"
-            />
-          </div>
-
-          <div>
-            <div className="flex justify-between items-center mb-1">
-              <label htmlFor="password" className="block text-sm font-medium">
-                Password
-              </label>
-              <a href="/forgot-password" className="text-xs text-emerald-400 hover:underline">
-                Forgot password?
-              </a>
-            </div>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-medium rounded-lg transition"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div className="mt-6 pt-6 border-t border-slate-700 text-center text-sm text-slate-400">
-          Don&apos;t have an account?{' '}
-          <a href="/register" className="text-emerald-400 hover:underline font-medium">
-            Register here
-          </a>
+    <AuthShell topRight={<>New to WAIMS? <Link className="auth-link" href="/register">Create an account</Link></>}>
+      <h1>Welcome back</h1>
+      <p className="sub">Sign in to continue to your studio and library.</p>
+      <form onSubmit={handleSubmit} className="auth-form">
+        {error && <AuthAlert>{error}</AuthAlert>}
+        <div className="auth-field">
+          <label htmlFor="email">Email</label>
+          <input id="email" className="auth-input" type="email" autoComplete="email" inputMode="email" required autoFocus
+            value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-invalid={error ? true : undefined} />
         </div>
-      </div>
-    </main>
+        <div className="auth-field">
+          <div className="lbl">
+            <label htmlFor="password">Password</label>
+            <Link className="auth-link" href="/forgot-password">Forgot password?</Link>
+          </div>
+          <PasswordInput id="password" autoComplete="current-password" required value={password}
+            onChange={(e) => setPassword(e.target.value)} aria-invalid={error ? true : undefined} />
+        </div>
+        <button type="submit" className="p-btn primary auth-btn" disabled={loading}>
+          {loading ? 'Signing in…' : <>Sign in <ArrowRight size={16} aria-hidden="true" /></>}
+        </button>
+      </form>
+      <div className="auth-alt">Don’t have an account? <Link href="/register">Create one, it’s free</Link></div>
+    </AuthShell>
   );
 }
