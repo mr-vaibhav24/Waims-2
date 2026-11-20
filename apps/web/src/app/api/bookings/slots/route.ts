@@ -3,6 +3,7 @@ import { AvailableSlotsQuerySchema, checkRateLimit } from '@waims/types';
 import {
   DEFAULT_CONSULTATION_HOST_ID,
   defaultConsultationBookingStore,
+  routeConsultationHost,
   SchedulingStoreError,
 } from '@waims/db';
 
@@ -16,7 +17,8 @@ export async function GET(req: NextRequest) {
   }
 
   const sp = req.nextUrl.searchParams;
-  const hostId = sp.get('hostId')?.trim() || DEFAULT_CONSULTATION_HOST_ID;
+  const type = sp.get('type')?.trim();
+  const hostId = sp.get('hostId')?.trim() || (type ? routeConsultationHost(type) : DEFAULT_CONSULTATION_HOST_ID);
   const fromDate = sp.get('fromDate')?.trim() || new Date().toISOString().slice(0, 10);
   const toDate =
     sp.get('toDate')?.trim() ||

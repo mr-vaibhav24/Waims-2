@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
 import { getService, SERVICES } from '../../../../content/services';
 import { breadcrumbs, faqPage, JsonLd, SITE_URL } from '../../../../components/site/json-ld';
-import { BookingPicker } from '../../../../components/site/booking-picker';
+import { UnifiedBookingForm } from '../../../../components/consultations/unified-booking-form';
 
 /* Service landing pages: answer-first summary, who it is for, what is included, steps, FAQ, one CTA. */
 export const dynamicParams = false;
@@ -55,9 +55,14 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       {s.slug === 'consultation' && (
         <section className="pub-sec" aria-labelledby="book">
-          <h2 id="book">Book a session</h2>
+          <div className="flex items-center justify-between mb-2">
+            <h2 id="book">Book a session</h2>
+            <Link href="/book" className="p-link text-[13px]">
+              Full Booking Portal →
+            </Link>
+          </div>
           <p className="lead">Choose a time that suits you. Sessions are online; the video link comes by email.</p>
-          <div className="max-w-3xl"><BookingPicker next={`/services/${s.slug}#book`} /></div>
+          <div className="max-w-4xl"><UnifiedBookingForm next={`/services/${s.slug}#book`} /></div>
         </section>
       )}
 
