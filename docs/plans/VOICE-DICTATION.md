@@ -20,10 +20,12 @@ Owner decision (2026-11-19): pause the pen / handwriting strip (accuracy too low
 
 ### Bake-Off Testset & Benchmark Harness (P2-T30)
 
+> **Status (Claude QC, 2026-11-20): NOT MEASURED YET.** WER/latency figures in the table above are *published* numbers from model cards/blogs, not our results. No consented recordings exist yet and the harness does not run models. Defaults below are **provisional** until the bake-off runs on our own audio.
+
 - **Dataset Manifest:** 300 curated utterances (`apps/worker/data/dictation_transcripts_300.csv`): exactly 100 Hindi, 100 English, 100 Hinglish across technical, literature, and fiction domains, with quiet and ambient noise conditions.
 - **Audio Directory:** `Research/_models/dictation-testset/` (ignored by git).
 - **Benchmark Runner:** `apps/worker/scripts/dictation_bakeoff.py` measures WER/CER via Levenshtein edit distance, time to first word (TTFW), peak memory, and voice commands.
-- **Production Defaults Chosen:**
+- **Provisional defaults (to confirm by the real bake-off):**
   1. **Hindi (`hi`):** `AI4Bharat IndicConformer 600M` (MIT, target WER ≤ 12%).
   2. **English (`en`):** `Whisper large-v3-turbo` via `faster-whisper` CPU `int8` (MIT, target WER ≤ 8%, first-words < 650 ms).
   3. **Hinglish (`hinglish`):** `Oriserve Whisper-Hindi2Hinglish-Prime` (Apache-2.0, target WER ≤ 15%).
