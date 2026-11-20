@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookA, Check, Copyright, Headphones, Info, Languages, Megaphone, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookA, Check, Plus, ShoppingBag, X, Copyright, Headphones, Info, Languages, Megaphone, type LucideIcon } from 'lucide-react';
 import { DEFAULT_PRICING_PLANS, DEFAULT_ADDONS } from '@waims/db/pricing';
 
 type Currency = 'INR' | 'USD';
@@ -19,6 +19,21 @@ export default function PricingPage() {
   const [currency, setCurrency] = useState<Currency>('INR');
   const personal = DEFAULT_PRICING_PLANS.filter((p) => p.interval !== 'yearly');
   const organisations = DEFAULT_PRICING_PLANS.filter((p) => p.interval === 'yearly');
+  // Add-on cart: a per-visitor convenience; the real order is built at checkout
+  const [cart, setCart] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('waims.addonCart') ?? '[]');
+      if (Array.isArray(saved)) setCart(saved.filter((id) => DEFAULT_ADDONS.some((a) => a.id === id)));
+    } catch { /* storage unavailable */ }
+  }, []);
+  const toggle = (id: string) => setCart((prev) => {
+    const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+    try { localStorage.setItem('waims.addonCart', JSON.stringify(next)); } catch { /* ignore */ }
+    return next;
+  });
+  const inCart = DEFAULT_ADDONS.filter((a) => cart.includes(a.id));
+  const subtotal = inCart.reduce((s, a) => s + (currency === 'INR' ? a.priceInr : a.priceUsd), 0);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
@@ -54,16 +69,40 @@ export default function PricingPage() {
       </div>
       <section aria-labelledby="addons">
         <div className="bento">
-          {DEFAULT_ADDONS.map((a) => (
-            <Link key={a.id} href={`/checkout?addon=${a.id}&currency=${currency}`} className="addon p-glass p-lift">
-              {(() => { const I = ADDON_ICONS[a.id]; return I ? <span className="ic"><I size={17} aria-hidden="true" /></span> : null; })()}
-              <h4>{a.name}</h4>
-              <p>{a.description}</p>
-              <div className="row">{money(currency, a.priceInr, a.priceUsd)}<span>Add <ArrowRight size={13} aria-hidden="true" className="inline" /></span></div>
-            </Link>
-          ))}
+          {DEFAULT_ADDONS.map((a) => {
+            const on = cart.includes(a.id);
+            const I = ADDON_ICONS[a.id];
+            return (
+              <article key={a.id} className={`addon p-glass p-lift${on ? ' on' : ''}`}>
+                {I && <span className="ic"><I size={17} aria-hidden="true" /></span>}
+                <h4>{a.name}</h4>
+                <p>{a.description}</p>
+                <div className="row">
+                  {money(currency, a.priceInr, a.priceUsd)}
+                  <button type="button" className="add" aria-pressed={on} onClick={() => toggle(a.id)}>
+                    {on ? <><Check size={14} aria-hidden="true" />Added</> : <><Plus size={14} aria-hidden="true" />Add</>}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
+
+      {inCart.length > 0 && (
+        <section className="cart p-glass" aria-label="Your add-ons" aria-live="polite">
+          <span className="cnt"><ShoppingBag size={17} aria-hidden="true" /><b>{inCart.length}</b></span>
+          <div className="chips">
+            {inCart.map((a) => (
+              <span key={a.id} className="chip"><span>{a.name}</span>
+                <button type="button" onClick={() => toggle(a.id)} aria-label={`Remove ${a.name}`}><X size={12} aria-hidden="true" /></button>
+              </span>
+            ))}
+          </div>
+          <div className="sum"><b>{money(currency, subtotal, subtotal)}</b><small>{currency === 'INR' ? '+ 18% GST at checkout' : 'No GST outside India'}</small></div>
+          <Link href={`/checkout?addons=${cart.join(',')}&currency=${currency}`} className="pub-btn ink">Checkout <ArrowRight size={16} aria-hidden="true" /></Link>
+        </section>
+      )}
     </div>
   );
 }

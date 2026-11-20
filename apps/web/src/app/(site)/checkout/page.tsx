@@ -24,7 +24,8 @@ const STATES = Object.entries(INDIAN_STATES).map(([code, name]) => ({ value: cod
 function CheckoutContent() {
   const sp = useSearchParams();
   const planId = sp.get('plan') || 'individual_author';
-  const addonId = sp.get('addon');
+  const addonIds = (sp.get('addons') ?? sp.get('addon') ?? '').split(',').filter((id) => DEFAULT_ADDONS.some((a) => a.id === id)).slice(0, 10);
+  const addonKey = addonIds.join(',');
   const currency: 'INR' | 'USD' = sp.get('currency') === 'USD' ? 'USD' : 'INR';
 
   const [name, setName] = useState('');
@@ -39,11 +40,19 @@ function CheckoutContent() {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
 
-  const item = useMemo(() => {
-    const addon = addonId ? DEFAULT_ADDONS.find((a) => a.id === addonId) : undefined;
-    const src = addon ?? DEFAULT_PRICING_PLANS.find((p) => p.id === planId) ?? DEFAULT_PRICING_PLANS[2]!;
-    return { title: src.name, description: src.description, price: currency === 'INR' ? src.priceInr : src.priceUsd, sacCode: src.sacCode };
-  }, [planId, addonId, currency]);
+  const lines = useMemo(() => {
+    const ids = addonKey ? addonKey.split(',') : [];
+    const pick = (x: { name: string; description: string; priceInr: number; priceUsd: number; sacCode?: string }) =>
+      ({ title: x.name, description: x.description, price: currency === 'INR' ? x.priceInr : x.priceUsd, sacCode: x.sacCode });
+    if (ids.length) return DEFAULT_ADDONS.filter((a) => ids.includes(a.id)).map(pick);
+    return [pick(DEFAULT_PRICING_PLANS.find((p) => p.id === planId) ?? DEFAULT_PRICING_PLANS[2]!)];
+  }, [planId, addonKey, currency]);
+  const item = {
+    title: lines.length === 1 ? lines[0]!.title : `${lines.length} add-on services`,
+    description: lines.length === 1 ? lines[0]!.description : lines.map((l) => l.title).join(', '),
+    price: lines.reduce((s, l) => s + l.price, 0),
+    sacCode: lines[0]!.sacCode,
+  };
 
   const discount = applied?.discountAmount ?? 0;
   const tax = useMemo(() => calculateGstBreakdown({
@@ -57,7 +66,7 @@ function CheckoutContent() {
     if (!coupon.trim()) return;
     setCouponError('');
     try {
-      const res = await fetch('/api/commerce/validate-coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: coupon.trim(), amount: item.price, planId }) });
+      const res = await fetch('/api/commerce/validate-coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: coupon.trim(), amount: item.price, planId: addonKey ? undefined : planId }) });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.valid) setApplied({ code: coupon.trim().toUpperCase(), discountAmount: d.discountAmount });
       else { setApplied(null); setCouponError(d.error || 'That code isn’t valid.'); }
@@ -139,8 +148,8 @@ function CheckoutContent() {
 
         <aside className="co-card p-glass co-sum" aria-label="Order summary">
           <h2>Order summary</h2>
-          <div className="co-item"><b>{item.title}</b><p>{item.description}</p><small>SAC {item.sacCode}</small></div>
-          <div className="co-line"><span>Price</span><span>{fmt(item.price)}</span></div>
+          <div className="co-item"><b>{item.title}</b>{lines.length === 1 && <p>{item.description}</p>}{item.sacCode && <small>SAC {item.sacCode}</small>}</div>
+          {lines.map((l) => <div key={l.title} className="co-line"><span>{l.title}</span><span>{fmt(l.price)}</span></div>)}
           {discount > 0 && <div className="co-line ok"><span>Promo {applied?.code}</span><span>−{fmt(discount)}</span></div>}
           {tax.taxType === 'intra_state' ? (<>
             <div className="co-line sub"><span>CGST 9%</span><span>{fmt(tax.cgstAmount)}</span></div>
