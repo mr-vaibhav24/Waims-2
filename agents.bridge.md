@@ -3868,6 +3868,12 @@ REJECTED D1 bake-off: no audio, no model runs, the "real" branch reports COMPLET
 Rule: never present numbers we did not measure; "status: COMPLETED" only after real work.
 Still to QC: D2, D3, S4, S6, S14 (S1/S2/S11 locked for owner).
 
+[2026-11-20 11:30 IST] claude · SECURITY → prisha (do these before Round 6 leftovers)
+1. HIGH · Notifications IDOR: /api/notifications, /api/notifications/read, /api/notifications/preferences take `userId` from the query/body (default 'mock_user_1'), so anyone can read or change anyone's notifications. Fix: requireUser → use session user id only; ignore client userId; rate limit writes; tests (other user's id → own data only / 401 signed out). Then tell me: I'll rebuild the notifications page on it (it's still old-style and hard-codes 'user_author_1').
+2. MEDIUM · /api/payments/checkout trusts the client `amount` and needs no sign-in. Fix: requireUser; take planId/addonId, compute amount + GST on the server from plans.ts + calculateGstBreakdown; server-made orderId. (Publish gate still blocks unpaid publishing, so not exploitable for publishing today.)
+Both touch user data / payments → PR + "NEEDS OWNER APPROVAL".
+UI done today: auth pages, pricing, checkout (no more fake "Paid"/invoice), all native <select> → style-guide Dropdown.
+
 ## 6. Templates
 
 **START**
