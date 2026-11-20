@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import { useActionState } from 'react';
@@ -43,13 +44,13 @@ export function AvailabilityForm({ rule }: { rule: HostAvailabilityRule }) {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="p-field"><span className="text-[12px] text-ink-2">Call length</span>
-          <select name="slot" defaultValue={rule.slotDurationMinutes} className="p-input">{[15, 20, 30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select>
+          <Dropdown name="slot" aria-label="Session length" defaultValue={String(rule.slotDurationMinutes)} options={[15, 20, 30, 45, 60, 90].map((m) => ({ value: String(m), label: `${m} minutes` }))} />
         </label>
         <label className="p-field"><span className="text-[12px] text-ink-2">Break between calls</span>
-          <select name="buffer" defaultValue={rule.bufferMinutes} className="p-input">{[0, 5, 10, 15, 30].map((m) => <option key={m} value={m}>{m ? `${m} minutes` : 'None'}</option>)}</select>
+          <Dropdown name="buffer" aria-label="Gap between sessions" defaultValue={String(rule.bufferMinutes)} options={[0, 5, 10, 15, 30].map((m) => ({ value: String(m), label: m ? `${m} minutes` : 'None' }))} />
         </label>
         <label className="p-field"><span className="text-[12px] text-ink-2">Time zone</span>
-          <select name="timezone" defaultValue={rule.timezone} className="p-input">{[...new Set([rule.timezone, ...TZ])].map((t) => <option key={t}>{t}</option>)}</select>
+          <Dropdown name="timezone" aria-label="Timezone" defaultValue={rule.timezone} options={[...new Set([rule.timezone, ...TZ])].map((t) => ({ value: t, label: t }))} />
         </label>
       </div>
 

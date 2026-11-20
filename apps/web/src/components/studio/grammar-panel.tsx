@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import type { Editor } from '@tiptap/react';
@@ -63,9 +64,7 @@ export function GrammarPanel({ editor }: { editor: Editor | null }) {
       <div className="flex items-center gap-2">
         <SpellCheck2 size={15} className="text-accent" aria-hidden="true" />
         <b className="text-[13px] text-ink">Spelling & grammar</b>
-        <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} className="ml-auto rounded-[6px] bg-transparent text-[12px] text-ink-2">
-          <option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option>
-        </select>
+        <div className="ml-auto"><Dropdown aria-label="Language" value={lang} onChange={(v) => setLang(v as typeof lang)} className="!min-w-[110px]" options={[{ value: 'auto', label: 'Auto' }, { value: 'en', label: 'English' }, { value: 'hi', label: 'हिन्दी' }]} /></div>
       </div>
       <button type="button" className="p-btn slim w-full justify-center" onClick={run} disabled={busy || !editor}>{busy ? <><Loader2 size={13} className="animate-spin" aria-hidden="true" />Checking…</> : 'Check this chapter'}</button>
       {issues && issues.length === 0 && !busy && <p className="flex items-center gap-1.5 text-[12.5px] text-ok"><CheckCheck size={14} aria-hidden="true" />No issues found</p>}

@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import Link from 'next/link';
@@ -256,17 +257,16 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
           {tab === 'print' && (
             <div className="grid gap-3">
               <label className="p-field"><span className="text-[12px] text-ink-2">Book size</span>
-                <select className="p-input" value={TRIMS.find((x) => Math.abs(x.w - g.trimWidthMm) < 0.5 && Math.abs(x.h - g.trimHeightMm) < 0.5)?.id ?? '6x9'}
-                  onChange={(e) => { const tr = TRIMS.find((x) => x.id === e.target.value)!; persist({ geometry: { ...g, trimWidthMm: tr.w, trimHeightMm: tr.h } }); }}>
-                  {TRIMS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-                </select></label>
+                <Dropdown aria-label="Book size" value={TRIMS.find((x) => Math.abs(x.w - g.trimWidthMm) < 0.5 && Math.abs(x.h - g.trimHeightMm) < 0.5)?.id ?? '6x9'}
+                  onChange={(v) => { const tr = TRIMS.find((x) => x.id === v)!; persist({ geometry: { ...g, trimWidthMm: tr.w, trimHeightMm: tr.h } }); }}
+                  options={TRIMS.map((x) => ({ value: x.id, label: x.label }))} /></label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="p-field"><span className="text-[12px] text-ink-2">Pages</span><input type="number" min={16} max={2000} defaultValue={d.pageCount} className="p-input" onBlur={(e) => { const n = Math.min(2000, Math.max(16, Number(e.target.value) || 16)); persist({ pageCount: n }); }} /></label>
                 <label className="p-field"><span className="text-[12px] text-ink-2">Binding</span>
-                  <select className="p-input" value={d.bindingType} onChange={(e) => persist({ bindingType: e.target.value as CoverDesignRecord['bindingType'] })}><option value="paperback">Paperback</option><option value="hardcover">Hardcover</option></select></label>
+                  <Dropdown aria-label="Binding" value={d.bindingType} onChange={(v) => persist({ bindingType: v as CoverDesignRecord['bindingType'] })} options={[{ value: 'paperback', label: 'Paperback' }, { value: 'hardcover', label: 'Hardcover' }]} /></label>
               </div>
               <label className="p-field"><span className="text-[12px] text-ink-2">Paper</span>
-                <select className="p-input" value={d.paperStock} onChange={(e) => persist({ paperStock: e.target.value as PaperStock })}>{PAPER.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+                <Dropdown aria-label="Paper" value={d.paperStock} onChange={(v) => persist({ paperStock: v as PaperStock })} options={PAPER.map((p) => ({ value: p.id, label: p.label }))} /></label>
               <dl className="grid grid-cols-2 gap-2 rounded-[12px] bg-[var(--p-surface-2)] p-3 text-[12.5px]">
                 {[['Spine width', `${g.spineWidthMm} mm`], ['Bleed', `${g.bleedMm} mm each side`], ['Full wrap', `${g.fullWrapWidthMm} × ${g.fullWrapHeightMm} mm`], ['Safe margin', `${g.safeMarginMm} mm`]].map(([k, v]) => (
                   <div key={k}><dt className="text-ink-2">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>

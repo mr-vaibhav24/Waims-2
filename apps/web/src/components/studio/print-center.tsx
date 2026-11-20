@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import Link from 'next/link';
@@ -74,16 +75,16 @@ export function PrintCenter({ bookId, title }: { bookId: string; title: string }
         <section className="p-card solid grid content-start gap-3">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Printer size={16} aria-hidden="true" />Print settings</h2>
           <label className="p-field"><span className="text-[12px] text-ink-2">What are you printing?</span>
-            <select className="p-input" value={req.workFormat} onChange={(e) => set({ workFormat: e.target.value as PrintWorkFormat })}>{FORMATS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
+            <Dropdown aria-label="What are you printing?" value={req.workFormat} onChange={(v) => set({ workFormat: v as PrintWorkFormat })} options={FORMATS.map((f) => ({ value: f.id, label: f.label }))} /></label>
           <label className="p-field"><span className="text-[12px] text-ink-2">Size</span>
-            <select className="p-input" value={trim} onChange={(e) => { const t = TRIMS.find((x) => x.id === e.target.value)!; set({ trimWidthMm: t.w, trimHeightMm: t.h }); }}>{TRIMS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
+            <Dropdown aria-label="Size" value={trim} onChange={(v) => { const t = TRIMS.find((x) => x.id === v)!; set({ trimWidthMm: t.w, trimHeightMm: t.h }); }} options={TRIMS.map((t) => ({ value: t.id, label: t.label }))} /></label>
           <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
             <label className="p-field"><span className="text-[12px] text-ink-2">Pages</span><input type="number" min={1} max={2000} className="p-input" defaultValue={req.pageCount} onBlur={(e) => set({ pageCount: Math.max(1, Math.min(2000, Number(e.target.value) || 1)) })} /></label>
             <label className="p-field"><span className="text-[12px] text-ink-2">Bleed (mm)</span><input type="number" min={0} max={10} step={0.5} className="p-input" defaultValue={req.bleedMm} onBlur={(e) => set({ bleedMm: Math.max(0, Math.min(10, Number(e.target.value) || 0)) })} /></label>
           </div>
           <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-            <label className="p-field"><span className="text-[12px] text-ink-2">Standard</span><select className="p-input" value={req.standard} onChange={(e) => set({ standard: e.target.value as 'PDF/X-4' })}><option>PDF/X-4</option><option>PDF/X-1a</option></select></label>
-            <label className="p-field"><span className="text-[12px] text-ink-2">Colour profile</span><select className="p-input" value={req.iccProfile} onChange={(e) => set({ iccProfile: e.target.value as 'FOGRA39' })}><option value="FOGRA39">FOGRA39 (India, EU)</option><option value="GRACoL">GRACoL (US)</option><option value="ISOcoated_v2">ISO Coated v2</option></select></label>
+            <label className="p-field"><span className="text-[12px] text-ink-2">Standard</span><Dropdown aria-label="Standard" value={req.standard} onChange={(v) => set({ standard: v as 'PDF/X-4' })} options={[{ value: 'PDF/X-4', label: 'PDF/X-4' }, { value: 'PDF/X-1a', label: 'PDF/X-1a' }]} /></label>
+            <label className="p-field"><span className="text-[12px] text-ink-2">Colour profile</span><Dropdown aria-label="Colour profile" value={req.iccProfile} onChange={(v) => set({ iccProfile: v as 'FOGRA39' })} options={[{ value: 'FOGRA39', label: 'FOGRA39 (India, EU)' }, { value: 'GRACoL', label: 'GRACoL (US)' }, { value: 'ISOcoated_v2', label: 'ISO Coated v2' }]} /></label>
           </div>
           <label className="p-check"><input type="checkbox" checked={!!req.hasRgbElements} onChange={(e) => set({ hasRgbElements: e.target.checked })} /> <span>Has colour photos from a phone or the web (RGB)</span></label>
           <label className="p-check"><input type="checkbox" checked={req.fontsEmbedded !== false} onChange={(e) => set({ fontsEmbedded: e.target.checked })} /> <span>Fonts are embedded</span></label>

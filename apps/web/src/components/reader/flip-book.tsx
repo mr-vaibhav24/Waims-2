@@ -118,7 +118,7 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
             <button type="button" onClick={read.toggle} aria-pressed={read.playing} className={`p-btn slim ${read.playing ? 'primary' : ''}`}>
               {read.playing ? <><Pause size={14} aria-hidden="true" />Pause</> : <><Headphones size={14} aria-hidden="true" />Listen</>}
             </button>
-            <select aria-label="Reading speed" value={String(read.rate)} onChange={(e) => read.setRate(Number(e.target.value))} className="p-input !h-8 w-[70px] shrink-0 !px-2 text-[12.5px]">{[0.75, 1, 1.25, 1.5].map((r) => <option key={r} value={r}>{r}×</option>)}</select>
+            <Dropdown aria-label="Reading speed" value={String(read.rate)} onChange={(v) => read.setRate(Number(v))} className="!min-w-[80px] shrink-0" options={[0.75, 1, 1.25, 1.5].map((r) => ({ value: String(r), label: `${r}×` }))} />
             {read.voices.length > 1 && <div className="hidden w-[170px] md:block"><Dropdown aria-label="Voice" value={read.voice} onChange={read.setVoice} options={read.voices.map((v) => ({ value: v.name, label: `${v.name.replace(/^Microsoft |^Google /, '').replace(/ Online.*$/, '').slice(0, 22)} · ${v.lang}` }))} /></div>}
           </span>
         )}

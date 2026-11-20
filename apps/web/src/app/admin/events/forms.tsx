@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import { useActionState } from 'react';
@@ -43,7 +44,7 @@ export function EventForm({ ev }: { ev?: PublicEventRecord }) {
         <label className="p-field"><span className="text-[12px] text-ink-2">Starts</span><input type="datetime-local" name="startsAt" required defaultValue={local(ev?.startsAt, tz)} className="p-input" /></label>
         <label className="p-field"><span className="text-[12px] text-ink-2">Ends</span><input type="datetime-local" name="endsAt" required defaultValue={local(ev?.endsAt, tz)} className="p-input" /></label>
         <label className="p-field"><span className="text-[12px] text-ink-2">Time zone</span>
-          <select name="timezone" defaultValue={tz} className="p-input">{[...new Set([tz, 'Asia/Kolkata', 'Asia/Dubai', 'Europe/London', 'America/New_York', 'UTC'])].map((t) => <option key={t}>{t}</option>)}</select></label>
+          <Dropdown name="timezone" aria-label="Timezone" defaultValue={tz} options={[...new Set([tz, 'Asia/Kolkata', 'Asia/Dubai', 'Europe/London', 'America/New_York', 'UTC'])].map((t) => ({ value: t, label: t }))} /></label>
       </div>
 
       <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--p-surface-2)] p-1 text-[13px]" role="radiogroup" aria-label="Format">
@@ -92,7 +93,7 @@ export function CategoryForm({ slug }: { slug: string }) {
       <input type="hidden" name="slug" value={slug} />
       <input name="name" required minLength={2} maxLength={160} className="p-input" placeholder="Category, e.g. Best debut novel" aria-label="Category name" />
       <div className="grid grid-cols-2 gap-2">
-        <select name="minQrateGrade" className="p-input" aria-label="Minimum Qrate grade" defaultValue=""><option value="">Any Qrate grade</option>{['A+', 'A', 'B+', 'B', 'C'].map((g) => <option key={g} value={g}>{g} or better</option>)}</select>
+        <Dropdown name="minQrateGrade" aria-label="Minimum Qrate grade" defaultValue="" options={[{ value: '', label: 'Any Qrate grade' }, ...['A+', 'A', 'B+', 'B', 'C'].map((g) => ({ value: g, label: `${g} or better` }))]} />
         <input name="maxNominees" type="number" min={1} max={500} className="p-input" placeholder="Max nominees" aria-label="Maximum nominees" />
       </div>
       <div className="flex items-center gap-2"><Msg s={s} /><button className="p-btn slim ml-auto" disabled={pending}><Plus size={13} aria-hidden="true" />Add category</button></div>

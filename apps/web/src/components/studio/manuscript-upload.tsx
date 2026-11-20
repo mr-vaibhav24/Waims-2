@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import Link from 'next/link';
@@ -75,7 +76,7 @@ export function ManuscriptUpload() {
           <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
             <label className="grid gap-1 text-[12.5px] text-ink-2">Title<input className="p-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={240} placeholder="Your book or article title" /></label>
             <label className="grid gap-1 text-[12.5px] text-ink-2">Language
-              <select className="p-input" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}><option value="en">English</option><option value="hi">हिन्दी</option><option value="mixed">Hindi + English</option></select></label>
+              <Dropdown aria-label="Language" value={lang} onChange={(v) => setLang(v as typeof lang)} options={[{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिन्दी' }, { value: 'mixed', label: 'Hindi + English' }]} /></label>
           </div>
           {err && <p role="alert" className="flex items-center gap-1.5 text-[13px] text-[#B91C1C]"><AlertTriangle size={14} aria-hidden="true" />{err}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3">

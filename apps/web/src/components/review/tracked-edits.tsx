@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import * as React from 'react';
 import type { DiffChunk, EditSuggestionRecord } from '@waims/types';
@@ -186,12 +187,12 @@ function Compare({ scope, submissionId, versions }: { scope: Scope; submissionId
   const [d, setD] = React.useState<{ chunks: DiffChunk[]; additionsCount: number; deletionsCount: number } | null>(null);
   React.useEffect(() => { let live = true; if (from !== to) void diffAction(scope, submissionId, from, to).then((r) => live && setD(r)); else setD(null); return () => { live = false; }; }, [scope, submissionId, from, to]);
   if (versions.length < 2) return <p className="flex items-center gap-1.5 text-[12.5px] text-ink-2"><History size={14} aria-hidden="true" />Only one version so far. Accepting a change creates a new version.</p>;
-  const opt = versions.map((v) => <option key={v.version} value={v.version}>v{v.version} · {fmt(v.createdAt)}</option>);
+  const opt = versions.map((v) => ({ value: String(v.version), label: `v${v.version} · ${fmt(v.createdAt)}` }));
   return (
     <div className="grid gap-2">
       <div className="grid grid-cols-2 gap-2 text-[12px] text-ink-2">
-        <label className="grid gap-1">From<select className="p-input" value={from} onChange={(e) => setFrom(Number(e.target.value))}>{opt}</select></label>
-        <label className="grid gap-1">To<select className="p-input" value={to} onChange={(e) => setTo(Number(e.target.value))}>{opt}</select></label>
+        <label className="grid gap-1">From<Dropdown aria-label="From version" value={String(from)} onChange={(v) => setFrom(Number(v))} options={opt} /></label>
+        <label className="grid gap-1">To<Dropdown aria-label="To version" value={String(to)} onChange={(v) => setTo(Number(v))} options={opt} /></label>
       </div>
       {d && <p className="text-[12px] text-ink-2"><span className="text-ok">+{d.additionsCount}</span> · <span className="text-[#B91C1C]">−{d.deletionsCount}</span> words</p>}
       <div className="max-h-[380px] overflow-y-auto rounded-[10px] bg-[#FFFDF8] p-3 font-read text-[13.5px] leading-[1.7] text-[#1C1C1C] whitespace-pre-line">

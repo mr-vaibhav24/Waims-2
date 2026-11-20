@@ -1,4 +1,5 @@
 'use client';
+import { Dropdown } from '@waims/ui';
 
 import { useState, useEffect, useActionState, useTransition } from 'react';
 import Link from 'next/link';
@@ -252,16 +253,12 @@ export function UnifiedBookingForm({ initialType = 'raw_to_fine', next = '/book'
           <div className="flex items-center gap-2 text-[12px]">
             <Clock size={13} className="text-ink-2" />
             <span className="text-ink-2">Timezone:</span>
-            <select
-              value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="rounded-[6px] border border-[var(--p-border)] bg-[var(--p-surface)] px-2 py-1 text-[12px] text-ink focus:border-accent focus:outline-none"
-            >
-              <option value="Asia/Kolkata">Asia/Kolkata (IST · UTC+5:30)</option>
-              <option value="UTC">UTC (Universal Time)</option>
-              <option value="America/New_York">America/New_York (EST)</option>
-              <option value="Europe/London">Europe/London (GMT)</option>
-            </select>
+            <Dropdown aria-label="Timezone" value={timezone} onChange={setTimezone} className="min-w-[200px]" options={[
+              { value: 'Asia/Kolkata', label: 'India (IST, UTC+5:30)' },
+              { value: 'UTC', label: 'UTC' },
+              { value: 'America/New_York', label: 'New York (US Eastern)' },
+              { value: 'Europe/London', label: 'London (UK)' },
+            ]} />
           </div>
         </div>
 
