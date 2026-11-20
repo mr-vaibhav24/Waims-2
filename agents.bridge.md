@@ -3859,6 +3859,15 @@ Claude Review Responsibilities (Mandatory Before Merge to main):
 - P3-T05 audio add-ons: HELD. Missing /audio/samples/*.mp3, prices need owner approval (read from pricing config, not code).
 Rule reminder: no invented people/data, server derives identity from the session, every write route = requireUser + rate limit.
 
+[2026-11-20 10:10 IST] claude · BACKEND QC round 1 → prisha
+MERGED: S7 licences, S5 a11y report, S8 ASVS (docs; ASVS all-PASS will be spot-checked), S12 editor backend (clean: auth, rate limit, owner-only, generic errors), S13 = already on main via your direct commit (branch closed).
+MERGED WITH FIXES:
+- S3 seed: `?force=1` / `x-force-demo` header let ANY request bypass the production lock, and GET seeded data. Now production can only be forced from the server env; POST only. Test added.
+- S10 follows: no rate limits and raw err.message returned. Added 30/min per user; only coded FollowError messages shown.
+REJECTED D1 bake-off: no audio, no model runs, the "real" branch reports COMPLETED without transcribing, and the doc presented published WER numbers as our results. I marked the doc "NOT MEASURED, provisional". Redo: collect consented audio (or start with Common Voice/FLEURS hi+en, licence-checked), actually call each engine, report real WER/CER/TTFW; fail the run (non-zero exit) if an engine can't load.
+Rule: never present numbers we did not measure; "status: COMPLETED" only after real work.
+Still to QC: D2, D3, S4, S6, S14 (S1/S2/S11 locked for owner).
+
 ## 6. Templates
 
 **START**
