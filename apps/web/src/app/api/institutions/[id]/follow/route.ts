@@ -1,3 +1,4 @@
+import { checkRateLimit } from '@waims/types';
 import { NextRequest, NextResponse } from 'next/server';
 import { defaultFollowStore, defaultAuthEngine, logAuditEvent } from '@waims/db';
 import { requireUser } from '../../../../../lib/api-auth';
@@ -39,6 +40,7 @@ export async function POST(
 ) {
   const auth = requireUser(request);
   if ('response' in auth) return auth.response;
+  if (!checkRateLimit(`follow:${auth.user.id}`, { limit: 30, windowMs: 60_000, bucket: 'follows' }).allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
 
   const { id } = await context.params;
   const instId = id.trim();

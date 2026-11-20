@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { defaultFollowStore, defaultAuthEngine, logAuditEvent } from '@waims/db';
-import { FollowActionInputSchema } from '@waims/types';
+import { FollowActionInputSchema, checkRateLimit } from '@waims/types';
 import { requireUser } from '../../../lib/api-auth';
 
 /**
@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = requireUser(request);
   if ('response' in auth) return auth.response;
+  if (!checkRateLimit(`follow:${auth.user.id}`, { limit: 30, windowMs: 60_000, bucket: 'follows' }).allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
 
   let body: unknown;
   try {
@@ -75,8 +76,8 @@ export async function POST(request: NextRequest) {
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err.message || 'Failed to follow target' },
-      { status: err.status || 400 }
+      { error: err?.code && typeof err.message === 'string' ? err.message : 'Failed to follow target' },
+      { status: typeof err?.status === 'number' && err.status < 500 ? err.status : 400 }
     );
   }
 }
@@ -88,6 +89,7 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const auth = requireUser(request);
   if ('response' in auth) return auth.response;
+  if (!checkRateLimit(`follow:${auth.user.id}`, { limit: 30, windowMs: 60_000, bucket: 'follows' }).allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
 
   let targetId: string | null = request.nextUrl.searchParams.get('targetId')?.trim() || null;
 
