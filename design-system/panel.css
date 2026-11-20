@@ -779,3 +779,52 @@ button.p-item:hover{background:var(--p-side-hover)}
 .auth-done .badge{width:56px;height:56px;margin:0 auto 18px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#34D399,#059669);box-shadow:0 10px 24px -10px rgba(5,150,105,.6)}
 .auth-legal{font-size:12px;color:var(--p-text-2);text-align:center;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.auth *{transition:none!important}}
+
+/* =====================================================================
+   PRICING + CHECKOUT (public site)
+   ===================================================================== */
+.seg{display:inline-flex;padding:4px;gap:4px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-brd);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.seg button{height:36px;padding:0 14px;border-radius:9px;border:0;background:transparent;color:var(--ink-2);font:550 13px var(--font-ui);cursor:pointer;transition:background .15s,color .15s}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.seg button:focus-visible{outline:2px solid var(--p-focus);outline-offset:2px}
+.plans{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;padding:24px;border-radius:18px}
+.plan.pop{border:1.5px solid color-mix(in srgb,var(--p-accent-2) 60%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--p-accent-2) 10%,transparent),0 18px 40px -20px rgba(37,82,224,.45)!important}
+.plan .tag{align-self:flex-start;font:650 11px var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);padding:4px 9px;border-radius:999px;background:var(--surface-2);margin-bottom:14px}
+.plan.pop .tag{background:var(--grad-cta);color:#fff}
+.plan h3{font:650 19px var(--font-ui);margin:0 0 6px}
+.plan .desc{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:0;min-height:42px}
+.plan .amt{margin:20px 0 4px;display:flex;align-items:baseline;gap:6px}
+.plan .amt b{font:700 34px/1 var(--font-ui);letter-spacing:-.02em}
+.plan .amt span{font-size:13px;color:var(--ink-2)}
+.plan .tax{font-size:12px;color:var(--ink-2);min-height:18px}
+.plan ul{list-style:none;margin:18px 0 22px;padding:18px 0 0;border-top:1px solid var(--line);display:grid;gap:10px;font-size:13.5px;line-height:1.5}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li svg{flex:none;margin-top:3px;color:var(--st-done)}
+.plan .pub-btn{margin-top:auto;justify-content:center;width:100%}
+.addons{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.addon{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:14px;text-decoration:none;color:inherit}
+.addon h4{font:600 15px var(--font-ui);margin:0}
+.addon p{font-size:13px;line-height:1.5;color:var(--ink-2);margin:0;flex:1}
+.addon .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:650}
+.addon .row span{font-size:13px;color:var(--link);font-weight:600}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;background:var(--tint);color:var(--ink)}
+.co{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:900px){.co{grid-template-columns:minmax(0,1fr) 380px}}
+.co-card{padding:24px;border-radius:18px}
+@media (max-width:480px){.co-card{padding:18px}}
+.co-card h2{font:650 17px var(--font-ui);margin:0 0 18px}
+.co-grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:560px){.co-grid.two{grid-template-columns:1fr 1fr}}
+.co-sum{position:sticky;top:88px}
+.co-line{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0}
+.co-line.sub{font-size:13px;color:var(--ink-2)}
+.co-line.ok{color:var(--st-done)}
+.co-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font:700 20px var(--font-ui)}
+.co-item{padding-bottom:16px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.co-item b{display:block;font-size:16px}
+.co-item p{margin:4px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.co-item small{display:block;margin-top:6px;font-size:12px;color:var(--ink-2)}
+.field-help{font-size:12px;color:var(--ink-2)}
+.field-err{font-size:12.5px;color:#B91C1C}
+[data-theme="dark"] .field-err{color:#FCA5A5}
