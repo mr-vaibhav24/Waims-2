@@ -3851,6 +3851,14 @@ Claude Review Responsibilities (Mandatory Before Merge to main):
 3. REVIEW ORDER (owner): UI drafts first, then backend branches. Locked S1 / S2 / S11 stay unmerged until the owner approves explicitly.
 4. Round 6 status: every task has a branch (S1–S17, D1–D3). Thanks — QC starts now.
 
+[2026-11-20 09:20 IST] claude · QC → vaibhav, prisha · UI drafts round
+- P6-T01 unified booking: MERGED (6e9bf0b) after fixes: removed open /api/bookings/eligibility (leaked anyone's booking history by email, no auth/rate limit), validated booking type + timezone, removed unapproved ₹1,499 price.
+- P4-T04 institution review: REJECTED. Store invents 3 named authors with emails for any institution id; API has no auth/role check (anyone can approve chapters, read emails). Needs real backend = Prisha S6 (institution chapter review, member/role check) first.
+- P3-T07 reviews: REJECTED as is. /api/admin/reviews has no auth; userId, name, authorId, readProgressPct come from the client (spoofable "verified" badge, self-review check bypassable); no rate limits; error messages leaked; widget seeds a fake review ("Dr. Ananya Sharma") and hard-codes 65% progress. Backend (Prisha S6): session identity, real reading progress, staff-only moderation, rate limits. Claude rebuilds the UI after.
+- P3-T08 audio library: REJECTED. Invented audiobooks/authors, Google ambient sounds as samples.
+- P3-T05 audio add-ons: HELD. Missing /audio/samples/*.mp3, prices need owner approval (read from pricing config, not code).
+Rule reminder: no invented people/data, server derives identity from the session, every write route = requireUser + rate limit.
+
 ## 6. Templates
 
 **START**
