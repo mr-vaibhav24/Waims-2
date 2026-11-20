@@ -58,8 +58,8 @@ const CATEGORIES: ConsultationCategory[] = [
     type: 'publishing_consultation',
     title: 'Scholar & Editorial Consultation',
     description: 'Direct 1-on-1 strategy with senior WAIMS editors on book launch, Qrate scoring, and open access.',
-    duration: '45 mins',
-    defaultPrice: '₹1,499',
+    duration: '30 mins',
+    defaultPrice: 'Fee on request',
     isFreeByDefault: false,
     icon: GraduationCap,
   },
@@ -68,7 +68,7 @@ const CATEGORIES: ConsultationCategory[] = [
     type: 'institution_demo',
     title: 'Institution & Library Demo',
     description: 'Walkthrough of university portals, faculty submission workflows, and NAAC/NIRF reporting.',
-    duration: '45 mins',
+    duration: '30 mins',
     defaultPrice: 'Free',
     isFreeByDefault: true,
     icon: Building,
@@ -231,11 +231,11 @@ export function UnifiedBookingForm({ initialType = 'raw_to_fine', next = '/book'
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-emerald-600 dark:text-emerald-400" />
             <span className="text-[13px] font-bold text-emerald-800 dark:text-emerald-300">
-              {isFreeCall ? 'First Call Free Promo Applied' : 'Standard Consultation'}
+              {isFreeCall ? 'Your first call is free' : 'Standard Consultation'}
             </span>
           </div>
           <span className="font-mono text-[13px] font-bold text-emerald-700 dark:text-emerald-300">
-            {isFreeCall ? '₹0 (Free)' : '₹1,499 + GST'}
+            {isFreeCall ? '₹0 (Free)' : 'Fee confirmed before the call'}
           </span>
         </div>
         <p className="mt-1 text-[12px] text-emerald-700/90 dark:text-emerald-400/90">

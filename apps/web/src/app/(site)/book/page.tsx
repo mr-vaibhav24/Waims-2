@@ -64,7 +64,7 @@ export default async function UnifiedBookingPage({ searchParams }: { searchParam
           <div>
             <h3 className="font-semibold text-ink">How does the &ldquo;First Call Free&rdquo; rule work?</h3>
             <p className="mt-1 text-ink-2 leading-relaxed">
-              Every customer is entitled to one complimentary advisory call per service domain (e.g. one free Raw-to-Fine pre-assessment, one free website consultation). Subsequent bookings are priced at ₹1,499.
+              Every customer is entitled to one complimentary advisory call per service domain (e.g. one free Raw-to-Fine pre-assessment, one free website consultation). Later calls in the same area are paid; our team confirms the fee with you before the call.
             </p>
           </div>
           <div>

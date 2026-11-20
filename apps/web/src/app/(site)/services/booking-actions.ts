@@ -1,7 +1,7 @@
 'use server';
 
 import { defaultConsultationBookingStore, routeConsultationHost } from '@waims/db';
-import type { CreateBookingRequest } from '@waims/types';
+import { BookingTypeSchema } from '@waims/types';
 import { z } from 'zod';
 import { getSessionUser } from '../../../lib/session';
 
@@ -26,15 +26,19 @@ export interface BookState {
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
+const safeType = (t: unknown) => BookingTypeSchema.catch('publishing_consultation').parse(t);
+const safeTz = (tz: unknown) => { try { const s = String(tz); new Intl.DateTimeFormat('en', { timeZone: s }); return s.length <= 64 ? s : 'Asia/Kolkata'; } catch { return 'Asia/Kolkata'; } };
 
 export async function getSlotsAction(
   type: string = 'publishing_consultation',
   timezone: string = 'Asia/Kolkata'
 ): Promise<{ slots: Slot[]; signedIn: boolean; hostId: string; isFree: boolean }> {
+  type = safeType(type);
+  timezone = safeTz(timezone);
   const hostId = routeConsultationHost(type);
   const now = new Date();
   const to = new Date(now.getTime() + 14 * 86_400_000);
-  let slots: Slot[] = [];
+  let slots: Slot[];
 
   try {
     slots = defaultConsultationBookingStore
@@ -68,10 +72,10 @@ export async function bookAction(_: BookState, form: FormData): Promise<BookStat
   const user = await getSessionUser();
   if (!user) return { ok: false, message: 'Please sign in to book a session.', signIn: true };
 
-  const type = String(form.get('type') || 'publishing_consultation');
+  const type = safeType(form.get('type'));
   const hostId = routeConsultationHost(type);
-  const timezone = String(form.get('timezone') || 'Asia/Kolkata');
-  const fileRef = String(form.get('fileRef') || '').trim();
+  const timezone = safeTz(form.get('timezone') || 'Asia/Kolkata');
+  const fileRef = String(form.get('fileRef') || '').trim().slice(0, 300);
 
   const parsed = z
     .object({
@@ -100,7 +104,7 @@ export async function bookAction(_: BookState, form: FormData): Promise<BookStat
     const booking = defaultConsultationBookingStore.createBooking(
       {
         hostId,
-        type: type as CreateBookingRequest['type'],
+        type,
         startUtc: slot.startUtc,
         endUtc: slot.endUtc,
         guestTimezone: timezone,
