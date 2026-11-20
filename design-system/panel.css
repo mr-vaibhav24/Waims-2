@@ -828,3 +828,30 @@ button.p-item:hover{background:var(--p-side-hover)}
 .field-help{font-size:12px;color:var(--ink-2)}
 .field-err{font-size:12.5px;color:#B91C1C}
 [data-theme="dark"] .field-err{color:#FCA5A5}
+
+/* Pricing v2: solid CTA, 3-up personal plans, tinted organisation plans, bento add-ons */
+.pub-btn.ink{background:var(--ink);color:var(--bg);box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+.pub-btn.ink:hover{background:color-mix(in srgb,var(--ink) 86%,var(--blue-600))}
+@media (min-width:900px){.plans.three{grid-template-columns:repeat(3,minmax(0,1fr))}.plans.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan.org{background:linear-gradient(160deg,color-mix(in srgb,var(--blue-50) 92%,transparent),color-mix(in srgb,var(--blue-100) 70%,transparent))!important;border-color:color-mix(in srgb,var(--blue-300) 60%,transparent)!important}
+[data-theme="dark"] .plan.org{background:linear-gradient(160deg,rgba(37,82,224,.16),rgba(23,43,102,.30))!important;border-color:rgba(96,144,250,.28)!important}
+.plan.org .tag{background:color-mix(in srgb,var(--blue-600) 14%,transparent);color:var(--blue-700)}
+[data-theme="dark"] .plan.org .tag{color:var(--blue-300)}
+.plan.org .desc{min-height:0}
+@media (min-width:640px){.plan.org ul{grid-template-columns:1fr 1fr;column-gap:20px}}
+.plan.org .pub-btn{width:auto;align-self:flex-start;padding:0 22px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;margin:56px 0 18px}
+.sec-h h2{font:650 24px var(--font-ui);letter-spacing:-.01em;margin:0}
+.sec-h p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.bento{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:640px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.bento{grid-template-columns:repeat(6,minmax(0,1fr))}.bento>*{grid-column:span 2}.bento>:nth-child(-n+2){grid-column:span 3}}
+.bento>:first-child{background:linear-gradient(150deg,color-mix(in srgb,var(--blue-50) 90%,transparent),var(--glass))}
+[data-theme="dark"] .bento>:first-child{background:linear-gradient(150deg,rgba(37,82,224,.14),transparent)}
+.addon .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:6px;background:color-mix(in srgb,var(--blue-600) 12%,transparent);color:var(--blue-700)}
+[data-theme="dark"] .addon .ic{color:var(--blue-300)}
+.plans.three{grid-template-columns:1fr}
+@media (min-width:900px){.plans.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px){.plan.org ul{grid-template-columns:1fr}}
+@media (min-width:1100px){.plan.org ul{grid-template-columns:1fr 1fr}}
+@media (min-width:640px) and (max-width:899px){.bento>:last-child:nth-child(odd){grid-column:span 2}}
