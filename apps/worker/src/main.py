@@ -59,7 +59,8 @@ app.include_router(distribution_router)
 app.include_router(redirects_router)
 app.include_router(dpdp_router)
 app.include_router(print_pipeline_router)
-app.include_router(dictation_router)
+if dictation_router is not None:  # dictation lives on ticket-p2-t31 until merged
+    app.include_router(dictation_router)
 
 
 @app.get("/")
