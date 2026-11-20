@@ -229,3 +229,6 @@ export * from './publish-pipeline';
 export * from './isbn-doi';
 // Follow API for Authors and Institutions (P1-T10-S4 / S10)
 export * from './follows';
+// Editor Core Backend & Projects API (S12 / P2-T01 / P2-T02)
+export * from './editor-schema';
+export * from './projects';

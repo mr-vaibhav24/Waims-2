@@ -68,6 +68,7 @@ export * from './barcode/index';
 export * from './publishing-agreement/index';
 export * from './isbn-doi/index';
 export * from './follows/store';
+export * from './projects/store';
 
 export function createDbClient(connectionString: string) {
   const client = postgres(connectionString);
