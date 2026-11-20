@@ -19,21 +19,34 @@ export default function PricingPage() {
   const [currency, setCurrency] = useState<Currency>('INR');
   const personal = DEFAULT_PRICING_PLANS.filter((p) => p.interval !== 'yearly');
   const organisations = DEFAULT_PRICING_PLANS.filter((p) => p.interval === 'yearly');
-  // Add-on cart: a per-visitor convenience; the real order is built at checkout
-  const [cart, setCart] = useState<string[]>([]);
+  // Cart = one plan + add-ons. A per-visitor convenience; checkout recomputes everything.
+  const [cart, setCart] = useState<{ plan: string | null; addons: string[] }>({ plan: null, addons: [] });
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('waims.addonCart') ?? '[]');
-      if (Array.isArray(saved)) setCart(saved.filter((id) => DEFAULT_ADDONS.some((a) => a.id === id)));
+      const s = JSON.parse(localStorage.getItem('waims.cart') ?? '{}');
+      setCart({
+        plan: DEFAULT_PRICING_PLANS.some((x) => x.id === s.plan && x.priceInr > 0) ? s.plan : null,
+        addons: Array.isArray(s.addons) ? s.addons.filter((id: string) => DEFAULT_ADDONS.some((x) => x.id === id)) : [],
+      });
     } catch { /* storage unavailable */ }
   }, []);
-  const toggle = (id: string) => setCart((prev) => {
-    const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-    try { localStorage.setItem('waims.addonCart', JSON.stringify(next)); } catch { /* ignore */ }
+  const update = (fn: (c: typeof cart) => typeof cart) => setCart((prev) => {
+    const next = fn(prev);
+    try { localStorage.setItem('waims.cart', JSON.stringify(next)); } catch { /* ignore */ }
     return next;
   });
-  const inCart = DEFAULT_ADDONS.filter((a) => cart.includes(a.id));
-  const subtotal = inCart.reduce((s, a) => s + (currency === 'INR' ? a.priceInr : a.priceUsd), 0);
+  const toggle = (id: string) => update((c) => ({ ...c, addons: c.addons.includes(id) ? c.addons.filter((x) => x !== id) : [...c.addons, id] }));
+  const choosePlan = (id: string) => {
+    update((c) => ({ ...c, plan: id }));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => document.getElementById('addons')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+  };
+  const plan = DEFAULT_PRICING_PLANS.find((x) => x.id === cart.plan) ?? null;
+  const inCart = DEFAULT_ADDONS.filter((a) => cart.addons.includes(a.id));
+  const price = (x: { priceInr: number; priceUsd: number }) => (currency === 'INR' ? x.priceInr : x.priceUsd);
+  const subtotal = (plan ? price(plan) : 0) + inCart.reduce((s, a) => s + price(a), 0);
+  const count = (plan ? 1 : 0) + inCart.length;
+  const checkoutHref = `/checkout?${new URLSearchParams({ ...(plan ? { plan: plan.id } : {}), ...(inCart.length ? { addons: cart.addons.join(',') } : {}), currency }).toString()}`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
@@ -54,23 +67,23 @@ export default function PricingPage() {
       <p className="note mx-auto mt-6 max-w-3xl"><Info size={16} aria-hidden="true" className="mt-0.5 flex-none" />Prices are indicative while we prepare for launch and may change. You always see the final amount, including tax, before you pay.</p>
 
       <section className="plans three mt-8" aria-label="Plans for authors and readers">
-        {personal.map((plan) => <PlanCard key={plan.id} plan={plan} currency={currency} />)}
+        {personal.map((p) => <PlanCard key={p.id} plan={p} currency={currency} selected={cart.plan === p.id} onChoose={choosePlan} />)}
       </section>
 
       <div className="sec-h">
         <div><h2>For institutions and publishers</h2><p>Yearly plans for universities, presses and consortia.</p></div>
       </div>
       <section className="plans two" aria-label="Plans for institutions and publishers">
-        {organisations.map((plan) => <PlanCard key={plan.id} plan={plan} currency={currency} org />)}
+        {organisations.map((p) => <PlanCard key={p.id} plan={p} currency={currency} org selected={cart.plan === p.id} onChoose={choosePlan} />)}
       </section>
 
       <div className="sec-h">
-        <div><h2 id="addons">Add-on services</h2><p>Extras you can add to any published work.</p></div>
+        <div><h2 id="addons" className="scroll-mt-24">{plan ? `Add extras to ${plan.name}` : 'Add-on services'}</h2><p>{plan ? 'Optional. Add what you need, then check out from the cart below.' : 'Extras you can add to any published work.'}</p></div>
       </div>
       <section aria-labelledby="addons">
         <div className="bento">
           {DEFAULT_ADDONS.map((a) => {
-            const on = cart.includes(a.id);
+            const on = cart.addons.includes(a.id);
             const I = ADDON_ICONS[a.id];
             return (
               <article key={a.id} className={`addon p-glass p-lift${on ? ' on' : ''}`}>
@@ -89,10 +102,15 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {inCart.length > 0 && (
-        <section className="cart p-glass" aria-label="Your add-ons" aria-live="polite">
-          <span className="cnt"><ShoppingBag size={17} aria-hidden="true" /><b>{inCart.length}</b></span>
+      {count > 0 && (
+        <section className="cart p-glass" aria-label="Your cart" aria-live="polite">
+          <span className="cnt"><ShoppingBag size={17} aria-hidden="true" /><b>{count}</b></span>
           <div className="chips">
+            {plan && (
+              <span className="chip main"><span>{plan.name}</span>
+                <button type="button" onClick={() => update((c) => ({ ...c, plan: null }))} aria-label={`Remove ${plan.name}`}><X size={12} aria-hidden="true" /></button>
+              </span>
+            )}
             {inCart.map((a) => (
               <span key={a.id} className="chip"><span>{a.name}</span>
                 <button type="button" onClick={() => toggle(a.id)} aria-label={`Remove ${a.name}`}><X size={12} aria-hidden="true" /></button>
@@ -100,7 +118,7 @@ export default function PricingPage() {
             ))}
           </div>
           <div className="sum"><b>{money(currency, subtotal, subtotal)}</b><small>{currency === 'INR' ? '+ 18% GST at checkout' : 'No GST outside India'}</small></div>
-          <Link href={`/checkout?addons=${cart.join(',')}&currency=${currency}`} className="pub-btn ink">Checkout <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link href={checkoutHref} className="pub-btn ink">Checkout <ArrowRight size={16} aria-hidden="true" /></Link>
         </section>
       )}
     </div>
@@ -109,10 +127,10 @@ export default function PricingPage() {
 
 type Plan = (typeof DEFAULT_PRICING_PLANS)[number];
 
-function PlanCard({ plan, currency, org }: { plan: Plan; currency: Currency; org?: boolean }) {
+function PlanCard({ plan, currency, org, selected, onChoose }: { plan: Plan; currency: Currency; org?: boolean; selected: boolean; onChoose: (id: string) => void }) {
   const paid = plan.priceInr > 0;
   return (
-    <article className={`plan p-glass${plan.isPopular ? ' pop' : ''}${org ? ' org' : ''}`}>
+    <article className={`plan p-glass${plan.isPopular ? ' pop' : ''}${org ? ' org' : ''}${selected ? ' sel' : ''}`}>
       {plan.badge && <span className="tag">{plan.badge}</span>}
       <h3>{plan.name}</h3>
       <p className="desc">{plan.description}</p>
@@ -124,9 +142,13 @@ function PlanCard({ plan, currency, org }: { plan: Plan; currency: Currency; org
       <ul>
         {plan.features.map((f) => <li key={f}><Check size={15} aria-hidden="true" />{f}</li>)}
       </ul>
-      <Link href={paid ? `/checkout?plan=${plan.id}&currency=${currency}` : '/register'} className={`pub-btn ${plan.isPopular ? 'prim' : 'ink'}`}>
-        {org ? 'Choose yearly plan' : paid ? 'Choose plan' : 'Start free'} <ArrowRight size={16} aria-hidden="true" />
-      </Link>
+      {paid ? (
+        <button type="button" onClick={() => onChoose(plan.id)} aria-pressed={selected} className={`pub-btn ${plan.isPopular ? 'prim' : 'ink'}`}>
+          {selected ? <><Check size={16} aria-hidden="true" />In your cart</> : <>{org ? 'Choose yearly plan' : 'Choose plan'} <ArrowRight size={16} aria-hidden="true" /></>}
+        </button>
+      ) : (
+        <Link href="/register" className="pub-btn ink">Start free <ArrowRight size={16} aria-hidden="true" /></Link>
+      )}
     </article>
   );
 }

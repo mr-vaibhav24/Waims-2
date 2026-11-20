@@ -23,9 +23,10 @@ const STATES = Object.entries(INDIAN_STATES).map(([code, name]) => ({ value: cod
 
 function CheckoutContent() {
   const sp = useSearchParams();
-  const planId = sp.get('plan') || 'individual_author';
-  const addonIds = (sp.get('addons') ?? sp.get('addon') ?? '').split(',').filter((id) => DEFAULT_ADDONS.some((a) => a.id === id)).slice(0, 10);
-  const addonKey = addonIds.join(',');
+  const urlAddons = (sp.get('addons') ?? sp.get('addon') ?? '').split(',').filter((id) => DEFAULT_ADDONS.some((a) => a.id === id)).slice(0, 10);
+  const askedPlan = DEFAULT_PRICING_PLANS.find((x) => x.id === sp.get('plan') && x.priceInr > 0);
+  // No plan and no add-ons in the link -> default to the most popular plan
+  const planId = askedPlan?.id ?? (urlAddons.length ? null : DEFAULT_PRICING_PLANS.find((x) => x.isPopular)?.id ?? null);
   const currency: 'INR' | 'USD' = sp.get('currency') === 'USD' ? 'USD' : 'INR';
 
   const [name, setName] = useState('');
@@ -39,19 +40,32 @@ function CheckoutContent() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
+  const [addons, setAddons] = useState<string[]>(urlAddons);
+  const addonKey = addons.join(',');
+  /** Add or remove an add-on here; keep the address bar in sync so a refresh keeps the order. */
+  const toggleAddon = (id: string) => {
+    const next = addons.includes(id) ? addons.filter((x) => x !== id) : [...addons, id];
+    setAddons(next);
+    setApplied(null); // a promo is re-checked against the new total
+    const q = new URLSearchParams(window.location.search);
+    if (next.length) q.set('addons', next.join(',')); else q.delete('addons');
+    q.delete('addon');
+    window.history.replaceState(null, '', `?${q.toString()}`);
+  };
 
   const lines = useMemo(() => {
     const ids = addonKey ? addonKey.split(',') : [];
-    const pick = (x: { name: string; description: string; priceInr: number; priceUsd: number; sacCode?: string }) =>
-      ({ title: x.name, description: x.description, price: currency === 'INR' ? x.priceInr : x.priceUsd, sacCode: x.sacCode });
-    if (ids.length) return DEFAULT_ADDONS.filter((a) => ids.includes(a.id)).map(pick);
-    return [pick(DEFAULT_PRICING_PLANS.find((p) => p.id === planId) ?? DEFAULT_PRICING_PLANS[2]!)];
+    const pick = (x: { id: string; name: string; description: string; priceInr: number; priceUsd: number; sacCode?: string }, addon: boolean) =>
+      ({ id: x.id, addon, title: x.name, description: x.description, price: currency === 'INR' ? x.priceInr : x.priceUsd, sacCode: x.sacCode });
+    const plan = planId ? DEFAULT_PRICING_PLANS.find((x) => x.id === planId) : undefined;
+    return [...(plan ? [pick(plan, false)] : []), ...DEFAULT_ADDONS.filter((a) => ids.includes(a.id)).map((a) => pick(a, true))];
   }, [planId, addonKey, currency]);
+  const main = lines.find((l) => !l.addon);
   const item = {
-    title: lines.length === 1 ? lines[0]!.title : `${lines.length} add-on services`,
-    description: lines.length === 1 ? lines[0]!.description : lines.map((l) => l.title).join(', '),
+    title: main ? main.title : lines.length === 1 ? lines[0]!.title : `${lines.length} add-on services`,
+    description: main ? main.description : lines.map((l) => l.title).join(', '),
     price: lines.reduce((s, l) => s + l.price, 0),
-    sacCode: lines[0]!.sacCode,
+    sacCode: lines[0]?.sacCode,
   };
 
   const discount = applied?.discountAmount ?? 0;
@@ -66,7 +80,7 @@ function CheckoutContent() {
     if (!coupon.trim()) return;
     setCouponError('');
     try {
-      const res = await fetch('/api/commerce/validate-coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: coupon.trim(), amount: item.price, planId: addonKey ? undefined : planId }) });
+      const res = await fetch('/api/commerce/validate-coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: coupon.trim(), amount: item.price, planId: planId ?? undefined }) });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.valid) setApplied({ code: coupon.trim().toUpperCase(), discountAmount: d.discountAmount });
       else { setApplied(null); setCouponError(d.error || 'That code isn’t valid.'); }
@@ -76,6 +90,7 @@ function CheckoutContent() {
   async function pay(e: FormEvent) {
     e.preventDefault();
     setError('');
+    if (!lines.length) return setError('Your order is empty. Choose a plan or an add-on first.');
     if (country === 'IN' && !stateCode) return setError('Choose your state so we can apply the right GST.');
     if (gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(gstin.trim())) return setError('A GSTIN has 15 characters, starting with your 2-digit state code.');
     setBusy(true);
@@ -110,7 +125,19 @@ function CheckoutContent() {
       <h1 className="mb-6 text-[28px] font-bold tracking-tight sm:text-[34px]">Checkout</h1>
       <div className="co">
         <form onSubmit={pay} className="co-card p-glass grid gap-6" aria-describedby={error ? 'co-error' : undefined}>
-          <div>
+          {DEFAULT_ADDONS.length > 0 && (
+            <div className="co-sugg">
+              <h2>{main ? 'Recommended for your book' : 'Add more services'}</h2>
+              {DEFAULT_ADDONS.map((a) => (
+                <label key={a.id} className="sugg">
+                  <input type="checkbox" checked={addons.includes(a.id)} onChange={() => toggleAddon(a.id)} aria-label={`Add ${a.name}`} />
+                  <span className="t"><b>{a.name}</b><span>{a.description}</span></span>
+                  <span className="p">+{fmt(currency === 'INR' ? a.priceInr : a.priceUsd)}</span>
+                </label>
+              ))}
+            </div>
+          )}
+          <div className="border-t border-[var(--line)] pt-5">
             <h2>Billing details</h2>
             <div className="co-grid">
               <div className="p-field"><label htmlFor="co-name">Full name or institution</label><input id="co-name" className="p-input" autoComplete="name" required minLength={2} maxLength={160} value={name} onChange={(e) => setName(e.target.value)} /></div>
@@ -148,8 +175,9 @@ function CheckoutContent() {
 
         <aside className="co-card p-glass co-sum" aria-label="Order summary">
           <h2>Order summary</h2>
-          <div className="co-item"><b>{item.title}</b>{lines.length === 1 && <p>{item.description}</p>}{item.sacCode && <small>SAC {item.sacCode}</small>}</div>
-          {lines.map((l) => <div key={l.title} className="co-line"><span>{l.title}</span><span>{fmt(l.price)}</span></div>)}
+          {main && <div className="co-item"><b>{main.title}</b><p>{main.description}</p>{main.sacCode && <small>SAC {main.sacCode}</small>}</div>}
+          {lines.map((l) => <div key={l.id} className="co-line"><span>{l.addon ? `+ ${l.title}` : l.title}</span><span>{fmt(l.price)}</span></div>)}
+          {!lines.length && <p className="field-help">Your order is empty.</p>}
           {discount > 0 && <div className="co-line ok"><span>Promo {applied?.code}</span><span>−{fmt(discount)}</span></div>}
           {tax.taxType === 'intra_state' ? (<>
             <div className="co-line sub"><span>CGST 9%</span><span>{fmt(tax.cgstAmount)}</span></div>
