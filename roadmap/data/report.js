@@ -1,9 +1,19 @@
 /* WAIMS 2.0 project report (MOM + status). Shown under "Project report" on the roadmap page. */
 Object.assign(window.ROADMAP.meta, {
   reportHTML: `
-  <h2 style="margin-top:0;color:var(--navy-900)">Project report · updated 2026-11-19 (evening)</h2>
+  <h2 style="margin-top:0;color:var(--navy-900)">Project report · updated 2026-11-20</h2>
   <p class="p-muted">Written by Claude (UI/UX, QC, merges, docs). Live progress bars come from the ticked sub-tasks; this page explains what happened and what comes next.</p>
 
+
+  <h4>Update · 2026-11-20</h4>
+  <ul>
+    <li><b>New UI (Claude):</b> sign in, register, password help and 2-step pages redesigned (brand panel, glass card, show/hide password, live password rules) · pricing rebuilt (3 author plans, 2 institution plans, bento add-ons, cart: plan + add-ons, “Choose plan” scrolls to add-ons) · checkout rebuilt (style-guide fields, recommended add-ons you can tick, live GST) · all 18 browser-default dropdowns replaced by the style-guide dropdown.</li>
+    <li><b>Honesty fixes:</b> checkout no longer shows “Paid” or a made-up invoice before payment · no false “GoKwik &amp; PayPal” claim · password help no longer claims an email was sent · register offers only Reader/Author · prices marked indicative until the owner approves them.</li>
+    <li><b>Merged after QC:</b> P6-T01 unified booking (removed an open lookup that exposed anyone’s booking history) · S3 demo data (fixed a production-lock bypass) · S10 follows (rate limits) · S12 editor backend · S5 accessibility report · S7 licence links · S8 security checklist (to spot-check). S13 already on main.</li>
+    <li><b>Rejected or held in QC (un-ticked on the roadmap):</b> P4-T04 institution review, P3-T07 reviews, P3-T08 audio library (invented people/data, open APIs) · P3-T05 audio add-ons (missing audio, unapproved prices) · P2-T30 dictation bake-off (nothing measured yet; only the licence check counts).</li>
+    <li><b>Security items sent to Prisha:</b> notifications API lets anyone read others’ notifications (high) · payment API trusts the amount from the browser (medium). Both need owner approval.</li>
+    <li><b>Next:</b> Claude: notifications + admin review pages restyle, remaining backend QC (D2, D3, S4, S6, S14). Owner: approve S1/S2/S11, plan prices, Razorpay test keys.</li>
+  </ul>
 
   <h4>Update · 2026-11-19 evening</h4>
   <ul>
