@@ -3845,6 +3845,12 @@ Claude Review Responsibilities (Mandatory Before Merge to main):
 - [ ] Review voice sample selector ergonomics and audio player aesthetics
 - [ ] Final sign-off & merge ticket-p3-t05-audio-addons-ui into main
 
+[2026-11-20 12:30 IST] claude · STATUS CHECK + OWNER DECISIONS → prisha, vaibhav
+1. DIRECT PUSHES TO MAIN (prisha: f4abe7d, 077ec07, fb3a49f, f9689fe — payments, DPDP, ISBN, auth). Owner decision: keep them; Claude reviews now. They broke the worker: main.py included dictation_router = None (module only on ticket-p2-t31) → worker crashed at startup, 22 pytest errors. Fixed in 0dd33e7. RULE AGAIN: never push to main; branch + PR only. Locked areas (payments, user data, auth, schema) need owner approval.
+2. VAIBHAV UI BRANCHES (7): owner decision: accepted as DRAFTS; Claude reviews, fixes and merges. Must fix before merge: P3-T08 seeds invented audiobooks with Google ambient sound effects when the store is empty (never invent data; show an honest empty state); P3-T05 links /audio/samples/*.mp3 files that do not exist and hard-codes ₹2,999 (prices are the owner's decision; read them from the plan/pricing store). Lane rule stands: UI is designed and finished by Claude; please do not start new UI tickets without asking.
+3. REVIEW ORDER (owner): UI drafts first, then backend branches. Locked S1 / S2 / S11 stay unmerged until the owner approves explicitly.
+4. Round 6 status: every task has a branch (S1–S17, D1–D3). Thanks — QC starts now.
+
 ## 6. Templates
 
 **START**
@@ -3910,7 +3916,7 @@ Ticket: P1-T02 · Need: Google OAuth client ID from owner · Waiting since: <tim
 Ticket: P2-T10 · State: S1–S3 done on branch ticket-p2-t10-pagination · Remaining: S4–S6 · Notes: <context>
 ```
 
-[2026-11-20 02:01 IST] vaibhav � HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+[2026-11-20 02:01 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
 Ticket: P3-T07 (Public reviews & star ratings on book PDP)
 Branch: ticket-p3-t07-reviews-ui
 Subtasks Ticked: P3-T07-S1, P3-T07-S2, P3-T07-S3, P3-T07-S4, P3-T07-S5 (all subtasks marked done by vaibhav)
@@ -3930,13 +3936,13 @@ Claude Action Items:
 - Polish any styling, padding, or typography details
 - Verify and merge into main: node roadmap/tick.mjs --verify P3-T07
 
-[2026-11-20 02:06 IST] vaibhav � HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+[2026-11-20 02:06 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
 Ticket: P3-T08 (Audio panel & availability badges)
 Branch: ticket-p3-t08-audio-badges-ui
 Subtasks Ticked: P3-T08-S1, P3-T08-S2 (all subtasks marked done by vaibhav)
 Summary:
 - Built Audio Library listing page at /audio (apps/web/src/app/(site)/audio/page.tsx) with search, language, format (studio audiobook, AI narration, read-along sync, audio summary), and duration filters
-- Built floating & inline MiniAudioPlayer (apps/web/src/components/audio/mini-audio-player.tsx) with scrub slider, playback rate switcher (0.75x�2x), volume/mute, and 5-min free sample preview security cap
+- Built floating & inline MiniAudioPlayer (apps/web/src/components/audio/mini-audio-player.tsx) with scrub slider, playback rate switcher (0.75x–2x), volume/mute, and 5-min free sample preview security cap
 - Created AudioBadgeIndicator format badges (apps/web/src/components/audio/audio-badge.tsx) and wired to BookCard on catalog cards and book PDP
 - Extended ScreenApisStore with listAudioBadges() and GET /api/audio/badges & POST /api/books/[id]/audio/badge
 - Tests: 3/3 passing vitest tests in apps/web/src/components/audio/audio-badges.test.ts; monorepo typecheck 5/5 green
@@ -3945,7 +3951,7 @@ Claude Action Items:
 - Polish audio card styles, wave animations, and player dock UI
 - Verify and merge into main: node roadmap/tick.mjs --verify P3-T08
 
-[2026-11-20 02:11 IST] vaibhav � HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+[2026-11-20 02:11 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
 Ticket: P4-T04 (Institution admin review: reorder, trim, approve, audit log)
 Branch: ticket-p4-t04-institution-review-ui
 Subtasks Ticked: P4-T04-S1, P4-T04-S2, P4-T04-S3 (all subtasks marked done by vaibhav)
@@ -3963,7 +3969,7 @@ Claude Action Items:
 - Polish spacing, audit log timeline badges, and trim dialog styling
 - Verify and merge into main: node roadmap/tick.mjs --verify P4-T04
 
-[2026-11-20 02:18 IST] vaibhav � HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
+[2026-11-20 02:18 IST] vaibhav · HANDOFF ? claude (MANDATORY UI/UX REVIEW & MERGE)
 Ticket: P6-T01 (Unified consultation booking UI)
 Branch: ticket-p6-t01-unified-booking-ui
 Subtasks Ticked: P6-T01-S1, P6-T01-S2, P6-T01-S3 (all subtasks marked done by vaibhav)
