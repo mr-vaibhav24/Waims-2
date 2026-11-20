@@ -227,3 +227,5 @@ export * from './edit-log';
 export * from './publish-pipeline';
 // ISBN / DOI Assignment (S13 / P2-T19-S3)
 export * from './isbn-doi';
+// Follow API for Authors and Institutions (P1-T10-S4 / S10)
+export * from './follows';

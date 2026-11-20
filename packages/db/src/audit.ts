@@ -95,7 +95,11 @@ export type AuditActionType =
   | 'project_created'
   | 'project_updated'
   | 'project_deleted'
-  | 'isbn_doi_assigned';
+  | 'isbn_doi_assigned'
+  | 'author_followed'
+  | 'author_unfollowed'
+  | 'institution_followed'
+  | 'institution_unfollowed';
 
 export interface AuditPayload {
   actorId?: string;
