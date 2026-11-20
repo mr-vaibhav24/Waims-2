@@ -2,13 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isDemoSeedAllowed, seedDemoDataThroughStores } from '@waims/db';
 
 export async function POST(req: NextRequest) {
-  const url = new URL(req.url);
-  const forceFlag = url.searchParams.get('force') === '1' || req.headers.get('x-force-demo') === '1';
-
-  const env = {
-    ...process.env,
-    ...(forceFlag ? { WAIMS_FORCE_DEMO: '1' } : {}),
-  };
+  // Production can only be forced from the server's own environment, never from a request
+  void req;
+  const env = process.env;
 
   if (!isDemoSeedAllowed(env)) {
     return NextResponse.json(
@@ -26,8 +22,4 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-export async function GET(req: NextRequest) {
-  return POST(req);
 }

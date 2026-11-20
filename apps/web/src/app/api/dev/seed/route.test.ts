@@ -1,6 +1,6 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { POST, GET } from './route';
+import { POST } from './route';
 
 describe('S3: Web Route /api/dev/seed', () => {
   const originalEnv = { ...process.env };
@@ -36,28 +36,13 @@ describe('S3: Web Route /api/dev/seed', () => {
     expect(body.error).toContain('disabled');
   });
 
-  it('allows POST request in production when x-force-demo header is set (non-CI)', async () => {
+  it('ignores a force header/query from the request in production (403)', async () => {
     (process.env as Record<string, string | undefined>)['NODE_ENV'] = 'production';
     delete process.env.CI;
     delete process.env.GITHUB_ACTIONS;
-
-    const req = new NextRequest('http://localhost:3000/api/dev/seed', {
-      method: 'POST',
-      headers: { 'x-force-demo': '1' },
-    });
+    delete process.env.WAIMS_FORCE_DEMO;
+    const req = new NextRequest('http://localhost:3000/api/dev/seed?force=1', { method: 'POST', headers: { 'x-force-demo': '1' } });
     const res = await POST(req);
-    expect(res.status).toBe(200);
-
-    const body = await res.json();
-    expect(body.success).toBe(true);
-  });
-
-  it('GET responds with same seeding behavior', async () => {
-    (process.env as Record<string, string | undefined>)['NODE_ENV'] = 'development';
-    const req = new NextRequest('http://localhost:3000/api/dev/seed', { method: 'GET' });
-    const res = await GET(req);
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.success).toBe(true);
+    expect(res.status).toBe(403);
   });
 });
