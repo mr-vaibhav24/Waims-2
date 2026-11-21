@@ -45,7 +45,7 @@ Object.assign(window.ROADMAP.meta, {
   </ul>
   <h4>Running it on localhost</h4>
   <ul>
-    <li>In the <code>roadmap</code> folder run <code>npm start</code> (or <code>node server.mjs</code>), then open <code>http://localhost:4321/admin/dev/roadmap/</code>.</li>
+    <li>Run the web app (<code>pnpm dev</code>) and open <code>http://localhost:3000/admin/dev/roadmap</code> (Super Admin; the dev preview works locally). The design system is at <code>/admin/dev/design</code>. The old roadmap server (<code>node roadmap/server.mjs</code>, port 4321) still works but is no longer needed.</li>
     <li>Ticks and suggestions save to <code>roadmap/state/</code> (progress.json, suggestions.json). The server listens on 127.0.0.1 only.</li>
     <li><b>Auto-refresh:</b> the server watches <code>roadmap/</code>, <code>design-system/</code> and <code>docs/</code>. CSS changes swap in instantly, progress ticks update the charts live, any other change reloads the page and keeps your scroll position and open phases.</li>
     <li>In the real WAIMS app this page moves to <code>/admin/dev/roadmap</code> in the admin panel (ticket P0-T12), visible to Super Admin and the dev team.</li>

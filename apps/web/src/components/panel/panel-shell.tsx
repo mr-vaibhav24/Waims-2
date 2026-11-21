@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Award, CalendarDays,
-  Book, Building2, Home, Inbox, KeyRound, Mail, Languages, LogOut, Menu, PanelLeft, ScrollText, Settings, Shield, Star, Users, Wallet, BarChart3 } from 'lucide-react';
+  Book, Building2, Home, Inbox, KeyRound, Mail, Languages, LogOut, Menu, PanelLeft, ScrollText, Settings, Shield, Star, Users, Wallet, BarChart3, Palette } from 'lucide-react';
 import type { NavGroup, NavIcon } from './nav';
 
 const ICONS: Record<NavIcon, React.ComponentType<{ className?: string; size?: number; strokeWidth?: number }>> = {
   home: Home, inbox: Inbox, book: Book, shield: Shield, languages: Languages, star: Star,
-  building: Building2, users: Users, wallet: Wallet, chart: BarChart3, award: Award, calendar: CalendarDays, scroll: ScrollText, settings: Settings, key: KeyRound, mail: Mail,
+  building: Building2, users: Users, wallet: Wallet, chart: BarChart3, palette: Palette, award: Award, calendar: CalendarDays, scroll: ScrollText, settings: Settings, key: KeyRound, mail: Mail,
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -24,7 +24,7 @@ export interface PanelUser { name: string; role: string }
 /**
  * Panel shell from the style guide (dark sidebar + rounded inset sheet). Uses the style guide's own
  * classes: .panel .p-shell .p-side .p-item .p-sheet .p-bar-top .p-main, so it always matches
- * http://localhost:4321/admin/dev/design/.
+ * http://localhost:3000/admin/dev/design.
  */
 export function PanelShell({ nav, user, devPreview, children, area = 'Panel', devNote = 'Dev preview: no login on this machine, so you see the panel as Super Admin. In production every panel page needs a signed-in staff account.' }: { nav: NavGroup[]; user: PanelUser; devPreview: boolean; children: React.ReactNode; area?: string; devNote?: string }) {
   const path = usePathname() || '/admin';

@@ -8,7 +8,7 @@ import { defaultSiteSettingsStore } from '@waims/db';
 /*
  * P1-T05: public website shell (announcement bar, header + mega menu, footer, en/hi).
  * Every public page goes inside the (site) route group. Look and feel come only from the
- * style guide (http://localhost:4321/admin/dev/design/): design-system/tokens.css + panel.css.
+ * style guide (http://localhost:3000/admin/dev/design): design-system/tokens.css + panel.css.
  */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { locale, t } = await getMessages();

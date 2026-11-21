@@ -70,8 +70,8 @@ cd apps/worker && python -m pytest -q
 node roadmap/server.mjs
 ```
 
-- Roadmap: http://localhost:4321/admin/dev/roadmap/
-- Design system: http://localhost:4321/admin/dev/design/
+- Roadmap: http://localhost:3000/admin/dev/roadmap
+- Design system: http://localhost:3000/admin/dev/design
 
 The server listens on `127.0.0.1` only, auto-refreshes on file changes and keeps team status in `.status/` (the `status` branch: `agents.bridge.md` + roadmap progress), synced with every computer each minute.
 

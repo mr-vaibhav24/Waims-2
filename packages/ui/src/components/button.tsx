@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from '../lib/utils';
 
 /*
- * Buttons follow the style guide (http://localhost:4321/admin/dev/design/) exactly by using the
+ * Buttons follow the style guide (http://localhost:3000/admin/dev/design) exactly by using the
  * classes from design-system/panel.css: .p-btn (+ primary | accent | critical | plain), .p-link, .p-icon-btn.
  */
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

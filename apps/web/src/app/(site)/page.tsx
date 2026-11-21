@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, CalendarDays, Globe, Headphones, LifeBuoy, PenLin
 import { getMessages } from '../../i18n/server';
 
 /*
- * P1-T06 Home page v1. Built only from style-guide patterns (http://localhost:4321/admin/dev/design/):
+ * P1-T06 Home page v1. Built only from style-guide patterns (http://localhost:3000/admin/dev/design):
  * .show aurora hero + moving heading gradient, .eyebrow, .pub-btn CTAs with shine, .pub-flow,
  * .p-card / .p-bento glass tiles, .p-lift hover. No data API yet, so content tiles show honest
  * "launching soon" states (never invented books, authors or numbers).

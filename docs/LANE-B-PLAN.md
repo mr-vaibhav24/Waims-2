@@ -4,7 +4,7 @@ Owner: Claude. Updated: 2026-11-18 (night). 17 of 17 done (first pass).
 
 ## Rules for every screen
 
-- **Single source of truth.** Build only from the style guide: `design-system/tokens.css`, `design-system/panel.css` and `@waims/ui`. The live guide is at http://localhost:4321/admin/dev/design/. A change there reflects site-wide. New patterns go into the guide first.
+- **Single source of truth.** Build only from the style guide: `design-system/tokens.css`, `design-system/panel.css` and `@waims/ui`. The live guide is at http://localhost:3000/admin/dev/design. A change there reflects site-wide. New patterns go into the guide first.
 - **Look.** Shopify-admin base, crisp. Glass only where it helps (dropdowns, select sections, overlays). Hover lift and smooth motion that respects `prefers-reduced-motion`.
 - **Standards:**
   - WCAG 2.2 AA: contrast, focus rings, keyboard use, labels, `aria-*`.

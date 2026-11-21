@@ -1,6 +1,6 @@
 /* Design tokens: single source of truth is design-system/tokens.css (P0-T10). */
 @import '../../../../design-system/tokens.css';
-/* Component styles: the same classes the style guide uses (http://localhost:4321/admin/dev/design/). */
+/* Component styles: the same classes the style guide uses (http://localhost:3000/admin/dev/design). */
 @import '../../../../design-system/panel.css';
 
 @tailwind base;

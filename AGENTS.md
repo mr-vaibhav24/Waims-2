@@ -7,8 +7,8 @@ WAIMS 2.0: book & article launch and publishing portal (Next.js + FastAPI worker
 |---|---|
 | Who does what, owned folders, your task queue | `docs/TEAM.md` §1–2 |
 | Running minutes, claims, assignments, messages | `.status/agents.bridge.md` (the `status` branch; auto-synced by `node roadmap/server.mjs`, or `node roadmap/status-sync.mjs --once`) |
-| Done / not done per ticket | Roadmap http://localhost:4321/admin/dev/roadmap/ (ticks in `.status/roadmap/progress/`) |
-| Master design (UI) | Style guide http://localhost:4321/admin/dev/design/ = `design-system/tokens.css` + `panel.css`; spec `docs/DESIGN.md` |
+| Done / not done per ticket | Roadmap http://localhost:3000/admin/dev/roadmap (ticks in `.status/roadmap/progress/`) |
+| Master design (UI) | Style guide http://localhost:3000/admin/dev/design = `design-system/tokens.css` + `panel.css`; spec `docs/DESIGN.md` |
 | Ticket details (goal, scope, acceptance, prompt) | `roadmap/data/phase*.js` |
 
 ## Roles (owner decisions)

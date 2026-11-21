@@ -50,7 +50,7 @@
     b.textContent = text; b.style.opacity = '1'; clearTimeout(b._t); b._t = setTimeout(() => (b.style.opacity = '0'), 1400);
   }
 
-  const es = new EventSource('/api/live');
+  const es = new EventSource('/admin/dev/api/live');
   es.addEventListener('change', e => {
     let d = {}; try { d = JSON.parse(e.data); } catch (err) {}
     if (d.kind === 'css') { swapCss(); badge('Styles updated'); return; }

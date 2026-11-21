@@ -53,4 +53,4 @@ Defined in [`.github/labels.yml`](.github/labels.yml): `phase:*`, `lane:*`, `pri
 cd roadmap
 npm start
 ```
-Roadmap: http://localhost:4321/admin/dev/roadmap/ · Design system: http://localhost:4321/admin/dev/design/
+Roadmap: http://localhost:3000/admin/dev/roadmap · Design system: http://localhost:3000/admin/dev/design

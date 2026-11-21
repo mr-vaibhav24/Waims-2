@@ -2,13 +2,13 @@
 
 > The style guide every developer and AI agent follows for UI work.
 > Source of truth for tokens: `design-system/tokens.css` (later ported to the Tailwind preset in `packages/config`, ticket P0-T10).
-> Live style guide: `http://localhost:4321/admin/dev/design/`
+> Live style guide: `http://localhost:3000/admin/dev/design`
 > Version 0.6 · 2026-11-17 · Owner approval: ✅ v0.1 approved · v0.3 Shopify-admin base UI · v0.5 navy/blue brand, pink→orange highlight, Shopify control behaviour, Inter everywhere · v0.6 Shopify component set (forms, actions, save bar), glass dashboards, pink→orange logo
 
 ---
 
 
-> **MASTER DESIGN RULE (owner decision, 2026-11-19).** The style guide page **http://localhost:4321/admin/dev/design/** is the single source of truth for the whole WAIMS website (public site, author/institution panels, admin).
+> **MASTER DESIGN RULE (owner decision, 2026-11-19).** The style guide page **http://localhost:3000/admin/dev/design** is the single source of truth for the whole WAIMS website (public site, author/institution panels, admin).
 > - It is built from `design-system/tokens.css` (colours, type, radii, shadows, motion) and `design-system/panel.css` (components: buttons, fields, dropdowns, cards, glass, badges, tabs, tables …). The web app imports **these same two files**, so any change made in the style guide appears on every page automatically. Never copy values into pages.
 > - Pages use `@waims/ui` components and `p-*` classes only: no hard-coded hex colours, fonts, radii or shadows.
 > - Look: crisp Shopify-admin base; **glass only where it helps** (dropdowns/menus, highlight sections via `.p-glass`); **hover lift** (`.p-lift`) on clickable cards; respect reduced motion.

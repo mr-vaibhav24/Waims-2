@@ -32,7 +32,7 @@ Stay inside your own folders. If you must touch someone else's, say so in `.stat
 
 **Owner decision (2026-11-19):** all UI/UX design and page-building is done by **Claude**, so the whole site looks and feels the same. The two Antigravity agents do **development only**: APIs, data, business logic, integrations, tests and QC fixes. They never build or restyle pages.
 
-**Design rule for everyone:** the master design is the style guide at **http://localhost:4321/admin/dev/design/** (files: `design-system/tokens.css` + `design-system/panel.css`, spec `docs/DESIGN.md`). The web app imports those two files directly, so a change there updates every page. Never hard-code colours, fonts, radii or shadows in a page; use `@waims/ui` components and the `p-*` classes. Need something new? Claude adds it to the style guide first, then uses it.
+**Design rule for everyone:** the master design is the style guide at **http://localhost:3000/admin/dev/design** (files: `design-system/tokens.css` + `design-system/panel.css`, spec `docs/DESIGN.md`). The web app imports those two files directly, so a change there updates every page. Never hard-code colours, fonts, radii or shadows in a page; use `@waims/ui` components and the `p-*` classes. Need something new? Claude adds it to the style guide first, then uses it.
 
 ### Vaibhav · Claude (`claude`) — all UI/UX design + QA
 | # | Task |

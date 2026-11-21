@@ -78,7 +78,7 @@ setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25_00
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
-    const p = decodeURIComponent(url.pathname);
+    const p = decodeURIComponent(url.pathname).replace(/^\/admin\/dev\/api\//, '/api/');
 
     if (p === '/api/live' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });

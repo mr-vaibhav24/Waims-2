@@ -59,7 +59,7 @@ export default function HomePage() {
         <p className="text-gray-600 max-w-2xl">
           This page lists every screen that exists today. Most features are back-end only for now; the real home,
           catalog and dashboards arrive with the app shell (P1-T05) and the page tickets after it.
-          Progress: <a className="text-blue-700 underline" href="http://localhost:4321/admin/dev/roadmap/">roadmap</a>.
+          Progress: <a className="text-blue-700 underline" href="http://localhost:3000/admin/dev/roadmap">roadmap</a>.
         </p>
       </header>
 

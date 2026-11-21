@@ -164,10 +164,10 @@ code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2)
     <a href="#" class="p-item on" data-view="phases" title="Roadmap"><i data-icon="compass"></i><span class="lbl">Roadmap</span><span class="count" id="navCount"></span></a>
     <a href="#" class="p-sub" data-view="single">Single AI order</a>
     <a href="#" class="p-sub" data-view="multi">Multi-agent lanes</a>
-    <a href="#" class="p-sub" data-view="activity">Team &amp; branches</a>
     <a href="#" class="p-item" data-view="report" title="Project report"><i data-icon="dashboard"></i><span class="lbl">Project report</span></a>
     <a href="#" class="p-item" data-view="suggest" title="Suggestions"><i data-icon="pen"></i><span class="lbl">Suggestions</span><span class="count" id="suggCount"></span></a>
     <a href="/admin/dev/design/" class="p-item" title="Design system"><i data-icon="sparkles"></i><span class="lbl">Design system</span></a>
+    <a href="/admin" class="p-item" title="Admin panel"><i data-icon="dashboard"></i><span class="lbl">Admin panel</span></a>
     <div class="grp">Help</div>
     <a href="#" class="p-item" data-view="guide" title="How to use"><i data-icon="info"></i><span class="lbl">How to use</span></a>
     <div class="p-side-foot">
@@ -182,13 +182,6 @@ code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2)
         <button class="p-circle p-mobile-top" id="menuBtn" aria-label="Open menu"><i data-icon="dashboard" data-size="16"></i></button>
         <button class="p-circle" id="backBtn" aria-label="Back to roadmap" title="Back to roadmap" style="visibility:hidden"><i data-icon="chevron-left" data-size="16"></i></button>
         <i data-icon="compass" data-size="16"></i><span>Development</span><span>/</span><b id="crumbTitle">Roadmap</b>
-      </div>
-      <div class="p-actions">
-        <button class="p-btn" id="btnExport"><i data-icon="download" data-size="16"></i>Export</button>
-        <label class="p-btn" for="importFile"><i data-icon="upload" data-size="16"></i>Import</label>
-        <input type="file" id="importFile" accept="application/json" hidden>
-        <button class="p-btn" id="btnSync" disabled title="Enabled after the GitHub sync service (P0-T11)"><i data-icon="refresh" data-size="16"></i>Sync</button>
-        <button class="p-btn primary" id="btnBuild" disabled title="Enabled after the GitHub repo + CI (P0-T11)"><i data-icon="wrench" data-size="16"></i>Build</button>
       </div>
     </div>
   <main class="p-main">
@@ -244,12 +237,6 @@ code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2)
         <div class="lanes" id="lanes"></div>
       </section>
 
-      <section class="view" id="v-activity">
-        <div class="p-card" style="padding:0;overflow:auto">
-          <div style="padding:14px 16px 10px"><h2 style="font:650 14px var(--font-panel)">Team &amp; branches</h2><div class="p-muted" style="font-size:12px;margin-top:2px">Planned branch per ticket. After P0-T11 this shows live branches, PRs and CI status from GitHub.</div></div>
-          <table class="p-table" id="actTable"></table>
-        </div>
-      </section>
 
       <section class="view" id="v-suggest">
         <div class="p-card">
@@ -271,17 +258,17 @@ code{font:500 12px ui-monospace,Consolas,monospace;background:var(--p-surface-2)
 <div class="p-toast" id="toast"></div>
 
 <script>window.ROADMAP={meta:{},lanes:[],phases:[]};</script>
-<script src="data/meta.js"></script>
-<script src="data/phase0.js"></script>
-<script src="data/phase1.js"></script>
-<script src="data/phase2.js"></script>
-<script src="data/phase3.js"></script>
-<script src="data/phase4.js"></script>
-<script src="data/phase5.js"></script>
-<script src="data/phase6.js"></script>
-<script src="data/phase7.js"></script>
-<script src="data/phase8.js"></script>
-<script src="data/report.js"></script>
+<script src="/admin/dev/roadmap/data/meta.js"></script>
+<script src="/admin/dev/roadmap/data/phase0.js"></script>
+<script src="/admin/dev/roadmap/data/phase1.js"></script>
+<script src="/admin/dev/roadmap/data/phase2.js"></script>
+<script src="/admin/dev/roadmap/data/phase3.js"></script>
+<script src="/admin/dev/roadmap/data/phase4.js"></script>
+<script src="/admin/dev/roadmap/data/phase5.js"></script>
+<script src="/admin/dev/roadmap/data/phase6.js"></script>
+<script src="/admin/dev/roadmap/data/phase7.js"></script>
+<script src="/admin/dev/roadmap/data/phase8.js"></script>
+<script src="/admin/dev/roadmap/data/report.js"></script>
 <script>
 (async function(){
 const R=window.ROADMAP, KEY='waims-roadmap-state-v1', SKEY='waims-roadmap-suggestions-v1';
@@ -298,13 +285,13 @@ $('#themeToggle').onclick=()=>setTheme(document.documentElement.dataset.theme===
 WIconHydrate();
 
 let SERVER=false,state={},suggestions=[];
-try{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];SERVER=true}}catch(e){}
+try{const r=await fetch('/admin/dev/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];SERVER=true}}catch(e){}
 if(!SERVER){state=ls.get(KEY,{});suggestions=ls.get(SKEY,[])}
 $('#envBadge .lbl').textContent=SERVER?'Local':'Offline';$('#envBadge').title=SERVER?'Saving to files on localhost':'Offline: saving in this browser';
 $('#suggNote').innerHTML=SERVER?'Saved straight into <code>roadmap/state/suggestions.json</code>. Claude reads it and adds it to the plan. On the live app, suggestions become GitHub Issues.':'Offline: saved in this browser only. Run <code>npm start</code> in the roadmap folder so suggestions save to files.';
 async function persistToggle(id,done){
   if(done)state[id]={at:new Date().toISOString(),by:'owner'};else delete state[id];
-  if(SERVER){try{const r=await fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,done,by:'owner'})});if(!r.ok)throw 0}catch(e){toast('Could not save to server')}}else ls.set(KEY,state);
+  if(SERVER){try{const r=await fetch('/admin/dev/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,done,by:'owner'})});if(!r.ok)throw 0}catch(e){toast('Could not save to server')}}else ls.set(KEY,state);
 }
 
 const allTickets=[];R.phases.forEach(p=>(p.tickets||[]).forEach(t=>{t._phase=p;allTickets.push(t)}));
@@ -455,9 +442,6 @@ function renderMulti(){
       <div class="lbl">Blocked · ${b.length}</div>${b.slice(0,40).map(t=>mini(t,0)).join('')}</div>`;
   }).join('');
 }
-function renderActivity(){
-  $('#actTable').innerHTML='<tr><th>Ticket</th><th>Lane</th><th>Branch</th><th>Status</th><th style="width:140px">Progress</th><th>Preview</th></tr>'+allTickets.map(t=>{const x=tProg(t);return `<tr><td><span class="t-id">${esc(t.id)}</span> ${esc(t.title)}</td><td>${esc(laneShort(t.lane))}</td><td><code>${esc(branchOf(t))}</code></td><td>${statusBadge(tStatus(t))}</td><td><div class="p-bar sm"><i style="width:${x.pct}%"></i></div></td><td>${t.previewUrl?`<a href="${esc(t.previewUrl)}" target="_blank" rel="noopener">Open</a>`:'<span class="p-muted">—</span>'}</td></tr>`}).join('');
-}
 function renderSugg(){
   $('#sTarget').innerHTML='<option value="general">General</option>'+R.phases.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`+(p.tickets||[]).map(t=>`<option value="${esc(t.id)}">— ${esc(t.id)} ${esc(t.title)}</option>`).join('')).join('');
   $('#sList').innerHTML=suggestions.length?suggestions.slice().reverse().map(s=>`<div class="sugg"><small>${esc(new Date(s.at).toLocaleString())} · ${esc(s.target)}${s.status?' · '+esc(s.status):''}</small><div style="margin-top:2px">${esc(s.text)}</div></div>`).join(''):`<div class="empty"><span class="ring">${WIcon('pen',22)}</span><div>No suggestions yet.</div></div>`;
@@ -473,7 +457,7 @@ function renderStatic(){
   $('#fLane').innerHTML='<option value="">All lanes</option>'+R.lanes.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
   window.PanelUI&&PanelUI.enhanceSelects();
 }
-function renderAll(){renderTop();renderPhases();renderSingle();renderMulti();renderActivity()}
+function renderAll(){renderTop();renderPhases();renderSingle();renderMulti()}
 
 const titles={phases:'Roadmap',single:'Single AI order',multi:'Multi-agent lanes',activity:'Team & branches',suggest:'Suggestions',report:'Project report',guide:'How to use'};
 function show(v){window.__currentView=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.p-side a[data-view]').forEach(a=>a.classList.toggle('on',a.dataset.view===v));const rm=$('.p-side a[data-view="phases"]');if(['single','multi','activity'].includes(v))rm.classList.add('on');$('#pageTitle').textContent=titles[v];$('#crumbTitle').textContent=titles[v];$('#backBtn').style.visibility=v==='phases'?'hidden':'visible';$('#nav').classList.remove('open');$('.p-sheet').scrollTo({top:0})}
@@ -495,18 +479,16 @@ addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].in
 $('#expandAll').onclick=()=>document.querySelectorAll('.phase,.ticket').forEach(e=>e.classList.add('open'));
 $('#collapseAll').onclick=()=>document.querySelectorAll('.phase,.ticket').forEach(e=>e.classList.remove('open'));
 const dl=(name,obj)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('#btnExport').onclick=()=>dl('waims-roadmap-progress.json',{exportedAt:new Date().toISOString(),done:state});
-$('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{try{const o=JSON.parse(t);Object.assign(state,o.done||{});if(SERVER)await fetch('/api/progress/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:o.done||{}})});else ls.set(KEY,state);renderAll();toast('Progress imported')}catch(err){toast('Invalid file')}})};
 $('#sSave').onclick=async()=>{
   const text=$('#sText').value.trim();if(!text)return toast('Write a suggestion first');
   const item={at:new Date().toISOString(),target:$('#sTarget').value,text,status:'new'};
-  if(SERVER){try{const r=await fetch('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});if(!r.ok)throw 0}catch(e){return toast('Could not save to server')}}
+  if(SERVER){try{const r=await fetch('/admin/dev/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});if(!r.ok)throw 0}catch(e){return toast('Could not save to server')}}
   suggestions.push(item);if(!SERVER)ls.set(SKEY,suggestions);$('#sText').value='';renderSugg();toast(SERVER?'Suggestion saved to the roadmap':'Suggestion saved in this browser');
 };
 $('#sExport').onclick=()=>dl('waims-roadmap-suggestions.json',{exportedAt:new Date().toISOString(),suggestions});
 
 window.__showView=show;
-window.onLiveState=async()=>{try{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];renderSugg();renderAll()}}catch(e){}};
+window.onLiveState=async()=>{try{const r=await fetch('/admin/dev/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];renderSugg();renderAll()}}catch(e){}};
 renderStatic();renderSugg();renderAll();
 })();
 </script>
