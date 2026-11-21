@@ -6,6 +6,7 @@ import { useActionState } from 'react';
 import { Dropdown } from '@waims/ui';
 import { Check, CircleAlert, ImageUp, Palette, PartyPopper, Printer } from 'lucide-react';
 import { draftStore, type Draft } from './book-editor';
+import { WorkTypeGuide } from './work-type-guide';
 import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { submitForReviewAction, type SubmitState } from '../../app/studio/actions';
 
@@ -82,6 +83,7 @@ export function PublishFlow({ draftId }: { draftId: string }) {
             <div className="p-field"><label htmlFor="pf-lang">Language</label><Dropdown id="pf-lang" value={meta.language} onChange={(v) => set({ language: v })} options={[{ value: 'en', label: 'English' }, { value: 'hi', label: 'Hindi' }, { value: 'mr', label: 'Marathi' }]} /></div>
             <div className="p-field"><label htmlFor="pf-cat">Category</label><Dropdown id="pf-cat" value={meta.category} onChange={(v) => set({ category: v })} options={[{ value: 'nonfiction', label: 'Non-fiction' }, { value: 'fiction', label: 'Fiction' }, { value: 'academic', label: 'Academic' }, { value: 'poetry', label: 'Poetry' }, { value: 'children', label: 'Children' }]} /></div>
           </div>
+          <WorkTypeGuide type={meta.type} words={(draft?.chapters ?? []).reduce((n, c) => n + ((c.html ?? '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length), 0)} />
           <div className="p-field"><label htmlFor="pf-kw">Keywords <span className="text-ink-2">· comma separated, helps readers find the book</span></label><input id="pf-kw" className="p-input" maxLength={300} value={meta.keywords} onChange={(e) => set({ keywords: e.target.value })} /></div>
         </>}
 
