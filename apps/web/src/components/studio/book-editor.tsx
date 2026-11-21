@@ -13,6 +13,7 @@ import { isMuted, keyClick, setMuted } from './sounds';
 import { PenStrip } from './pen-strip';
 import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { GrammarPanel } from './grammar-panel';
+import { SlashMenu, type SlashHandle } from './slash-menu';
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, CloudOff, AlertTriangle,
 } from 'lucide-react';
@@ -107,6 +108,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
   React.useEffect(() => setMutedState(isMuted()), []);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const [mode, setMode] = React.useState<'type' | 'pen'>('type');
+  const slash = React.useRef<SlashHandle>(null);
 
   // Open the newest copy (server or this browser)
   React.useEffect(() => { let live = true; pullDraft(draftId).then((d) => { if (live) setDraft(d ?? blank(draftId)); }); return () => { live = false; }; }, [draftId]);
@@ -126,10 +128,10 @@ export function BookEditor({ draftId }: { draftId: string }) {
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter…' }), CharacterCount, TextStyle, Color, Image.configure({ inline: true, allowBase64: true, HTMLAttributes: { class: 'hand-ink', alt: 'Handwriting' } })],
+    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder: 'Start writing this chapter… Type / for headings, lists and more.' }), CharacterCount, TextStyle, Color, Image.configure({ inline: true, allowBase64: true, HTMLAttributes: { class: 'hand-ink', alt: 'Handwriting' } })],
     editorProps: {
       attributes: { class: 'min-h-[60vh] outline-none', 'aria-label': 'Chapter text' },
-      handleKeyDown: (_v, e) => { if (e.ctrlKey || e.metaKey) return false; if (e.key === ' ' || e.key === 'Enter') keyClick('space'); else if (e.key === 'Backspace' || e.key === 'Delete') keyClick('delete'); else if (e.key.length === 1) keyClick('key'); return false; },
+      handleKeyDown: (_v, e) => { if (slash.current?.onKey(e)) { e.preventDefault(); return true; } if (e.ctrlKey || e.metaKey) return false; if (e.key === ' ' || e.key === 'Enter') keyClick('space'); else if (e.key === 'Backspace' || e.key === 'Delete') keyClick('delete'); else if (e.key.length === 1) keyClick('key'); return false; },
     },
     onUpdate: ({ editor: e }) => setDraft((d) => {
       if (!d) return d;
@@ -237,6 +239,7 @@ export function BookEditor({ draftId }: { draftId: string }) {
           muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} mode={mode} onMode={(m) => { setMode(m); if (m === 'pen' && !isHand(font)) persist({ ...draft, font: 'hand' }); }} />
         <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`}>
           <div className={`waims-prose ${FONT_CLASS[font]}`}><EditorContent editor={editor} /></div>
+          <SlashMenu ref={slash} editor={editor} />
         </div>
         {mode === 'pen' && <PenStrip ink={INK[penInk].hex} onText={insertWritten} onInk={insertInk} onUndo={() => editor?.chain().focus().undo().run()} />}
       </div>

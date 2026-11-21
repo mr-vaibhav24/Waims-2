@@ -25,14 +25,16 @@ export default async function WorkloadPage() {
   const unassigned = open.filter((t) => !t.assignedEditorId);
 
   return (
-    <>
-      <div className="p-page-title">
-        <Link href="/admin/desk" className="p-back" aria-label="Back to the desk"><ArrowLeft size={18} strokeWidth={1.75} /></Link>
-        <h1>Workload</h1>
+    <div className="grid gap-4">
+      <div className="p-head">
+        <div>
+          <Link href="/admin/desk" className="p-link mb-1 inline-flex items-center gap-1 text-[13px]"><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />Editorial desk</Link>
+          <h1>Workload</h1>
+          <p className="sub">Drag a ticket onto another editor to reassign it (you will be asked for a reason). Keyboard: open the ticket and use Reassign.</p>
+        </div>
       </div>
-      <p className="-mt-2 text-[13px] text-ink-2">Drag a ticket onto another editor to reassign it (you will be asked for a reason). Keyboard: open the ticket and use Reassign.</p>
-      {unassigned.length > 0 && <p className="p-card solid !py-2 text-[13px] text-warn">{unassigned.length} ticket(s) waiting for an available editor. Add editors or end someone&apos;s leave.</p>}
+      {unassigned.length > 0 && <p className="rounded-[10px] bg-warn-bg px-3 py-2 text-[13px] text-warn" role="status">{unassigned.length} ticket(s) waiting for an available editor. Add editors or end someone&apos;s leave.</p>}
       {lanes.length === 0 ? <p className="p-card solid text-[13.5px] text-ink-2">No editors yet. <Link className="text-accent" href="/admin/editors">Add editors</Link>.</p> : <WorkloadLanes lanes={lanes} editors={editors} />}
-    </>
+    </div>
   );
 }

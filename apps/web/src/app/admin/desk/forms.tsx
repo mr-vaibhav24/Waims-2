@@ -62,27 +62,27 @@ export function WorkloadLanes({ lanes, editors }: { lanes: { id: string; name: s
 
   return (
     <>
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))]">
         {lanes.map((l) => (
           <section key={l.id} aria-label={`${l.name} queue`}
             onDragOver={(e) => { if (drag && drag.from !== l.id) { e.preventDefault(); setOver(l.id); } }}
             onDragLeave={() => setOver((o) => (o === l.id ? null : o))}
             onDrop={(e) => { e.preventDefault(); setOver(null); if (drag && drag.from !== l.id) setDialog({ id: drag.id, title: drag.title, to: l.id }); setDrag(null); }}
-            className={`p-card solid grid content-start gap-2 transition-all ${over === l.id ? 'ring-2 ring-[var(--p-accent)] -translate-y-0.5 shadow-md' : ''}`}>
-            <div className="flex items-center gap-2">
-              <b className="text-[14px] text-ink">{l.name}</b>
+            className={`p-card solid grid min-w-0 content-start gap-2 transition-all ${over === l.id ? 'ring-2 ring-[var(--p-accent)] -translate-y-0.5 shadow-md' : ''}`}>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <b className="min-w-0 truncate text-[14px] text-ink">{l.name}</b>
               <span className={`p-badge ${l.tier === 'senior' ? 'brand' : 'info'}`}>{l.tier === 'senior' ? 'Senior' : 'Junior'}</span>
               {l.status !== 'available' && <span className="p-badge warn capitalize">{l.status.replace('_', ' ')}</span>}
               {l.overdue > 0 && <span className="p-badge danger ml-auto">{l.overdue} overdue</span>}
             </div>
-            <div className="p-bar" role="progressbar" aria-label={`${l.name} load`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={l.pct}><span style={{ width: `${Math.min(100, l.pct)}%` }} /></div>
+            <div className="p-bar" role="progressbar" aria-label={`${l.name} load`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={l.pct}><i style={{ width: `${Math.min(100, l.pct)}%` }} /></div>
             <p className="text-[12px] tabular-nums text-ink-2">{l.load}</p>
             {l.tickets.length === 0 ? <p className="rounded-[10px] border border-dashed border-[var(--p-border)] p-3 text-center text-[12.5px] text-ink-2">No open tickets{drag ? ' · drop here' : ''}</p> : (
-              <ul className="grid gap-1.5">
+              <ul className="grid min-w-0 gap-1.5">
                 {l.tickets.map((t) => (
                   <li key={t.id} draggable onDragStart={() => setDrag({ id: t.id, title: t.title, from: l.id })} onDragEnd={() => { setDrag(null); setOver(null); }}
-                    className={`flex cursor-grab items-center gap-2 rounded-[10px] border border-[var(--p-border)] bg-[var(--p-surface)] px-2.5 py-2 text-[13px] transition-shadow hover:shadow-sm active:cursor-grabbing ${t.overdue ? 'border-[var(--p-danger,#B91C1C)]/50' : ''}`}>
-                    <span className="font-mono text-[11px] text-ink-2">{t.number}</span>
+                    className={`flex min-w-0 cursor-grab items-center gap-2 rounded-[10px] border border-[var(--p-border)] bg-[var(--p-surface)] px-2.5 py-2 text-[13px] transition-shadow hover:shadow-sm active:cursor-grabbing ${t.overdue ? 'border-[var(--p-danger,#B91C1C)]/50' : ''}`}>
+                    <span className="flex-none font-mono text-[11px] text-ink-2">{t.number}</span>
                     <a href={`/admin/desk/${t.id}`} className="min-w-0 flex-1 truncate font-medium text-ink hover:text-accent">{t.title}</a>
                     {t.overdue && <span className="p-badge danger !h-5 !text-[11px]">Overdue</span>}
                   </li>
