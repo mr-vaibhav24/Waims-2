@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, CircleDashed, CircleDot, Clock, Lock, PlayCircle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CircleDot, Clock, Lock, PlayCircle } from 'lucide-react';
 import { can } from '@waims/types';
 import { getPanelAccess } from '../../../../components/panel/guard';
 import { loadRoadmap, type RmTicket } from '../../../../lib/roadmap';
+import { SubtaskList } from './subtask-list';
 
 /*
  * P0-T12 roadmap inside the admin panel (Super Admin only). Local mode: reads roadmap/data + progress records.
@@ -102,16 +103,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: Prom
           <div className="grid gap-2"><div className="flex justify-between text-[13px]"><b>Progress</b><span className="tabular-nums text-ink-2">{detail.done}/{detail.total} · {detail.pct}%</span></div><div className="p-bar"><i style={{ width: `${detail.pct}%` }} /></div></div>
 
           <section aria-labelledby="rm-subs"><h3 id="rm-subs" className="mb-2 text-[14px] font-semibold">Sub-tasks</h3>
-            <ul className="m-0 grid list-none gap-1.5 p-0">
-              {detail.subs.map((s) => (
-                <li key={s.id} className="flex items-start gap-2 text-[13.5px]">
-                  {s.done ? <CheckCircle2 size={16} className="mt-0.5 flex-none text-[var(--st-done)]" aria-label="Done" /> : <CircleDashed size={16} className="mt-0.5 flex-none text-ink-2" aria-label="Not done" />}
-                  <span className="flex-1">{s.title}</span>
-                  {s.done && <span className="text-[12px] text-ink-2">{s.done.by} · {fmtDate(s.done.at)}</span>}
-                </li>
-              ))}
-            </ul>
-            {detail.qc && <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[var(--st-done)]"><ShieldCheck size={14} aria-hidden="true" />QC verified by {detail.qc.by} on {fmtDate(detail.qc.at)}</p>}
+            <SubtaskList ticketId={detail.id} subs={detail.subs} qc={detail.qc} editable={process.env.NODE_ENV !== 'production'} />
           </section>
 
           {detail.dependsOn.length > 0 && (

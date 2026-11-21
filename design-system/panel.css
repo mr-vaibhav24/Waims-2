@@ -926,3 +926,7 @@ button.p-item:hover{background:var(--p-side-hover)}
 .rm-phase>summary::-webkit-details-marker{display:none}
 .rm-phase[open]>summary{margin-bottom:4px}
 a.p-tab{text-decoration:none}
+.rm-sub{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;font-size:13.5px;cursor:pointer;transition:background .12s}
+.rm-sub:hover{background:var(--p-hover)}
+.rm-sub.ro{cursor:default}.rm-sub.ro:hover{background:none}
+.rm-sub:has(input:focus-visible){outline:2px solid var(--p-focus);outline-offset:1px}
