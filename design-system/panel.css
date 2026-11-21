@@ -917,3 +917,12 @@ button.p-item:hover{background:var(--p-side-hover)}
 [data-theme="dark"] .trend-svg .series-dot{fill:var(--blue-400);stroke:var(--p-surface)}
 [data-theme="dark"] .trend-svg .series-area{fill:var(--blue-400);opacity:.14}
 .trend-tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:9px;background:var(--p-surface);box-shadow:0 0 0 1px var(--p-border),0 8px 20px -10px rgba(0,0,0,.3);font-size:12px;white-space:nowrap}
+
+/* Roadmap page (P0-T12) */
+.rm-row{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;color:inherit;text-decoration:none;transition:background .12s}
+.rm-row:hover{background:var(--p-hover)}
+.rm-row:focus-visible{outline:2px solid var(--p-focus);outline-offset:1px}
+.rm-phase>summary{list-style:none}
+.rm-phase>summary::-webkit-details-marker{display:none}
+.rm-phase[open]>summary{margin-bottom:4px}
+a.p-tab{text-decoration:none}
