@@ -83,23 +83,6 @@ export default async function BookPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {!item.isSample && (
-        <script
-          type="application/ld+json"
-          // JSON-LD for search engines; '<' escaped so text can never close the script tag
-          dangerouslySetInnerHTML={{ __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': item.type === 'book' ? 'Book' : 'ScholarlyArticle',
-            name: item.title,
-            description: description ?? undefined,
-            inLanguage: item.language === 'hi' ? 'hi' : item.language === 'bilingual' ? ['en', 'hi'] : 'en',
-            isbn: item.isbn ?? undefined,
-            identifier: item.doi ? `https://doi.org/${item.doi}` : undefined,
-            author: authors.map((a) => ({ '@type': 'Person', name: a.name })),
-            publisher: { '@type': 'Organization', name: 'WAIMS' },
-          }).replace(/</g, '\\u003c') }}
-        />
-      )}
       <Link href="/books" className="p-link mb-5"><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />{b.back}</Link>
       {(sampleDataActive || item.isSample) && <p className="mb-5 rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] text-warn">{b.sample}</p>}
 
@@ -233,10 +216,11 @@ export default async function BookPage({ params }: { params: Params }) {
         </div>
       </div>
       {!item.isSample && <JsonLd data={[
-        { '@context': 'https://schema.org', '@type': 'Book', name: item.title, url: `${SITE_URL}/books/${item.slug}`, description: item.description ?? undefined,
+        { '@context': 'https://schema.org', '@type': item.type === 'book' ? 'Book' : 'ScholarlyArticle', name: item.title, url: `${SITE_URL}/books/${item.slug}`, description: item.description ?? undefined,
           author: authors.map((a) => ({ '@type': 'Person', name: a.name })), publisher: { '@type': 'Organization', name: 'WAIMS' },
-          ...(item.isbn ? { isbn: item.isbn } : {}), ...(item.publishedAt ? { datePublished: item.publishedAt.slice(0, 10) } : {}),
-          inLanguage: item.language ?? 'en', ...(item.coverUrl ? { image: item.coverUrl } : {}) },
+          ...(item.isbn ? { isbn: item.isbn } : {}), ...(item.doi ? { identifier: `https://doi.org/${item.doi}` } : {}),
+          ...(item.publishedAt ? { datePublished: item.publishedAt.slice(0, 10) } : {}),
+          inLanguage: item.language === 'hi' ? 'hi' : item.language === 'bilingual' ? ['en', 'hi'] : 'en', ...(item.coverUrl ? { image: item.coverUrl } : {}) },
         breadcrumbs([['Home', '/'], ['Books', '/books'], [item.title, `/books/${item.slug}`]]),
       ]} />}
     </div>
