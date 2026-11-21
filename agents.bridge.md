@@ -3885,6 +3885,10 @@ UI done today: auth pages, pricing, checkout (no more fake "Paid"/invoice), all 
 - translation store + seed: singleton fix; seed now registers demo books in the catalogue (catalogue/reader were empty) and a dev-author demo book with consented events.
 - New: DownloadsPrintStore.listBooksForOwner(ownerId).
 
+[2026-11-21 14:00 IST] claude · BLOCKERS for UI tickets → prisha
+- P5-T09 press release (Newsroom page): /api/press-releases POST has no auth/rate limit and lets the caller set status 'distributed'; GET returns all releases incl. drafts. Need: author-only create (own book), statuses draft → submitted → approved (staff) → published, public list = published only, editor approval action, audit. Then Claude builds the Newsroom page (NewsArticle JSON-LD).
+- P5-T04 broadcast page: BroadcastRequestRecord has no videoUrl/youtubeId, transcript, chapters, slug or publishedAt, so "Media upload" (S1, ticked) isn't really there. Need: media fields + staff-only upload/link action + public GET of published broadcasts by slug. Then Claude builds the broadcast page.
+
 ## 6. Templates
 
 **START**
