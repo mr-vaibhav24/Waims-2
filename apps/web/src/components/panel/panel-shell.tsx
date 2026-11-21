@@ -79,7 +79,7 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
           </div>
 
           <nav className="flex flex-col gap-0.5 overflow-y-auto">
-            {nav.map((g, gi) => (
+            {nav.filter((g) => !g.bottom).map((g, gi) => (
               <div key={g.title ?? gi} className="flex flex-col gap-0.5">
                 {g.title && <div className="grp">{g.title}</div>}
                 {g.items.map((it) => {
@@ -97,6 +97,21 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
           </nav>
 
           <div className="p-side-foot">
+            {nav.filter((g) => g.bottom).map((g) => (
+              <div key={g.title} className="mb-1 flex flex-col gap-0.5 border-b border-white/10 pb-2">
+                {g.title && <div className="grp">{g.title}</div>}
+                {g.items.map((it) => {
+                  const Icon = ICONS[it.icon];
+                  const on = current?.href === it.href;
+                  return (
+                    <Link key={it.href} href={it.href} className={`p-item${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
+                      <Icon className="wi" size={18} strokeWidth={1.75} />
+                      <span className="lbl">{it.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
             {devPreview && <span className="env px-3 pb-1"><span className="dot" />Dev preview</span>}
             <div className="p-user">
               <span className="av">{initials}</span>

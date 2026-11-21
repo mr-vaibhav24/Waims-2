@@ -930,3 +930,9 @@ a.p-tab{text-decoration:none}
 .rm-sub:hover{background:var(--p-hover)}
 .rm-sub.ro{cursor:default}.rm-sub.ro:hover{background:none}
 .rm-sub:has(input:focus-visible){outline:2px solid var(--p-focus);outline-offset:1px}
+
+/* Roadmap / design system shown inside the admin panel (iframe): the admin sidebar is the only menu */
+html.embedded .p-side,html.embedded .p-mobile-top{display:none!important}
+html.embedded .p-shell{grid-template-columns:1fr!important}
+html.embedded .p-sheet{margin:0;border-radius:0;box-shadow:none}
+.dev-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;border:0;border-radius:14px;background:var(--p-canvas);box-shadow:0 0 0 1px var(--p-border)}

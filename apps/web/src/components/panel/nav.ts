@@ -7,7 +7,7 @@ import type { Permission } from '@waims/types';
  */
 export type NavIcon = 'home' | 'inbox' | 'book' | 'shield' | 'languages' | 'star' | 'building' | 'users' | 'wallet' | 'scroll' | 'settings' | 'key' | 'mail' | 'award' | 'calendar' | 'chart' | 'palette';
 export interface NavItem { href: string; label: string; icon: NavIcon; any: Permission[] }
-export interface NavGroup { title?: string; items: NavItem[] }
+export interface NavGroup { title?: string; items: NavItem[]; /** Shown at the bottom of the sidebar (e.g. Development) */ bottom?: boolean }
 
 export const PANEL_NAV: NavGroup[] = [
   { items: [{ href: '/admin', label: 'Dashboard', icon: 'home', any: ['admin.audit.view', 'submission.review.assigned', 'qrate.assess'] }] },
@@ -45,9 +45,15 @@ export const PANEL_NAV: NavGroup[] = [
       { href: '/admin/inbox', label: 'Inbox', icon: 'mail', any: ['admin.settings.manage'] },
       { href: '/admin/audit', label: 'Audit log', icon: 'scroll', any: ['admin.audit.view'] },
       { href: '/admin/developer', label: 'Developer API', icon: 'key', any: ['api_keys.manage.any'] },
-      { href: '/admin/dev/roadmap', label: 'Roadmap', icon: 'chart', any: ['admin.roles.manage'] },
-      { href: '/admin/dev/design', label: 'Design system', icon: 'palette', any: ['admin.roles.manage'] },
       { href: '/admin/settings', label: 'Settings', icon: 'settings', any: ['admin.settings.manage'] },
+    ],
+  },
+  {
+    title: 'Development',
+    bottom: true,
+    items: [
+      { href: '/admin/roadmap', label: 'Roadmap', icon: 'chart', any: ['admin.roles.manage'] },
+      { href: '/admin/design-system', label: 'Design system', icon: 'palette', any: ['admin.roles.manage'] },
     ],
   },
 ];

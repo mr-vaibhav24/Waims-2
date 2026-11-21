@@ -108,6 +108,26 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ path: stri
     } catch { return json({ error: 'could not save' }, 500); }
   }
 
+  if (p === 'progress/import') {
+    // Import a progress export ({ done: { id: { at, by } } }); only valid ids, applied through tick.mjs (grouped by agent).
+    const incoming = b.done && typeof b.done === 'object' ? (b.done as Record<string, unknown>) : {};
+    const bySubs = new Map<string, string[]>();
+    const qcTickets: string[] = [];
+    for (const [k, v] of Object.entries(incoming).slice(0, 2000)) {
+      const qc = QC_RE.exec(k);
+      if (qc) { qcTickets.push(qc[1]!); continue; }
+      if (!SUB_RE.test(k)) continue;
+      const by = v && typeof v === 'object' && /^[a-z][a-z0-9-]{1,30}$/.test(String((v as { by?: unknown }).by)) ? String((v as { by: string }).by) : 'owner';
+      bySubs.set(by, [...(bySubs.get(by) ?? []), k]);
+    }
+    try {
+      const tick = (args: string[]) => run(process.execPath, [path.join(root, 'roadmap', 'tick.mjs'), ...args], { cwd: root, timeout: 120_000, windowsHide: true });
+      for (const [by, ids] of bySubs) for (let i = 0; i < ids.length; i += 100) await tick([...ids.slice(i, i + 100), '--by', by]);
+      for (const t of qcTickets) await tick(['--verify', t]);
+      return json({ ok: true });
+    } catch { return json({ error: 'could not import' }, 500); }
+  }
+
   if (p === 'suggestions') {
     const text = typeof b.text === 'string' ? b.text.trim() : '';
     if (!text || text.length > 5000) return json({ error: 'invalid text' }, 400);

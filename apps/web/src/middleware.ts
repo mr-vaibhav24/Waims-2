@@ -15,6 +15,13 @@ export function middleware(request: NextRequest) {
   for (const [name, value] of Object.entries(securityHeaders(isProd))) {
     response.headers.set(name, value);
   }
+  // The roadmap and style guide (dev only, Super Admin) are shown inside the admin panel at
+  // /admin/roadmap and /admin/design-system, so they may be framed by this same site only. Everything
+  // else keeps frame-ancestors 'none' / X-Frame-Options DENY.
+  if (!isProd && /^\/admin\/dev\/(roadmap|design)(\/|$)/.test(request.nextUrl.pathname)) {
+    response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+    response.headers.set('Content-Security-Policy', (response.headers.get('Content-Security-Policy') ?? '').replace("frame-ancestors 'none'", "frame-ancestors 'self'"));
+  }
   return response;
 }
 
