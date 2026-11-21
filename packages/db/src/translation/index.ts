@@ -9,8 +9,10 @@ import {
 import { randomUUID } from 'node:crypto';
 
 // In-memory repositories for translation jobs and edition links
-const translationJobs = new Map<string, TranslationJob>();
-const editionLinks = new Map<string, EditionLinking[]>();
+// One shared copy per server (Next.js dev can load this module more than once)
+const g = globalThis as unknown as { __waimsTranslationJobs?: Map<string, TranslationJob>; __waimsEditionLinks?: Map<string, EditionLinking[]> };
+const translationJobs = (g.__waimsTranslationJobs ??= new Map<string, TranslationJob>());
+const editionLinks = (g.__waimsEditionLinks ??= new Map<string, EditionLinking[]>());
 
 // Basic academic glossary for TypeScript translation layer
 const TS_ACADEMIC_TERMS_EN_TO_HI: Record<string, string> = {

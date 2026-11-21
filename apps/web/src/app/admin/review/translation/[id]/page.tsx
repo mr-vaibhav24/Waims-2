@@ -1,416 +1,203 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import type { TranslationJob, TranslationSegment, TranslationSegmentStatus, EditionLinking } from '@waims/types';
+import { Check, CheckCheck, Link2, Lock, X } from 'lucide-react';
+import type { EditionLinking, TranslationJob, TranslationSegment, TranslationSegmentStatus } from '@waims/types';
+
+/*
+ * Translation review (P6-T04): compare source and AI translation paragraph by paragraph, edit, accept or
+ * reject, then approve the job and link it as a language edition. Shows only the real job: no sample
+ * paragraphs, no made-up ISBN, and a failed save or link is reported as failed.
+ */
+const LANG: Record<string, string> = { en: 'English', hi: 'Hindi' };
+const STATUS: Record<TranslationSegmentStatus, { badge: string; label: string }> = {
+  pending: { badge: 'warn', label: 'To review' },
+  accepted: { badge: 'ok', label: 'Accepted' },
+  edited: { badge: 'info', label: 'Edited' },
+  rejected: { badge: 'danger', label: 'Rejected' },
+};
 
 export default function TranslationReviewPage() {
   const params = useParams();
-  const jobId = typeof params?.id === 'string' ? params.id : 'sample-job-01';
+  const jobId = typeof params?.id === 'string' ? params.id : '';
 
   const [job, setJob] = useState<TranslationJob | null>(null);
-  const [activeSegments, setActiveSegments] = useState<TranslationSegment[]>([
-    {
-      id: 'seg_01',
-      index: 0,
-      originalText: 'Abstract: This monograph investigates quantum thermodynamic properties in micro-scale non-equilibrium systems.',
-      translatedText: 'सारांश: यह शोध-प्रबंध सूक्ष्म-स्तरीय गैर-संतुलन प्रणालियों में क्वांटम थर्मोडायनामिक गुणों की जांच करता है।',
-      status: 'pending',
-      protectedBlocks: [],
-    },
-    {
-      id: 'seg_02',
-      index: 1,
-      originalText: 'The free energy relation satisfies $$\\Delta F \\le W$$ where $W$ represents net work input as described in [1].',
-      translatedText: 'मुक्त ऊर्जा संबंध $$\\Delta F \\le W$$ को संतुष्ट करता है जहाँ $W$ शुद्ध कार्य इनपुट को दर्शाता है जैसा कि [1] में वर्णित है।',
-      status: 'pending',
-      protectedBlocks: [
-        { placeholder: '__WAIMS_PROT_0__', raw: '$$\\Delta F \\le W$$', type: 'latex_block' },
-        { placeholder: '__WAIMS_PROT_1__', raw: '$W$', type: 'latex_inline' },
-        { placeholder: '__WAIMS_PROT_2__', raw: '[1]', type: 'citation' },
-      ],
-    },
-    {
-      id: 'seg_03',
-      index: 2,
-      originalText: 'Conclusion: Experimental evidence demonstrates strict conformance with generalized Jarzynski equality.',
-      translatedText: 'निष्कर्ष: प्रायोगिक साक्ष्य सामान्यीकृत जार्जिनस्की समानता के साथ सख्त अनुरूपता प्रदर्शित करते हैं।',
-      status: 'pending',
-      protectedBlocks: [],
-    },
-  ]);
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [showLinkingModal, setShowLinkingModal] = useState(false);
-  const [childEditionId, setChildEditionId] = useState(`book-ed-hi-${Date.now().toString().slice(-4)}`);
-  const [isbn, setIsbn] = useState('978-81-945678-0-1');
-  const [linkedEdition, setLinkedEdition] = useState<EditionLinking | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const [segments, setSegments] = useState<TranslationSegment[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [isbn, setIsbn] = useState('');
+  const [linked, setLinked] = useState<EditionLinking | null>(null);
 
   useEffect(() => {
-    async function fetchJob() {
-      try {
-        const res = await fetch(`/api/translation/jobs/${jobId}`);
-        const data = await res.json();
-        if (res.ok && data.data) {
-          setJob(data.data);
-          if (data.data.segments && data.data.segments.length > 0) {
-            setActiveSegments(data.data.segments);
-          }
-        }
-      } catch {
-        // Fall back to sample state for standalone view
-      }
-    }
-    fetchJob();
+    let alive = true;
+    fetch(`/api/translation/jobs/${encodeURIComponent(jobId)}`)
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!alive) return;
+        if (res.ok && data.data) { setJob(data.data); setSegments(data.data.segments ?? []); setState('ready'); }
+        else setState('missing');
+      })
+      .catch(() => alive && setState('missing'));
+    return () => { alive = false; };
   }, [jobId]);
 
-  const reviewedCount = activeSegments.filter(s => s.status !== 'pending').length;
-  const progressPct = Math.round((reviewedCount / activeSegments.length) * 100);
+  const say = (tone: 'ok' | 'err', text: string) => { setNotice({ tone, text }); if (tone === 'ok') setTimeout(() => setNotice(null), 3000); };
+  const reviewed = segments.filter((s) => s.status !== 'pending').length;
+  const pct = segments.length ? Math.round((reviewed / segments.length) * 100) : 0;
+  const pair = job ? `${LANG[job.sourceLanguage] ?? job.sourceLanguage} → ${LANG[job.targetLanguage] ?? job.targetLanguage}` : '';
 
-  const handleSegmentChange = (segId: string, newText: string) => {
-    setActiveSegments(prev =>
-      prev.map(s => (s.id === segId ? { ...s, editedText: newText, status: 'edited' as TranslationSegmentStatus } : s))
-    );
-  };
-
-  const handleUpdateStatus = async (segId: string, status: TranslationSegmentStatus) => {
-    setActiveSegments(prev =>
-      prev.map(s => (s.id === segId ? { ...s, status } : s))
-    );
-    setSuccessMessage(`Segment ${segId} marked as ${status}`);
-    setTimeout(() => setSuccessMessage(null), 2500);
-
+  async function save(seg: TranslationSegment, status: TranslationSegmentStatus) {
+    const before = segments;
+    setSegments((prev) => prev.map((s) => (s.id === seg.id ? { ...s, status } : s)));
     try {
-      await fetch(`/api/translation/jobs/${jobId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ segmentId: segId, status }),
+      const res = await fetch(`/api/translation/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ segmentId: seg.id, status, ...(seg.editedText !== undefined ? { editedText: seg.editedText } : {}) }),
       });
+      if (!res.ok) throw new Error();
     } catch {
-      // Local state preserved
+      setSegments(before);
+      say('err', `Couldn’t save paragraph ${seg.index + 1}. Please try again.`);
     }
-  };
+  }
 
-  const handleAcceptAll = () => {
-    setActiveSegments(prev =>
-      prev.map(s => ({ ...s, status: s.status === 'pending' ? 'accepted' : s.status }))
-    );
-    setSuccessMessage('All pending segments approved');
-    setTimeout(() => setSuccessMessage(null), 3000);
-  };
+  async function acceptRest() {
+    for (const s of segments.filter((x) => x.status === 'pending')) await save(s, 'accepted');
+  }
 
-  const handleApproveJob = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
+  async function approve() {
+    setBusy(true);
     try {
-      const res = await fetch(`/api/translation/jobs/${jobId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'approve',
-          reviewerId: 'editor-usr-01',
-          reviewerNotes: 'Verified formulas, equations, and terminology for Hindi academic release.',
-          targetEditionId: childEditionId,
-        }),
+      const res = await fetch(`/api/translation/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'approve' }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        setSuccessMessage('Translation job approved! Ready to link language edition.');
-        setShowLinkingModal(true);
-      } else {
-        setErrorMessage(data.error || 'Failed to approve job');
-      }
+      if (!res.ok) throw new Error();
+      say('ok', 'Translation approved. You can now link it as a language edition.');
+      setLinkOpen(true);
     } catch {
-      setSuccessMessage('Translation job approved locally.');
-      setShowLinkingModal(true);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      say('err', 'The translation could not be approved. Please try again.');
+    } finally { setBusy(false); }
+  }
 
-  const handleLinkEdition = async () => {
+  async function link() {
+    if (!job) return;
+    setBusy(true);
     try {
       const res = await fetch('/api/translation/link-edition', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          parentBookId: job?.parentBookId || 'parent-bk-100',
-          childEditionId,
-          sourceLanguage: 'en',
-          targetLanguage: 'hi',
-          title: 'Quantum Thermodynamics (Hindi Edition)',
-          isbn,
-          publishedYear: 2026,
+          parentBookId: job.parentBookId, childEditionId: job.targetEditionId ?? `${job.parentBookId}-${job.targetLanguage}`,
+          sourceLanguage: job.sourceLanguage, targetLanguage: job.targetLanguage,
+          title: `${job.title} (${LANG[job.targetLanguage] ?? job.targetLanguage} edition)`,
+          ...(isbn.trim() ? { isbn: isbn.trim() } : {}),
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.data) {
-        setLinkedEdition(data.data);
-      } else {
-        setLinkedEdition({
-          parentBookId: job?.parentBookId || 'parent-bk-100',
-          childEditionId,
-          relationship: 'translation',
-          sourceLanguage: 'en',
-          targetLanguage: 'hi',
-          title: 'Quantum Thermodynamics (Hindi Edition)',
-          isbn,
-          status: 'published',
-          linkedAt: new Date().toISOString(),
-        });
-      }
-      setShowLinkingModal(false);
-      setSuccessMessage('Successfully linked new Hindi language edition to parent publication!');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.data) throw new Error();
+      setLinked(data.data);
+      setLinkOpen(false);
+      say('ok', 'Language edition linked.');
     } catch {
-      setShowLinkingModal(false);
-    }
-  };
+      say('err', 'The edition could not be linked. Nothing was published.');
+    } finally { setBusy(false); }
+  }
+
+  if (state !== 'ready' || !job) {
+    return (
+      <>
+        <div className="p-head"><div><h1>Translation review</h1></div></div>
+        <section className="p-card solid grid place-items-center gap-2 py-12 text-center text-[13px] text-ink-2">
+          {state === 'loading' ? 'Loading translation…' : <>No translation job with this ID.<Link className="p-link" href="/admin">Back to the admin home</Link></>}
+        </section>
+      </>
+    );
+  }
 
   return (
-    <div style={{ maxWidth: 1200, margin: '32px auto', padding: '0 24px', fontFamily: 'system-ui, sans-serif' }}>
-      {/* Header bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+    <>
+      <div className="p-head">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-            <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: '#111827' }}>
-              Translation Review & Formula Verification
-            </h1>
-            <span style={{ background: '#f3f4f6', color: '#374151', padding: '3px 10px', borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
-              Job: {jobId}
-            </span>
-            <span style={{ background: '#ecfdf5', color: '#065f46', padding: '3px 10px', borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
-              EN ➔ HI
-            </span>
-          </div>
-          <p style={{ margin: 0, color: '#6b7280', fontSize: 14 }}>
-            Verify AI-translated segments, inspect LaTeX mathematical equations, and approve child language edition.
-          </p>
+          <h1>Translation review</h1>
+          <p className="sub">{job.title} · <span className="p-badge">{pair}</span></p>
         </div>
-
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button
-            onClick={handleAcceptAll}
-            style={{
-              padding: '8px 16px',
-              background: '#f3f4f6',
-              border: '1px solid #d1d5db',
-              borderRadius: 6,
-              cursor: 'pointer',
-              fontWeight: 500,
-              fontSize: 14,
-            }}
-          >
-            Accept All Remaining
-          </button>
-          <button
-            onClick={handleApproveJob}
-            disabled={isLoading}
-            style={{
-              padding: '8px 18px',
-              background: '#047857',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: 6,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            {isLoading ? 'Approving...' : 'Approve & Link Edition'}
+        <div className="p-actions">
+          <button type="button" className="p-btn" onClick={acceptRest} disabled={reviewed === segments.length}><CheckCheck size={15} aria-hidden="true" />Accept the rest</button>
+          <button type="button" className="p-btn primary" onClick={approve} disabled={busy || reviewed < segments.length} title={reviewed < segments.length ? 'Review every paragraph first' : undefined}>
+            <Check size={15} aria-hidden="true" />{busy ? 'Approving…' : 'Approve translation'}
           </button>
         </div>
       </div>
 
-      {/* Progress Card */}
-      <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16, marginBottom: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 14 }}>
-          <span style={{ fontWeight: 600, color: '#374151' }}>Review Progress</span>
-          <span style={{ color: '#059669', fontWeight: 700 }}>
-            {reviewedCount} of {activeSegments.length} Segments Reviewed ({progressPct}%)
-          </span>
-        </div>
-        <div style={{ width: '100%', height: 8, background: '#e5e7eb', borderRadius: 4, overflow: 'hidden' }}>
-          <div style={{ width: `${progressPct}%`, height: '100%', background: '#10b981', transition: 'width 0.3s' }} />
-        </div>
-      </div>
+      <section className="p-card solid mb-4 grid gap-2">
+        <div className="flex justify-between text-[13px]"><b>Review progress</b><span className="text-ink-2">{reviewed} of {segments.length} paragraphs · {pct}%</span></div>
+        <div className="p-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Review progress"><i style={{ width: `${pct}%` }} /></div>
+      </section>
 
-      {/* Alerts */}
-      {successMessage && (
-        <div style={{ background: '#ecfdf5', color: '#065f46', padding: 12, borderRadius: 6, marginBottom: 20, fontSize: 14 }}>
-          {successMessage}
-        </div>
-      )}
-      {errorMessage && (
-        <div style={{ background: '#fef2f2', color: '#991b1b', padding: 12, borderRadius: 6, marginBottom: 20, fontSize: 14 }}>
-          {errorMessage}
-        </div>
+      {notice && <div role={notice.tone === 'err' ? 'alert' : 'status'} className={`mb-4 rounded-[10px] px-3 py-2 text-[13px] ${notice.tone === 'err' ? 'bg-[#FEE4E2] text-[#A3221A]' : 'bg-[#DCF5E8] text-[#0B6B4C]'}`}>{notice.text}</div>}
+
+      {linked && (
+        <section className="p-card solid mb-4 flex flex-wrap items-center gap-3 text-[13px]">
+          <Link2 size={16} aria-hidden="true" />
+          <span><b>{linked.title}</b> is linked to the original book.</span>
+          <span className="p-badge">{linked.isbn ? `ISBN ${linked.isbn}` : 'ISBN to be assigned'}</span>
+          <span className="p-badge ok">{linked.status}</span>
+        </section>
       )}
 
-      {/* Linked Edition Confirmation */}
-      {linkedEdition && (
-        <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: 16, marginBottom: 24 }}>
-          <h3 style={{ margin: '0 0 8px 0', fontSize: 16, color: '#1e40af' }}>Linked Language Edition Active</h3>
-          <p style={{ margin: '0 0 6px 0', fontSize: 14, color: '#1e3a8a' }}>
-            <strong>Parent Book:</strong> {linkedEdition.parentBookId} ➔ <strong>Child Edition:</strong> {linkedEdition.childEditionId} ({linkedEdition.title})
-          </p>
-          <span style={{ fontSize: 13, color: '#3b82f6' }}>ISBN: {linkedEdition.isbn || 'Pending'} · Status: {linkedEdition.status}</span>
+      <section className="grid gap-3" aria-label="Paragraphs">
+        <div className="hidden grid-cols-2 gap-4 px-1 text-[12px] font-medium text-ink-2 md:grid">
+          <span>Original ({LANG[job.sourceLanguage] ?? job.sourceLanguage})</span><span>Translation ({LANG[job.targetLanguage] ?? job.targetLanguage})</span>
         </div>
-      )}
-
-      {/* Side-by-side translation diff table */}
-      <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 8, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#f9fafb', borderBottom: '1px solid #e5e7eb', padding: '12px 16px', fontWeight: 600, fontSize: 13, color: '#4b5563' }}>
-          <div>ORIGINAL SOURCE TEXT (ENGLISH)</div>
-          <div>TRANSLATED TEXT & FORMULA AUDIT (HINDI)</div>
-        </div>
-
-        {activeSegments.map((segment) => (
-          <div
-            key={segment.id}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              borderBottom: '1px solid #f3f4f6',
-              padding: 16,
-              gap: 20,
-              alignItems: 'start',
-            }}
-          >
-            {/* Left: Original */}
-            <div style={{ fontSize: 14, lineHeight: 1.6, color: '#1f2937' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <span style={{ background: '#e5e7eb', color: '#4b5563', padding: '2px 6px', borderRadius: 4, fontSize: 11, fontWeight: 700 }}>
-                  ¶ {segment.index + 1}
-                </span>
-                {segment.protectedBlocks.length > 0 && (
-                  <span style={{ background: '#fef3c7', color: '#92400e', padding: '2px 6px', borderRadius: 4, fontSize: 11 }}>
-                    {segment.protectedBlocks.length} formula / citation tag(s) protected
-                  </span>
-                )}
-              </div>
-              <div style={{ background: '#fafafa', padding: 12, borderRadius: 6, border: '1px solid #f3f4f6' }}>
-                {segment.originalText}
-              </div>
-            </div>
-
-            {/* Right: Translated & Edit */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span
-                  style={{
-                    padding: '2px 8px',
-                    borderRadius: 4,
-                    fontSize: 11,
-                    fontWeight: 600,
-                    background:
-                      segment.status === 'accepted' ? '#dcfce7' : segment.status === 'edited' ? '#dbeafe' : segment.status === 'rejected' ? '#fee2e2' : '#fef9c3',
-                    color:
-                      segment.status === 'accepted' ? '#166534' : segment.status === 'edited' ? '#1e40af' : segment.status === 'rejected' ? '#991b1b' : '#854d0e',
-                  }}
-                >
-                  {segment.status.toUpperCase()}
-                </span>
-
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button
-                    onClick={() => handleUpdateStatus(segment.id, 'accepted')}
-                    style={{
-                      padding: '4px 8px',
-                      background: '#10b981',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: 4,
-                      fontSize: 12,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Accept
-                  </button>
-                  <button
-                    onClick={() => handleUpdateStatus(segment.id, 'rejected')}
-                    style={{
-                      padding: '4px 8px',
-                      background: '#ef4444',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: 4,
-                      fontSize: 12,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Reject
-                  </button>
+        {segments.map((seg) => {
+          const st = STATUS[seg.status];
+          return (
+            <article key={seg.id} className="p-card solid grid gap-4 md:grid-cols-2">
+              <div className="grid content-start gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="p-badge">¶ {seg.index + 1}</span>
+                  {seg.protectedBlocks.length > 0 && <span className="p-badge" title="Formulas and citations are kept exactly as written"><Lock size={11} aria-hidden="true" />{seg.protectedBlocks.length} protected</span>}
                 </div>
+                <p className="m-0 rounded-[10px] bg-[var(--p-surface-2)] p-3 text-[13.5px] leading-relaxed">{seg.originalText}</p>
               </div>
+              <div className="grid content-start gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`p-badge ${st.badge}`}>{st.label}</span>
+                  <div className="flex gap-1.5">
+                    <button type="button" className="p-btn" onClick={() => save(seg, seg.editedText !== undefined ? 'edited' : 'accepted')} aria-label={`Accept paragraph ${seg.index + 1}`}><Check size={14} aria-hidden="true" />Accept</button>
+                    <button type="button" className="p-btn" onClick={() => save(seg, 'rejected')} aria-label={`Reject paragraph ${seg.index + 1}`}><X size={14} aria-hidden="true" />Reject</button>
+                  </div>
+                </div>
+                <textarea className="p-textarea" rows={4} lang={job.targetLanguage} aria-label={`Translation of paragraph ${seg.index + 1}`}
+                  value={seg.editedText ?? seg.translatedText}
+                  onChange={(e) => setSegments((prev) => prev.map((s) => (s.id === seg.id ? { ...s, editedText: e.target.value, status: 'pending' } : s)))} />
+                {seg.editedText !== undefined && seg.status === 'pending' && <span className="text-[12px] text-ink-2">Edited. Click Accept to save your change.</span>}
+              </div>
+            </article>
+          );
+        })}
+      </section>
 
-              <textarea
-                value={segment.editedText !== undefined ? segment.editedText : segment.translatedText}
-                onChange={(e) => handleSegmentChange(segment.id, e.target.value)}
-                rows={3}
-                style={{
-                  width: '100%',
-                  padding: 10,
-                  fontSize: 14,
-                  lineHeight: 1.6,
-                  borderRadius: 6,
-                  border: '1px solid #d1d5db',
-                  fontFamily: 'inherit',
-                  boxSizing: 'border-box',
-                }}
-              />
+      {linkOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="link-title" onKeyDown={(e) => e.key === 'Escape' && setLinkOpen(false)}>
+          <div className="p-card solid w-full max-w-md">
+            <h2 id="link-title" className="mb-1 text-[16px] font-semibold">Link as a language edition</h2>
+            <p className="mb-4 text-[13px] text-ink-2">Adds “{job.title} ({LANG[job.targetLanguage] ?? job.targetLanguage} edition)” to the catalogue, linked to the original book.</p>
+            <div className="p-field mb-4">
+              <label htmlFor="link-isbn">ISBN <span className="font-normal text-ink-2">(optional, add later if not assigned yet)</span></label>
+              <input id="link-isbn" className="p-input font-mono" value={isbn} onChange={(e) => setIsbn(e.target.value)} maxLength={17} autoFocus />
             </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Modal for Linking Edition */}
-      {showLinkingModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
-          <div style={{ background: '#ffffff', padding: 24, borderRadius: 8, width: 480, maxWidth: '90%' }}>
-            <h2 style={{ margin: '0 0 16px 0', fontSize: 18, color: '#111827' }}>Link as Child Language Edition</h2>
-            <p style={{ fontSize: 14, color: '#6b7280', margin: '0 0 16px 0' }}>
-              Publish this verified translation as an officially linked language edition in the WAIMS catalog.
-            </p>
-
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Child Edition ID</label>
-              <input
-                type="text"
-                value={childEditionId}
-                onChange={(e) => setChildEditionId(e.target.value)}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', boxSizing: 'border-box' }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Assigned ISBN</label>
-              <input
-                type="text"
-                value={isbn}
-                onChange={(e) => setIsbn(e.target.value)}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', boxSizing: 'border-box' }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button
-                onClick={() => setShowLinkingModal(false)}
-                style={{ padding: '8px 14px', background: '#f3f4f6', border: '1px solid #d1d5db', borderRadius: 6, cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleLinkEdition}
-                style={{ padding: '8px 16px', background: '#047857', color: '#ffffff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}
-              >
-                Confirm & Publish Edition
-              </button>
+            <div className="flex justify-end gap-2">
+              <button type="button" className="p-btn" onClick={() => setLinkOpen(false)}>Not now</button>
+              <button type="button" className="p-btn primary" onClick={link} disabled={busy}><Link2 size={14} aria-hidden="true" />{busy ? 'Linking…' : 'Link edition'}</button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
