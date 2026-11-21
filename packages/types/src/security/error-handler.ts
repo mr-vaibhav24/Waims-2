@@ -21,8 +21,19 @@ export interface SafeErrorPayload {
   };
 }
 
+/**
+ * Recognise an AppError by its fields, not `instanceof`: Next.js can load this package twice, and an
+ * error thrown by one copy fails `instanceof` against the other (every 404 then became a 500).
+ */
+function isOperationalAppError(err: unknown): err is AppError {
+  if (err instanceof AppError) return err.isOperational;
+  const e = err as Partial<AppError> | null;
+  return !!e && typeof e === 'object' && e.name === 'AppError' && e.isOperational === true
+    && typeof e.statusCode === 'number' && e.statusCode >= 400 && e.statusCode < 600 && typeof e.code === 'string';
+}
+
 export function toSafeErrorResponse(err: unknown): { status: number; body: SafeErrorPayload } {
-  if (err instanceof AppError && err.isOperational) {
+  if (isOperationalAppError(err)) {
     return {
       status: err.statusCode,
       body: {

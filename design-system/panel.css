@@ -887,3 +887,14 @@ button.p-item:hover{background:var(--p-side-hover)}
 .sugg .t b{display:block;font-size:14px}
 .sugg .t span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.45;margin-top:2px}
 .sugg .p{font-weight:650;font-size:14px;white-space:nowrap}
+
+/* Reader contents drawer + page thumbnails (P2-T11) */
+.reader-panel{animation:reader-in .2s var(--ease-out,ease-out)}
+@keyframes reader-in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.reader-thumb{position:relative;display:block;width:100%;aspect-ratio:.68;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:#FFFDF8;color:#1A1A1A;cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s,border-color .15s}
+.reader-thumb:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(0,0,0,.35)}
+.reader-thumb.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.reader-thumb:focus-visible{outline:2px solid var(--p-focus);outline-offset:2px}
+.reader-thumb .snip{display:block;padding:7px 7px 18px;font:400 6.5px/1.35 var(--font-read);color:#3A3A3A;overflow:hidden;height:100%}
+.reader-thumb .lbl{position:absolute;left:0;right:0;bottom:0;padding:2px 0;text-align:center;font:600 10px var(--font-ui);background:linear-gradient(transparent,rgba(255,253,248,.95) 40%);color:#5A5A5A}
+@media (prefers-reduced-motion:reduce){.reader-panel{animation:none}.reader-thumb{transition:none}}

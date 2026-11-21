@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, ChevronRight, Headphones, Maximize2, Minimize2, Pause, Type } from 'lucide-react';
+import { AlignLeft, BookOpen, ChevronLeft, ChevronRight, Headphones, Keyboard, ListTree, Maximize2, Minimize2, Pause, Type, X } from 'lucide-react';
 import { Dropdown } from '@waims/ui';
 import type { ReaderPage } from './actions';
 import { pageTurn } from '../studio/sounds';
@@ -23,6 +23,11 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
   const [turning, setTurning] = React.useState<null | 'next' | 'prev'>(null);
   const [scale, setScale] = React.useState(1);
   const [full, setFull] = React.useState(false);
+  const [panel, setPanel] = React.useState(false); // contents + thumbnails drawer
+  const [textView, setTextView] = React.useState(false); // accessible single-column view (WCAG 1.4.10 reflow)
+  const [keysHelp, setKeysHelp] = React.useState(false);
+  const panelBtn = React.useRef<HTMLButtonElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
   const root = React.useRef<HTMLDivElement>(null);
   const touch = React.useRef<number | null>(null);
   const reduce = React.useRef(false);
@@ -66,6 +71,10 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
   React.useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest?.('input,textarea,[role=listbox]')) return;
+      if (e.key === 'Escape') { if (panel) { setPanel(false); panelBtn.current?.focus(); } setKeysHelp(false); return; }
+      if (panel || textView) return;
+      if (e.key === 'c' || e.key === 'C') { setPanel(true); return; }
+      if (e.key === '?') { setKeysHelp((v) => !v); return; }
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
       if (e.key === 'Home') go(0); if (e.key === 'End') go(last);
@@ -118,18 +127,41 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
             <button type="button" onClick={read.toggle} aria-pressed={read.playing} className={`p-btn slim ${read.playing ? 'primary' : ''}`}>
               {read.playing ? <><Pause size={14} aria-hidden="true" />Pause</> : <><Headphones size={14} aria-hidden="true" />Listen</>}
             </button>
-            <Dropdown aria-label="Reading speed" value={String(read.rate)} onChange={(v) => read.setRate(Number(v))} className="!min-w-[80px] shrink-0" options={[0.75, 1, 1.25, 1.5].map((r) => ({ value: String(r), label: `${r}×` }))} />
+            <div className="w-[84px] shrink-0"><Dropdown aria-label="Reading speed" value={String(read.rate)} onChange={(v) => read.setRate(Number(v))} className="!min-w-0 w-full" options={[0.75, 1, 1.25, 1.5].map((r) => ({ value: String(r), label: `${r}×` }))} /></div>
             {read.voices.length > 1 && <div className="hidden w-[170px] md:block"><Dropdown aria-label="Voice" value={read.voice} onChange={read.setVoice} options={read.voices.map((v) => ({ value: v.name, label: `${v.name.replace(/^Microsoft |^Google /, '').replace(/ Online.*$/, '').slice(0, 22)} · ${v.lang}` }))} /></div>}
           </span>
         )}
         {actions}
+        <button ref={panelBtn} type="button" className="p-btn slim" onClick={() => setPanel(true)} aria-expanded={panel} aria-controls="reader-contents"><ListTree size={14} aria-hidden="true" />Contents</button>
+        <button type="button" className={`p-btn slim ${textView ? 'primary' : ''}`} onClick={() => setTextView((v) => !v)} aria-pressed={textView}>
+          {textView ? <><BookOpen size={14} aria-hidden="true" />Book view</> : <><AlignLeft size={14} aria-hidden="true" />Text view</>}
+        </button>
         <span className="ml-auto flex items-center gap-1">
+          <button type="button" onClick={() => setKeysHelp((v) => !v)} aria-pressed={keysHelp} aria-label="Keyboard shortcuts" className="grid h-7 w-7 place-items-center rounded-[6px] text-ink-2 hover:bg-[var(--p-surface-2)]"><Keyboard size={15} aria-hidden="true" /></button>
           <Type size={14} className="text-ink-2" aria-hidden="true" />
           {[0.9, 1, 1.15, 1.3].map((s) => <button key={s} type="button" onClick={() => setFont(s)} aria-pressed={scale === s} aria-label={`Text size ${Math.round(s * 100)}%`} className={`h-7 min-w-7 rounded-[6px] px-1.5 text-[12px] ${scale === s ? 'bg-ink text-white' : 'text-ink-2 hover:bg-[var(--p-surface-2)]'}`} style={{ fontSize: `${10 + s * 3}px` }}>A</button>)}
           <button type="button" onClick={toggleFull} className="ml-1 grid h-7 w-7 place-items-center rounded-[6px] text-ink-2 hover:bg-[var(--p-surface-2)]" aria-label={full ? 'Exit full screen' : 'Full screen'}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
         </span>
       </div>
 
+      {keysHelp && (
+        <div className="p-glass mx-auto w-full max-w-[1040px] rounded-[12px] px-4 py-3 text-[12.5px]" role="note" aria-label="Keyboard shortcuts">
+          <b className="mr-2">Keyboard:</b>
+          <kbd>←</kbd>/<kbd>→</kbd> turn page · <kbd>Home</kbd>/<kbd>End</kbd> first/last · <kbd>C</kbd> contents · <kbd>?</kbd> this help · <kbd>Esc</kbd> close
+        </div>
+      )}
+
+      {textView ? (
+        <article className="mx-auto w-full max-w-[72ch] rounded-[12px] bg-[#FFFDF8] px-5 py-8 text-[#1A1A1A] shadow-[0_0_0_1px_rgba(0,0,0,.06)] sm:px-10" aria-label={`${title}, text view`} lang={undefined}>
+          <h2 className="mb-6 text-[24px] font-semibold">{title}</h2>
+          {inputPages.map((p) => (
+            <section key={p.n} aria-label={`Page ${p.label}`} className="mb-6">
+              <div className="waims-prose" style={{ fontSize: `${17 * scale}px` }} dangerouslySetInnerHTML={{ __html: p.html }} />
+              <div className="mt-2 text-right text-[11px] text-[#5A5A5A]" aria-hidden="true">{p.label}</div>
+            </section>
+          ))}
+        </article>
+      ) : (<>
       <div className="relative mx-auto w-full" style={{ maxWidth: wide ? 1040 : 520, perspective: '2200px' }}
         onTouchStart={(e) => { touch.current = e.touches[0]!.clientX; }}
         onTouchEnd={(e) => { const s = touch.current; touch.current = null; if (s == null) return; const d = e.changedTouches[0]!.clientX - s; if (d < -40) next(); if (d > 40) prev(); }}>
@@ -160,6 +192,61 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
         <input type="range" min={0} max={last} value={idx} onChange={(e) => go(Number(e.target.value))} aria-label="Go to page" aria-valuetext={`Page ${idx + 1} of ${last + 1}`} className="flex-1 accent-[var(--p-accent)]" />
         <span className="tabular-nums">{Math.min(pct, 100)}%</span>
       </div>
+      </>)}
+
+      {panel && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/35" onClick={(e) => { if (e.target === e.currentTarget) { setPanel(false); panelBtn.current?.focus(); } }}>
+          <div ref={panelRef} id="reader-contents" role="dialog" aria-modal="true" aria-label="Contents" className="reader-panel p-glass flex h-full w-full max-w-[400px] flex-col rounded-none sm:rounded-l-[16px]"
+            onKeyDown={(e) => {
+              if (e.key !== 'Tab') return;
+              const f = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button') ?? []);
+              if (!f.length) return;
+              if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1]!.focus(); }
+              else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0]!.focus(); }
+            }}>
+            <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
+              <b className="text-[15px]">Contents</b>
+              <button type="button" autoFocus onClick={() => { setPanel(false); panelBtn.current?.focus(); }} aria-label="Close contents" className="grid h-9 w-9 place-items-center rounded-[8px] hover:bg-[var(--p-surface-2)]"><X size={17} aria-hidden="true" /></button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+              {toc.length > 0 && (
+                <nav aria-label="Chapters" className="mb-4">
+                  <h3 className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-2">Chapters</h3>
+                  <ol className="m-0 grid list-none gap-0.5 p-0">
+                    {toc.map((c) => {
+                      const on = curChapter?.page === c.page;
+                      return (
+                        <li key={`${c.page}-${c.title}`}>
+                          <button type="button" aria-current={on ? 'true' : undefined} onClick={() => { go(c.page - 1 + shift); setPanel(false); }}
+                            className={`flex w-full items-baseline gap-3 rounded-[8px] px-2 py-2 text-left text-[13.5px] transition hover:bg-[var(--p-surface-2)] ${on ? 'bg-[var(--p-surface-2)] font-semibold' : ''}`}>
+                            <span className="min-w-0 flex-1 truncate">{c.title}</span><span className="tabular-nums text-[12px] text-ink-2">{c.page}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </nav>
+              )}
+              <h3 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-2">Pages</h3>
+              <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+                {pages.map((p, i) => {
+                  const here = i === idx || (wide && i === idx + 1);
+                  const snippet = p.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+                  return (
+                    <li key={`${p.n}-${i}`}>
+                      <button type="button" onClick={() => { go(i); setPanel(false); }} aria-current={here ? 'page' : undefined} aria-label={p.cover ? 'Cover' : `Page ${p.label}`}
+                        className={`reader-thumb ${here ? 'on' : ''}`}>
+                        {p.cover ? <img src={p.cover} alt="" className="h-full w-full object-cover" /> : <span className="snip" aria-hidden="true">{snippet}</span>}
+                        <span className="lbl">{p.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

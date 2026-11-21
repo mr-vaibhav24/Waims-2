@@ -6,6 +6,7 @@ import {
   defaultConsultationBookingStore,
 } from '../scheduling-store';
 import { defaultDownloadsPrintStore } from '../downloads-print/engine';
+import { defaultPageDataService } from '../page-data/page-data-service';
 import { defaultPublishingAgreementStore } from '../publishing-agreement/engine';
 import { defaultCoverStudioStore } from '../cover-studio/store';
 
@@ -535,6 +536,35 @@ export async function seedDemoDataThroughStores(
       },
     ],
   });
+
+  // 7b. Put both demo books in the public catalogue too (same registration the real publish step does),
+  // so the catalogue, book page and reader have data after seeding.
+  const seededAt = new Date().toISOString();
+  for (const [bookId, slug, author] of [
+    [freeBookId, 'demo-open-access-research-guide', authorMeenakshi],
+    [paidBookId, 'demo-classical-indian-philosophy', authorIyer],
+  ] as const) {
+    const book = defaultDownloadsPrintStore.getBook(bookId);
+    if (!book) continue;
+    const chapters = book.chapters ?? [];
+    defaultPageDataService.registerDynamicPublication({
+      book: {
+        id: bookId, type: 'book', title: book.title, subtitle: null, hindiTitle: null,
+        description: 'DEMO data for local development. Not a real publication.', hindiDescription: null,
+        slug, bookType: 'common', theme: null, keywords: [], language: 'en',
+        isbn: book.isbn ?? null, doi: null, pageCount: chapters.length, capacityPages: null, currentPages: chapters.length,
+        coverUrl: null, status: 'published', authorId: author.id, publishedAt: seededAt, isSample: true,
+      },
+      author: {
+        id: author.id, name: author.name, title: null, phdStream: null, designation: null, institution: null,
+        academicSummary: null, photoUrl: null, orcidId: null, googleScholarId: null, websiteUrl: null, joinedAt: seededAt, isSample: true,
+      },
+      chapters: chapters.map((ch, i) => ({
+        id: ch.id, bookId, authorId: author.id, chapterNumber: i + 1, title: ch.title, abstract: null,
+        pageCount: 1, wordCount: 0, status: 'published',
+      })),
+    });
+  }
 
   // 8. Sample Cover Studio Design
   defaultCoverStudioStore.createDesign(
