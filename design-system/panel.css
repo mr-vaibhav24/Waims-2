@@ -936,3 +936,7 @@ html.embedded .p-side,html.embedded .p-mobile-top{display:none!important}
 html.embedded .p-shell{grid-template-columns:1fr!important}
 html.embedded .p-sheet{margin:0;border-radius:0;box-shadow:none}
 .dev-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;border:0;border-radius:14px;background:var(--p-canvas);box-shadow:0 0 0 1px var(--p-border)}
+
+.dev-frame.immersive{height:calc(100vh - 16px);min-height:0;border-radius:18px;box-shadow:none}
+@media (max-width:900px){.dev-frame.immersive{height:calc(100dvh - 56px);border-radius:0}}
+.p-side [data-sub] .p-sub{height:30px;font-size:13px}

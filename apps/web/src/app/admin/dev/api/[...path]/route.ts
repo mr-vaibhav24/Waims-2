@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, watch, type FSWatcher } from 'node:fs';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { NextResponse, type NextRequest } from 'next/server';
 import { devRoadmapGuard, NO_STORE, repoRoot } from '../../../../../lib/dev-roadmap';
@@ -37,6 +38,18 @@ async function readState(root: string) {
   return { done, suggestions };
 }
 
+/* Throttled status-branch sync (at most once a minute, in the background), replacing roadmap/server.mjs's timer. */
+const g = globalThis as unknown as { __waimsRoadmapSyncAt?: number; __waimsRoadmapSyncing?: boolean };
+function teamSync(root: string) {
+  const now = Date.now();
+  if (g.__waimsRoadmapSyncing || now - (g.__waimsRoadmapSyncAt ?? 0) < 60_000) return;
+  g.__waimsRoadmapSyncing = true; g.__waimsRoadmapSyncAt = now;
+  const mod = pathToFileURL(path.join(root, 'roadmap', 'status-sync.mjs')).href;
+  run(process.execPath, ['--input-type=module', '-e', `const m = await import(${JSON.stringify(mod)}); await m.ensureWorktree(); await m.syncOnce();`], { cwd: root, timeout: 60_000, windowsHide: true })
+    .catch(() => { /* offline or no remote: try again next minute */ })
+    .finally(() => { g.__waimsRoadmapSyncing = false; });
+}
+
 async function body(req: NextRequest, limit = 20_000): Promise<Record<string, unknown> | null> {
   const text = await req.text();
   if (text.length > limit) return null;
@@ -50,7 +63,10 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ path: strin
   if (!root) return json({ error: 'not found' }, 404);
   const p = (await ctx.params).path.join('/');
 
-  if (p === 'state') return json(await readState(root));
+  if (p === 'state') {
+    teamSync(root); // pull the team's latest progress (what the :4321 server did every minute)
+    return json(await readState(root));
+  }
 
   if (p === 'live') {
     const enc = new TextEncoder();

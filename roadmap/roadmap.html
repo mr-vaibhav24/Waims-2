@@ -6,7 +6,7 @@
 <title>Roadmap · WAIMS 2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
-<script>(function(){try{var t=localStorage.getItem('waims-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('waims-theme');if(!t||window.top!==window.self)t='light';document.documentElement.dataset.theme=t}catch(e){}})();</script>
 <link rel="stylesheet" href="/admin/dev/design/tokens.css">
 <link rel="stylesheet" href="/admin/dev/design/panel.css">
 <script src="/admin/dev/design/icons.js"></script>
@@ -509,6 +509,8 @@ $('#sExport').onclick=()=>dl('waims-roadmap-suggestions.json',{exportedAt:new Da
 window.__showView=show;
 window.onLiveState=async()=>{try{const r=await fetch('/admin/dev/api/state',{cache:'no-store'});if(r.ok){const j=await r.json();state=j.done||{};suggestions=j.suggestions||[];renderSugg();renderAll()}}catch(e){}};
 renderStatic();renderSugg();renderAll();
+// #view in the address (used by the admin sub-menu): #single, #multi, #activity, #report, #suggest, #guide
+const goHash=()=>{const v=location.hash.slice(1);if(titles[v])show(v)};window.addEventListener('hashchange',goHash);goHash();
 })();
 </script>
 </body>

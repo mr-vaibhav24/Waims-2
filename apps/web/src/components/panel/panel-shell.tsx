@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Award, CalendarDays,
-  Book, Building2, Home, Inbox, KeyRound, Mail, Languages, LogOut, Menu, PanelLeft, ScrollText, Settings, Shield, Star, Users, Wallet, BarChart3, Palette } from 'lucide-react';
+  Book, Building2, Home, Inbox, KeyRound, Mail, Languages, LogOut, Menu, PanelLeft, ScrollText, Settings, Shield, Star, Users, Wallet, BarChart3, Palette, ChevronDown } from 'lucide-react';
 import type { NavGroup, NavIcon } from './nav';
 
 const ICONS: Record<NavIcon, React.ComponentType<{ className?: string; size?: number; strokeWidth?: number }>> = {
@@ -35,6 +35,25 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
     try { setCollapsed(localStorage.getItem('waims_panel_collapsed') === '1'); } catch { /* storage blocked */ }
   }, []);
   React.useEffect(() => setMobileOpen(false), [path]);
+  // Sub-menus (Roadmap, Design system): open on click, close on any click outside them (or into the page frame)
+  const [openSub, setOpenSub] = React.useState<string | null>(null);
+  const [hash, setHash] = React.useState('');
+  React.useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    onHash();
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [path]);
+  React.useEffect(() => {
+    if (!openSub) return;
+    const outside = (e: PointerEvent) => { if (!(e.target as Element | null)?.closest?.(`[data-sub="${openSub}"]`)) setOpenSub(null); };
+    const blur = () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') setOpenSub(null); }, 0);
+    document.addEventListener('pointerdown', outside);
+    window.addEventListener('blur', blur);
+    return () => { document.removeEventListener('pointerdown', outside); window.removeEventListener('blur', blur); };
+  }, [openSub]);
+  // Roadmap and Design system fill the whole sheet (their own top bar), like the standalone pages
+  const immersive = /^\/admin\/(roadmap|design-system)(\/|$)/.test(path);
   // Mobile menu = modal drawer: focus moves in, Tab stays inside, Escape closes and returns focus (WCAG 2.1.2, 2.4.3)
   const sideRef = React.useRef<HTMLElement>(null);
   const menuBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -79,12 +98,28 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
           </div>
 
           <nav className="flex flex-col gap-0.5 overflow-y-auto">
-            {nav.filter((g) => !g.bottom).map((g, gi) => (
+            {nav.map((g, gi) => (
               <div key={g.title ?? gi} className="flex flex-col gap-0.5">
                 {g.title && <div className="grp">{g.title}</div>}
                 {g.items.map((it) => {
                   const Icon = ICONS[it.icon];
                   const on = current?.href === it.href;
+                  if (it.children?.length) {
+                    const open = openSub === it.href;
+                    return (
+                      <div key={it.href} data-sub={it.href} className="flex flex-col gap-0.5">
+                        <Link href={it.href} className={`p-item${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined} aria-expanded={open} title={collapsed ? it.label : undefined}
+                          onClick={() => setOpenSub((s) => (s === it.href && on ? null : it.href))}>
+                          <Icon className="wi" size={18} strokeWidth={1.75} />
+                          <span className="lbl">{it.label}</span>
+                          <ChevronDown aria-hidden="true" size={14} className={`lbl ml-auto opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} />
+                        </Link>
+                        {open && !collapsed && it.children.map((c) => (
+                          <a key={c.href} href={c.href} className={`p-sub${on && hash && c.href.endsWith(hash) ? ' on' : ''}`}>{c.label}</a>
+                        ))}
+                      </div>
+                    );
+                  }
                   return (
                     <Link key={it.href} href={it.href} className={`p-item${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
                       <Icon className="wi" size={18} strokeWidth={1.75} />
@@ -97,21 +132,6 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
           </nav>
 
           <div className="p-side-foot">
-            {nav.filter((g) => g.bottom).map((g) => (
-              <div key={g.title} className="mb-1 flex flex-col gap-0.5 border-b border-white/10 pb-2">
-                {g.title && <div className="grp">{g.title}</div>}
-                {g.items.map((it) => {
-                  const Icon = ICONS[it.icon];
-                  const on = current?.href === it.href;
-                  return (
-                    <Link key={it.href} href={it.href} className={`p-item${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
-                      <Icon className="wi" size={18} strokeWidth={1.75} />
-                      <span className="lbl">{it.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
             {devPreview && <span className="env px-3 pb-1"><span className="dot" />Dev preview</span>}
             <div className="p-user">
               <span className="av">{initials}</span>
@@ -126,7 +146,7 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
         {mobileOpen && <button type="button" tabIndex={-1} aria-label="Close menu" className="fixed inset-0 z-30 bg-black/40 min-[901px]:hidden" onClick={() => setMobileOpen(false)} />}
 
         <div className="p-sheet">
-          <header className="p-bar-top">
+          <header className={`p-bar-top${immersive ? ' min-[901px]:hidden' : ''}`}>
             <div className="p-crumb">
               <button ref={menuBtnRef} type="button" className="p-icon-btn min-[901px]:hidden max-[900px]:!h-11 max-[900px]:!w-11" aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="panel-nav" onClick={() => setMobileOpen(true)}>
                 <Menu size={18} strokeWidth={1.75} />
@@ -135,14 +155,14 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
             </div>
             <Link href="/" className="p-btn">View site</Link>
           </header>
-          {devPreview && (
+          {devPreview && !immersive && (
             <div className="mx-auto mt-3 max-w-[1200px] px-7">
               <p className="rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] text-warn">
                 {devNote}
               </p>
             </div>
           )}
-          <main id="main-content" tabIndex={-1} className="p-main focus:outline-none"><div className="p-page">{children}</div></main>
+          <main id="main-content" tabIndex={-1} className={immersive ? 'h-full focus:outline-none' : 'p-main focus:outline-none'}>{immersive ? children : <div className="p-page">{children}</div>}</main>
         </div>
       </div>
     </div>

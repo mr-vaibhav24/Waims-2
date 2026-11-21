@@ -6,8 +6,8 @@ import type { Permission } from '@waims/types';
  * the routes in the layout, so a hidden menu item is also a blocked page.
  */
 export type NavIcon = 'home' | 'inbox' | 'book' | 'shield' | 'languages' | 'star' | 'building' | 'users' | 'wallet' | 'scroll' | 'settings' | 'key' | 'mail' | 'award' | 'calendar' | 'chart' | 'palette';
-export interface NavItem { href: string; label: string; icon: NavIcon; any: Permission[] }
-export interface NavGroup { title?: string; items: NavItem[]; /** Shown at the bottom of the sidebar (e.g. Development) */ bottom?: boolean }
+export interface NavItem { href: string; label: string; icon: NavIcon; any: Permission[]; /** Sub-menu (opens on click) */ children?: Array<{ href: string; label: string }> }
+export interface NavGroup { title?: string; items: NavItem[] }
 
 export const PANEL_NAV: NavGroup[] = [
   { items: [{ href: '/admin', label: 'Dashboard', icon: 'home', any: ['admin.audit.view', 'submission.review.assigned', 'qrate.assess'] }] },
@@ -50,10 +50,9 @@ export const PANEL_NAV: NavGroup[] = [
   },
   {
     title: 'Development',
-    bottom: true,
     items: [
-      { href: '/admin/roadmap', label: 'Roadmap', icon: 'chart', any: ['admin.roles.manage'] },
-      { href: '/admin/design-system', label: 'Design system', icon: 'palette', any: ['admin.roles.manage'] },
+      { href: '/admin/roadmap', label: 'Roadmap', icon: 'chart', any: ['admin.roles.manage'], children: [{ href: '/admin/roadmap#phases', label: 'Overview' }, { href: '/admin/roadmap#single', label: 'Single AI order' }, { href: '/admin/roadmap#multi', label: 'Multi-agent lanes' }, { href: '/admin/roadmap#activity', label: 'Team & branches' }, { href: '/admin/roadmap#report', label: 'Project report' }, { href: '/admin/roadmap#suggest', label: 'Suggestions' }, { href: '/admin/roadmap#guide', label: 'How to use' }] },
+      { href: '/admin/design-system', label: 'Design system', icon: 'palette', any: ['admin.roles.manage'], children: [{ href: '/admin/design-system#overview', label: 'Overview' }, { href: '/admin/design-system#colour', label: 'Colour' }, { href: '/admin/design-system#gradients', label: 'Gradients' }, { href: '/admin/design-system#type', label: 'Typography' }, { href: '/admin/design-system#space', label: 'Spacing & layout' }, { href: '/admin/design-system#buttons', label: 'Buttons' }, { href: '/admin/design-system#forms', label: 'Forms & dropdowns' }, { href: '/admin/design-system#tags', label: 'Tags & Qrate' }, { href: '/admin/design-system#highlight', label: 'Highlight box' }, { href: '/admin/design-system#cards', label: 'Cards, glass & Bento' }, { href: '/admin/design-system#data', label: 'Tables & charts' }, { href: '/admin/design-system#icons', label: 'Icons' }, { href: '/admin/design-system#motion', label: 'Motion & effects' }, { href: '/admin/design-system#public', label: 'Public website' }, { href: '/admin/design-system#formpage', label: 'Form page pattern' }, { href: '/admin/design-system#rules', label: "Do's & avoid's" }] },
     ],
   },
 ];

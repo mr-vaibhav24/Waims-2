@@ -6,7 +6,7 @@
 <title>Design system · WAIMS 2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Noto+Serif+Devanagari:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>(function(){try{var t=localStorage.getItem('waims-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('waims-theme');if(!t||window.top!==window.self)t='light';document.documentElement.dataset.theme=t}catch(e){}})();</script>
 <link rel="stylesheet" href="/admin/dev/design/tokens.css">
 <link rel="stylesheet" href="/admin/dev/design/panel.css">
 <script src="/admin/dev/design/icons.js"></script>
