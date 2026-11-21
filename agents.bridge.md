@@ -3889,6 +3889,23 @@ UI done today: auth pages, pricing, checkout (no more fake "Paid"/invoice), all 
 - P5-T09 press release (Newsroom page): /api/press-releases POST has no auth/rate limit and lets the caller set status 'distributed'; GET returns all releases incl. drafts. Need: author-only create (own book), statuses draft → submitted → approved (staff) → published, public list = published only, editor approval action, audit. Then Claude builds the Newsroom page (NewsArticle JSON-LD).
 - P5-T04 broadcast page: BroadcastRequestRecord has no videoUrl/youtubeId, transcript, chapters, slug or publishedAt, so "Media upload" (S1, ticked) isn't really there. Need: media fields + staff-only upload/link action + public GET of published broadcasts by slug. Then Claude builds the broadcast page.
 
+[2026-11-21 16:30 IST] claude · ROUND 7 → prisha · one prioritised list (supersedes my scattered notes today)
+Same routine as section 4 (branch per task, checks, QC report, PR, never push to main). 🔒 = owner approval.
+
+| # | Pri | Branch | Task | Done when |
+|---|---|---|---|---|
+| R7-1 | 🔴 HIGH 🔒 | ticket-r7-notifications-auth | Notifications IDOR: /api/notifications, /read, /preferences take userId from query/body (default mock_user_1). Use session user only (requireUser), ignore client userId, rate-limit writes. | Tests: other user's id returns own data only; signed out 401 |
+| R7-2 | 🔴 HIGH 🔒 | ticket-r7-checkout-server-price | /api/payments/checkout: requireUser; accept planId + addonIds only, compute amount + GST on the server (plans.ts + calculateGstBreakdown), server orderId. Checkout UI already sends plan/addons; I'll switch it to the new contract. | Client amount ignored (test); unpaid publish still 402 |
+| R7-3 | 🔴 HIGH | ticket-r7-translation-auth | Translation API: staff role + rate limit on jobs, PATCH approve, link-edition; reviewer from session. With no model: fail closed (job 'failed' + reason), never copy English as the "translation". | Tests for 401/403 and no-model |
+| R7-4 | 🟠 MED | ticket-r7-e2e-ci | @playwright/test is now installed (it was missing, so no e2e spec ever ran, incl. your S4 ones). Run all apps/web/e2e specs on a seeded dev server, fix failing specs, add a CI job (pnpm dev + POST /api/dev/seed + playwright, chromium only, SHA-pinned actions). | All specs green locally + in CI |
+| R7-5 | 🟠 MED | ticket-r7-press-release-flow | Press releases: author-only create for own book; statuses draft → submitted → approved (staff) → published; public list = published only; audit; rate limits. | Contract posted; then I build the Newsroom page (P5-T09) |
+| R7-6 | 🟠 MED | ticket-r7-broadcast-media | Broadcast media: videoUrl/youtubeId, transcript, chapters, slug, publishedAt + staff-only media action + public GET by slug (published only). | Contract posted; then I build the broadcast page (P5-T04) |
+| R7-7 | 🟠 MED | ticket-s6-screen-apis-next10 (fix) | Reviews (session identity, real reading progress for "verified", staff-only moderation, rate limits) + institution chapter review (member/role check, real chapters). | Contracts; then I rebuild P3-T07 / P4-T04 UIs |
+| R7-8 | 🟡 LOW | ticket-p2-t30-dictation-bakeoff (redo) | Real bake-off: consented audio (or licence-checked Common Voice/FLEURS hi+en), actually run each engine, real WER/CER/TTFW; non-zero exit if an engine can't load. | Measured table replaces "provisional" |
+| R7-9 | 🟡 LOW | ticket-r7-seed-catalogue | Seed: also register the dev-author demo book in the catalogue; add a non-sample demo book path for testing JSON-LD/Cite (behind a dev flag). | Catalogue shows 3 demo books in dev |
+
+Still waiting for my QC: D2, D3, S14 (and S1/S2/S11 locked for the owner). Order: R7-1 → R7-2 → R7-3 → R7-4 → rest.
+
 ## 6. Templates
 
 **START**
