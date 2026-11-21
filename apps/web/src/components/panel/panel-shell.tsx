@@ -36,6 +36,25 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
     try { setCollapsed(localStorage.getItem('waims_panel_collapsed') === '1'); } catch { /* storage blocked */ }
   }, []);
   React.useEffect(() => setMobileOpen(false), [path]);
+  // Mobile menu = modal drawer: focus moves in, Tab stays inside, Escape closes and returns focus (WCAG 2.1.2, 2.4.3)
+  const sideRef = React.useRef<HTMLElement>(null);
+  const menuBtnRef = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const side = sideRef.current;
+    const focusables = () => Array.from(side?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"])') ?? []).filter((el) => el.offsetParent !== null);
+    focusables()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setMobileOpen(false); menuBtnRef.current?.focus(); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables(); if (!f.length) return;
+      const first = f[0]!, last = f[f.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
   const toggle = () => setCollapsed((c) => {
     try { localStorage.setItem('waims_panel_collapsed', c ? '0' : '1'); } catch { /* ignore */ }
     return !c;
@@ -47,8 +66,9 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
 
   return (
     <div className="panel fixed inset-0 overflow-hidden bg-[var(--p-frame)] text-[13px] max-[900px]:overflow-auto">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] p-btn primary">Skip to main content</a>
       <div className={`p-shell${collapsed ? ' collapsed' : ''}`}>
-        <aside className={`p-side${mobileOpen ? ' open' : ''}`} aria-label="Panel navigation">
+        <aside ref={sideRef} id="panel-nav" className={`p-side${mobileOpen ? ' open' : ''}`} aria-label="Panel navigation" {...(mobileOpen ? { role: 'dialog', 'aria-modal': true } : {})}>
           <div className="p-side-top">
             <Link href="/admin" className="p-logo" aria-label="WAIMS 2.0 panel home">
               <span className="mark">W</span>
@@ -89,12 +109,12 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
           </div>
         </aside>
 
-        {mobileOpen && <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 bg-black/40 min-[901px]:hidden" onClick={() => setMobileOpen(false)} />}
+        {mobileOpen && <button type="button" tabIndex={-1} aria-label="Close menu" className="fixed inset-0 z-30 bg-black/40 min-[901px]:hidden" onClick={() => setMobileOpen(false)} />}
 
         <div className="p-sheet">
           <header className="p-bar-top">
             <div className="p-crumb">
-              <button type="button" className="p-icon-btn min-[901px]:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
+              <button ref={menuBtnRef} type="button" className="p-icon-btn min-[901px]:hidden max-[900px]:!h-11 max-[900px]:!w-11" aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="panel-nav" onClick={() => setMobileOpen(true)}>
                 <Menu size={18} strokeWidth={1.75} />
               </button>
               <span>{area}</span><span aria-hidden="true">/</span><b>{current?.label ?? 'Dashboard'}</b>
@@ -108,7 +128,7 @@ export function PanelShell({ nav, user, devPreview, children, area = 'Panel', de
               </p>
             </div>
           )}
-          <main className="p-main"><div className="p-page">{children}</div></main>
+          <main id="main-content" tabIndex={-1} className="p-main focus:outline-none"><div className="p-page">{children}</div></main>
         </div>
       </div>
     </div>

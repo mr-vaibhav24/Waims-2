@@ -241,7 +241,15 @@ export function CoverStudio({ bookId, authorName }: { bookId: string; authorName
               ) : (
                 <>
                   <p className="flex items-center gap-1.5 text-[12px] text-ink-2"><Crosshair size={13} aria-hidden="true" />Click the most important part of the image. It stays visible when the cover is cropped.</p>
-                  <button type="button" className="relative overflow-hidden rounded-[12px]" aria-label="Set focal point"
+                  <button type="button" className="relative overflow-hidden rounded-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-focus)]"
+                    aria-label={`Focal point: ${Math.round(img.focalX * 100)}% across, ${Math.round(img.focalY * 100)}% down. Click the image, or use the arrow keys to move it.`}
+                    onKeyDown={(e) => {
+                      const step = e.shiftKey ? 0.1 : 0.05;
+                      const d = ({ ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] } as Record<string, [number, number]>)[e.key];
+                      if (!d) return;
+                      e.preventDefault();
+                      setFocal(Math.min(1, Math.max(0, img.focalX + d[0])), Math.min(1, Math.max(0, img.focalY + d[1])));
+                    }}
                     onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setFocal(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); }}>
                     <img src={img.src} alt="Cover image" className="block w-full" />
                     <span aria-hidden="true" className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.35)] transition-all duration-200" style={{ left: `${img.focalX * 100}%`, top: `${img.focalY * 100}%` }} />

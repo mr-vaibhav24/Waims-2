@@ -87,9 +87,9 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
   ) : (
     <div data-page-index={p ? pages.indexOf(p) : undefined} className={`relative flex h-full flex-col overflow-hidden bg-[#FFFDF8] px-8 pb-6 pt-5 ${side === 'l' ? 'rounded-l-[6px] shadow-[inset_-18px_0_24px_-20px_rgba(0,0,0,.25)]' : side === 'r' ? 'rounded-r-[6px] shadow-[inset_18px_0_24px_-20px_rgba(0,0,0,.25)]' : 'rounded-[6px]'}`}>
       {p ? <>
-        <div className="mb-3 truncate text-center text-[10.5px] uppercase tracking-[.14em] text-[#8A8A8A]">{p.chapterStart ? ' ' : p.header}</div>
+        <div className="mb-3 truncate text-center text-[10.5px] uppercase tracking-[.14em] text-[#5A5A5A]">{p.chapterStart ? ' ' : p.header}</div>
         <div className="waims-prose waims-page min-h-0 flex-1 overflow-y-auto" style={{ fontSize: `${15 * scale}px` }} dangerouslySetInnerHTML={{ __html: p.html }} />
-        <div className="mt-3 text-center text-[11px] tabular-nums text-[#8A8A8A]">{p.label}</div>
+        <div className="mt-3 text-center text-[11px] tabular-nums text-[#5A5A5A]">{p.label}</div>
       </> : <div className="flex-1" />}
     </div>
   );
@@ -133,7 +133,8 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
       <div className="relative mx-auto w-full" style={{ maxWidth: wide ? 1040 : 520, perspective: '2200px' }}
         onTouchStart={(e) => { touch.current = e.touches[0]!.clientX; }}
         onTouchEnd={(e) => { const s = touch.current; touch.current = null; if (s == null) return; const d = e.changedTouches[0]!.clientX - s; if (d < -40) next(); if (d > 40) prev(); }}>
-        <div className={`relative grid ${wide ? 'grid-cols-2' : 'grid-cols-1'} aspect-[1.333] rounded-[8px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.45),0_0_0_1px_rgba(0,0,0,.06)] ${wide ? '' : '!aspect-[0.667]'}`} aria-live="polite" aria-label={`Page ${left?.label ?? ''}${right ? ` and ${right.label}` : ''} of ${pages.length}`}>
+        <div className={`relative grid ${wide ? 'grid-cols-2' : 'grid-cols-1'} aspect-[1.333] rounded-[8px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.45),0_0_0_1px_rgba(0,0,0,.06)] ${wide ? '' : '!aspect-[0.667]'}`} aria-label={`Page ${left?.label ?? ''}${right ? ` and ${right.label}` : ''} of ${pages.length}`}>
+          <span role="status" className="sr-only">{`Page ${left?.label ?? ''}${right ? ` and ${right.label}` : ''} of ${pages.length}`}</span>
           <Page p={turning === 'prev' ? pages[idx - 2] : left} side={wide ? 'l' : 'one'} />
           {wide && <Page p={turning === 'next' ? pages[idx + 3] : right} side="r" />}
           {turning && wide && <span className={`pointer-events-none absolute inset-y-0 w-1/2 ${turning === 'next' ? 'left-1/2' : 'left-0 [transform:scaleX(-1)]'}`}><span className="waims-under-shade" /></span>}
@@ -150,13 +151,13 @@ export function FlipBook({ title, pages: inputPages, toc, actions, cover }: { ti
           )}
         </div>
 
-        <button type="button" onClick={prev} disabled={idx === 0} aria-label="Previous page" className="p-glass absolute left-0 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-0"><ChevronLeft size={18} /></button>
-        <button type="button" onClick={next} disabled={idx + step > last} aria-label="Next page" className="p-glass absolute right-0 top-1/2 grid h-10 w-10 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-0"><ChevronRight size={18} /></button>
+        <button type="button" onClick={prev} disabled={idx === 0} aria-hidden={idx === 0 || undefined} tabIndex={idx === 0 ? -1 : undefined} aria-label="Previous page" className="p-glass absolute left-0 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-0"><ChevronLeft size={18} /></button>
+        <button type="button" onClick={next} disabled={idx + step > last} aria-hidden={idx + step > last || undefined} tabIndex={idx + step > last ? -1 : undefined} aria-label="Next page" className="p-glass absolute right-0 top-1/2 grid h-10 w-10 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-0"><ChevronRight size={18} /></button>
       </div>
 
       <div className="mx-auto flex w-full max-w-[1040px] items-center gap-3 text-[12px] text-ink-2">
         <span className="tabular-nums">{left?.label ?? 0}{right ? `–${right.label}` : ''} / {pages.length}</span>
-        <input type="range" min={0} max={last} value={idx} onChange={(e) => go(Number(e.target.value))} aria-label="Go to page" className="flex-1 accent-[var(--p-accent)]" />
+        <input type="range" min={0} max={last} value={idx} onChange={(e) => go(Number(e.target.value))} aria-label="Go to page" aria-valuetext={`Page ${idx + 1} of ${last + 1}`} className="flex-1 accent-[var(--p-accent)]" />
         <span className="tabular-nums">{Math.min(pct, 100)}%</span>
       </div>
     </div>
