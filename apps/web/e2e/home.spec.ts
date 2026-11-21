@@ -22,8 +22,8 @@ test.describe('Home Page, CTAs & Bilingual Language Switch (P1-T05 / P1-T06)', (
 
     // Services cards
     await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible();
-    await expect(page.locator('a[href="/pricing"]').first()).toBeVisible();
-    await expect(page.locator('a[href="/services/raw-to-fine"]').first()).toBeVisible();
+    await expect(page.locator('section[aria-labelledby="svc"] a[href="/pricing"]')).toBeVisible();
+    await expect(page.locator('section[aria-labelledby="svc"] a[href="/services/raw-to-fine"]')).toBeVisible();
 
     // Header mega-menu opens on click and closes on Escape
     const booksMenuButton = page.getByRole('button', { name: 'Books' });
@@ -42,7 +42,7 @@ test.describe('Home Page, CTAs & Bilingual Language Switch (P1-T05 / P1-T06)', (
 
     // Start in English
     const heroHeading = page.getByRole('heading', { level: 1 });
-    await expect(heroHeading).toContainText('Launch your ideas.');
+    await expect(heroHeading).toContainText('Your book,');
 
     // Click Hindi language switch link
     const hindiLink = page.getByRole('link', { name: /हिन्दी/ });
@@ -53,8 +53,8 @@ test.describe('Home Page, CTAs & Bilingual Language Switch (P1-T05 / P1-T06)', (
     // Verify waims_locale=hi cookie and Devanagari Hindi copy
     const hiCookies = await context.cookies();
     expect(hiCookies.find((c) => c.name === 'waims_locale')?.value).toBe('hi');
-    await expect(heroHeading).toContainText('अपने विचार लॉन्च करें।');
-    await expect(heroHeading).toContainText('विश्वसनीयता के साथ प्रकाशित करें।');
+    await expect(heroHeading).toContainText('आपकी पुस्तक,');
+    await expect(heroHeading).toContainText('पूरी देखभाल से प्रकाशित।');
     await expect(page.getByRole('heading', { name: 'प्रकाशन कैसे होता है' })).toBeVisible();
 
     // Switch back to English
@@ -65,7 +65,7 @@ test.describe('Home Page, CTAs & Bilingual Language Switch (P1-T05 / P1-T06)', (
 
     const enCookies = await context.cookies();
     expect(enCookies.find((c) => c.name === 'waims_locale')?.value).toBe('en');
-    await expect(heroHeading).toContainText('Launch your ideas.');
+    await expect(heroHeading).toContainText('Your book,');
   });
 
   test('blocks open redirects on /api/locale and resolves core CTA destinations', async ({ page, request }) => {

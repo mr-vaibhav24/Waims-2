@@ -1,29 +1,58 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, CalendarDays, Globe, Headphones, LifeBuoy, PenLine, Rocket, Search, ShieldCheck, Sparkles, Star, Trophy, Wand2 } from 'lucide-react';
+import { Fraunces, Noto_Serif_Devanagari } from 'next/font/google';
+import {
+  ArrowRight, ArrowUpRight, Award, BarChart3, BookOpen, Building2, Check, Globe, Headphones, LifeBuoy, Palette, PenLine, Rocket, Search, ShieldCheck, Star, Wand2,
+} from 'lucide-react';
 import { getMessages } from '../../i18n/server';
+import { catalogQuery, fetchCatalog, type CatalogItem } from '../../lib/catalog';
+import './home.css';
 
 /*
- * P1-T06 Home page v1. Built only from style-guide patterns (http://localhost:3000/admin/dev/design):
- * .show aurora hero + moving heading gradient, .eyebrow, .pub-btn CTAs with shine, .pub-flow,
- * .p-card / .p-bento glass tiles, .p-lift hover. No data API yet, so content tiles show honest
- * "launching soon" states (never invented books, authors or numbers).
+ * Home page (P1-T06 v2). Owner decision 2026-11-21: the home page has its own editorial look (warm paper,
+ * serif display, indigo + saffron); the style guide stays the rule for dashboards and admin. Styles live in
+ * ./home.css under .hm only. Real books come from the catalogue; the hero art is an illustration with
+ * placeholder labels ("Your book title"), never invented books, people or numbers.
  */
+const display = Fraunces({ subsets: ['latin'], variable: '--hm-display', display: 'swap', axes: ['opsz', 'SOFT'] });
+const displayHi = Noto_Serif_Devanagari({ subsets: ['devanagari'], weight: ['500', '600', '700'], variable: '--hm-display-hi', display: 'swap' });
+
+const GENRES = ['Research', 'Fiction', 'Poetry', 'हिन्दी साहित्य', 'Theses', 'Memoir', 'Science', 'History', 'कविता', 'Essays', "Children's books", 'Education'];
+const COVER_TONES = ['#1B2489', '#7A2E1D', '#0F4C45', '#3B1E5E', '#14161C', '#8A5A12'];
+const tone = (s: string) => COVER_TONES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COVER_TONES.length]!;
+
+function ShelfBook({ item }: { item: CatalogItem }) {
+  const authors = item.authors.map((a) => a.name).join(', ');
+  return (
+    <Link href={`/books/${encodeURIComponent(item.slug)}`} className="hm-shelf-item">
+      <span className="hm-shelf-cover" style={item.coverUrl ? undefined : { ['--tone' as string]: tone(item.slug) }}>
+        {item.coverUrl ? <img src={item.coverUrl} alt="" /> : <span className="hm-gen-cover"><b>{item.title}</b><small>{authors}</small></span>}
+      </span>
+      <span className="hm-shelf-meta">
+        <b>{item.title}</b>
+        {authors && <small>{authors}</small>}
+      </span>
+    </Link>
+  );
+}
+
 export default async function HomePage() {
   const { t } = await getMessages();
   const h = t.home;
+  const shelf = await fetchCatalog(catalogQuery({ sort: 'newest' })).catch(() => ({ connected: false, data: null }));
+  const books = (shelf.data?.items ?? []).slice(0, 4);
 
   const steps = [
-    { icon: PenLine, title: h.step1, text: h.step1d },
-    { icon: ShieldCheck, title: h.step2, text: h.step2d },
-    { icon: Star, title: h.step3, text: h.step3d },
-    { icon: Rocket, title: h.step4, text: h.step4d },
+    { n: '01', title: h.step1, text: h.step1d },
+    { n: '02', title: h.step2, text: h.step2d },
+    { n: '03', title: h.step3, text: h.step3d },
+    { n: '04', title: h.step4, text: h.step4d },
   ];
-  const tiles = [
-    { cls: 'c8 r2', icon: BookOpen, title: h.newTitle, text: h.soonNew, cta: { label: h.seeOpen, href: '/books?status=open' } },
-    { cls: 'c4', icon: Sparkles, title: h.fillingTitle, text: h.soonFilling },
-    { cls: 'c4', icon: Trophy, title: h.authorsTitle, text: h.soonAuthors },
-    { cls: 'c6', icon: Headphones, title: h.audioTitle, text: h.soonAudio },
-    { cls: 'c6', icon: CalendarDays, title: h.eventsTitle, text: h.soonEvents },
+  const features = [
+    { icon: ShieldCheck, title: h.f2t, text: h.f2d },
+    { icon: Award, title: h.f3t, text: h.f3d },
+    { icon: Headphones, title: h.f4t, text: h.f4d },
+    { icon: Palette, title: h.f5t, text: h.f5d },
+    { icon: BarChart3, title: h.f6t, text: h.f6d },
   ];
   const services = [
     { icon: Rocket, title: t.menu.servicesPublish, text: h.svcPublishD, href: '/pricing' },
@@ -33,106 +62,195 @@ export default async function HomePage() {
   ];
 
   return (
-    <>
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-        <div className="show !px-5 !py-14 sm:!px-10 sm:!py-20">
-          <span className="blob b1" aria-hidden="true" /><span className="blob b2" aria-hidden="true" /><span className="blob b3" aria-hidden="true" />
-          <span className="eyebrow"><Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />{h.eyebrow}</span>
-          <h3 role="heading" aria-level={1}>{h.title1}<br />{h.title2}</h3>
-          <p>{h.lead}</p>
-          <div className="relative flex flex-wrap justify-center gap-3">
-            <Link href="/register" className="pub-btn prim">{h.ctaStart}<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></Link>
-            <Link href="/books" className="pub-btn sec2">{h.ctaExplore}</Link>
+    <div className={`hm ${display.variable} ${displayHi.variable}`}>
+      {/* ---------- Hero ---------- */}
+      <section className="hm-hero">
+        <div className="hm-grain" aria-hidden="true" />
+        <div className="hm-wrap hm-hero-grid">
+          <div className="hm-hero-copy">
+            <span className="hm-kicker"><span className="dot" aria-hidden="true" />{h.eyebrow}</span>
+            <h1 className="hm-display">{h.heroTitleA}<br /><em>{h.heroTitleB}</em></h1>
+            <p className="hm-lead">{h.heroLead}</p>
+            <div className="hm-ctas">
+              <Link href="/register" className="hm-btn prim">{h.ctaStart}<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <Link href="/books" className="hm-btn ghost">{h.ctaExplore}</Link>
+            </div>
+            <ul className="hm-trust">
+              {[h.trust1, h.trust2, h.trust3].map((x) => <li key={x}><Check size={15} strokeWidth={2.25} aria-hidden="true" />{x}</li>)}
+            </ul>
+            <form action="/search" method="get" role="search" className="hm-search">
+              <label htmlFor="home-q" className="sr-only">{h.searchLabel}</label>
+              <Search size={17} strokeWidth={1.75} aria-hidden="true" />
+              <input id="home-q" name="q" type="search" placeholder={t.search} autoComplete="off" maxLength={120} />
+              <button type="submit">{h.searchButton}</button>
+            </form>
           </div>
 
-          <div className="pub-flow" aria-hidden="true">
-            <div className="st"><span className="doc"><i /><i /><i /><i /></span><b>{h.flowArticle}</b></div>
-            <span className="arr" />
-            <div className="st"><span className="seal">Qrate</span><b>{h.flowReview}</b></div>
-            <span className="arr" />
-            <div className="st"><span className="cover"><span className="live">{h.flowLive}</span></span><b>{h.flowBook}</b></div>
+          {/* Illustration: an open book being edited, its cover, the acceptance seal and Qrate (labels are placeholders) */}
+          <div className="hm-art" aria-hidden="true">
+            <div className="hm-glow" />
+            <div className="hm-book">
+              <div className="hm-page left">
+                <span className="hm-chap">{h.mockChapter}</span>
+                <i /><i /><i className="s" /><i /><i /><i className="s" /><i /><i className="xs" />
+              </div>
+              <div className="hm-page right">
+                <i /><i className="s" />
+                <span className="hm-mark"><i /></span>
+                <i /><i /><i className="s" /><i />
+                <div className="hm-suggest">
+                  <span className="lbl"><PenLine size={12} strokeWidth={2} />{h.mockSuggest}</span>
+                  <span className="txt"><del>very very important</del> <ins>essential</ins></span>
+                  <span className="acc"><Check size={12} strokeWidth={2.5} />{h.mockAccept}</span>
+                </div>
+              </div>
+              <span className="hm-spine" />
+            </div>
+            <div className="hm-cover">
+              <span className="hm-cover-top">WAIMS</span>
+              <b>{h.mockCover}</b>
+              <small>{h.mockAuthor}</small>
+            </div>
+            <div className="hm-seal"><span className="ring"><Check size={16} strokeWidth={2.5} /></span>{h.mockCert}</div>
+            <div className="hm-qrate"><Star size={13} strokeWidth={2} />Qrate <b>A</b></div>
           </div>
         </div>
-
-        {/* Search entry */}
-        <form action="/search" method="get" role="search" className="p-glass mx-auto -mt-7 flex max-w-2xl items-center gap-2 p-2 relative z-10">
-          <label htmlFor="home-q" className="sr-only">{h.searchLabel}</label>
-          <div className="p-affix flex-1 !border-transparent !bg-transparent">
-            <Search size={16} strokeWidth={1.75} className="wi" aria-hidden="true" />
-            <input id="home-q" name="q" type="search" placeholder={t.search} autoComplete="off" maxLength={120} />
-          </div>
-          <button type="submit" className="p-btn primary large">{h.searchButton}</button>
-        </form>
       </section>
 
-      {/* How it works */}
-      <section className="pub-sec" aria-labelledby="how">
-        <h2 id="how">{h.howTitle}</h2>
-        <p className="lead">{h.howLead}</p>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="p-card p-lift">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent-soft text-accent"><Icon size={18} strokeWidth={1.75} aria-hidden="true" /></span>
-                <span className="text-[12px] font-semibold text-ink-2">0{i + 1}</span>
-              </div>
-              <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{text}</p>
+      {/* ---------- Genre ticker ---------- */}
+      <div className="hm-ticker" aria-hidden="true">
+        <div className="hm-ticker-track">
+          {[...GENRES, ...GENRES].map((g, i) => <span key={i}>{g}<i>✦</i></span>)}
+        </div>
+      </div>
+
+      {/* ---------- How it works ---------- */}
+      <section className="hm-sec hm-wrap" aria-labelledby="how">
+        <div className="hm-sec-head">
+          <h2 id="how" className="hm-h2">{h.howTitle}</h2>
+          <p className="hm-sub">{h.howLead}</p>
+        </div>
+        <ol className="hm-steps">
+          {steps.map((s) => (
+            <li key={s.n}>
+              <span className="hm-num">{s.n}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Bento: content (honest empty states until the catalogue API lands) */}
-      <section className="pub-sec" aria-label={h.newTitle}>
-        <div className="p-bento">
-          {tiles.map(({ cls, icon: Icon, title, text, cta }) => (
-            <article key={title} className={`p-card ${cls} flex flex-col gap-2`}>
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-                <span className="p-badge brand">{h.soonTitle}</span>
-              </div>
-              <div className="flex flex-1 items-start gap-3">
-                <span className="grid h-9 w-9 flex-none place-items-center rounded-[10px] bg-accent-soft text-accent"><Icon size={18} strokeWidth={1.75} aria-hidden="true" /></span>
-                <p className="text-[13px] leading-relaxed text-ink-2">{text}</p>
-              </div>
-              {cta && <Link href={cta.href} className="p-btn self-start">{cta.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></Link>}
-            </article>
-          ))}
+      {/* ---------- On the shelf (real catalogue) ---------- */}
+      <section className="hm-sec hm-shelf-sec" aria-labelledby="shelf">
+        <div className="hm-wrap">
+          <div className="hm-sec-head row">
+            <div>
+              <h2 id="shelf" className="hm-h2">{h.shelfTitle}</h2>
+              <p className="hm-sub">{h.shelfLead}</p>
+            </div>
+            <Link href="/books" className="hm-link">{h.shelfAll}<ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+          </div>
+          {books.length > 0 ? (
+            <div className="hm-shelf">
+              {books.map((b) => <ShelfBook key={b.id} item={b} />)}
+            </div>
+          ) : (
+            <div className="hm-shelf-empty">
+              <BookOpen size={26} strokeWidth={1.5} aria-hidden="true" />
+              <p>{h.shelfEmpty}</p>
+              <Link href="/register" className="hm-btn prim sm">{h.ctaStart}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Services */}
-      <section className="pub-sec" aria-labelledby="svc">
-        <h2 id="svc">{h.servicesTitle}</h2>
-        <p className="lead">{h.servicesLead}</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map(({ icon: Icon, title, text, href }) => (
-            <Link key={href} href={href} className="p-card p-lift flex flex-col gap-2 text-inherit no-underline">
-              <Icon size={20} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
-              <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
-              <p className="flex-1 text-[13px] leading-relaxed text-ink-2">{text}</p>
-              <span className="p-link">{h.learnMore}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></span>
+      {/* ---------- Features (dark) ---------- */}
+      <section className="hm-dark" aria-labelledby="feat">
+        <div className="hm-wrap hm-sec">
+          <div className="hm-sec-head">
+            <h2 id="feat" className="hm-h2">{h.featTitle}</h2>
+            <p className="hm-sub">{h.featLead}</p>
+          </div>
+          <div className="hm-feat">
+            <article className="hm-feat-big">
+              <div>
+                <PenLine size={22} strokeWidth={1.5} aria-hidden="true" />
+                <h3>{h.f1t}</h3>
+                <p>{h.f1d}</p>
+              </div>
+              <div className="hm-editor" aria-hidden="true">
+                <div className="bar"><span /><span /><span /></div>
+                <div className="doc">
+                  <b>{h.mockChapter}</b>
+                  <i /><i className="s" />
+                  <span className="caret">/</span>
+                  <div className="menu">
+                    <span className="on">Heading</span><span>Quote</span><span>Bulleted list</span><span>Divider</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+            {features.map(({ icon: I, title, text }) => (
+              <article key={title} className="hm-feat-card">
+                <I size={22} strokeWidth={1.5} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Institutions ---------- */}
+      <section className="hm-sec hm-wrap" aria-labelledby="inst">
+        <div className="hm-inst">
+          <div>
+            <span className="hm-kicker"><Building2 size={14} strokeWidth={1.75} aria-hidden="true" />{h.instTitle}</span>
+            <h2 id="inst" className="hm-h2">{h.instLead}</h2>
+          </div>
+          <div className="hm-inst-side">
+            <ul>{[h.inst1, h.inst2, h.inst3].map((x) => <li key={x}><Check size={16} strokeWidth={2} aria-hidden="true" />{x}</li>)}</ul>
+            <div className="hm-ctas">
+              <Link href="/pricing" className="hm-btn prim">{h.instCta}<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <Link href="/services/consultation" className="hm-btn ghost">{h.talkCta}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Services ---------- */}
+      <section className="hm-sec hm-wrap" aria-labelledby="svc">
+        <div className="hm-sec-head">
+          <h2 id="svc" className="hm-h2">{h.servicesTitle}</h2>
+          <p className="hm-sub">{h.servicesLead}</p>
+        </div>
+        <div className="hm-services">
+          {services.map(({ icon: I, title, text, href }) => (
+            <Link key={href} href={href} className="hm-service">
+              <I size={20} strokeWidth={1.5} aria-hidden="true" />
+              <span><b>{title}</b><small>{text}</small></span>
+              <ArrowUpRight className="go" size={18} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           ))}
         </div>
       </section>
 
-      {/* FAQ (AEO: direct answers + FAQPage schema) */}
-      <section className="pub-sec" aria-labelledby="faq">
-        <h2 id="faq">{h.faqTitle}</h2>
-        <p className="lead">{h.faqLead}</p>
-        <div className="grid gap-3 lg:grid-cols-2">
-          {h.faq.map((f) => (
-            <details key={f.q} className="p-card p-faq group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14.5px] font-semibold text-ink">
-                {f.q}
-                <span className="grid h-7 w-7 flex-none place-items-center rounded-[8px] bg-accent-soft text-accent transition-transform duration-base group-open:rotate-45" aria-hidden="true">+</span>
-              </summary>
-              <p className="mt-3 text-[13.5px] leading-relaxed text-ink-2">{f.a}</p>
-            </details>
-          ))}
+      {/* ---------- FAQ (AEO: direct answers + FAQPage schema) ---------- */}
+      <section className="hm-sec hm-wrap" aria-labelledby="faq">
+        <div className="hm-faq-grid">
+          <div className="hm-sec-head">
+            <h2 id="faq" className="hm-h2">{h.faqTitle}</h2>
+            <p className="hm-sub">{h.faqLead}</p>
+          </div>
+          <div className="hm-faq">
+            {h.faq.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}<span aria-hidden="true">+</span></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
         <script
           type="application/ld+json"
@@ -143,17 +261,18 @@ export default async function HomePage() {
         />
       </section>
 
-      {/* Closing CTA */}
-      <section className="pub-sec">
-        <div className="relative overflow-hidden rounded-[18px] px-6 py-12 text-center text-white sm:px-12" style={{ background: 'var(--grad-announce)' }}>
-          <h2 className="text-[clamp(22px,2.6vw,30px)] font-bold tracking-tight">{h.ctaTitle}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-[15px] text-white/75">{h.ctaLead}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/register" className="pub-btn prim">{h.ctaStart}<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></Link>
-            <Link href="/books?status=accepting_chapters" className="pub-btn sec2 !text-white !border-white/20 !bg-white/10">{h.ctaContribute}</Link>
+      {/* ---------- Closing CTA ---------- */}
+      <section className="hm-wrap hm-sec">
+        <div className="hm-final">
+          <div className="hm-final-glow" aria-hidden="true" />
+          <h2 className="hm-display sm">{h.ctaTitle}</h2>
+          <p>{h.ctaLead}</p>
+          <div className="hm-ctas center">
+            <Link href="/register" className="hm-btn light">{h.ctaStart}<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></Link>
+            <Link href="/books?status=accepting_chapters" className="hm-btn ghost-light">{h.ctaContribute}</Link>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
