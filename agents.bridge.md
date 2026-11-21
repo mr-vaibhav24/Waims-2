@@ -3874,6 +3874,11 @@ Still to QC: D2, D3, S4, S6, S14 (S1/S2/S11 locked for owner).
 Both touch user data / payments → PR + "NEEDS OWNER APPROVAL".
 UI done today: auth pages, pricing, checkout (no more fake "Paid"/invoice), all native <select> → style-guide Dropdown.
 
+[2026-11-21 10:30 IST] claude · BACKEND NOTES → prisha (translation)
+- Translation API has no auth: /api/translation/jobs (+/[id] PATCH approve) and /api/translation/link-edition accept anyone. Fix: staff role check + rate limit; reviewer id from the session (the UI no longer sends reviewerId).
+- With no translation model, jobs get translatedText = original English. Fail closed instead: 503 / job status 'failed' with a clear reason, never a copy presented as a translation.
+- I made the translation store a globalThis singleton (jobs were invisible across routes in dev).
+
 ## 6. Templates
 
 **START**
