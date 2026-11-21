@@ -59,6 +59,8 @@ export class AnalyticsEngine {
   ): { accepted: boolean; isBot: boolean } {
     const isBot = isBotUserAgent(meta?.userAgent);
     const hasConsent = meta?.dnt ? false : event.hasConsent;
+    // Respect the reader's choice (consent banner / Do-Not-Track): without consent nothing is stored or counted.
+    if (!hasConsent) return { accepted: false, isBot };
 
     // Record event
     this.rawEvents.push({
@@ -85,7 +87,8 @@ export class AnalyticsEngine {
     let droppedBots = 0;
 
     for (const evt of events) {
-      this.ingestEvent(evt, meta);
+      const r = this.ingestEvent(evt, meta);
+      if (!r.accepted) continue;
       if (isBot) {
         droppedBots++;
       } else {
@@ -162,7 +165,8 @@ export class AnalyticsEngine {
     authorPublications: Array<{ id: string; title: string }> = []
   ) {
     const pubIds = new Set(authorPublications.map((p) => p.id));
-    const isAuthorBook = (bookId: string) => pubIds.size === 0 || pubIds.has(bookId);
+    // Fail closed: only this author's own publications count. No publications -> nothing (never everyone's data).
+    const isAuthorBook = (bookId: string) => pubIds.has(bookId);
 
     // Calculate dates
     const now = new Date();
@@ -252,12 +256,8 @@ export class AnalyticsEngine {
         publicationId,
         ...stats,
       })),
-      trafficSources: [
-        { source: 'Direct / Catalog Search', percentage: 46 },
-        { source: 'Academic Institutions & Libraries', percentage: 28 },
-        { source: 'Social / Scholarly Citations', percentage: 18 },
-        { source: 'Email & Newsletters', percentage: 8 },
-      ],
+      // Not tracked yet: no referrer data is collected, so return nothing rather than made-up shares.
+      trafficSources: [] as Array<{ source: string; percentage: number }>,
     };
   }
 
@@ -304,7 +304,8 @@ export class AnalyticsEngine {
   }
 }
 
-export const defaultAnalyticsEngine = new AnalyticsEngine();
+const g_analytics = globalThis as unknown as { __waimsAnalyticsEngine?: AnalyticsEngine };
+export const defaultAnalyticsEngine: AnalyticsEngine = (g_analytics.__waimsAnalyticsEngine ??= new AnalyticsEngine());
 
 // ==========================================
 // 3. Client Helper SDK

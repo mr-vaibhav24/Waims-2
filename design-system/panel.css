@@ -898,3 +898,22 @@ button.p-item:hover{background:var(--p-side-hover)}
 .reader-thumb .snip{display:block;padding:7px 7px 18px;font:400 6.5px/1.35 var(--font-read);color:#3A3A3A;overflow:hidden;height:100%}
 .reader-thumb .lbl{position:absolute;left:0;right:0;bottom:0;padding:2px 0;text-align:center;font:600 10px var(--font-ui);background:linear-gradient(transparent,rgba(255,253,248,.95) 40%);color:#5A5A5A}
 @media (prefers-reduced-motion:reduce){.reader-panel{animation:none}.reader-thumb{transition:none}}
+
+/* Author analytics (P3-T09): range links in the segmented control + one-series trend chart */
+.seg .seg-link{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:9px;color:var(--ink-2);font:550 12.5px var(--font-ui);text-decoration:none}
+.seg .seg-link.on{background:var(--ink);color:var(--bg)}
+.seg .seg-link:focus-visible{outline:2px solid var(--p-focus);outline-offset:2px}
+.panel .seg{background:var(--p-surface-2);border-color:var(--p-border)}
+.panel .seg button{height:30px;font-size:12.5px}
+.trend-svg{overflow:visible;touch-action:pan-y}
+.trend-svg:focus-visible{outline:2px solid var(--p-focus);outline-offset:4px;border-radius:6px}
+.trend-svg .grid-line{stroke:var(--p-border);stroke-width:1}
+.trend-svg .axis-text{fill:var(--p-text-2);font:500 11px var(--font-ui)}
+.trend-svg .series-line{fill:none;stroke:var(--blue-600);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.trend-svg .series-area{fill:var(--blue-600);opacity:.10}
+.trend-svg .crosshair{stroke:var(--p-text-2);stroke-width:1;stroke-dasharray:3 3}
+.trend-svg .series-dot{fill:var(--blue-600);stroke:var(--p-surface);stroke-width:2}
+[data-theme="dark"] .trend-svg .series-line,[data-theme="dark"] .trend-svg .series-dot{stroke:var(--blue-400)}
+[data-theme="dark"] .trend-svg .series-dot{fill:var(--blue-400);stroke:var(--p-surface)}
+[data-theme="dark"] .trend-svg .series-area{fill:var(--blue-400);opacity:.14}
+.trend-tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:9px;background:var(--p-surface);box-shadow:0 0 0 1px var(--p-border),0 8px 20px -10px rgba(0,0,0,.3);font-size:12px;white-space:nowrap}

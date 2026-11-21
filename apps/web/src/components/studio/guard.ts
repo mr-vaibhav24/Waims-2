@@ -18,6 +18,7 @@ export const STUDIO_NAV: NavGroup[] = [
     { href: '/studio/certificates', label: 'Certificates', icon: 'award', any: [] },
   ] },
   { title: 'Grow', items: [
+    { href: '/studio/analytics', label: 'Analytics', icon: 'chart', any: [] },
     { href: '/studio/earnings', label: 'Earnings', icon: 'wallet', any: [] },
     { href: '/studio/settings', label: 'Profile & settings', icon: 'settings', any: [] },
   ] },

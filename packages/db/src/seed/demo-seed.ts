@@ -7,6 +7,8 @@ import {
 } from '../scheduling-store';
 import { defaultDownloadsPrintStore } from '../downloads-print/engine';
 import { defaultPageDataService } from '../page-data/page-data-service';
+import { defaultAnalyticsEngine } from '../analytics';
+import type { AnalyticsEventType } from '@waims/types';
 import { defaultPublishingAgreementStore } from '../publishing-agreement/engine';
 import { defaultCoverStudioStore } from '../cover-studio/store';
 
@@ -564,6 +566,27 @@ export async function seedDemoDataThroughStores(
         pageCount: 1, wordCount: 0, status: 'published',
       })),
     });
+  }
+
+  // 7c. A demo book owned by the local "Dev Preview" author, with a few consented reader events, so the
+  // studio's own screens (analytics, downloads) have something to show in dev. Dev-only, labelled DEMO.
+  const devBookId = '00000000-0000-4000-8000-000000000a01';
+  defaultDownloadsPrintStore.registerPublishedBook({
+    id: devBookId, slug: 'demo-dev-preview-notebook', ownerId: 'dev-author',
+    title: 'DEMO · Dev Preview Notebook', authorName: 'Dev Preview', isbn: null,
+    isPaid: false, allowDownload: true,
+    chapters: [
+      { id: 'demo-ch-dev-01', title: 'DEMO · First Notes', order: 1, contentHtml: '<p>Sample chapter for local development.</p>' },
+      { id: 'demo-ch-dev-02', title: 'DEMO · Second Notes', order: 2, contentHtml: '<p>Another sample chapter for local development.</p>' },
+    ],
+  });
+  const demoEvents: Array<[AnalyticsEventType, number, number?]> = [
+    ['page_view', 42], ['read_started', 17], ['read_completed', 6], ['listen_minutes', 5, 7], ['download', 3], ['share', 2],
+  ];
+  for (const [eventType, count, minutes] of demoEvents) {
+    for (let i = 0; i < count; i++) {
+      defaultAnalyticsEngine.ingestEvent({ eventType, bookId: devBookId, hasConsent: true, ...(minutes ? { listenMinutes: minutes } : {}) }, { userAgent: 'Mozilla/5.0 (WAIMS demo seed)' });
+    }
   }
 
   // 8. Sample Cover Studio Design

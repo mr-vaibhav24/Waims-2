@@ -387,6 +387,12 @@ export class DownloadsPrintStore {
     }
   }
 
+  /** Published books owned by one author (read-only; used by the author's own analytics). */
+  public listBooksForOwner(ownerId: string): Array<Pick<BookDownloadCatalogEntry, 'bookId' | 'title' | 'slug'>> {
+    if (!ownerId) return [];
+    return Array.from(this.books.values()).filter((b) => b.ownerId === ownerId).map((b) => ({ bookId: b.bookId, title: b.title, slug: b.slug }));
+  }
+
   public getBook(bookIdOrSlug: string): BookDownloadCatalogEntry | null {
     const direct = this.books.get(bookIdOrSlug);
     if (direct) return direct;
