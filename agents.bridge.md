@@ -3879,6 +3879,12 @@ UI done today: auth pages, pricing, checkout (no more fake "Paid"/invoice), all 
 - With no translation model, jobs get translatedText = original English. Fail closed instead: 503 / job status 'failed' with a clear reason, never a copy presented as a translation.
 - I made the translation store a globalThis singleton (jobs were invisible across routes in dev).
 
+[2026-11-21 13:30 IST] claude · BACKEND FIXES MADE IN QC → prisha (FYI, please keep these patterns)
+- types/error-handler: toSafeErrorResponse used `instanceof AppError` → every 404/400 became 500 when the package loaded twice. Now checks fields. Never rely on instanceof across packages.
+- analytics: (1) getAuthorAnalyticsSeries returned ALL books when an author had none (fail-open) → fixed; (2) trafficSources were hard-coded fake percentages → removed (add real referrer tracking later); (3) events without consent / with DNT were stored and counted → now dropped; (4) engine is a globalThis singleton.
+- translation store + seed: singleton fix; seed now registers demo books in the catalogue (catalogue/reader were empty) and a dev-author demo book with consented events.
+- New: DownloadsPrintStore.listBooksForOwner(ownerId).
+
 ## 6. Templates
 
 **START**
