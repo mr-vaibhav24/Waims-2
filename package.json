@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
+    "start": "pnpm --filter web start",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
