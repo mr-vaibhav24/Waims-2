@@ -219,11 +219,36 @@ export interface StoredSession {
   createdAt: Date;
 }
 
+const SESSION_SIGN_SECRET = process.env.SESSION_SECRET || 'waims-session-secret-2026-auth-seal';
+
+export function signSessionToken(data: { userId: string; role: string; name: string; email: string; expiresAt: number }): string {
+  const payload = Buffer.from(JSON.stringify(data)).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SIGN_SECRET).update(payload).digest('hex').slice(0, 32);
+  return `wms_${payload}_${sig}`;
+}
+
+export function verifySignedSessionToken(token: string): { userId: string; role: string; name: string; email: string; expiresAt: number } | null {
+  if (!token || !token.startsWith('wms_')) return null;
+  const parts = token.slice(4).split('_');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  try {
+    const expectedSig = crypto.createHmac('sha256', SESSION_SIGN_SECRET).update(payload).digest('hex').slice(0, 32);
+    if (sig.length !== expectedSig.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) return null;
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (data.expiresAt && Date.now() > data.expiresAt) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export class InMemoryAuthEngine {
   private users: Map<string, StoredUser> = new Map();
   private usersByEmail: Map<string, string> = new Map();
   private sessions: Map<string, StoredSession> = new Map();
   private sessionsByUser: Map<string, Set<string>> = new Map();
+  private revokedTokens: Set<string> = new Set();
   public lockoutManager: AccountLockoutManager;
 
   constructor() {
@@ -303,10 +328,16 @@ export class InMemoryAuthEngine {
       twoFactorVerified = true;
     }
 
-    // Create session
-    const sessionToken = crypto.randomBytes(32).toString('hex');
+    // Create session (signed token persists seamlessly across server container reboots)
     const sessionId = crypto.randomUUID();
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+    const sessionToken = signSessionToken({
+      userId: user.id,
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      expiresAt: expiresAt.getTime(),
+    });
 
     const session: StoredSession = {
       id: sessionId,
@@ -376,29 +407,74 @@ export class InMemoryAuthEngine {
   }
 
   public validateSession(sessionToken: string): { user: SessionUser; session: StoredSession } | null {
-    const session = this.sessions.get(sessionToken);
-    if (!session || new Date() > session.expiresAt) {
+    if (this.revokedTokens.has(sessionToken)) {
       return null;
     }
 
-    const user = this.users.get(session.userId);
-    if (!user) return null;
+    const session = this.sessions.get(sessionToken);
+    if (session && new Date() <= session.expiresAt) {
+      const user = this.users.get(session.userId);
+      if (user) {
+        return {
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            emailVerified: user.emailVerified,
+            twoFactorEnabled: user.twoFactorEnabled,
+            twoFactorVerified: session.twoFactorVerified
+          },
+          session
+        };
+      }
+    }
 
-    return {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        emailVerified: user.emailVerified,
-        twoFactorEnabled: user.twoFactorEnabled,
-        twoFactorVerified: session.twoFactorVerified
-      },
-      session
-    };
+    // Fallback: Recover from signed session token (preserves sessions across container reboots/restarts)
+    const verified = verifySignedSessionToken(sessionToken);
+    if (verified) {
+      let user = this.users.get(verified.userId);
+      if (!user) {
+        user = {
+          id: verified.userId,
+          name: verified.name,
+          email: verified.email.toLowerCase(),
+          role: verified.role as UserRole,
+          emailVerified: true,
+          twoFactorEnabled: false,
+          createdAt: new Date(),
+        };
+        this.users.set(user.id, user);
+        this.usersByEmail.set(user.email.toLowerCase(), user.id);
+      }
+      const restoredSession: StoredSession = {
+        id: crypto.randomUUID(),
+        userId: user.id,
+        token: sessionToken,
+        expiresAt: new Date(verified.expiresAt),
+        twoFactorVerified: true,
+        createdAt: new Date(),
+      };
+      this.sessions.set(sessionToken, restoredSession);
+      return {
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          emailVerified: user.emailVerified,
+          twoFactorEnabled: user.twoFactorEnabled,
+          twoFactorVerified: true,
+        },
+        session: restoredSession,
+      };
+    }
+
+    return null;
   }
 
   public revokeSession(sessionToken: string): boolean {
+    this.revokedTokens.add(sessionToken);
     const session = this.sessions.get(sessionToken);
     if (!session) return false;
 
@@ -481,12 +557,19 @@ export class InMemoryAuthEngine {
     const must2FA = user.twoFactorEnabled;
     const twoFactorVerified = true;
 
-    const sessionToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const sessionToken = signSessionToken({
+      userId: user.id,
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      expiresAt: expiresAt.getTime(),
+    });
     const session: StoredSession = {
       id: crypto.randomUUID(),
       userId: user.id,
       token: sessionToken,
-      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      expiresAt,
       twoFactorVerified,
       createdAt: new Date()
     };

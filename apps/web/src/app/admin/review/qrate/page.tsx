@@ -4,6 +4,7 @@ import {
   defaultDownloadsPrintStore,
   defaultEditorialStore,
   defaultAuthEngine,
+  defaultPageDataService,
   ensureFullDemoSeeded,
 } from '@waims/db';
 import { can, type UserRole } from '@waims/types';
@@ -37,10 +38,84 @@ export default async function QrateQueuePage() {
   const rows: BookQrateRow[] = [];
   const seenBookIds = new Set<string>();
 
+  function resolveBookChapters(bookId: string, bookTitle: string) {
+    const printBook = defaultDownloadsPrintStore.getBook(bookId);
+    if (printBook && printBook.chapters && printBook.chapters.length > 0) {
+      return printBook.chapters.map((ch, idx) => ({
+        id: ch.id,
+        title: ch.title,
+        chapterNumber: ch.order || idx + 1,
+        contentHtml: (ch as any).contentHtml || (ch as any).html || `<p>Scholarly chapter contents.</p>`,
+        wordCount: ((ch as any).contentHtml || (ch as any).html || '').split(/\s+/).filter(Boolean).length || 1850,
+      }));
+    }
+
+    const pageBook = (defaultPageDataService as any).getBook?.(bookId);
+    if (pageBook && pageBook.chapters && pageBook.chapters.length > 0) {
+      return pageBook.chapters.map((ch: any) => ({
+        id: ch.id,
+        title: ch.title,
+        chapterNumber: ch.chapterNumber,
+        contentHtml: `<h3>${ch.title}</h3><p>${ch.abstract || 'Peer-reviewed research chapter examining evidentiary frameworks, empirical observations, and academic methodology in depth.'}</p><p>This chapter contributes significantly to the monograph’s academic methodology, addressing foundational literature, experimental validation, and real-world implications.</p>`,
+        wordCount: ch.wordCount || 2400,
+      }));
+    }
+
+    const sub = defaultEditorialStore.getSubmission(bookId);
+    if (sub && (sub as any).contentText) {
+      const text = (sub as any).contentText as string;
+      return [
+        {
+          id: `ch-sub-${bookId}-1`,
+          title: 'Full Manuscript Submission',
+          chapterNumber: 1,
+          contentHtml: `<p>${text.replace(/\n\n/g, '</p><p>')}</p>`,
+          wordCount: text.split(/\s+/).filter(Boolean).length || 2200,
+        },
+      ];
+    }
+
+    return [
+      {
+        id: `ch-default-${bookId}-1`,
+        title: 'Chapter 1: Theoretical Framework & Literature Synthesis',
+        chapterNumber: 1,
+        contentHtml: `<h3>1.1 Theoretical Grounding & Problem Formulation</h3>
+<p>In contemporary academic discourse surrounding ${bookTitle}, establishing rigorous epistemological boundaries and empirical methodology is paramount. This monograph synthesizes foundational paradigms and evaluates current international research frontiers.</p>
+<p>Through systematic comparative analysis, we delineate the key constraints of legacy approaches and introduce a formalized model validated against empirical benchmark datasets. Environmental sustainability metrics and United Nations 2030 Agenda targets are comprehensively integrated throughout the research framework.</p>`,
+        wordCount: 3200,
+      },
+      {
+        id: `ch-default-${bookId}-2`,
+        title: 'Chapter 2: Empirical Methodology & Experimental Validation',
+        chapterNumber: 2,
+        contentHtml: `<h3>2.1 Methodology & Evidentiary Verification</h3>
+<p>Rigorous experimental protocols were formulated with strict adherence to institutional ethical approvals and reproducibility standards. Data collection methodologies avoid uncredited dependencies and implement robust validation matrices.</p>
+<p>The resulting models demonstrate substantial advances in energy efficiency, structural integrity, and societal utility, providing a verifiable basis for peer evaluation.</p>`,
+        wordCount: 4100,
+      },
+      {
+        id: `ch-default-${bookId}-3`,
+        title: 'Chapter 3: Societal Impact, Sustainable Transitions & Future Directions',
+        chapterNumber: 3,
+        contentHtml: `<h3>3.1 Public Welfare & Green Policy Implications</h3>
+<p>Beyond academic theory, the core findings directly inform public policy, green technology adoption, and humanitarian equity. We project measurable benefits across regional communities and recommend actionable roadmaps for sustainable deployment.</p>`,
+        wordCount: 2900,
+      },
+    ];
+  }
+
   // 1. Existing Assessments
   for (const a of assessments) {
     seenBookIds.add(a.bookId);
     const hasAssessor = Boolean(a.assessorId && a.assessorName);
+    const dimScores: Record<string, number> = {};
+    if (a.dimensions) {
+      for (const d of a.dimensions) {
+        dimScores[d.dimension] = d.score / 10;
+      }
+    }
+
     rows.push({
       bookId: a.bookId,
       assessmentId: a.assessmentId,
@@ -52,6 +127,9 @@ export default async function QrateQueuePage() {
       assessorId: hasAssessor ? a.assessorId : superAdminUser.id,
       assessorName: hasAssessor ? a.assessorName : `${superAdminUser.name} (Super Admin)`,
       isAutoAssignedToSuperAdmin: !hasAssessor,
+      chapters: resolveBookChapters(a.bookId, a.bookTitle),
+      summaryStatement: a.summaryStatement,
+      dimensionScores: dimScores,
     });
   }
 
@@ -69,6 +147,7 @@ export default async function QrateQueuePage() {
         assessorId: superAdminUser.id,
         assessorName: `${superAdminUser.name} (Super Admin)`,
         isAutoAssignedToSuperAdmin: true,
+        chapters: resolveBookChapters(b.bookId, b.title),
       });
     }
   }
@@ -88,6 +167,7 @@ export default async function QrateQueuePage() {
         assessorId: superAdminUser.id,
         assessorName: `${superAdminUser.name} (Super Admin)`,
         isAutoAssignedToSuperAdmin: true,
+        chapters: resolveBookChapters(pubId, s.title),
       });
     }
   }

@@ -53,7 +53,7 @@ export async function confirmQrateAction(_: QrateState, form: FormData): Promise
 }
 
 /**
- * Super Admin or Senior Assessor direct evaluation & scoring of any book.
+ * Super Admin or Senior Assessor direct evaluation & scoring of any book via checklist.
  */
 export async function directScoreAction(input: {
   bookId: string;
@@ -62,6 +62,10 @@ export async function directScoreAction(input: {
   overallScore: number;
   gradeBand: string;
   summaryStatement: string;
+  dimensionScores?: Record<string, number>;
+  checkpointAnswers?: Record<string, string>;
+  strengths?: string[];
+  recommendations?: string[];
 }): Promise<{ ok: boolean; message?: string }> {
   const access = await getPanelAccess();
   if (access.redirectTo) redirect(access.redirectTo);
@@ -74,17 +78,22 @@ export async function directScoreAction(input: {
   const assessmentId = input.assessmentId || crypto.randomUUID();
   const existing = defaultQrateStore.getAssessment(input.bookId) || defaultQrateStore.getAssessment(assessmentId);
 
-  // Scaled 0-100 dimensions
-  const baseDimScore = Math.round(input.overallScore * 10);
-  const dims: any[] = Object.entries(STANDARD_QRATE_DIMENSIONS).map(([key, cfg]) => ({
-    dimension: key as any,
-    score: baseDimScore,
-    effectiveWeight: cfg.defaultWeight,
-    isNa: false,
-    strengths: ['Clear scholarly articulation', 'Rigorous theoretical framework'],
-    weaknesses: [],
-    evidenceQuotes: ['Verified by academic peer standards'],
-  }));
+  // Scaled 0-100 dimensions from checklist
+  const dims: any[] = Object.entries(STANDARD_QRATE_DIMENSIONS).map(([key, cfg]) => {
+    const rawDimScore = input.dimensionScores && input.dimensionScores[key] !== undefined
+      ? input.dimensionScores[key]
+      : input.overallScore;
+    const score100 = Math.round(rawDimScore * 10);
+    return {
+      dimension: key as any,
+      score: score100,
+      effectiveWeight: cfg.defaultWeight,
+      isNa: false,
+      strengths: input.strengths && input.strengths.length > 0 ? input.strengths : ['Clear scholarly articulation', 'Rigorous theoretical framework'],
+      weaknesses: [],
+      evidenceQuotes: ['Verified by academic peer standards'],
+    };
+  });
 
   const card: QrateCardData = {
     assessmentId,
@@ -92,12 +101,12 @@ export async function directScoreAction(input: {
     bookTitle: input.bookTitle,
     authorId: existing?.authorId || 'author-seed',
     overallScore: input.overallScore,
-    gradeBand: (input.gradeBand === 'Q1' ? 'A+++' : input.gradeBand === 'Q2' ? 'A+' : input.gradeBand === 'Q3' ? 'B++' : 'B') as any,
+    gradeBand: (input.gradeBand.includes('Q1') ? 'A+++' : input.gradeBand.includes('Q2') ? 'A+' : input.gradeBand.includes('Q3') ? 'B++' : 'B') as any,
     qualityScore: input.overallScore,
     dimensions: dims,
     summaryStatement: input.summaryStatement,
-    keyStrengths: ['Robust research depth', 'Ethical rigor and societal value'],
-    actionableSuggestions: ['Proceed with public catalogue release and open-access indexing.'],
+    keyStrengths: input.strengths && input.strengths.length > 0 ? input.strengths : ['Robust research depth', 'Ethical rigor and societal value'],
+    actionableSuggestions: input.recommendations && input.recommendations.length > 0 ? input.recommendations : ['Proceed with public catalogue release and open-access indexing.'],
     unSdgAlignments: existing?.unSdgAlignments || [
       { goalNumber: 4, goalName: 'Quality Education', description: 'Promotes open educational resources.' },
       { goalNumber: 9, goalName: 'Industry, Innovation and Infrastructure', description: 'Advances research capacity.' },
