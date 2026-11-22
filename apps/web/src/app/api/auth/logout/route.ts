@@ -9,3 +9,7 @@ export function POST(request: NextRequest) {
   res.cookies.delete('waims_session');
   return res;
 }
+
+export function GET(request: NextRequest) {
+  return POST(request);
+}

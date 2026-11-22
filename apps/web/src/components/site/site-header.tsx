@@ -48,7 +48,15 @@ function LanguageSwitch({ locale, label }: { locale: Locale; label: string }) {
   );
 }
 
-export function SiteHeader({ t, locale }: { t: Messages; locale: Locale }) {
+export function SiteHeader({
+  t,
+  locale,
+  user,
+}: {
+  t: Messages;
+  locale: Locale;
+  user?: { id: string; name: string; role: string } | null;
+}) {
   const [open, setOpen] = React.useState<NavKey | null>(null);
   const [mobile, setMobile] = React.useState(false);
   const navRef = React.useRef<HTMLElement>(null);
@@ -105,8 +113,24 @@ export function SiteHeader({ t, locale }: { t: Messages; locale: Locale }) {
             <Search className="h-4 w-4" aria-hidden="true" />
           </Link>
           <LanguageSwitch locale={locale} label={t.language} />
-          <Link href="/login" className="p-btn hidden whitespace-nowrap sm:inline-flex">{t.signIn}</Link>
-          <Link href="/register" className="p-btn primary hidden whitespace-nowrap sm:inline-flex">{t.join}</Link>
+          {user ? (
+            <>
+              <Link
+                href={user.role === 'admin' || user.role === 'super_admin' ? '/admin' : '/studio'}
+                className="p-btn primary hidden whitespace-nowrap sm:inline-flex"
+              >
+                {user.role === 'admin' || user.role === 'super_admin' ? 'Admin Panel' : 'Studio'}
+              </Link>
+              <a href="/api/auth/logout" className="p-btn plain hidden whitespace-nowrap text-xs sm:inline-flex">
+                Sign out
+              </a>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="p-btn hidden whitespace-nowrap sm:inline-flex">{t.signIn}</Link>
+              <Link href="/register" className="p-btn primary hidden whitespace-nowrap sm:inline-flex">{t.join}</Link>
+            </>
+          )}
           <button type="button" className="p-icon-btn xl:hidden" aria-label={mobile ? t.menuClose : t.menuOpen} aria-expanded={mobile} aria-controls="mobile-nav" onClick={() => setMobile((v) => !v)}>
             {mobile ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
@@ -128,8 +152,24 @@ export function SiteHeader({ t, locale }: { t: Messages; locale: Locale }) {
             </details>
           ))}
           <div className="mt-3 flex gap-2">
-            <Link href="/login" className="p-btn flex-1">{t.signIn}</Link>
-            <Link href="/register" className="p-btn primary flex-1">{t.join}</Link>
+            {user ? (
+              <>
+                <Link
+                  href={user.role === 'admin' || user.role === 'super_admin' ? '/admin' : '/studio'}
+                  className="p-btn primary flex-1 text-center"
+                >
+                  {user.role === 'admin' || user.role === 'super_admin' ? 'Admin Panel' : 'Studio'}
+                </Link>
+                <a href="/api/auth/logout" className="p-btn flex-1 text-center">
+                  Sign out
+                </a>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="p-btn flex-1">{t.signIn}</Link>
+                <Link href="/register" className="p-btn primary flex-1">{t.join}</Link>
+              </>
+            )}
           </div>
         </nav>
       )}

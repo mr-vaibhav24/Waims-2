@@ -88,16 +88,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(`${appUrl}/login?error=Unable+to+create+session`);
     }
 
-    // Determine post-login redirect
-    let destination = returnTo;
+    // Determine post-login redirect: direct authors & readers to /studio and admins to /admin
+    let destination = returnTo && returnTo !== '/' ? returnTo : (authResult.user?.role === 'super_admin' || authResult.user?.role === 'admin' ? '/admin' : '/studio');
     if (authResult.requiresTwoFactor) {
       destination = '/verify-2fa';
-    } else if (destination === '/' && authResult.user?.role) {
-      if (authResult.user.role === 'author') destination = '/studio';
-      else if (authResult.user.role === 'admin' || authResult.user.role === 'super_admin') destination = '/admin';
     }
 
-    const response = NextResponse.redirect(`${appUrl}${destination}`);
+    const redirectTarget = new URL(destination, request.nextUrl.origin);
+    const response = NextResponse.redirect(redirectTarget);
 
     // Set secure session cookie
     response.cookies.set('waims_session', authResult.sessionToken, {
