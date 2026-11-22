@@ -4,7 +4,7 @@ import { PeriodicalSchema, PeriodicalIssueSchema, CallForPapersSchema } from '@w
 
 describe('P7-T09 Journal, Periodicals & Calls for Papers', () => {
   beforeEach(() => {
-    defaultScreenApisStore.clear();
+    defaultScreenApisStore.ensureSeeded();
   });
 
   it('retrieves official peer-reviewed periodicals with valid ISSNs', () => {

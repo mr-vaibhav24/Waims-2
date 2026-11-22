@@ -21,6 +21,7 @@ export function SiteFooter({ t }: { t: Messages }) {
     { title: t.footer.policies, links: [
       { label: t.footer.privacy, href: '/policies/privacy' },
       { label: t.footer.terms, href: '/policies/terms' },
+      { label: 'Accessibility', href: '/accessibility' },
       { label: 'Data Rights & Erasure', href: '/policies/privacy#rights' },
       { label: 'Publication Ethics', href: '/policies/ethics' },
       { label: t.footer.refunds, href: '/policies/refunds' },

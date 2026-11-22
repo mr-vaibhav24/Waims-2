@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft, BadgeCheck, BookOpen, FileText, Headphones, PenLine, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, BookOpen, FileText, Headphones, PenLine, ShoppingBag, Sparkles } from 'lucide-react';
 import { getMessages } from '../../../../i18n/server';
 import { fetchBook, type CatalogItem } from '../../../../lib/catalog';
 import { defaultAcceptanceCertificateStore, defaultDownloadsPrintStore, defaultScreenApisStore } from '@waims/db';
@@ -199,6 +199,28 @@ export default async function BookPage({ params }: { params: Params }) {
                     <div key={k} className="flex justify-between gap-3"><dt className="text-ink-2">{k}</dt><dd className="text-right font-medium text-ink break-all">{v}</dd></div>
                   ))}
                 </dl>
+              </section>
+
+              {/* P2-T19-S4: AI-Use Provenance Statement */}
+              <section className="p-card solid" aria-label="AI-use disclosure">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-ink">
+                  <Sparkles size={16} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
+                  AI-Use Disclosure
+                </div>
+                <div className="mt-2.5 rounded-[10px] bg-[var(--p-surface-2)] p-3 text-[12.5px] leading-relaxed text-ink-2">
+                  {item.aiAssistedPct != null && item.aiAssistedPct > 0 ? (
+                    <>
+                      <span className="font-semibold text-ink">AI-Assisted ({item.aiAssistedPct}%)</span>: Verified and refined with AI assistive editing tools. Original authorship and final editorial accountability remain 100% with the human author.
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-ink">Human Authored (0% AI)</span>: Written, structured, and verified entirely by the human author without generative AI writing tools.
+                    </>
+                  )}
+                </div>
+                <Link href="/policies/ai-use" className="mt-2.5 inline-flex items-center gap-1 text-[11.5px] text-accent hover:underline">
+                  Read WAIMS AI Disclosure Standard &rarr;
+                </Link>
               </section>
 
               {item.qrate && (

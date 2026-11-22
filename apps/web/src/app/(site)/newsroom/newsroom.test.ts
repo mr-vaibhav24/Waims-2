@@ -4,7 +4,7 @@ import { newsArticle, SITE_URL } from '../../../components/site/json-ld';
 
 describe('P5-T09 Press Release Add-on & Public Newsroom', () => {
   beforeEach(() => {
-    defaultScreenApisStore.clear();
+    defaultScreenApisStore.ensureSeeded();
   });
 
   it('retrieves default distributed press releases when store is initialized', () => {

@@ -73,6 +73,8 @@ export interface CatalogPageItem {
   status: 'published' | 'accepting_chapters' | 'pre_launch';
   publishedAt: string;
   isSample: boolean;
+  aiAssistedPct?: number | null;
+  aiDisclosureStatement?: string | null;
   authors: CatalogAuthorBrief[];
   qrate: CatalogQrateSummary | null;
 }
