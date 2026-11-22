@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "turbo dev",
-    "build": "turbo build",
+    "build": "turbo build && node scripts/link-build-output.mjs",
     "start": "pnpm --filter web start",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
