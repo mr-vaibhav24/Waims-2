@@ -4060,3 +4060,21 @@ Due to Claude cloud credit pause, development moves to parallel execution across
    - DPDP Compliance & Rights Engine: User data export/deletion worker (P1-T17, P8-T04).
    - Security & Hardening: OWASP ASVS L2 checklist & pen-test script (P8-T01).
    - Demo Data Seeding: Rich multi-domain demo generator (P8-T05).
+
+[2026-11-22 22:10 IST] MULTI-AGENT PARALLEL ACCELERATION ARCHITECTURE (PRISHA & VAIBHAV)
+To expedite project delivery, both Vaibhav and Prisha operate dedicated subagent swarms:
+
+VAIBHAV SUBAGENT FLEET (Frontend, Dashboards & Lead Integrator):
+- Agent V1 (Merge & Turbopack Lead): Executes 21-ticket merge train to main, enables Turbopack (--turbopack), cleans zombie processes, runs monorepo test/typecheck.
+- Agent V2 (Dashboards Lead): Builds P3-T09 (Author Analytics Bento + Recharts) and P4-T07 (Institution Research NAAC/NBA/NIRF).
+- Agent V3 (SDUI & Publishing Lead): Builds P4-T06 (SDUI Puck+Liquid Profile Builder), P5-T09 (Press Release Newsroom), and P7-T09 (Journals & CFP desk).
+- Agent V4 (Public Shell, MDX & A11y Lead): Builds P1-T05 (Navy side-panels), P1-T10 (Follow button), P1-T13 (Trust MDX), P0-T12 (Live Roadmap page), and P8-T03 (WCAG 2.2 AA).
+
+PRISHA SUBAGENT FLEET (Backend, Worker, AI Gateway & Security):
+- Agent P1 (Zero-Cost AI Gateway): Implements FreeLLMAPI (:3001) and OmniRoute (:8000) OpenAI-compatible adapters in apps/worker/src/ai/providers/ with multi-model failover (Gemini/Groq/Ollama).
+- Agent P2 (Beautification & Editorial Assist): Implements P2-T32 Beautify API and P2-T08 Editorial Assist prompts in apps/worker.
+- Agent P3 (RAG & Semantic Discovery): Implements P7-T01 chunking/pgvector indexing, P7-T02 Reader Assistant Q&A, and P7-T03 recommendation engine.
+- Agent P4 (DPDP Compliance & Security): Implements P1-T17/P8-T04 automated data export/deletion engine and P8-T01 OWASP ASVS L2 pen-test validation.
+- Agent P5 (Demo Data Seeder): Implements P8-T05 rich sample database generator (50+ books, institutions, authors).
+
+Claude QC Backlog: Every merged UI screen is cataloged in .status/claude-qc-backlog.md with inspection URLs and checklists for Claude's post-launch art direction pass.
