@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Mic, MicOff, Volume2, HelpCircle, Shield, AlertCircle, X, Check, Globe } from 'lucide-react';
+import { Mic, MicOff, Volume2, HelpCircle, Shield, AlertCircle, X, Check, Globe, ChevronDown } from 'lucide-react';
 import { useDictation, type DictationLanguage } from './use-dictation';
 
 export interface DictationBarProps {
@@ -9,6 +9,12 @@ export interface DictationBarProps {
   onInsertText: (text: string) => void;
   onExecuteCommand: (command: string) => void;
 }
+
+export const LANGUAGES: { id: DictationLanguage; label: string; desc: string; badge: string }[] = [
+  { id: 'auto', label: 'Auto (Hinglish)', desc: 'Hindi & English mixed speech', badge: 'Auto' },
+  { id: 'hi', label: 'हिन्दी (Hindi)', desc: 'शुद्ध देवनागरी लिपि', badge: 'हि' },
+  { id: 'en', label: 'English', desc: 'Indian English transcription', badge: 'EN' },
+];
 
 export const VOICE_COMMANDS = [
   { en: 'new paragraph', hi: 'नया पैराग्राफ', desc: 'Starts a new paragraph' },
@@ -24,6 +30,8 @@ export const VOICE_COMMANDS = [
 export function DictationBar({ projectId, onInsertText, onExecuteCommand }: DictationBarProps) {
   const [showConsentModal, setShowConsentModal] = React.useState(false);
   const [showCommandsModal, setShowCommandsModal] = React.useState(false);
+  const [langOpen, setLangOpen] = React.useState(false);
+  const langRef = React.useRef<HTMLDivElement>(null);
 
   const dictation = useDictation({
     projectId,
@@ -66,10 +74,15 @@ export function DictationBar({ projectId, onInsertText, onExecuteCommand }: Dict
     startDictation();
   };
 
-  // Keyboard shortcut: Ctrl+Shift+D or Cmd+Shift+D
+  // Keyboard shortcut: Ctrl+Space, Shift+Space, or Ctrl+Shift+D
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+      // Don't intercept normal typing in text inputs unless modifier keys are pressed
+      if (
+        ((e.ctrlKey || e.metaKey) && e.code === 'Space') ||
+        (e.shiftKey && e.code === 'Space' && (e.ctrlKey || e.metaKey)) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd'))
+      ) {
         e.preventDefault();
         handleMicClick();
       }
@@ -78,8 +91,21 @@ export function DictationBar({ projectId, onInsertText, onExecuteCommand }: Dict
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [hasConsent, status]);
 
+  // Click outside to close language dropdown
+  React.useEffect(() => {
+    if (!langOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [langOpen]);
+
   const isListening = status === 'listening';
   const isConnecting = status === 'connecting' || status === 'requesting_permission';
+  const currentLang = LANGUAGES.find((l) => l.id === language) ?? LANGUAGES[0]!;
 
   return (
     <div className="relative">
@@ -97,11 +123,11 @@ export function DictationBar({ projectId, onInsertText, onExecuteCommand }: Dict
         <button
           type="button"
           onClick={handleMicClick}
-          aria-label={isListening ? 'Stop dictation (Ctrl+Shift+D)' : 'Start dictation (Ctrl+Shift+D)'}
-          title={isListening ? 'Stop dictation (Ctrl+Shift+D)' : 'Start dictation (Ctrl+Shift+D)'}
+          aria-label={isListening ? 'Stop dictation (Ctrl+Space)' : 'Start dictation (Ctrl+Space)'}
+          title={isListening ? 'Stop dictation (Ctrl+Space)' : 'Start dictation (Ctrl+Space)'}
           className={`relative grid h-7 w-7 place-items-center rounded-[7px] transition-all ${
             isListening
-              ? 'bg-[#1D41BD] text-white shadow-sm'
+              ? 'bg-[#1D41BD] text-white shadow-sm ring-2 ring-blue-400/40'
               : isConnecting
               ? 'animate-pulse bg-blue-100 text-blue-700'
               : 'text-ink-2 hover:bg-[var(--p-surface-2)] hover:text-ink'
@@ -109,12 +135,12 @@ export function DictationBar({ projectId, onInsertText, onExecuteCommand }: Dict
         >
           {isListening ? (
             <>
-              <Mic size={15} className="animate-pulse" />
+              <Mic size={15} className="animate-pulse text-white" />
               {/* Dynamic pulse ring based on RMS audio level */}
               <span
-                className="absolute inset-0 rounded-[7px] border border-blue-400 opacity-60"
+                className="absolute inset-0 rounded-[7px] border-2 border-blue-400 opacity-60"
                 style={{
-                  transform: `scale(${1 + audioLevel * 0.4})`,
+                  transform: `scale(${1 + audioLevel * 0.5})`,
                   transition: 'transform 75ms ease-out',
                 }}
               />
@@ -124,31 +150,85 @@ export function DictationBar({ projectId, onInsertText, onExecuteCommand }: Dict
           )}
         </button>
 
-        {/* Language Selector Chip */}
-        <div className="flex items-center gap-1 text-[12px] font-medium text-ink-2">
-          <Globe size={13} className="text-ink-2/70" aria-hidden="true" />
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as DictationLanguage)}
+        {/* Custom Sleek Language Selector Dropdown */}
+        <div ref={langRef} className="relative">
+          <button
+            type="button"
+            onClick={() => !isListening && setLangOpen((prev) => !prev)}
             disabled={isListening}
-            aria-label="Dictation Language"
-            className="rounded-[5px] bg-transparent py-0.5 text-[12px] font-medium text-ink outline-none hover:text-blue-600 focus:ring-1 focus:ring-blue-500"
+            aria-expanded={langOpen}
+            aria-haspopup="listbox"
+            aria-label={`Dictation language: ${currentLang.label}`}
+            className={`flex items-center gap-1.5 rounded-[7px] px-2 py-1 text-[12px] font-medium transition-all ${
+              langOpen
+                ? 'bg-[var(--p-surface-2)] text-ink ring-1 ring-blue-500/30'
+                : 'text-ink-2 hover:bg-[var(--p-surface-2)] hover:text-ink'
+            } disabled:cursor-not-allowed disabled:opacity-50`}
           >
-            <option value="auto">Auto (Hinglish)</option>
-            <option value="hi">हिन्दी (Hindi)</option>
-            <option value="en">English</option>
-          </select>
+            <Globe size={13} className="text-blue-600/80" aria-hidden="true" />
+            <span className="font-medium text-ink">{currentLang.label}</span>
+            <ChevronDown
+              size={12}
+              className={`text-ink-2/70 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {/* Floating Dropdown Panel */}
+          {langOpen && (
+            <div
+              role="listbox"
+              className="absolute left-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-[var(--p-border)] bg-[var(--p-surface)] p-1.5 shadow-xl backdrop-blur-lg animate-in fade-in zoom-in-95 duration-100"
+            >
+              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink-2">
+                Recognition dialect
+              </div>
+              {LANGUAGES.map((item) => {
+                const active = item.id === language;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    onClick={() => {
+                      setLanguage(item.id);
+                      setLangOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left transition-colors ${
+                      active ? 'bg-blue-50 text-blue-900 font-medium' : 'text-ink hover:bg-[var(--p-surface-2)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-6 w-6 place-items-center rounded-md bg-[var(--p-surface-2)] text-[11px] font-bold text-ink-2">
+                        {item.badge}
+                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-[12.5px] leading-tight">{item.label}</span>
+                        <span className="text-[11px] text-ink-2">{item.desc}</span>
+                      </div>
+                    </div>
+                    {active && <Check size={14} className="text-blue-600 flex-shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Live Status / Audio Level Bar */}
+        {/* Whisper Flow Animated Voice Vibe Equalizer Waveform */}
         {isListening && (
-          <div className="flex items-center gap-1.5 px-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-            <div className="flex h-3 w-12 items-center gap-0.5 overflow-hidden rounded-full bg-blue-100 px-1">
-              <div
-                className="h-2 rounded-full bg-blue-600 transition-all duration-75"
-                style={{ width: `${Math.max(10, audioLevel * 100)}%` }}
-              />
+          <div className="flex items-center gap-1.5 rounded-full bg-blue-100/80 border border-blue-200 px-2 py-0.5">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+            </span>
+            <span className="text-[10.5px] font-bold text-blue-800 tracking-wider uppercase">Live</span>
+            <div className="flex items-center gap-[2.5px] h-4 px-1" aria-hidden="true">
+              <span className="w-1 rounded-full bg-blue-600 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(16, 4 + audioLevel * 14))}px` }} />
+              <span className="w-1 rounded-full bg-blue-600 transition-all duration-75" style={{ height: `${Math.max(6, Math.min(18, 6 + audioLevel * 20))}px` }} />
+              <span className="w-1 rounded-full bg-blue-600 transition-all duration-75" style={{ height: `${Math.max(8, Math.min(22, 8 + audioLevel * 26))}px` }} />
+              <span className="w-1 rounded-full bg-blue-600 transition-all duration-75" style={{ height: `${Math.max(6, Math.min(18, 6 + audioLevel * 20))}px` }} />
+              <span className="w-1 rounded-full bg-blue-600 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(16, 4 + audioLevel * 14))}px` }} />
             </div>
           </div>
         )}

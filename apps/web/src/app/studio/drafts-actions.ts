@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { defaultStudioDraftStore, type StudioDraftError } from '@waims/db';
+import { defaultStudioDraftStore, seedDemoBooksForAuthor, type StudioDraftError } from '@waims/db';
 import { SaveStudioDraftRequestSchema } from '@waims/types';
 import { getStudioAccess } from '../../components/studio/guard';
 
@@ -21,14 +21,27 @@ const strip = (d: { id: string; title: string; chapters: ServerDraft['chapters']
   ({ id: d.id, title: d.title, chapters: d.chapters, font: d.font, ink: d.ink, meta: d.meta, version: d.version, updatedAt: d.updatedAt });
 
 export async function getDraftAction(id: string): Promise<ServerDraft | null> {
-  const ownerId = await owner();
-  const d = defaultStudioDraftStore.getForOwner(String(id), ownerId);
+  const a = await getStudioAccess();
+  if (a.redirectTo) redirect(a.redirectTo);
+  const ownerId = a.user.id;
+  let d = defaultStudioDraftStore.getForOwner(String(id), ownerId);
+  if (!d) {
+    seedDemoBooksForAuthor(ownerId, a.user.name || 'Prisha Jain');
+    d = defaultStudioDraftStore.getForOwner(String(id), ownerId);
+  }
   return d ? strip(d) : null;
 }
 
 export async function listDraftsAction(): Promise<ServerDraft[]> {
-  const ownerId = await owner();
-  return defaultStudioDraftStore.listByOwner(ownerId).map(strip);
+  const a = await getStudioAccess();
+  if (a.redirectTo) redirect(a.redirectTo);
+  const ownerId = a.user.id;
+  let list = defaultStudioDraftStore.listByOwner(ownerId);
+  if (list.length < 4) {
+    seedDemoBooksForAuthor(ownerId, a.user.name || 'Prisha Jain');
+    list = defaultStudioDraftStore.listByOwner(ownerId);
+  }
+  return list.map(strip);
 }
 
 export async function saveDraftAction(input: { id: string; version: number; title: string; chapters: ServerDraft['chapters']; font?: string; ink?: string; meta?: Record<string, unknown> }): Promise<SaveResult> {

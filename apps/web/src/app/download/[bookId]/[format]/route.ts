@@ -12,7 +12,10 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request, { params }: { params: Promise<{ bookId: string; format: string }> }) {
   const { bookId, format } = await params;
   const user = await downloader();
-  if (!user) return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(new URL(req.url).pathname)}`, req.url));
+  if (!user) {
+    const nextPath = encodeURIComponent(new URL(req.url).pathname);
+    return new NextResponse(null, { status: 303, headers: { Location: `/login?next=${nextPath}` } });
+  }
   const f = DigitalDownloadFormatSchema.safeParse(format);
   if (!f.success || !/^[A-Za-z0-9_-]{1,80}$/.test(bookId)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   await ensureBookRegisteredForDownload(bookId);

@@ -124,14 +124,156 @@ export function AudioAddonsManager({ bookId }: { bookId: string }) {
     }
   };
 
+  const audioUtteranceRef = React.useRef<SpeechSynthesisUtterance | null>(null);
+
+  // Play a soft pleasant harmonic chime on click to guarantee audible feedback
+  const playPreviewChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      // Note 1 (E5 - 659.25 Hz)
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.frequency.setValueAtTime(659.25, now);
+      gain1.gain.setValueAtTime(0.12, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.3);
+
+      // Note 2 (A5 - 880 Hz)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.frequency.setValueAtTime(880, now + 0.12);
+      gain2.gain.setValueAtTime(0.15, now + 0.12);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.12);
+      osc2.stop(now + 0.45);
+    } catch {
+      // AudioContext blocked
+    }
+  };
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.speechSynthesis?.cancel();
+      }
+    };
+  }, []);
+
   const toggleSampleAudio = (voiceId: string) => {
+    if (typeof window === 'undefined') return;
+
     if (playingVoiceId === voiceId) {
+      window.speechSynthesis?.cancel();
       setPlayingVoiceId(null);
-    } else {
-      setPlayingVoiceId(voiceId);
-      // Auto-stop preview simulation after 4 seconds
+      return;
+    }
+
+    window.speechSynthesis?.cancel();
+    setPlayingVoiceId(voiceId);
+
+    const voiceSample = SAMPLE_VOICES.find((v) => v.id === voiceId);
+    if (!voiceSample) return;
+
+    const sampleTexts: Record<string, { text: string; lang: string; pitch: number; rate: number }> = {
+      'voice-hi-female': {
+        text: 'नमस्ते, मैं अनन्या हूँ। यह WAIMS ऑडियो और रीड-अलॉन्ग का पूर्वावलोकन है। आपकी पुस्तक को सुनने का अनुभव अत्यंत मनमोहक होगा।',
+        lang: 'hi-IN',
+        pitch: 1.1,
+        rate: 0.95,
+      },
+      'voice-hi-male': {
+        text: 'नमस्कार, मैं आरव हूँ। WAIMS के माध्यम से आपकी पांडुलिपि भारत भर के पाठकों तक स्पष्ट और प्रभावशाली आवाज़ में पहुंचेगी।',
+        lang: 'hi-IN',
+        pitch: 0.9,
+        rate: 0.95,
+      },
+      'voice-en-female': {
+        text: 'Hello, I am Priya. Welcome to WAIMS Audio & Read-Along Production. We bring your research and books to life with academic clarity and precision.',
+        lang: 'en-IN',
+        pitch: 1.05,
+        rate: 0.95,
+      },
+      'voice-en-male': {
+        text: 'Welcome, I am Rohan. Professional audio narration ensures your books and monographs engage listeners worldwide on Spotify and Audible.',
+        lang: 'en-IN',
+        pitch: 0.88,
+        rate: 0.95,
+      },
+    };
+
+    const config = sampleTexts[voiceId] || {
+      text: `Hello, this is a sample narration from WAIMS for ${voiceSample.name}.`,
+      lang: 'en-US',
+      pitch: 1.0,
+      rate: 1.0,
+    };
+
+    if ('speechSynthesis' in window) {
+      playPreviewChime();
+
       setTimeout(() => {
-        setPlayingVoiceId((curr) => (curr === voiceId ? null : curr));
+        try {
+          window.speechSynthesis.resume();
+          const voices = window.speechSynthesis.getVoices();
+          let match = voices.find((v) =>
+            v.lang.toLowerCase().startsWith(config.lang.slice(0, 2).toLowerCase())
+          );
+          let textToSpeak = config.text;
+
+          // If requested Hindi voice is not installed on this machine, fall back cleanly to English voice with authentic sample
+          if (!match && config.lang.startsWith('hi')) {
+            match = voices.find((v) => v.lang.toLowerCase().startsWith('en')) || voices[0];
+            textToSpeak =
+              voiceId === 'voice-hi-female'
+                ? 'Namaste! This is Ananya speaking. Welcome to WAIMS audio production preview. Your book and research will be narrated with crystal clear pronunciation and broadcast quality.'
+                : 'Namaskar! This is Aarav speaking. WAIMS ensures your manuscript engages listeners nationwide with authoritative narration and read-along sync.';
+          } else if (!match) {
+            match = voices[0];
+          }
+
+          const utterance = new SpeechSynthesisUtterance(textToSpeak);
+          if (match) {
+            utterance.voice = match;
+            utterance.lang = match.lang;
+          } else {
+            utterance.lang = 'en-US';
+          }
+          utterance.pitch = config.pitch;
+          utterance.rate = config.rate;
+          utterance.volume = 1.0;
+
+          utterance.onend = () => {
+            setPlayingVoiceId(null);
+          };
+
+          utterance.onerror = () => {
+            setPlayingVoiceId(null);
+          };
+
+          audioUtteranceRef.current = utterance;
+          window.speechSynthesis.speak(utterance);
+        } catch {
+          setPlayingVoiceId(null);
+        }
+      }, 70);
+    } else {
+      setTimeout(() => {
+        setPlayingVoiceId(null);
       }, 4000);
     }
   };

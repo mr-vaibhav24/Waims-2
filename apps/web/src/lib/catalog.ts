@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { defaultPageDataService, ensureFullDemoSeeded } from '@waims/db';
 
 /*
  * P1-T07 catalogue client. Mirrors the response of GET /api/catalog (types in @waims/types page-data,
@@ -50,26 +51,29 @@ export function catalogQuery(sp: Record<string, string | string[] | undefined>):
 }
 
 export async function fetchCatalog(query: URLSearchParams): Promise<{ connected: boolean; data: CatalogResult | null }> {
-  const h = await headers();
-  const host = h.get('host');
-  if (!host) return { connected: false, data: null };
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https');
   try {
-    const res = await fetch(`${proto}://${host}/api/catalog?${query.toString()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (res.status === 404) return { connected: false, data: null };
-    if (!res.ok) return { connected: true, data: null };
-    const json = (await res.json()) as { success?: boolean } & Partial<CatalogResult>;
-    if (!json.success || !Array.isArray(json.items) || !json.pagination) return { connected: true, data: null };
+    await ensureFullDemoSeeded();
+    const result = await defaultPageDataService.listCatalog({
+      type: (query.get('type') || undefined) as any,
+      stream: query.get('stream') || undefined,
+      language: (query.get('language') || undefined) as any,
+      status: (query.get('status') || undefined) as any,
+      sort: (query.get('sort') || undefined) as any,
+      q: query.get('q') || undefined,
+      page: query.get('page') ? Number(query.get('page')) : undefined,
+      limit: query.get('limit') ? Number(query.get('limit')) : 12,
+    });
     return {
       connected: true,
       data: {
-        items: json.items,
-        pagination: json.pagination,
-        filters: json.filters ?? { streams: [], languages: [] },
-        sampleDataActive: Boolean(json.sampleDataActive),
+        items: result.items as any,
+        pagination: result.pagination,
+        filters: result.filters ?? { streams: [], languages: [] },
+        sampleDataActive: Boolean(result.sampleDataActive),
       },
     };
-  } catch {
+  } catch (err) {
+    console.error('[catalog] in-process fetchCatalog fallback error:', err);
     return { connected: false, data: null };
   }
 }
@@ -94,21 +98,19 @@ export interface CatalogDetail {
 /** 'missing' = API answered 404 for this slug; 'offline' = API not connected yet. */
 export async function fetchBook(slug: string): Promise<{ state: 'ok'; data: CatalogDetail } | { state: 'missing' | 'offline' }> {
   if (!/^[a-z0-9][a-z0-9-]{0,159}$/i.test(slug)) return { state: 'missing' };
-  const h = await headers();
-  const host = h.get('host');
-  if (!host) return { state: 'offline' };
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https');
   try {
-    const res = await fetch(`${proto}://${host}/api/catalog/${encodeURIComponent(slug)}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (res.status === 404) {
-      // Distinguish "route not deployed" (HTML 404) from "book not found" (JSON 404)
-      const isJson = (res.headers.get('content-type') || '').includes('application/json');
-      return { state: isJson ? 'missing' : 'offline' };
-    }
-    if (!res.ok) return { state: 'offline' };
-    const json = (await res.json()) as { success?: boolean } & Partial<CatalogDetail>;
-    if (!json.success || !json.item) return { state: 'missing' };
-    return { state: 'ok', data: { item: json.item, chapters: json.chapters ?? [], authors: json.authors ?? [], sampleDataActive: Boolean(json.sampleDataActive) } as CatalogDetail };
+    await ensureFullDemoSeeded();
+    const detail = await defaultPageDataService.getCatalogBySlug(slug);
+    if (!detail || !detail.item) return { state: 'missing' };
+    return {
+      state: 'ok',
+      data: {
+        item: detail.item as any,
+        chapters: detail.chapters ?? [],
+        authors: detail.authors ?? [],
+        sampleDataActive: Boolean(detail.sampleDataActive),
+      },
+    };
   } catch {
     return { state: 'offline' };
   }

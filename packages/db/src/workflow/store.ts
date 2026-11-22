@@ -92,6 +92,24 @@ export class EditorialWorkflowStore {
   }
 
   /**
+   * Deletes or withdraws a submission (author or admin only).
+   */
+  public deleteSubmission(
+    id: string,
+    actor: { id: string; role: string }
+  ): boolean {
+    const sub = this.submissions.get(id);
+    if (!sub) return false;
+    if (sub.authorId !== actor.id && actor.role !== 'admin' && actor.role !== 'super_admin') {
+      return false;
+    }
+    this.submissions.delete(id);
+    this.submissionComments.delete(id);
+    this.decisions.delete(id);
+    return true;
+  }
+
+  /**
    * Lists submissions with security isolation (Security A01: proofreaders only see assigned items).
    */
   /** QC (A01, deny by default): author, assigned reviewer, or staff who may review any submission. */

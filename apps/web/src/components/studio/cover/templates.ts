@@ -73,13 +73,25 @@ ${shade}${frame}${title}${subLines.length ? rule : ''}${sub}${author}${seal ? `<
 </svg>`;
 }
 
-/** Spine + back for the print-wrap preview (same palette). */
-export function renderBack(t: Template, x: CoverText, W = 600, H = 900, barcode: string | null = null): string {
+/** Spine + back for the print-wrap preview (same palette, optional back cover image). */
+export function renderBack(t: Template, x: CoverText, W = 600, H = 900, barcode: string | null = null, backImg?: CoverImage | null): string {
   const font = t.serif ? "Georgia, serif" : "'Segoe UI', Arial, sans-serif";
   const lines = wrap(x.blurb || 'Your back-cover blurb goes here: two or three sentences that make a reader want to open the book.', W * 0.036, W * 0.78, 14);
-  const txt = lines.map((l, i) => `<text x="${W * 0.11}" y="${H * 0.16 + i * W * 0.058}" font-size="${W * 0.036}" fill="${t.ink}" font-family="${font}">${esc(l)}</text>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.bg[0]}"/><stop offset="1" stop-color="${t.bg[1]}"/></linearGradient></defs>
-<rect width="${W}" height="${H}" fill="url(#b)"/>${txt}
+  const useBackImg = !!backImg;
+  const zoom = backImg ? Math.max(1, backImg.zoom) : 1;
+  const iw = W * zoom, ih = H * zoom;
+  const ix = backImg ? -(iw - W) * backImg.focalX : 0;
+  const iy = backImg ? -(ih - H) * backImg.focalY : 0;
+
+  const txtFill = useBackImg ? '#FFFFFF' : t.ink;
+  const txtShadow = useBackImg ? ' filter="drop-shadow(0 1px 2px rgba(0,0,0,0.85))"' : '';
+  const txt = lines.map((l, i) => `<text x="${W * 0.11}" y="${H * 0.16 + i * W * 0.058}" font-size="${W * 0.036}" font-weight="500" fill="${txtFill}"${txtShadow} font-family="${font}">${esc(l)}</text>`).join('');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.bg[0]}"/><stop offset="1" stop-color="${t.bg[1]}"/></linearGradient>
+<clipPath id="backclip"><rect width="${W}" height="${H}"/></clipPath></defs>
+<rect width="${W}" height="${H}" fill="url(#b)"/>
+${useBackImg ? `<g clip-path="url(#backclip)"><image href="${esc(backImg!.src)}" x="${ix}" y="${iy}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice"/><rect width="${W}" height="${H}" fill="rgba(15,23,42,0.68)"/></g>` : ''}
+${txt}
 ${barcode ? `<rect x="${W * 0.58}" y="${H * 0.8}" width="${W * 0.34}" height="${H * 0.13}" rx="4" fill="#fff"/><image href="${esc(barcode)}" x="${W * 0.6}" y="${H * 0.81}" width="${W * 0.3}" height="${H * 0.11}"/>` : `<rect x="${W * 0.6}" y="${H * 0.82}" width="${W * 0.3}" height="${H * 0.1}" fill="#fff" fill-opacity=".85"/><text x="${W * 0.75}" y="${H * 0.875}" font-size="${W * 0.022}" text-anchor="middle" fill="#6B7280" font-family="Arial">ISBN barcode appears here</text>`}</svg>`;
 }
 

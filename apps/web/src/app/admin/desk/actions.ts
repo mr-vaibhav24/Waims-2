@@ -88,3 +88,20 @@ export async function revokeCertificateAction(_: DeskState, form: FormData): Pro
   done(String(form.get('ticketId') ?? '') || undefined);
   return { ok: true, message: 'Certificate revoked.' };
 }
+
+/** Move a ticket to a new column via drag-and-drop. */
+export async function moveTicketColumnAction(
+  ticketId: string,
+  targetColumn: string
+): Promise<{ ok: boolean; message: string }> {
+  const u = await actor();
+  if (!can(u, 'editorial.assign')) return { ok: false, message: 'Only desk managers can move tickets.' };
+  if (!ticketId || !targetColumn) return { ok: false, message: 'Invalid ticket or column.' };
+  try {
+    await defaultEditorialDeskEngine.moveTicketColumn(ticketId, targetColumn as any, u);
+    done(ticketId);
+    return { ok: true, message: 'Ticket moved.' };
+  } catch (e: any) {
+    return { ok: false, message: e?.message || 'Could not move ticket.' };
+  }
+}

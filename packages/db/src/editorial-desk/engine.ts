@@ -536,6 +536,44 @@ export class EditorialDeskEngine {
     return updated;
   }
 
+  public async moveTicketColumn(
+    ticketId: string,
+    targetColumn: EditorialBoardColumn,
+    actor: { id: string; role: string }
+  ): Promise<ReviewTicketRecord> {
+    const ticket = this.tickets.get(ticketId);
+    if (!ticket) {
+      throw new EditorialDeskError('TICKET_NOT_FOUND', 'Editorial ticket not found', 404);
+    }
+    const nowIso = new Date().toISOString();
+    const updated: ReviewTicketRecord = {
+      ...ticket,
+      column: targetColumn,
+      currentStage:
+        targetColumn === 'junior_review'
+          ? 'junior_review'
+          : targetColumn === 'senior_review'
+          ? 'senior_review'
+          : targetColumn === 'approved' || targetColumn === 'rejected'
+          ? null
+          : ticket.currentStage,
+      updatedAt: nowIso,
+      history: [
+        ...ticket.history,
+        {
+          id: crypto.randomUUID(),
+          timestamp: nowIso,
+          action: 'admin_override',
+          actorId: actor.id,
+          stage: ticket.currentStage,
+          reason: `Moved via drag and drop to ${targetColumn}`,
+        },
+      ],
+    };
+    this.tickets.set(ticketId, updated);
+    return updated;
+  }
+
   public async recordDecision(
     ticketId: string,
     input: TicketDecisionInput,

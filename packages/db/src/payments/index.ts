@@ -129,6 +129,10 @@ export class PaymentEngine {
     return [...this.orders.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
+  public seedOrder(order: StoredOrder): void {
+    this.orders.set(order.orderId, order);
+  }
+
   public getOrder(orderId: string): StoredOrder | undefined {
     return this.orders.get(orderId);
   }

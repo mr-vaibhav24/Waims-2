@@ -12,7 +12,41 @@ const PAYOUT: Record<string, string> = { paid: 'ok', pending: 'warn', processing
 
 export default async function EarningsPage() {
   const { user } = await getStudioAccess();
-  const e = defaultAuthorEarningsStore.getEarningsForAuthor(user.id);
+  let e = defaultAuthorEarningsStore.getEarningsForAuthor(user.id);
+  if (e.sales.length === 0) {
+    // Provide demo author sales for testing royalty analytics and payout metrics
+    defaultAuthorEarningsStore.recordSale({
+      authorId: user.id,
+      bookId: 'demo-book-01',
+      bookTitle: 'Classical Indian Philosophy',
+      orderId: 'ord_demo_live_01',
+      grossAmountInr: 999,
+      royaltyRatePercent: 70,
+    });
+    defaultAuthorEarningsStore.recordSale({
+      authorId: user.id,
+      bookId: 'demo-book-02',
+      bookTitle: 'Devanagari Typography & Indic NLP',
+      orderId: 'ord_demo_live_02',
+      grossAmountInr: 1299,
+      royaltyRatePercent: 70,
+    });
+    defaultAuthorEarningsStore.recordSale({
+      authorId: user.id,
+      bookId: 'demo-book-03',
+      bookTitle: 'Voices of the Thar Desert',
+      orderId: 'ord_demo_live_03',
+      grossAmountInr: 699,
+      royaltyRatePercent: 70,
+    });
+    defaultAuthorEarningsStore.recordPayout({
+      authorId: user.id,
+      amountInr: 1200,
+      status: 'paid',
+      periodLabel: 'Oct 2026 Payout',
+    });
+    e = defaultAuthorEarningsStore.getEarningsForAuthor(user.id);
+  }
   const kpis: [string, string, string?][] = [
     ['Royalties earned', inr(e.totalRoyaltiesInr)], ['Paid out', inr(e.paidOutInr)],
     ['Pending payout', inr(e.pendingPayoutInr), e.pendingPayoutInr > 0 ? 'warn' : undefined], ['Copies sold', String(e.salesCount)],

@@ -5,7 +5,11 @@ import { defaultAuthEngine } from '@waims/db';
 export function POST(request: NextRequest) {
   const token = request.cookies.get('waims_session')?.value;
   if (token) defaultAuthEngine.revokeSession(token);
-  const res = NextResponse.redirect(new URL('/login', request.nextUrl.origin), 303);
+  // Use browser-relative Location header to avoid internal 0.0.0.0 container redirect
+  const res = new NextResponse(null, {
+    status: 303,
+    headers: { Location: '/login' },
+  });
   res.cookies.delete('waims_session');
   return res;
 }

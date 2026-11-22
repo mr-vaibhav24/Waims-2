@@ -32,6 +32,19 @@ export interface UseDictationOptions {
   onError?: (err: string) => void;
 }
 
+function matchVoiceCommand(raw: string): string | null {
+  const t = raw.toLowerCase().trim().replace(/[.,!?]$/, '');
+  if (t === 'new paragraph' || t === 'नया पैराग्राफ' || t === 'नया पैरा') return 'new_paragraph';
+  if (t === 'full stop' || t === 'पूर्ण विराम' || t === 'फुल स्टॉप' || t === 'पूर्णविराम') return 'full_stop';
+  if (t === 'comma' || t === 'अल्पविराम' || t === 'कॉमा') return 'comma';
+  if (t === 'question mark' || t === 'प्रश्न चिह्न' || t === 'क्वेश्चन मार्क') return 'question_mark';
+  if (t === 'heading' || t === 'हेडिंग' || t === 'शीर्षक') return 'heading';
+  if (t === 'delete that' || t === 'हटाओ' || t === 'डिलीट') return 'delete_that';
+  if (t === 'undo' || t === 'वापस लो' || t === 'अनडू') return 'undo';
+  if (t === 'stop dictation' || t === 'रोकें' || t === 'स्टॉप') return 'stop_dictation';
+  return null;
+}
+
 const CONSENT_KEY = 'waims_dictation_consent';
 
 export function useDictation(options: UseDictationOptions = {}) {
@@ -50,6 +63,11 @@ export function useDictation(options: UseDictationOptions = {}) {
   const streamRef = React.useRef<MediaStream | null>(null);
   const processorRef = React.useRef<ScriptProcessorNode | null>(null);
   const animFrameRef = React.useRef<number | null>(null);
+  const recognitionRef = React.useRef<any>(null);
+  const statusRef = React.useRef<DictationStatus>('idle');
+  React.useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
 
   // Check consent from localStorage
   React.useEffect(() => {
@@ -73,6 +91,15 @@ export function useDictation(options: UseDictationOptions = {}) {
   }, []);
 
   const stopDictation = React.useCallback(() => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.onend = null;
+        recognitionRef.current.stop();
+      } catch {
+        // ignore
+      }
+      recognitionRef.current = null;
+    }
     if (processorRef.current) {
       processorRef.current.disconnect();
       processorRef.current = null;
@@ -138,7 +165,103 @@ export function useDictation(options: UseDictationOptions = {}) {
 
     setStatus('connecting');
 
-    // Step 2: Request ephemeral token from Next.js API
+    // Setup live audio meter for the Whisper Flow voice waveform
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (AudioCtx) {
+        const audioCtx = new AudioCtx();
+        audioContextRef.current = audioCtx;
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const freqData = new Uint8Array(analyser.frequencyBinCount);
+        const updateAudioMeter = () => {
+          if (!streamRef.current) return;
+          analyser.getByteFrequencyData(freqData);
+          let sum = 0;
+          for (let i = 0; i < freqData.length; i++) {
+            sum += freqData[i]!;
+          }
+          const avg = sum / freqData.length / 255;
+          setAudioLevel(Math.min(1, avg * 2.8));
+          animFrameRef.current = requestAnimationFrame(updateAudioMeter);
+        };
+        updateAudioMeter();
+      }
+    } catch {
+      // AudioContext meter fallback
+    }
+
+    // Step 2: Native Web Speech API (zero-latency, in-browser, works on Chrome/Edge/Safari/Android)
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        const rec = new SpeechRec();
+        recognitionRef.current = rec;
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.lang = language === 'hi' ? 'hi-IN' : language === 'en' ? 'en-IN' : 'hi-IN';
+
+        rec.onstart = () => {
+          setStatus('listening');
+        };
+
+        rec.onresult = (event: any) => {
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            const res = event.results[i];
+            const transcript = res[0]?.transcript?.trim();
+            if (!transcript) continue;
+
+            if (res.isFinal) {
+              const matchedCmd = matchVoiceCommand(transcript);
+              if (matchedCmd) {
+                if (matchedCmd === 'stop_dictation') {
+                  stopDictation();
+                } else {
+                  onCommand?.(matchedCmd);
+                }
+              } else {
+                onFinalText?.(transcript, language);
+                setLastFinalText(transcript);
+              }
+              setPartialText('');
+            } else {
+              setPartialText(transcript);
+              onPartialText?.(transcript, language);
+            }
+          }
+        };
+
+        rec.onerror = (e: any) => {
+          if (e.error === 'no-speech') return;
+          if (e.error === 'not-allowed') {
+            setErrorMessage('Microphone permission blocked in browser settings.');
+            setStatus('error');
+            stopDictation();
+          }
+        };
+
+        rec.onend = () => {
+          if (recognitionRef.current && statusRef.current === 'listening') {
+            try {
+              rec.start();
+            } catch {
+              // ignore restart collision
+            }
+          }
+        };
+
+        rec.start();
+        return;
+      } catch {
+        // Fallback to token/websocket
+      }
+    }
+
+    // Step 3: Fallback to Streaming WebSocket if native Web Speech is absent
     let tokenData: { token: string; wsUrl: string };
     try {
       const res = await fetch('/api/dictation/token', {

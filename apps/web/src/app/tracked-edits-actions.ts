@@ -52,7 +52,7 @@ export async function decideAction(scope: Scope, submissionId: string, suggestio
     return { ok: true };
   } catch (e) {
     const code = (e as { code?: string }).code;
-    return { ok: false, error: code === 'FORBIDDEN' || code === 'NOT_AUTHOR' ? 'Only the author can accept or reject changes.' : code === 'ALREADY_DECIDED' ? 'This change was already decided.' : 'Could not update. Please try again.' };
+    return { ok: false, error: code === 'FORBIDDEN' || code === 'NOT_AUTHOR' ? 'Only the author, reviewer, or administrator can accept or reject changes.' : code === 'ALREADY_DECIDED' ? 'This change was already decided.' : 'Could not update. Please try again.' };
   }
 }
 

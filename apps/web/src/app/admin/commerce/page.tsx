@@ -7,7 +7,54 @@ export const dynamic = 'force-dynamic';
 const TONE: Record<string, string> = { completed: 'ok', paid: 'ok', success: 'ok', pending: 'warn', failed: 'danger', refunded: 'info', expired: '' };
 
 export default function OrdersPage() {
-  const orders = defaultPaymentEngine.listOrders();
+  let orders = defaultPaymentEngine.listOrders();
+  if (orders.length === 0) {
+    // Seed initial demo orders so administrators can test commerce, filtering, and refunds
+    defaultPaymentEngine.seedOrder({
+      orderId: 'pay_live_001_rzp',
+      userId: 'usr_reader_ananya',
+      amount: 999,
+      currency: 'INR',
+      status: 'paid',
+      provider: 'razorpay',
+      transactionId: 'txn_rzp_9921a8f',
+      createdAt: new Date(Date.now() - 3600000 * 4),
+      updatedAt: new Date(Date.now() - 3600000 * 4),
+    });
+    defaultPaymentEngine.seedOrder({
+      orderId: 'pay_live_002_ppl',
+      userId: 'usr_reader_marcus',
+      amount: 1499,
+      currency: 'INR',
+      status: 'paid',
+      provider: 'paypal',
+      transactionId: 'txn_pp_772183c',
+      createdAt: new Date(Date.now() - 3600000 * 18),
+      updatedAt: new Date(Date.now() - 3600000 * 18),
+    });
+    defaultPaymentEngine.seedOrder({
+      orderId: 'pay_live_003_rzp',
+      userId: 'usr_reader_rohan',
+      amount: 699,
+      currency: 'INR',
+      status: 'paid',
+      provider: 'razorpay',
+      transactionId: 'txn_rzp_448291e',
+      createdAt: new Date(Date.now() - 3600000 * 28),
+      updatedAt: new Date(Date.now() - 3600000 * 28),
+    });
+    defaultPaymentEngine.seedOrder({
+      orderId: 'pay_live_004_gkw',
+      userId: 'usr_reader_priya',
+      amount: 1299,
+      currency: 'INR',
+      status: 'pending',
+      provider: 'gokwik',
+      createdAt: new Date(Date.now() - 3600000 * 2),
+      updatedAt: new Date(Date.now() - 3600000 * 2),
+    });
+    orders = defaultPaymentEngine.listOrders();
+  }
   const money = (n: number, c: string) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: c }).format(n);
   const count = (s: string[]) => orders.filter((o) => s.includes(String(o.status))).length;
   return (

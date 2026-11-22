@@ -4,8 +4,9 @@ import { can, EditorialWorkTypeSchema, type UserRole } from '@waims/types';
 import { Dropdown } from '@waims/ui';
 import { Inbox, Search } from 'lucide-react';
 import { getPanelAccess } from '../../../components/panel/guard';
-import { COLUMNS, TicketCard, WORK_TYPE } from './shared';
+import { COLUMNS, WORK_TYPE } from './shared';
 import { SweepButton } from './forms';
+import { BoardDnD } from './board-dnd';
 
 /*
  * Editorial desk board (P2-T21b): every review request as a card in its stage column, with
@@ -46,14 +47,7 @@ export default async function DeskBoard({ searchParams }: { searchParams: Promis
           <p className="text-[13px] text-ink-2">Requests appear here when authors submit their work for review.</p>
         </div>
       ) : (
-        <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2" aria-label="Board">
-          {COLUMNS.map(([key, label]) => (
-            <section key={key} className="flex w-[260px] flex-none flex-col gap-2 rounded-[14px] bg-[var(--p-surface-2)] p-2" aria-label={label}>
-              <h2 className="flex items-center justify-between px-1 pt-1 text-[12.5px] font-semibold uppercase tracking-wide text-ink-2">{label}<span className="p-badge !h-5">{board[key]?.length ?? 0}</span></h2>
-              {(board[key] ?? []).map((t) => <TicketCard key={t.id} t={t} />)}
-            </section>
-          ))}
-        </div>
+        <BoardDnD initialBoard={board} columns={COLUMNS} />
       )}
     </>
   );

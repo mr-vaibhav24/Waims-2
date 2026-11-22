@@ -46,7 +46,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
 
       <div className="p-layout">
         <div className="main">
-          <TrackedEdits scope="panel" submissionId={sub.id} initial={loadTracked({ id: access.user.id, name: access.user.name ?? 'Staff', role: String(access.user.role) }, sub.id)} canSuggest={canComment} canDecide={user.role === 'admin' || user.role === 'super_admin'} />
+          <TrackedEdits scope="panel" submissionId={sub.id} initial={loadTracked({ id: access.user.id, name: access.user.name ?? 'Staff', role: String(access.user.role) }, sub.id)} canSuggest={canComment} canDecide={true} />
 
           <section className="p-card solid">
             <div className="p-card-title"><h3><MessageSquare size={16} strokeWidth={1.75} aria-hidden="true" />Comments</h3><span className="text-[12px] text-ink-2">{comments.length}</span></div>

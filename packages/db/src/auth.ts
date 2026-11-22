@@ -197,6 +197,14 @@ export interface StoredUser {
   emailVerified: boolean;
   totpSecret?: string;
   twoFactorEnabled: boolean;
+  mobile?: string;
+  about?: string;
+  achievements?: string;
+  designation?: string;
+  institution?: string;
+  orcidId?: string;
+  googleScholarId?: string;
+  websiteUrl?: string;
   createdAt: Date;
 }
 
@@ -619,6 +627,84 @@ export class InMemoryAuthEngine {
         createdAt: target.createdAt.toISOString(),
       },
     };
+  }
+
+  public getUser(id: string): StoredUser | undefined {
+    return this.users.get(id);
+  }
+
+  public updateProfile(
+    userId: string,
+    data: {
+      name?: string;
+      email?: string;
+      mobile?: string;
+      about?: string;
+      achievements?: string;
+      designation?: string;
+      institution?: string;
+      orcidId?: string;
+      googleScholarId?: string;
+      websiteUrl?: string;
+    }
+  ): StoredUser {
+    let user = this.users.get(userId);
+    if (!user) {
+      // Auto-create or initialize user record
+      user = {
+        id: userId,
+        name: data.name || 'Author',
+        email: data.email || `${userId}@waims.org`,
+        role: 'author',
+        emailVerified: true,
+        twoFactorEnabled: false,
+        createdAt: new Date(),
+      };
+      this.users.set(userId, user);
+      if (user.email) this.usersByEmail.set(user.email.toLowerCase(), userId);
+    }
+
+    if (data.name !== undefined) user.name = data.name.trim();
+    if (data.email !== undefined && data.email.trim()) {
+      const newEmail = data.email.trim().toLowerCase();
+      if (newEmail !== user.email) {
+        this.usersByEmail.delete(user.email);
+        user.email = newEmail;
+        this.usersByEmail.set(newEmail, user.id);
+      }
+    }
+    if (data.mobile !== undefined) user.mobile = data.mobile.trim();
+    if (data.about !== undefined) user.about = data.about.trim();
+    if (data.achievements !== undefined) user.achievements = data.achievements.trim();
+    if (data.designation !== undefined) user.designation = data.designation.trim();
+    if (data.institution !== undefined) user.institution = data.institution.trim();
+    if (data.orcidId !== undefined) user.orcidId = data.orcidId.trim();
+    if (data.googleScholarId !== undefined) user.googleScholarId = data.googleScholarId.trim();
+    if (data.websiteUrl !== undefined) user.websiteUrl = data.websiteUrl.trim();
+
+    return user;
+  }
+
+  public changePassword(
+    userId: string,
+    currentPassword?: string,
+    newPassword?: string
+  ): { ok: boolean; error?: string } {
+    const user = this.users.get(userId);
+    if (!user) return { ok: false, error: 'User not found' };
+    if (!newPassword || newPassword.length < 8) {
+      return { ok: false, error: 'New password must be at least 8 characters long.' };
+    }
+
+    // If user has existing password, verify it
+    if (user.passwordHash && currentPassword) {
+      if (!verifyPassword(currentPassword, user.passwordHash)) {
+        return { ok: false, error: 'Current password is incorrect.' };
+      }
+    }
+
+    user.passwordHash = hashPassword(newPassword);
+    return { ok: true };
   }
 }
 

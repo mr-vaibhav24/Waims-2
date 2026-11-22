@@ -393,6 +393,10 @@ export class DownloadsPrintStore {
     return Array.from(this.books.values()).filter((b) => b.ownerId === ownerId).map((b) => ({ bookId: b.bookId, title: b.title, slug: b.slug }));
   }
 
+  public listAllBooks(): BookDownloadCatalogEntry[] {
+    return Array.from(this.books.values());
+  }
+
   public getBook(bookIdOrSlug: string): BookDownloadCatalogEntry | null {
     const direct = this.books.get(bookIdOrSlug);
     if (direct) return direct;
