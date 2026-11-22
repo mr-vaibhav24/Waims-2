@@ -34,6 +34,9 @@ export default async function InstitutionDetail({ params }: { params: Promise<{ 
         <h1 className="truncate">{i.name}</h1>
         <span className={`p-badge ${tone}`}>{label}</span>
         <div className="ml-auto flex items-center gap-2">
+          <Link href={`/admin/institutions/${id}/builder`} className="p-btn secondary slim">
+            SDUI Profile Builder
+          </Link>
           <Link href={`/admin/institutions/${id}/research`} className="p-btn secondary slim">
             Research & NAAC/NIRF
           </Link>
