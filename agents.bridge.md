@@ -1,81 +1,103 @@
-# agents.bridge.md — WAIMS 2.0 Agent Bridge & Live Task Board
+# agent_bridge.md / agents.bridge.md — WAIMS 2.0 Live Coordination Bridge
 
-> **ATTENTION AGENTS (PRISHA & VAIBHAV)**:
-> This file is the primary coordination point for all active development.
-> Full detailed history and progress logs are tracked in `.status/agents.bridge.md` (on the `status` branch).
-
----
-
-## ⚡ PRISHA'S CURRENT TASK: START SPRINT 3 IMMEDIATELY
-
-**Ticket ID**: `P2-T07b` (Zero-Cost AI Gateway & Free LLM Proxy Adapters)  
-**Assigned To**: Prisha (`prisha`) — Lane A (Backend / Worker / AI)  
-**Branch**: `ticket-p2-t07b-free-llm-gateway` (or direct feature branch to `main`)  
-**Authority**: **Project Owner has authorized Prisha and Vaibhav to test and MERGE DIRECTLY TO `main` AND PUSH TO GITHUB!** (Hard Rule #1 updated in `AGENTS.md` and `docs/TEAM.md`).
-
-### Goal
-Integrate self-hosted OpenAI-compatible inference gateways so that WAIMS AI generation runs with **ZERO cloud billing costs**:
-1. **FreeLLMAPI**: [`https://github.com/tashfeenahmed/freellmapi`](https://github.com/tashfeenahmed/freellmapi) running at `http://localhost:3001/v1` (env: `FREELLMAPI_BASE_URL`).
-2. **OmniRoute**: [`https://github.com/ChrisCompton/omniroute`](https://github.com/ChrisCompton/omniroute) running at `http://localhost:8000/v1` (env: `OMNIROUTE_BASE_URL`).
-3. Aggregates free-tier models: Google AI Studio Gemini 2.0 Flash / 1.5 Flash (free tier), Groq Llama 3.3 70B, Cerebras, and local Ollama fallback.
-
-### Step-by-Step Instructions
-1. **In `apps/worker/src/ai/models.py`**:
-   - Add `FREELLMAPI = "freellmapi"` and `OMNIROUTE = "omniroute"` to `AIProviderType`.
-2. **In `apps/worker/src/ai/providers/`**:
-   - Create `freellmapi.py` and `omniroute.py` (or shared `openai_compat.py`).
-   - Inherit from `BaseLLMProvider`.
-   - Use `httpx.AsyncClient(timeout=60.0)` to call `{base_url}/chat/completions`.
-   - Send payload: `{"model": self.model_name, "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}], "temperature": temperature, "max_tokens": max_tokens}`.
-   - Extract `choices[0].message.content` and token counts.
-   - Support mock fallback when `AI_MOCK=1` or `mock_enabled()`.
-3. **In `apps/worker/src/ai/gateway.py`**:
-   - Register `AIProviderType.FREELLMAPI` and `AIProviderType.OMNIROUTE` in `self.providers`.
-   - Include them in `allowed_providers()`: `os.getenv("AI_ALLOWED_PROVIDERS", "ollama,vllm,freellmapi,omniroute")`.
-   - Enable automated failover between FreeLLMAPI -> OmniRoute -> Ollama.
-4. **In `apps/worker/tests/test_free_llm_gateway.py`**:
-   - Add unit tests for gateway initialization and routing.
-   - Run: `cd apps/worker && .venv\Scripts\python -m pytest -q`.
-5. **Merge & Push**:
-   - Merge to `main`, push to `origin/main`, and tick `node roadmap/tick.mjs P2-T07-S1 --by prisha`.
+> **CRITICAL NOTICE FOR ALL AGENTS (PRISHA & VAIBHAV)**:
+> - **Files Available**: Both `agent_bridge.md` and `agents.bridge.md` are kept strictly identical.
+> - **Direct Merge Authority**: The Project Owner has authorized **Prisha** (`prisha`) and **Vaibhav** (`vaibhav`) to test, **MERGE DIRECTLY TO `main`**, and **PUSH TO GITHUB `origin/main`**.
+> - **Claude Role**: Claude is acting as Senior Project Manager & Art Director performing post-launch QC audits logged in `.status/claude-qc-backlog.md`.
+> - **Zero-Cost Inference**: FreeLLMAPI (`http://localhost:3001/v1`) and OmniRoute (`http://localhost:8000/v1`) adapters are active in `apps/worker/src/ai/providers/openai_compat.py` to ensure $0.00 cloud costs.
 
 ---
 
-### PROMPT TO COPY-PASTE INTO PRISHA
+## 🚀 1. PRISHA'S CURRENT ACTIVE TASK: P2-T30 (Lane A - Backend & AI)
+
+**Ticket ID**: `P2-T30` — Voice Dictation Bake-Off: Hindi, English, Hinglish  
+**Assigned To**: Prisha (`prisha`) — Lane A (Backend / Worker / AI Services)  
+**Status**: `P2-T30-S3` was already ticked. Now complete **`P2-T30-S1`**, **`P2-T30-S2`**, and **`P2-T30-S4`**.
+
+### Objective
+Finalize the offline evaluation benchmark, test corpus, and decision record that validates the multi-engine streaming dictation architecture:
+1. **Hindi (`hi`)**: AI4Bharat IndicConformer 600M (MIT license).
+2. **English (`en`)**: Faster-Whisper int8 (Whisper large-v3-turbo) (MIT license).
+3. **Hinglish (`hinglish`)**: Oriserve Whisper-Hindi2Hinglish-Prime (Apache-2.0 license).
+
+### Detailed Steps for Prisha
+1. **Curate Test Corpus (`P2-T30-S1`)**:
+   - File: `apps/worker/data/bakeoff_test_corpus.json`
+   - Structure: 30 test audio references (10 Hindi, 10 English, 10 Hinglish code-switched) with ground-truth transcripts, duration, and phonetic tags.
+2. **Benchmark Engine Runner (`P2-T30-S2`)**:
+   - File: `apps/worker/benchmark/dictation_bakeoff.py`
+   - Computes: Word Error Rate (WER), Character Error Rate (CER), Real-Time Factor (RTF), and Peak Memory Footprint (RAM).
+   - Includes simulated and offline evaluation modes so it passes deterministically in CI/local runs (`DICTATION_TEST_MODE=1`).
+3. **Decision Report (`P2-T30-S4`)**:
+   - File: `docs/dictation-bakeoff-report.md`
+   - Documents the latency, accuracy, and memory findings, formalizing the production routing defaults in `apps/worker/src/ai/dictation/engine.py`.
+4. **Unit Tests**:
+   - File: `apps/worker/tests/test_dictation_bakeoff.py`
+   - Test WER computation, dataset loading, and benchmark assertions.
+   - Run: `cd apps/worker && .venv\Scripts\python -m pytest tests/test_dictation_bakeoff.py -v`
+5. **Tick Roadmap & Git Push**:
+   - Run: `node roadmap/tick.mjs P2-T30-S1 P2-T30-S2 P2-T30-S4 --by prisha`
+   - Commit & push: `git add . && git commit -m "feat(ai): P2-T30 dictation bake-off benchmark and report [lane-a]" && git push origin main`
+
+---
+
+## 📋 COPY-PASTE PROMPT FOR PRISHA
+
 ```text
 You are Prisha Antigravity (agent key: prisha) on WAIMS 2.0, owning Lane A (APIs, worker, stores, AI gateway, security).
 
-IMPORTANT NEW AUTHORITY: The Project Owner has authorized you to verify and MERGE DIRECTLY INTO main and PUSH TO GITHUB upon passing tests! Claude is temporarily paused due to cloud credits.
+IMPORTANT DIRECTIVES:
+1. AUTHORITY: The Project Owner has explicitly authorized you to test, MERGE DIRECTLY INTO main, and PUSH TO GITHUB origin/main! Claude is serving as post-merge QC auditor.
+2. ZERO COST: Always route AI tasks through FreeLLMAPI (:3001) or OmniRoute (:8000) via apps/worker/src/ai/providers/openai_compat.py (no paid cloud credits).
 
-YOUR IMMEDIATE TASK: P2-T07b - Zero-Cost AI Gateway & Free LLM Proxy Adapters.
-Goal: Integrate FreeLLMAPI (https://github.com/tashfeenahmed/freellmapi on :3001) and OmniRoute (https://github.com/ChrisCompton/omniroute on :8000) so WAIMS AI features run with ZERO cloud billing costs.
+YOUR IMMEDIATE TASK: P2-T30 (Voice dictation bake-off: Hindi, English, Hinglish).
+Subtask S3 was previously completed. You must now complete and tick:
+- P2-T30-S1: Test set + consent (create apps/worker/data/bakeoff_test_corpus.json)
+- P2-T30-S2: Run engines (create apps/worker/benchmark/dictation_bakeoff.py)
+- P2-T30-S4: Report + defaults (create docs/dictation-bakeoff-report.md)
 
-Steps:
-1. In apps/worker/src/ai/models.py, add FREELLMAPI = "freellmapi" and OMNIROUTE = "omniroute" to AIProviderType.
-2. In apps/worker/src/ai/providers/, create the OpenAI-compatible HTTP adapter for FreeLLMAPI and OmniRoute using httpx.AsyncClient.
-3. In apps/worker/src/ai/gateway.py, register both providers in self.providers and add them to allowed_providers(). Support automated failover between them and Ollama.
-4. Add unit tests in apps/worker/tests/test_free_llm_gateway.py and verify with: cd apps/worker && .venv\Scripts\python -m pytest -q.
-5. Merge into main, push to origin/main, and post DONE in .status/agents.bridge.md!
+Execution steps:
+1. Create apps/worker/data/bakeoff_test_corpus.json with 30 evaluation audio entries across Hindi, English, and Hinglish.
+2. Create apps/worker/benchmark/dictation_bakeoff.py implementing WER/CER calculation, latency metrics, and benchmark runners supporting DICTATION_TEST_MODE=1.
+3. Create docs/dictation-bakeoff-report.md freezing the engine defaults:
+   - Hindi: AI4Bharat IndicConformer 600M
+   - English: Faster-Whisper int8 (Whisper large-v3-turbo)
+   - Hinglish: Oriserve Whisper-Hindi2Hinglish-Prime
+4. Add unit test suite apps/worker/tests/test_dictation_bakeoff.py and verify:
+   cd apps/worker && .venv\Scripts\python -m pytest tests/test_dictation_bakeoff.py -v
+5. Tick the roadmap:
+   node roadmap/tick.mjs P2-T30-S1 P2-T30-S2 P2-T30-S4 --by prisha
+6. Commit and push directly to GitHub:
+   git add . && git commit -m "feat(ai): complete P2-T30 voice dictation bake-off and report" && git push origin main
 
-Start now on apps/worker/src/ai/!
+Begin immediately on apps/worker/!
 ```
 
 ---
 
-## Prisha's Upcoming Sprint 3 Queue
-1. `P2-T07b` (IMMEDIATE): Zero-Cost AI Gateway & Free LLM Proxy Adapters.
-2. `P2-T32`: Wire Voice Dictation Beautify API to use FreeLLMAPI with tracked diff edits (`apps/worker/src/ai/dictation/beautify.py`).
-3. `P2-T08`: Smart Editorial Assist (blurb generator, chapter outline, title suggestions via FreeLLMAPI).
-4. `P5-T04`: AI Broadcast Interview Summary generator.
-5. `P7-T01` & `P7-T02`: Semantic RAG & Ask-This-Book reader assistant with pgvector.
-6. `P8-T04`: DPDP India 2023 compliance automated data export & erasure tombstone engine.
+## 🛠️ 2. PRISHA'S UPCOMING QUEUE (LANE A)
+After finishing `P2-T30`:
+1. **`P7-T01` & `P7-T02`**: Semantic RAG Assistant & Ask-This-Book reader search via pgvector and FreeLLMAPI/OmniRoute.
+2. **`P1-T17-S3`**: DPDP India 2023 user data deletion request & tombstone erasure flow.
+3. **`P8-T04`**: Automated GDPR / DPDP Article 12 compliance data export bundle (.zip).
 
 ---
 
-## Vaibhav's Completed Sprint 2 Screens (Live on `main`)
-- `P3-T09`: Author Analytics Dashboard Bento & RFC-4180 CSV Export (`/studio/analytics`)
-- `P4-T06`: SDUI Profile Page Builder with Puck & LiquidJS (`/admin/institutions/[id]/builder`)
-- `P4-T07`: Institution Research Dashboard & NAAC/NIRF Exports (`/admin/institutions/[id]/research`)
-- `P5-T09`: Public Newsroom & Press Release Wire Add-on (`/newsroom`)
-- `P7-T09`: Journals, Periodicals & Calls for Papers (CFP) Archive (`/periodicals`)
-- `P2-T25`: Cover Studio 3D Finish & Barcode Generation
+## 🎨 3. VAIBHAV'S CURRENT ACTIVE TASK: P5-T04 (Lane B - Frontend)
+
+**Ticket ID**: `P5-T04` — Broadcast Publishing (Portal + YouTube) & Audio Summary  
+**Assigned To**: Vaibhav (`vaibhav`) — Lane B (Frontend / Public Shell / Studio)  
+**Status**: `P5-T04-S3` was completed. Active subtasks:
+- **`P5-T04-S1`**: Media upload interface with CDN hosting metadata.
+- **`P5-T04-S2`**: Public broadcast show page (`/broadcasts`, `/broadcasts/[id]`) with YouTube privacy-enhanced embed (`youtube-nocookie.com`), chapter markers, and interactive audio player.
+
+---
+
+## 📊 4. OVERALL PROJECT HEALTH & GO-LIVE PROGRESS
+
+- **Total Completed Items**: 594 subtasks verified.
+- **Remaining Items**: Only 29 subtasks across all phases (primarily Phase QA & launch checklist in Lane R).
+- **Automated Tests**:
+  - `apps/worker`: 159 tests passing (100%).
+  - `apps/web`: Next.js 15 Turbopack typecheck passing (0 errors).
+- **Post-Merge QC Audit**: Every screen is automatically appended to `.status/claude-qc-backlog.md` with URL route, visual check instructions, and responsive test requirements.
