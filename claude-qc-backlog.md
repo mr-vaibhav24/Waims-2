@@ -129,4 +129,21 @@
 
 ---
 
+### 8. P3-T09: Author Analytics Dashboard & CSV Export
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/studio/analytics`
+- **Key Features Implemented**:
+  - Bento metric tiles (Views, Reads Started, Completion %, Listening min, Downloads, Shares).
+  - Timeframe selector (7 days, 30 days, 90 days) with SVG trend charts.
+  - Per-publication readership table with sortable columns.
+  - RFC 4180 CSV export endpoint at `/studio/analytics/export?days={days}`.
+  - Fail-closed A01 owner isolation (authors only see metrics from their own published books).
+- **Claude Art-Direction Checklist**:
+  - [ ] Inspect Bento card elevation and typography hierarchy (`p-card solid`).
+  - [ ] Verify SVG curve gradient transitions in `TrendChart` across light/dark themes.
+  - [ ] Review empty-state view when an author has no published books.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
 *(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*
