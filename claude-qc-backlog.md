@@ -146,4 +146,24 @@
 
 ---
 
+### 9. P4-T07: Institution Research Dashboard & NAAC/NIRF Accreditation
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/admin/institutions/inst-001/research`
+- **Key Features Implemented**:
+  - Bento stat counters (Total Publications, ISBN Registered, DOI Indexed, Active Scholars, Readership, Audio min).
+  - Qrate Academic Review Distribution cards (Grade A+, A, B, Under Review).
+  - Filter bar by Department, Academic Year, and Publication Type (Book, Monograph, Edited Volume, Conference Proceeding).
+  - Accreditation report exports:
+    * NAAC Criterion 3.4 CSV Export (`/api/institutions/:id/research/export?format=naac`)
+    * NIRF RPC CSV Export (`/api/institutions/:id/research/export?format=nirf`)
+    * General Full Data Export (`/api/institutions/:id/research/export?format=general`)
+  - Full publication table with live filters, ISBN/DOI links, and Qrate badges.
+- **Claude Art-Direction Checklist**:
+  - [ ] Review table layout and column widths on laptop vs large monitors.
+  - [ ] Verify Qrate distribution card border colors and text contrast.
+  - [ ] Check accreditation export button grouping styling.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
 *(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*
