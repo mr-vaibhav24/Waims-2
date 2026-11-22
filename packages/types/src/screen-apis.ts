@@ -68,9 +68,14 @@ export type AuthorReplyInput = z.infer<typeof AuthorReplyInputSchema>;
 export const AudioBadgeSchema = z.object({
   bookId: z.string().min(1),
   hasAudio: z.boolean(),
-  format: z.enum(['ai', 'human', 'read_along']).optional(),
+  format: z.enum(['ai', 'human', 'read_along', 'summary', 'broadcast']).optional(),
   sampleUrl: z.string().optional(),
   durationMinutes: z.number().int().optional(),
+  title: z.string().optional(),
+  authorName: z.string().optional(),
+  language: z.string().optional(),
+  stream: z.string().optional(),
+  coverUrl: z.string().optional(),
 });
 export type AudioBadge = z.infer<typeof AudioBadgeSchema>;
 

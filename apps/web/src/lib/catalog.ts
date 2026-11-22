@@ -21,6 +21,8 @@ export interface CatalogItem {
   coverUrl: string | null;
   status: 'published' | 'accepting_chapters' | 'pre_launch';
   isSample: boolean;
+  hasAudio?: boolean;
+  audioFormat?: 'ai' | 'human' | 'read_along' | 'summary';
   authors: CatalogAuthor[];
   qrate: { overallGrade: string; overallScore: number } | null;
 }
