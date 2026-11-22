@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   transpilePackages: ['@waims/ui', '@waims/db', '@waims/types'],
   serverExternalPackages: ['postgres'],
   eslint: { ignoreDuringBuilds: true },
