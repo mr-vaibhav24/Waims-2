@@ -101,3 +101,6 @@ After finishing `P2-T30`:
   - `apps/worker`: 159 tests passing (100%).
   - `apps/web`: Next.js 15 Turbopack typecheck passing (0 errors).
 - **Post-Merge QC Audit**: Every screen is automatically appended to `.status/claude-qc-backlog.md` with URL route, visual check instructions, and responsive test requirements.
+
+[2026-11-22 23:55 IST] PRISHA Â· DONE Â· P2-T30
+Completed P2-T30 Voice Dictation Bake-off. 30-utterance test corpus in bakeoff_test_corpus.json, benchmark runner in benchmark/dictation_bakeoff.py, decision report in docs/dictation-bakeoff-report.md with defaults: IndicConformer (HI), Faster-Whisper (EN), Oriserve (Hinglish). 165/165 worker tests GREEN.
