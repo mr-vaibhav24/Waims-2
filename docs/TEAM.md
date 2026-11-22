@@ -4,11 +4,11 @@ Three developers work in parallel. Each has **their own lane, their own tickets 
 
 | Mark | Developer | Machine / tool | Roadmap key | Lane |
 |---|---|---|---|---|
-| Orange starburst | **Vaibhav · Claude** | Vaibhav's PC, Claude Code | `claude` | UI/UX (lane B), reviews, QC, merges, docs (lane R) |
-| Blue "A" | **Vaibhav · Antigravity** | Vaibhav's PC, Antigravity | `antigravity` | Platform, infrastructure and publishing core (backend + AI/render engines) |
-| Teal "P" | **Prisha · Antigravity** | Prisha's PC, Antigravity (GitHub `prishajpr11-netizen`) | `prisha` | Community, institutions, events and services (backend) + public API |
+| Orange starburst | **Claude** | Claude Code | `claude` | Senior PM, Art Direction, Visual QC & debugging (reviews merged screens once credits return) |
+| Blue "A" | **Vaibhav · Antigravity** | Vaibhav's PC, Antigravity | `vaibhav` | Lead Integrator & Frontend/UI Lead (merges verified code into `main`) |
+| Teal "P" | **Prisha · Antigravity** | Prisha's PC, Antigravity | `prisha` | Backend, AI Gateways (FreeLLMAPI/OmniRoute), Worker, Security (merges verified code into `main`) |
 
-The owner (Vaibhav) approves and merges pull requests into `main`.
+**Owner Decision (2026-11-22):** Vaibhav and Prisha have direct merge access to `main` once tests (`pnpm typecheck`, `pnpm test`, `pytest`) pass 100% green. Claude will perform comprehensive visual/art-direction QC on all merged screens once active, tracking via `.status/claude-qc-backlog.md`.
 
 ## 1. Who owns which folders
 

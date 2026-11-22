@@ -12,12 +12,13 @@ WAIMS 2.0: book & article launch and publishing portal (Next.js + FastAPI worker
 | Ticket details (goal, scope, acceptance, prompt) | `roadmap/data/phase*.js` |
 
 ## Roles (owner decisions)
-- **Claude**: all UI/UX (pages, components, design system), final QC and merges, docs.
-- **Antigravity (key `prisha`)**: development only — APIs, logic, data, integrations, tests — plus **first-pass self-QC** with the checklist in `docs/TEAM.md`.
-- **Owner** approves merges touching auth, payments, user data, DB schema/RLS.
+- **Claude**: Art direction, senior PM review, visual QC, and UI/UX refinement on merged screens (active once credits return).
+- **Vaibhav Antigravity (key `vaibhav`)**: Lead Integrator & Frontend/UI Lead — develops remaining dashboards/pages, tests, merges verified branches into `main`, and maintains the Claude QC backlog.
+- **Prisha Antigravity (key `prisha`)**: Backend, AI Gateways & Security Lead — develops worker services, FreeLLMAPI/OmniRoute integration, RAG pipelines, DPDP engine, tests, and merges verified branches into `main`.
+- **Owner** approves core production releases touching live billing credentials or production database migrations.
 
 ## Hard rules
-1. Never push to `main`. Branch from the latest `main` → PR → Claude merges.
+1. **Branch, verify, then merge into `main`:** Branch from the latest `main` (`ticket-<id>-<slug>`). Once all tests (`pnpm typecheck`, `pnpm test`, `pnpm build`, `pytest`) pass 100% green, developers (**Vaibhav & Prisha**) are authorized to merge their verified branches into `main` and push to GitHub. Every merged ticket touching UI/UX or previously assigned to Claude must be logged into `.status/claude-qc-backlog.md` so Claude can perform an artistic/visual QC pass when active. Never push broken or unverified code to `main`.
 2. Access control: ownership or a specific permission on the resource, deny by default; private items answer 404.
 3. Never return internal error text (`error.message`, `str(e)`) to clients.
 4. No fake services, sample data or placeholder content outside tests / the dev seed. AI features fail closed (503), never invent results.
