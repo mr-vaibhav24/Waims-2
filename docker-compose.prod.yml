@@ -1,0 +1,99 @@
+name: waims-prod
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: waims-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-waims_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-waims_production}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-waims_admin} -d ${POSTGRES_DB:-waims_production}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - waims-network
+
+  storage:
+    image: chrislusf/seaweedfs:3.79
+    container_name: waims-storage
+    restart: always
+    command: "server -s3 -dir=/data -s3.port=9000"
+    volumes:
+      - storage_data:/data
+    networks:
+      - waims-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile.prod
+    container_name: waims-worker
+    restart: always
+    environment:
+      PORT: 8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-waims_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-waims_production}
+      S3_ENDPOINT: http://storage:9000
+      S3_BUCKET: waims-assets
+      WORKER_INTERNAL_TOKEN: ${WORKER_INTERNAL_TOKEN}
+      AI_MOCK: "0"
+      FREELLMAPI_URL: ${FREELLMAPI_URL:-http://localhost:3001/v1}
+      OMNIROUTE_URL: ${OMNIROUTE_URL:-http://localhost:8000/v1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - waims-network
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile.prod
+    container_name: waims-web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://waims.org}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-waims_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-waims_production}
+      WORKER_URL: http://worker:8000
+      WORKER_INTERNAL_TOKEN: ${WORKER_INTERNAL_TOKEN}
+      WAIMS_API_KEY_PEPPER: ${WAIMS_API_KEY_PEPPER}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - waims-network
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: waims-caddy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - waims-network
+
+volumes:
+  postgres_data:
+  storage_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  waims-network:
+    driver: bridge
