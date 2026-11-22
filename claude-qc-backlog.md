@@ -1,0 +1,132 @@
+# Claude Post-Activation QC & Art-Direction Backlog
+
+> **Purpose**: This log tracks all tickets and screens implemented and merged directly into `main` by **Vaibhav** and **Prisha** during the owner-authorized fast-track phase.  
+> **Claude's Objective**: When Claude credits are restored, Claude acts as the **Senior PM & Art Director** to inspect each screen on `localhost:3000` or `localhost:4321`, verify alignment with `docs/DESIGN.md`, test interactive edge cases, polish any visual/UX gaps, and update the status to `Verified`.
+
+---
+
+## Instructions for Claude
+1. Checkout the latest `main` branch: `git checkout main && git pull origin main`.
+2. Start the dev server: `pnpm dev`.
+3. For each ticket below:
+   - Navigate to the **Inspection Route**.
+   - Review against the **Art-Direction & Polish Checklist**.
+   - If design gaps, styling inconsistencies, or bugs are found: make adjustments directly on `main` following `docs/DESIGN.md` tokens (`p-*` classes, paper-feel surfaces, Inter typography).
+   - Once satisfied, verify the ticket in the roadmap:
+     ```bash
+     node roadmap/tick.mjs --verify <TICKET_ID>
+     ```
+   - Mark the review status as `[x] Verified & Polished` below.
+
+---
+
+## Log of Merged Screens Awaiting Claude Review
+
+### 1. P2-T31b: Streaming Dictation UI in Book Editor
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/studio/editor/sample-book-1`
+- **Key Features Implemented**:
+  - Dictation mic toggle button with pulsing AudioWorklet volume meter.
+  - Live grey partial speech transcription converting to solid ink on pause.
+  - Language selector chip (`Auto` / `हिन्दी` / `English`).
+  - Command hints bottom sheet & explicit microphone consent modal.
+- **Claude Art-Direction Checklist**:
+  - [ ] Inspect mic pulsing glow animation against dark editor header.
+  - [ ] Verify transition curve when partial grey text settles into editor DOM.
+  - [ ] Test keyboard focus trap in consent dialog (`Esc` to dismiss).
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+### 2. P2-T32b: Beautify Review UI (Tracked Changes in Tiptap)
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/studio/editor/sample-book-1`
+- **Key Features Implemented**:
+  - "Beautify chapter" toolbar action with shimmer loading state.
+  - Diff review mode displaying AI suggestions as insertions (green) and deletions (strikethrough red).
+  - Batch "Accept All" and individual suggestion accept/reject controls.
+- **Claude Art-Direction Checklist**:
+  - [ ] Check color contrast of green insertion and red deletion highlights on parchment background (`#FDFBF7`).
+  - [ ] Verify floating review widget positioning on smaller viewports.
+  - [ ] Ensure non-destructive undo restores original state cleanly.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+### 3. P3-T05: Audio Add-ons in Author Dashboard
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/studio/audio-addons`
+- **Key Features Implemented**:
+  - 3 voice production tiers (AI Narration ₹2,499, Human Narrator ₹9,999, Dual-Cast Audio Drama ₹24,999).
+  - Voice actor audition player with inline sample previews.
+  - Production add-on checkout flow & delivery timeline indicator.
+- **Claude Art-Direction Checklist**:
+  - [ ] Check card border and elevation harmony (`p-card solid`).
+  - [ ] Test audio play/pause scrubber visual alignment on mobile viewports.
+  - [ ] Review copy clarity on distribution reach guarantees.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+### 4. P3-T07: Public Reviews & Star Ratings on Book PDP
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/books/the-silent-echo` (or any sample book slug)
+- **Key Features Implemented**:
+  - Aggregate rating breakdown bar (1 to 5 stars) with percentage fill.
+  - Verified Purchaser and Verified Reader badges.
+  - "Write a Review" modal with star rating picker and review text.
+  - Server action posting to `/api/reviews`.
+- **Claude Art-Direction Checklist**:
+  - [ ] Verify star icon visual weight (filled vs outlined) in light/dark themes.
+  - [ ] Test review modal focus management and keyboard accessibility.
+  - [ ] Verify review card whitespace and typography rhythm (`max-w-prose`).
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+### 5. P3-T08: Audio Panel & Availability Badges
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/books/the-silent-echo`
+- **Key Features Implemented**:
+  - Audio edition availability pill badge on Book PDP header.
+  - Sample audio preview drawer with floating mini-player dock.
+  - Duration and narrator metadata card.
+- **Claude Art-Direction Checklist**:
+  - [ ] Verify player dock sticky positioning above mobile navigation.
+  - [ ] Check waveform animation smoothness during sample playback.
+  - [ ] Verify aria-label on play/pause and scrubber controls.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+### 6. P4-T04: Institution Admin Manuscript Review Desk
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/institutions/inst-001/reviews`
+- **Key Features Implemented**:
+  - Reorder chapters up/down with live position index updates.
+  - Trim revision modal with editorial feedback capture.
+  - Chapter approval buttons and Level-2 audit trail sidebar.
+- **Claude Art-Direction Checklist**:
+  - [ ] Review table density and readability for long chapter lists.
+  - [ ] Verify audit trail timestamp formatting and badge colors.
+  - [ ] Test responsive breakdown on tablet/laptop screens.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+### 7. P6-T01: Unified Consultation Booking UI
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/book` or `/services/consultation`
+- **Key Features Implemented**:
+  - 4 categories: Raw-to-Fine (free), Web Dev (free), Scholar (₹1,499), Demo (free).
+  - Timezone selector and calendar slot grid with real-time availability.
+  - First Call Free promo calculation and confirmation receipt.
+- **Claude Art-Direction Checklist**:
+  - [ ] Check date picker transition fluidness when switching months.
+  - [ ] Review timezone dropdown formatting and mobile layout.
+  - [ ] Verify confirmation modal print styling and receipt view.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
+*(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*
