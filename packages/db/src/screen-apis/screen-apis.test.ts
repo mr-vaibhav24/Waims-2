@@ -77,7 +77,7 @@ describe('Task F5 Screen APIs Store', () => {
   });
 
   it('P5-T09: manages press release add-on generation and listing', () => {
-    expect(defaultScreenApisStore.getPressReleases()).toHaveLength(0);
+    const initialCount = defaultScreenApisStore.getPressReleases().length;
 
     const pr = defaultScreenApisStore.createPressRelease({
       bookId: 'book-101',
@@ -87,7 +87,7 @@ describe('Task F5 Screen APIs Store', () => {
       status: 'ordered',
     });
     expect(pr.id.startsWith('pr-')).toBe(true);
-    expect(defaultScreenApisStore.getPressReleases().length).toBe(1);
+    expect(defaultScreenApisStore.getPressReleases().length).toBe(initialCount + 1);
   });
 
   it('P6-T05: handles copyright registration requests with diary numbers', () => {

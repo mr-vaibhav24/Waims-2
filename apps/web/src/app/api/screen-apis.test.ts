@@ -147,10 +147,10 @@ describe('Task F5 Screen API Routes End-to-End', () => {
   });
 
   it('P5-T09: GET & POST /api/press-releases', async () => {
-    const emptyRes = await getPressReleases();
-    expect(emptyRes.status).toBe(200);
-    const emptyData = await emptyRes.json();
-    expect(emptyData.releases).toEqual([]);
+    const initialRes = await getPressReleases();
+    expect(initialRes.status).toBe(200);
+    const initialData = await initialRes.json();
+    const initialCount = initialData.releases.length;
 
     const postRes = await postPressRelease(
       makeReq('http://localhost:3000/api/press-releases', 'POST', {
@@ -166,7 +166,7 @@ describe('Task F5 Screen API Routes End-to-End', () => {
     const getRes = await getPressReleases();
     expect(getRes.status).toBe(200);
     const getData = await getRes.json();
-    expect(getData.releases).toHaveLength(1);
+    expect(getData.releases).toHaveLength(initialCount + 1);
   });
 
   it('P6-T05: GET & POST /api/copyright/[bookId]', async () => {

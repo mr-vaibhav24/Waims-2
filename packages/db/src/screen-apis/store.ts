@@ -47,7 +47,7 @@ export class ScreenApisStore {
   }>>();
 
   public clear(): void {
-    this.cleared = true;
+    this.cleared = false;
     this.audioAddons.clear();
     this.reviews.clear();
     this.audioBadges.clear();
@@ -583,7 +583,7 @@ export class ScreenApisStore {
             articlesCount: 9,
           },
         ]);
-      } else {
+      } else if (periodicalId === 'magazine-academic-letters') {
         this.issues.set(periodicalId, [
           {
             id: `issue-${periodicalId}-v1-i1`,
@@ -633,7 +633,7 @@ export class ScreenApisStore {
             status: 'open',
           },
         ]);
-      } else {
+      } else if (periodicalId === 'magazine-academic-letters') {
         this.cfps.set(periodicalId, [
           {
             id: `cfp-${periodicalId}-general`,
