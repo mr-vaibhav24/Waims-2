@@ -10,12 +10,13 @@ from src.ai.prompts import PromptManager
 from src.ai.usage import UsageTracker
 from src.ai.providers.ollama import OllamaProvider
 from src.ai.providers.cloud import CloudProvider
+from src.ai.providers.openai_compat import FreeLLMAPIProvider, OmniRouteProvider
 from src.ai.providers.base import BaseLLMProvider
 
 
 def allowed_providers() -> set:
-    """Providers a caller may pick. Default: self-hosted only, so requests cannot run up paid usage."""
-    raw = os.getenv("AI_ALLOWED_PROVIDERS", "ollama,vllm")
+    """Providers a caller may pick. Default: self-hosted and zero-cost gateways."""
+    raw = os.getenv("AI_ALLOWED_PROVIDERS", "ollama,vllm,freellmapi,omniroute")
     return {p.strip().lower() for p in raw.split(",") if p.strip()}
 
 
@@ -29,6 +30,14 @@ class AIGateway:
         self.providers: Dict[AIProviderType, BaseLLMProvider] = {
             AIProviderType.OLLAMA: OllamaProvider(model_name=os.getenv("AI_MODEL_OLLAMA", "llama3.1:8b")),
             AIProviderType.VLLM: OllamaProvider(model_name=os.getenv("AI_MODEL_VLLM", "mistral:7b")),
+            AIProviderType.FREELLMAPI: FreeLLMAPIProvider(
+                model_name=os.getenv("AI_MODEL_FREELLMAPI", "gemini-2.0-flash"),
+                base_url=os.getenv("FREELLMAPI_BASE_URL", "http://localhost:3001/v1"),
+            ),
+            AIProviderType.OMNIROUTE: OmniRouteProvider(
+                model_name=os.getenv("AI_MODEL_OMNIROUTE", "llama-3.3-70b-versatile"),
+                base_url=os.getenv("OMNIROUTE_BASE_URL", "http://localhost:8000/v1"),
+            ),
             AIProviderType.GEMINI: CloudProvider("gemini", os.getenv("AI_MODEL_GEMINI", "gemini-2.5-flash")),
             AIProviderType.CLAUDE: CloudProvider("claude", os.getenv("AI_MODEL_CLAUDE", "claude-sonnet-5-5")),
             AIProviderType.OPENAI: CloudProvider("openai", os.getenv("AI_MODEL_OPENAI", "gpt-4o-mini"))

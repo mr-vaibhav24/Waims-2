@@ -11,6 +11,8 @@ class AIProviderType(str, Enum):
     GEMINI = "gemini"
     CLAUDE = "claude"
     OPENAI = "openai"
+    FREELLMAPI = "freellmapi"
+    OMNIROUTE = "omniroute"
     MOCK = "mock"
 
 

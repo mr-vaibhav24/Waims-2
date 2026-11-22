@@ -6,6 +6,8 @@ from src.ai.models import UsageRecord
 COST_TABLE = {
     "ollama": 0.0,       # Self-hosted open source models have 0 direct API cost
     "vllm": 0.0,
+    "freellmapi": 0.0,   # Zero-cost free tier inference gateway (FreeLLMAPI)
+    "omniroute": 0.0,    # Zero-cost resilient router (OmniRoute)
     "gemini": 0.00025,   # Gemini 1.5/2.0 Flash
     "claude": 0.003,     # Claude 3.5 Sonnet
     "openai": 0.0025,    # GPT-4o mini
