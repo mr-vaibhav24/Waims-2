@@ -14,6 +14,7 @@ import { PenStrip } from './pen-strip';
 import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { GrammarPanel } from './grammar-panel';
 import { SlashMenu, type SlashHandle } from './slash-menu';
+import { DictationBar } from './dictation/dictation-bar';
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, CloudOff, AlertTriangle,
 } from 'lucide-react';
@@ -62,8 +63,34 @@ function Tool({ on, label, onClick, children, disabled }: { on?: boolean; label:
 /* Pen / handwriting input is paused (owner 2026-11-19: accuracy too low); voice dictation replaces it (docs/plans/VOICE-DICTATION.md). */
 const PEN_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PEN === 'on';
 
-interface ToolbarProps { editor: Editor | null; font: WritingFont; onFont: (f: WritingFont) => void; ink: InkColor; onInk: (c: InkColor) => void; muted: boolean; onMute: () => void; mode: 'type' | 'pen'; onMode: (m: 'type' | 'pen') => void }
-function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode }: ToolbarProps) {
+interface ToolbarProps {
+  editor: Editor | null;
+  font: WritingFont;
+  onFont: (f: WritingFont) => void;
+  ink: InkColor;
+  onInk: (c: InkColor) => void;
+  muted: boolean;
+  onMute: () => void;
+  mode: 'type' | 'pen';
+  onMode: (m: 'type' | 'pen') => void;
+  projectId?: string;
+  onInsertDictation?: (text: string) => void;
+  onExecuteCommand?: (cmd: string) => void;
+}
+function Toolbar({
+  editor,
+  font,
+  onFont,
+  ink,
+  onInk,
+  muted,
+  onMute,
+  mode,
+  onMode,
+  projectId,
+  onInsertDictation,
+  onExecuteCommand,
+}: ToolbarProps) {
   if (!editor) return null;
   const c = () => editor.chain().focus();
   const s = { size: 16, strokeWidth: 1.75 } as const;
@@ -91,6 +118,12 @@ function Toolbar({ editor, font, onFont, ink, onInk, muted, onMute, mode, onMode
       <div className="ml-1 flex items-center gap-0.5" role="radiogroup" aria-label="Ink colour">
         {(Object.keys(INK) as InkColor[]).map((c) => <button key={c} type="button" className="waims-ink" role="radio" aria-checked={ink === c} aria-pressed={ink === c} aria-label={`${INK[c].label} (selected text or what you write next)`} title={INK[c].label} onMouseDown={(e) => e.preventDefault()} onClick={() => onInk(c)} style={{ ['--c' as string]: INK[c].hex }}><span /></button>)}
       </div>
+      <span className="mx-1 h-5 w-px bg-[var(--p-border)]" aria-hidden="true" />
+      <DictationBar
+        projectId={projectId}
+        onInsertText={(text) => onInsertDictation?.(text)}
+        onExecuteCommand={(cmd) => onExecuteCommand?.(cmd)}
+      />
       <span className="ml-auto" />
       <Tool label={muted ? 'Turn typing and pen sounds on' : 'Mute typing and pen sounds'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
       {<><Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
@@ -195,6 +228,52 @@ export function BookEditor({ draftId }: { draftId: string }) {
     setChapters(draft.chapters.filter((_, j) => j !== i)); setActive(Math.max(0, i - 1));
   };
 
+  const insertDictatedText = React.useCallback((text: string) => {
+    if (!editor) return;
+    const { from } = editor.state.selection;
+    const before = from > 1 ? editor.state.doc.textBetween(from - 1, from, ' ', ' ') : '';
+    const spacing = before && !/\s$/.test(before) ? ' ' : '';
+    editor.chain().focus().insertContent(spacing + text).run();
+  }, [editor]);
+
+  const executeVoiceCommand = React.useCallback((cmd: string) => {
+    if (!editor) return;
+    const c = editor.chain().focus();
+    switch (cmd) {
+      case 'new_paragraph':
+        c.enter().run();
+        break;
+      case 'full_stop':
+        c.insertContent('. ').run();
+        break;
+      case 'comma':
+        c.insertContent(', ').run();
+        break;
+      case 'question_mark':
+        c.insertContent('? ').run();
+        break;
+      case 'heading':
+        c.toggleHeading({ level: 2 }).run();
+        break;
+      case 'delete_that': {
+        const { from } = editor.state.selection;
+        const textBefore = editor.state.doc.textBetween(Math.max(0, from - 40), from, ' ');
+        const match = textBefore.match(/\b\S+\b\s*$/);
+        if (match) {
+          c.deleteRange({ from: from - match[0].length, to: from }).run();
+        } else {
+          c.undo().run();
+        }
+        break;
+      }
+      case 'undo':
+        c.undo().run();
+        break;
+      default:
+        break;
+    }
+  }, [editor]);
+
   return (
     <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="grid content-start gap-3 lg:sticky lg:top-4">
@@ -235,8 +314,20 @@ export function BookEditor({ draftId }: { draftId: string }) {
           className="w-full bg-transparent font-read text-[30px] font-semibold leading-tight text-ink outline-none placeholder:text-ink-2/60" />
         <input value={draft.chapters[active]?.title ?? ''} onChange={(e) => setChapters(draft.chapters.map((c, i) => (i === active ? { ...c, title: e.target.value } : c)))} placeholder="Chapter title" aria-label="Chapter title" maxLength={200}
           className="w-full bg-transparent text-[17px] font-semibold text-ink-2 outline-none" />
-        <Toolbar editor={editor} font={font} onFont={(f) => persist({ ...draft, font: f })} ink={ink} onInk={chooseInk}
-          muted={muted} onMute={() => { setMuted(!muted); setMutedState(!muted); }} mode={mode} onMode={(m) => { setMode(m); if (m === 'pen' && !isHand(font)) persist({ ...draft, font: 'hand' }); }} />
+        <Toolbar
+          editor={editor}
+          font={font}
+          onFont={(f) => persist({ ...draft, font: f })}
+          ink={ink}
+          onInk={chooseInk}
+          muted={muted}
+          onMute={() => { setMuted(!muted); setMutedState(!muted); }}
+          mode={mode}
+          onMode={(m) => { setMode(m); if (m === 'pen' && !isHand(font)) persist({ ...draft, font: 'hand' }); }}
+          projectId={draft.id}
+          onInsertDictation={insertDictatedText}
+          onExecuteCommand={executeVoiceCommand}
+        />
         <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`}>
           <div className={`waims-prose ${FONT_CLASS[font]}`}><EditorContent editor={editor} /></div>
           <SlashMenu ref={slash} editor={editor} />
