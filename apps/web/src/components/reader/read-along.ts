@@ -25,6 +25,16 @@ function rangeAt(el: HTMLElement, start: number, len: number): Range | null {
   return null;
 }
 
+function ensureHighlightStyle() {
+  if (typeof document === 'undefined') return;
+  if (!document.getElementById('waims-read-highlight-style')) {
+    const s = document.createElement('style');
+    s.id = 'waims-read-highlight-style';
+    s.textContent = '::highlight(waims-read){background-color:rgba(37,99,235,.22);color:inherit}';
+    document.head.appendChild(s);
+  }
+}
+
 export interface ReadAlong { supported: boolean; playing: boolean; rate: number; voices: { name: string; lang: string }[]; voice: string; toggle: () => void; stop: () => void; setRate: (r: number) => void; setVoice: (v: string) => void }
 
 export function useReadAlong(opts: { root: React.RefObject<HTMLElement | null>; pageCount: number; firstVisible: number; perSpread: number; goTo: (pageIndex: number) => void }): ReadAlong {
@@ -38,6 +48,7 @@ export function useReadAlong(opts: { root: React.RefObject<HTMLElement | null>; 
 
   React.useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    ensureHighlightStyle();
     setSupported(true);
     const load = () => {
       const list = speechSynthesis.getVoices().filter((v) => /^(en|hi)/i.test(v.lang)).map((v) => ({ name: v.name, lang: v.lang }));

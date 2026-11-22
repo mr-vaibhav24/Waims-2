@@ -694,8 +694,8 @@ button.p-item:hover{background:var(--p-side-hover)}
 .waims-ink>span{width:14px;height:14px;border-radius:999px;background:var(--c)}
 
 
-/* ===== v1.5 Read-along highlight (CSS Custom Highlight API) ===== */
-::highlight(waims-read){background-color:rgba(37,99,235,.22);color:inherit}
+/* ===== v1.5 Read-along highlight ===== */
+.waims-read{background-color:rgba(37,99,235,.22);color:inherit}
 
 /* ===== v0.9 — progress gradient (success steps, connectors) ===== */
 .p-grad-ok{background:linear-gradient(135deg,#34D399 0%,#10B981 45%,#047857 100%);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px rgba(16,185,129,.55)}
