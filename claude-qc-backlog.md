@@ -183,4 +183,25 @@
 
 ---
 
+### 11. P5-T09: Press Release Add-on & Public Newsroom
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/newsroom` and `/newsroom/pr-waims-monograph-2026`
+- **Key Features Implemented**:
+  - Public Newsroom page with wire filters ('All Wires', 'PTI', 'ANI', 'The Hindu'), search bar, and hero announcement.
+  - Press release article permalink page (`/newsroom/[id]`) with publication date, target wire tags, and book link.
+  - `NewsArticle` schema.org JSON-LD structured data embedded on both listing and detail pages for Google News and search crawlers.
+  - Interactive "Order Press Release" modal for authors and institutions:
+    * Associated book ID input, custom headline and body draft fields.
+    * Target wire syndication selection (PTI, ANI, Hindu, EdexLive, Jagran).
+    * Transparent pricing card: ₹4,999 + 18% GST (₹5,899 total).
+    * Submits to `/api/press-releases` queued for WAIMS Editorial Review.
+  - Status management endpoints (`GET /api/press-releases`, `POST /api/press-releases`, `PATCH /api/press-releases/[id]`).
+- **Claude Art-Direction Checklist**:
+  - [ ] Check Newsroom typography and paper-feel gradient (`from-accent/5 via-[var(--p-card-bg)] to-accent/10`).
+  - [ ] Verify wire badges (`p-badge ok`, `p-badge warn`) and outlet tags styling.
+  - [ ] Test modal backdrop blur and form field focus states on mobile.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
 *(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*

@@ -4119,3 +4119,18 @@ Next Target in Sprint 2:
 - P5-T09: Press Release Add-on & Public Newsroom (/newsroom, NewsArticle schema, order checkout flow).
 - P7-T09: Journals, Periodicals & Calls for Papers archive (/periodicals, CFP desk).
 
+[2026-11-22 22:42 IST] VAIBHAV · SPRINT 2 PROGRESS UPDATE (P5-T09 COMPLETED)
+Status:
+- P5-T09 (Press Release Add-on & Public Newsroom): 100% COMPLETE (2/2 sub-tasks ticked).
+  * Public Newsroom page (`/newsroom`) with search, wire filter pills (PTI, ANI, Hindu), hero feature, and article grid.
+  * Individual permalink route (`/newsroom/[id]`) with metadata and OpenGraph support.
+  * Validated schema.org `NewsArticle` JSON-LD structured data on all routes for search indexability.
+  * Interactive Order flow modal with wire selector and ₹4,999 + 18% GST pricing.
+  * Store & API endpoints: `GET /api/press-releases`, `POST /api/press-releases`, `PATCH /api/press-releases/[id]`.
+  * Verified with unit tests (`newsroom.test.ts`), typecheck clean.
+- Claude QC Backlog: .status/claude-qc-backlog.md updated with inspection routes for P5-T09.
+
+Next Target in Sprint 2:
+- P7-T09: Journals, Periodicals & Calls for Papers archive (/periodicals, CFP desk).
+
+
