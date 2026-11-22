@@ -15,8 +15,10 @@ import { pullDraft, pushDraft, type SyncDraft } from './draft-sync';
 import { GrammarPanel } from './grammar-panel';
 import { SlashMenu, type SlashHandle } from './slash-menu';
 import { DictationBar } from './dictation/dictation-bar';
+import { BeautifyReviewBar } from './beautify/beautify-review-bar';
+import { useBeautify } from './beautify/use-beautify';
 import {
-  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, CloudOff, AlertTriangle,
+  Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Undo2, Redo2, Plus, Trash2, GripVertical, Check, Loader2, Strikethrough, Volume2, VolumeX, Keyboard, PenTool, CloudOff, AlertTriangle, Sparkles,
 } from 'lucide-react';
 
 /*
@@ -76,6 +78,8 @@ interface ToolbarProps {
   projectId?: string;
   onInsertDictation?: (text: string) => void;
   onExecuteCommand?: (cmd: string) => void;
+  onTriggerBeautify?: () => void;
+  isBeautifying?: boolean;
 }
 function Toolbar({
   editor,
@@ -90,6 +94,8 @@ function Toolbar({
   projectId,
   onInsertDictation,
   onExecuteCommand,
+  onTriggerBeautify,
+  isBeautifying,
 }: ToolbarProps) {
   if (!editor) return null;
   const c = () => editor.chain().focus();
@@ -124,6 +130,21 @@ function Toolbar({
         onInsertText={(text) => onInsertDictation?.(text)}
         onExecuteCommand={(cmd) => onExecuteCommand?.(cmd)}
       />
+      <button
+        type="button"
+        onClick={onTriggerBeautify}
+        disabled={isBeautifying}
+        aria-label={isBeautifying ? 'Beautifying chapter with AI...' : 'AI Beautify chapter'}
+        title="AI Beautify (clean speech, remove fillers & fix punctuation)"
+        className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium transition-all ${
+          isBeautifying
+            ? 'animate-pulse bg-blue-100 text-blue-700'
+            : 'text-ink-2 hover:bg-[var(--p-surface-2)] hover:text-ink'
+        }`}
+      >
+        <Sparkles size={14} className={isBeautifying ? 'animate-spin text-blue-600' : 'text-amber-500'} />
+        <span className="hidden sm:inline">Beautify</span>
+      </button>
       <span className="ml-auto" />
       <Tool label={muted ? 'Turn typing and pen sounds on' : 'Mute typing and pen sounds'} on={!muted} onClick={onMute}>{muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}</Tool>
       {<><Tool label="Undo (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => c().undo().run()}><Undo2 {...s} /></Tool>
@@ -274,6 +295,13 @@ export function BookEditor({ draftId }: { draftId: string }) {
     }
   }, [editor]);
 
+  const beautify = useBeautify();
+  const handleTriggerBeautify = React.useCallback(() => {
+    if (!editor) return;
+    const text = editor.getText();
+    beautify.requestBeautify(text, 'auto');
+  }, [editor, beautify]);
+
   return (
     <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="grid content-start gap-3 lg:sticky lg:top-4">
@@ -327,12 +355,24 @@ export function BookEditor({ draftId }: { draftId: string }) {
           projectId={draft.id}
           onInsertDictation={insertDictatedText}
           onExecuteCommand={executeVoiceCommand}
+          onTriggerBeautify={handleTriggerBeautify}
+          isBeautifying={beautify.isLoading}
         />
         <div className={`waims-paper rounded-[14px] border border-[var(--p-border)] bg-[#FFFDF8] px-6 py-8 shadow-sm transition-shadow sm:px-14 ${isHand(font) || mode === 'pen' ? 'hand-margin' : ''}`}>
           <div className={`waims-prose ${FONT_CLASS[font]}`}><EditorContent editor={editor} /></div>
           <SlashMenu ref={slash} editor={editor} />
         </div>
         {mode === 'pen' && <PenStrip ink={INK[penInk].hex} onText={insertWritten} onInk={insertInk} onUndo={() => editor?.chain().focus().undo().run()} />}
+        <BeautifyReviewBar
+          suggestions={beautify.suggestions}
+          currentIndex={beautify.currentIndex}
+          onPrev={beautify.prevSuggestion}
+          onNext={beautify.nextSuggestion}
+          onAcceptCurrent={() => beautify.acceptCurrent(editor)}
+          onRejectCurrent={beautify.rejectCurrent}
+          onAcceptAll={() => beautify.acceptAll(editor)}
+          onRejectAll={beautify.rejectAll}
+        />
       </div>
     </div>
   );

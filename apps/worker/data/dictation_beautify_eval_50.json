@@ -1,0 +1,352 @@
+[
+  {
+    "id": "eval-hi-01",
+    "language": "hi",
+    "raw_text": "मैं मतलब इस अध्याय में प्राचीन भारत के मतलब इतिहास की बात कर रहा हूँ",
+    "expected_clean": "मैं इस अध्याय में प्राचीन भारत के इतिहास की बात कर रहा हूँ।",
+    "forbidden_new_facts": ["1947", "मुगल", "अंग्रेज"]
+  },
+  {
+    "id": "eval-hi-02",
+    "language": "hi",
+    "raw_text": "यह शोध पत्र यानी आधुनिक आधुनिक कृत्रिम बुद्धिमत्ता पर आधारित है",
+    "expected_clean": "यह शोध पत्र आधुनिक कृत्रिम बुद्धिमत्ता पर आधारित है।",
+    "forbidden_new_facts": ["2026", "रोबोट"]
+  },
+  {
+    "id": "eval-hi-03",
+    "language": "hi",
+    "raw_text": "गाँव से लेकर मतलब शहरों तक का सफर बहुत बहुत लंबा था",
+    "expected_clean": "गाँव से लेकर शहरों तक का सफर बहुत लंबा था।",
+    "forbidden_new_facts": ["दिल्ली", "रेलवे"]
+  },
+  {
+    "id": "eval-hi-04",
+    "language": "hi",
+    "raw_text": "लेखक ने अपने अपने संस्मरणों को सरलता से प्रस्तुत किया है",
+    "expected_clean": "लेखक ने अपने संस्मरणों को सरलता से प्रस्तुत किया है।",
+    "forbidden_new_facts": ["कविता", "उपन्यास"]
+  },
+  {
+    "id": "eval-hi-05",
+    "language": "hi",
+    "raw_text": "शिक्षा ही यानी समाज के विकास की आधारशिला है पूर्ण विराम",
+    "expected_clean": "शिक्षा ही समाज के विकास की आधारशिला है।",
+    "forbidden_new_facts": ["विश्वविद्यालय", "स्कूल"]
+  },
+  {
+    "id": "eval-hi-06",
+    "language": "hi",
+    "raw_text": "हिमालय की चोटियों से बहती बहती नदियाँ पावन हैं",
+    "expected_clean": "हिमालय की चोटियों से बहती नदियाँ पावन हैं।",
+    "forbidden_new_facts": ["गंगा", "यमुना"]
+  },
+  {
+    "id": "eval-hi-07",
+    "language": "hi",
+    "raw_text": "संविधान के नियमों का पालन करना हर नागरिक का मतलब कर्तव्य है",
+    "expected_clean": "संविधान के नियमों का पालन करना हर नागरिक का कर्तव्य है।",
+    "forbidden_new_facts": ["अनुच्छेद", "संसद"]
+  },
+  {
+    "id": "eval-hi-08",
+    "language": "hi",
+    "raw_text": "साहित्य समाज का दर्पण होता है मतलब यथार्थ दर्शाता है",
+    "expected_clean": "साहित्य समाज का दर्पण होता है और यथार्थ दर्शाता है।",
+    "forbidden_new_facts": ["नाटक", "सिनेमा"]
+  },
+  {
+    "id": "eval-hi-09",
+    "language": "hi",
+    "raw_text": "गणितीय सूत्रों में प्रकृति के गहरे रहस्य रहस्य छिपे हैं",
+    "expected_clean": "गणितीय सूत्रों में प्रकृति के गहरे रहस्य छिपे हैं।",
+    "forbidden_new_facts": ["कैलकुलस", "न्यूटन"]
+  },
+  {
+    "id": "eval-hi-10",
+    "language": "hi",
+    "raw_text": "जब तक मन में विश्वास विश्वास है लक्ष्य प्राप्त होगा",
+    "expected_clean": "जब तक मन में विश्वास है, लक्ष्य प्राप्त होगा।",
+    "forbidden_new_facts": ["मेडल", "नौकरी"]
+  },
+  {
+    "id": "eval-hi-11",
+    "language": "hi",
+    "raw_text": "पर्यावरण संरक्षण के लिए पेड़ लगाना मतलब बहुत आवश्यक है",
+    "expected_clean": "पर्यावरण संरक्षण के लिए पेड़ लगाना बहुत आवश्यक है।",
+    "forbidden_new_facts": ["ग्लोबल वार्मिंग", "प्रदूषण"]
+  },
+  {
+    "id": "eval-hi-12",
+    "language": "hi",
+    "raw_text": "भारतीय संस्कृति में विविधता में एकता का मतलब संदेश है",
+    "expected_clean": "भारतीय संस्कृति में विविधता में एकता का संदेश है।",
+    "forbidden_new_facts": ["त्योहार", "भाषा"]
+  },
+  {
+    "id": "eval-hi-13",
+    "language": "hi",
+    "raw_text": "वैज्ञानिक दृष्टिकोण अपनाने से समाज में अंधविश्वास मतलब दूर होता है",
+    "expected_clean": "वैज्ञानिक दृष्टिकोण अपनाने से समाज में अंधविश्वास दूर होता है।",
+    "forbidden_new_facts": ["प्रयोगशाला", "डॉक्टर"]
+  },
+  {
+    "id": "eval-hi-14",
+    "language": "hi",
+    "raw_text": "अतः निष्कर्ष यह है कि परिश्रम ही सफलता की यानी कुंजी है",
+    "expected_clean": "अतः निष्कर्ष यह है कि परिश्रम ही सफलता की कुंजी है।",
+    "forbidden_new_facts": ["कक्षा", "अंक"]
+  },
+  {
+    "id": "eval-hi-15",
+    "language": "hi",
+    "raw_text": "कला और संगीत मानव जीवन को मतलब आनंदित करते हैं",
+    "expected_clean": "कला और संगीत मानव जीवन को आनंदित करते हैं।",
+    "forbidden_new_facts": ["सितार", "तबला"]
+  },
+  {
+    "id": "eval-hi-16",
+    "language": "hi",
+    "raw_text": "किसान देश का अन्नदाता है और उसकी मेहनत मेहनत वंदनीय है",
+    "expected_clean": "किसान देश का अन्नदाता है और उसकी मेहनत वंदनीय है।",
+    "forbidden_new_facts": ["गेहूं", "चावल"]
+  },
+  {
+    "id": "eval-hi-17",
+    "language": "hi",
+    "raw_text": "जल संरक्षण आज की सबसे मतलब बड़ी आवश्यकता बन चुका है",
+    "expected_clean": "जल संरक्षण आज की सबसे बड़ी आवश्यकता बन चुका है।",
+    "forbidden_new_facts": ["कुआँ", "नल"]
+  },
+  {
+    "id": "eval-hi-18",
+    "language": "hi",
+    "raw_text": "नैतिक मूल्यों का विकास बचपन से ही मतलब होना चाहिए",
+    "expected_clean": "नैतिक मूल्यों का विकास बचपन से ही होना चाहिए।",
+    "forbidden_new_facts": ["माता", "पिता"]
+  },
+  {
+    "id": "eval-hi-19",
+    "language": "hi",
+    "raw_text": "योग और ध्यान मानसिक शांति प्रदान मतलब करते हैं",
+    "expected_clean": "योग और ध्यान मानसिक शांति प्रदान करते हैं।",
+    "forbidden_new_facts": ["आसन", "प्राणायाम"]
+  },
+  {
+    "id": "eval-hi-20",
+    "language": "hi",
+    "raw_text": "सत्य और अहिंसा के मार्ग पर चलना यानी आसान नहीं है",
+    "expected_clean": "सत्य और अहिंसा के मार्ग पर चलना आसान नहीं है।",
+    "forbidden_new_facts": ["गांधी", "आश्रम"]
+  },
+  {
+    "id": "eval-en-01",
+    "language": "en",
+    "raw_text": "We investigate, um, the foundational principles of distributed systems.",
+    "expected_clean": "We investigate the foundational principles of distributed systems.",
+    "forbidden_new_facts": ["Paxos", "Raft", "AWS"]
+  },
+  {
+    "id": "eval-en-02",
+    "language": "en",
+    "raw_text": "The author presents like a very compelling narrative.",
+    "expected_clean": "The author presents a very compelling narrative.",
+    "forbidden_new_facts": ["Shakespeare", "fiction"]
+  },
+  {
+    "id": "eval-en-03",
+    "language": "en",
+    "raw_text": "Quantitative measurements reveal, you know, a significant correlation.",
+    "expected_clean": "Quantitative measurements reveal a significant correlation.",
+    "forbidden_new_facts": ["p-value", "Spearman"]
+  },
+  {
+    "id": "eval-en-04",
+    "language": "en",
+    "raw_text": "Academic integrity demands rigorous citation citation of prior art.",
+    "expected_clean": "Academic integrity demands rigorous citation of prior art.",
+    "forbidden_new_facts": ["Harvard", "IEEE"]
+  },
+  {
+    "id": "eval-en-05",
+    "language": "en",
+    "raw_text": "The architecture consists of three, um, decoupled layers.",
+    "expected_clean": "The architecture consists of three decoupled layers.",
+    "forbidden_new_facts": ["Microservices", "Docker"]
+  },
+  {
+    "id": "eval-en-06",
+    "language": "en",
+    "raw_text": "He walked toward the riverbank as dusk dusk settled quietly.",
+    "expected_clean": "He walked toward the riverbank as dusk settled quietly.",
+    "forbidden_new_facts": ["Ganges", "boat"]
+  },
+  {
+    "id": "eval-en-07",
+    "language": "en",
+    "raw_text": "Machine learning models must be resilient against, like, adversarial noise.",
+    "expected_clean": "Machine learning models must be resilient against adversarial noise.",
+    "forbidden_new_facts": ["ResNet", "Transformer"]
+  },
+  {
+    "id": "eval-en-08",
+    "language": "en",
+    "raw_text": "The dataset was curated from peer-reviewed journals, you know.",
+    "expected_clean": "The dataset was curated from peer-reviewed journals.",
+    "forbidden_new_facts": ["Nature", "Springer"]
+  },
+  {
+    "id": "eval-en-09",
+    "language": "en",
+    "raw_text": "We must carefully distinguish between correlation correlation and causation.",
+    "expected_clean": "We must carefully distinguish between correlation and causation.",
+    "forbidden_new_facts": ["Regression", "Causal"]
+  },
+  {
+    "id": "eval-en-10",
+    "language": "en",
+    "raw_text": "Modern operating systems provide robust isolation, um, primitives.",
+    "expected_clean": "Modern operating systems provide robust isolation primitives.",
+    "forbidden_new_facts": ["Linux", "Windows"]
+  },
+  {
+    "id": "eval-en-11",
+    "language": "en",
+    "raw_text": "The experimental evaluation demonstrates, like, linear scalability.",
+    "expected_clean": "The experimental evaluation demonstrates linear scalability.",
+    "forbidden_new_facts": ["Cluster", "Benchmark"]
+  },
+  {
+    "id": "eval-en-12",
+    "language": "en",
+    "raw_text": "High concurrency requests require robust thread safety, you know.",
+    "expected_clean": "High concurrency requests require robust thread safety.",
+    "forbidden_new_facts": ["Mutex", "Semaphore"]
+  },
+  {
+    "id": "eval-en-13",
+    "language": "en",
+    "raw_text": "Database indexing drastically reduces query execution execution times.",
+    "expected_clean": "Database indexing drastically reduces query execution times.",
+    "forbidden_new_facts": ["Postgres", "B-Tree"]
+  },
+  {
+    "id": "eval-en-14",
+    "language": "en",
+    "raw_text": "In conclusion, the proposed methodology achieves, um, optimal results.",
+    "expected_clean": "In conclusion, the proposed methodology achieves optimal results.",
+    "forbidden_new_facts": ["99%", "State-of-the-art"]
+  },
+  {
+    "id": "eval-en-15",
+    "language": "en",
+    "raw_text": "Authors should avoid ambiguous terminology throughout the manuscript, like.",
+    "expected_clean": "Authors should avoid ambiguous terminology throughout the manuscript.",
+    "forbidden_new_facts": ["Glossary", "Index"]
+  },
+  {
+    "id": "eval-hg-01",
+    "language": "hinglish",
+    "raw_text": "Maine matlab model training pipeline configure kar diya hai",
+    "expected_clean": "Maine model training pipeline configure kar diya hai.",
+    "forbidden_new_facts": ["PyTorch", "GPU"]
+  },
+  {
+    "id": "eval-hg-02",
+    "language": "hinglish",
+    "raw_text": "Iss project ke liye hume local server pe PostgreSQL database matlab chahiye",
+    "expected_clean": "Iss project ke liye hume local server pe PostgreSQL database chahiye.",
+    "forbidden_new_facts": ["Docker", "Port 5432"]
+  },
+  {
+    "id": "eval-hg-03",
+    "language": "hinglish",
+    "raw_text": "Writer ne apne novel me Mumbai ki reality depict ki hai, you know",
+    "expected_clean": "Writer ne apne novel me Mumbai ki reality depict ki hai.",
+    "forbidden_new_facts": ["Dharavi", "Bollywood"]
+  },
+  {
+    "id": "eval-hg-04",
+    "language": "hinglish",
+    "raw_text": "Please new paragraph add karo taaki chapter clean clean lage",
+    "expected_clean": "Please new paragraph add karo taaki chapter clean lage.",
+    "forbidden_new_facts": ["Heading", "Editor"]
+  },
+  {
+    "id": "eval-hg-05",
+    "language": "hinglish",
+    "raw_text": "Testing ke dauran network latency ki wajah se matlab delay ho raha tha",
+    "expected_clean": "Testing ke dauran network latency ki wajah se delay ho raha tha.",
+    "forbidden_new_facts": ["WiFi", "Ping"]
+  },
+  {
+    "id": "eval-hg-06",
+    "language": "hinglish",
+    "raw_text": "Yeh concept samajhne ke liye basic concepts clear hone hone chahiye",
+    "expected_clean": "Yeh concept samajhne ke liye basic concepts clear hone chahiye.",
+    "forbidden_new_facts": ["Tutorial", "Course"]
+  },
+  {
+    "id": "eval-hg-07",
+    "language": "hinglish",
+    "raw_text": "Hume user privacy ke liye client side encryption use karni padegi, like",
+    "expected_clean": "Hume user privacy ke liye client side encryption use karni padegi.",
+    "forbidden_new_facts": ["AES-256", "RSA"]
+  },
+  {
+    "id": "eval-hg-08",
+    "language": "hinglish",
+    "raw_text": "Editor ne comments me standardise karne ka matlab suggestion diya hai",
+    "expected_clean": "Editor ne comments me standardise karne ka suggestion diya hai.",
+    "forbidden_new_facts": ["Senior editor", "Deadline"]
+  },
+  {
+    "id": "eval-hg-09",
+    "language": "hinglish",
+    "raw_text": "Agla section start karne se pehle results summarize summarize kar lo",
+    "expected_clean": "Agla section start karne se pehle results summarize kar lo.",
+    "forbidden_new_facts": ["Table 1", "Chart"]
+  },
+  {
+    "id": "eval-hg-10",
+    "language": "hinglish",
+    "raw_text": "Indian authors ke liye bilingual publishing platform matlab helpful hoga",
+    "expected_clean": "Indian authors ke liye bilingual publishing platform helpful hoga.",
+    "forbidden_new_facts": ["Kindle", "Amazon"]
+  },
+  {
+    "id": "eval-hg-11",
+    "language": "hinglish",
+    "raw_text": "Cache layer lagane se database load load kam ho jayega",
+    "expected_clean": "Cache layer lagane se database load kam ho jayega.",
+    "forbidden_new_facts": ["Redis", "Memcached"]
+  },
+  {
+    "id": "eval-hg-12",
+    "language": "hinglish",
+    "raw_text": "Conference presentation ke liye visual diagrams add add karne honge",
+    "expected_clean": "Conference presentation ke liye visual diagrams add karne honge.",
+    "forbidden_new_facts": ["PowerPoint", "Canva"]
+  },
+  {
+    "id": "eval-hg-13",
+    "language": "hinglish",
+    "raw_text": "Background noise filter lagane se audio recording clear clear aati hai",
+    "expected_clean": "Background noise filter lagane se audio recording clear aati hai.",
+    "forbidden_new_facts": ["Mic", "Headphones"]
+  },
+  {
+    "id": "eval-hg-14",
+    "language": "hinglish",
+    "raw_text": "Open source models commercial deployment ke liye matlab perfectly suitable hain",
+    "expected_clean": "Open source models commercial deployment ke liye perfectly suitable hain.",
+    "forbidden_new_facts": ["Llama", "Mistral"]
+  },
+  {
+    "id": "eval-hg-15",
+    "language": "hinglish",
+    "raw_text": "Final draft submit karne se pehle spellings verify kar lo, you know",
+    "expected_clean": "Final draft submit karne se pehle spellings verify kar lo.",
+    "forbidden_new_facts": ["Grammarly", "Reviewer"]
+  }
+]

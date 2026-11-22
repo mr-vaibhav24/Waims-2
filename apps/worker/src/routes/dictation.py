@@ -21,6 +21,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from src.ai.dictation.auth import default_dictation_auth
+from src.ai.dictation.beautify import default_beautify_service
 from src.ai.dictation.engine import default_streaming_engine
 from src.ai.dictation.vad import VadSegmenter
 
@@ -153,3 +154,26 @@ async def websocket_dictation_stream(websocket: WebSocket) -> None:
     finally:
         if user_id:
             default_dictation_auth.release_stream(user_id)
+
+
+class BeautifyRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=10000)
+    lang: str = Field(default="auto")
+    user_id: str = Field(default="system")
+    force_rule_based: bool = Field(default=False)
+
+
+@router.post("/dictation/beautify")
+async def beautify_dictation_endpoint(payload: BeautifyRequest) -> dict:
+    """
+    P2-T32 Beautify API: Cleans spoken fillers and repetitions, formats grammar,
+    preserves original script and language, guarantees zero new facts, and returns
+    edit-log suggestions.
+    """
+    result = await default_beautify_service.beautify(
+        raw_text=payload.text,
+        language=payload.lang,
+        user_id=payload.user_id,
+        force_rule_based=payload.force_rule_based,
+    )
+    return asdict(result)
