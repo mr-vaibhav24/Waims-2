@@ -4042,3 +4042,21 @@ Claude Action Items:
 - MANDATORY visual and interactive review on localhost against docs/DESIGN.md
 - Polish time slot grid, timezone dropdown styling, and mobile responsiveness
 - Verify and merge into main: node roadmap/tick.mjs --verify P6-T01
+
+[2026-11-22 22:00 IST] OWNER DECISION · WORKFORCE DIVISION: PRISHA & VAIBHAV (END-TO-END EXECUTION)
+Due to Claude cloud credit pause, development moves to parallel execution across two developers:
+1. Vaibhav (key: vaibhav) — Lead Integrator & Frontend/UI Lead:
+   - Takes merge authority into main (branches tested and merged to main).
+   - Speed up Windows local OS dev with Next 15 Turbopack (--turbopack) and process cleanup.
+   - Author & Publisher Dashboards: P3-T09 (Analytics Bento), P4-T06 (SDUI Page Builder), P4-T07 (Institution Compliance), P5-T09 (Press Release/Newsroom), P7-T09 (Journals & CFP).
+   - Public Site Shell & Trust: P1-T05 (Side panel), P1-T10 (Profiles/Follow), P1-T13 (Trust MDX), P0-T12 (In-App Roadmap).
+   - Accessibility & WCAG 2.2 AA audit (P8-T03).
+   - Maintains .status/claude-qc-backlog.md for Claude's future art-direction pass.
+
+2. Prisha (key: prisha) — Backend, Worker, AI Gateway & Security Lead:
+   - FreeLLMAPI & OmniRoute Integration: OpenAI-compatible proxy adapter in apps/worker/src/ai/providers/ for zero-cost Gemini/Groq/Ollama inference.
+   - AI Wiring: Dictation Beautification API (P2-T32), Editorial Assist prompts (P2-T08), Broadcast summary (P5-T04).
+   - RAG & Discovery: Semantic chunking/pgvector indexing (P7-T01), Reader assistant Q&A (P7-T02), Recommendations (P7-T03).
+   - DPDP Compliance & Rights Engine: User data export/deletion worker (P1-T17, P8-T04).
+   - Security & Hardening: OWASP ASVS L2 checklist & pen-test script (P8-T01).
+   - Demo Data Seeding: Rich multi-domain demo generator (P8-T05).
