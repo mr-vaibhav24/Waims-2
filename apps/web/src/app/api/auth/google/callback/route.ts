@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { defaultAuthEngine } from '@waims/db';
+import { getPublicBaseUrl } from '../../../../../lib/public-url';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -7,21 +8,27 @@ export async function GET(request: NextRequest) {
   const rawState = searchParams.get('state');
   const error = searchParams.get('error');
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || `${request.nextUrl.protocol}//${request.nextUrl.host}`).replace(/\/$/, '');
+  const appUrl = getPublicBaseUrl(request);
 
   if (error || !code) {
     const errorMsg = encodeURIComponent(error || 'Google sign-in was canceled.');
-    return NextResponse.redirect(`${appUrl}/login?error=${errorMsg}`);
+    return new NextResponse(null, {
+      status: 303,
+      headers: { Location: `/login?error=${errorMsg}` },
+    });
   }
 
   // Validate state cookie for CSRF protection
   const stateCookie = request.cookies.get('waims_oauth_state')?.value;
-  let returnTo = '/';
+  let returnTo = '/studio';
   try {
     if (rawState) {
       const decoded = JSON.parse(Buffer.from(rawState, 'base64url').toString('utf8'));
       if (decoded.state !== stateCookie) {
-        return NextResponse.redirect(`${appUrl}/login?error=Invalid+state+token`);
+        return new NextResponse(null, {
+          status: 303,
+          headers: { Location: '/login?error=Invalid+state+token' },
+        });
       }
       if (decoded.returnTo && /^\/(?!\/)[\w\-./?=&#%]*$/.test(decoded.returnTo)) {
         returnTo = decoded.returnTo;
@@ -29,14 +36,20 @@ export async function GET(request: NextRequest) {
     }
   } catch {
     if (rawState !== stateCookie) {
-      return NextResponse.redirect(`${appUrl}/login?error=Invalid+state+token`);
+      return new NextResponse(null, {
+        status: 303,
+        headers: { Location: '/login?error=Invalid+state+token' },
+      });
     }
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
-    return NextResponse.redirect(`${appUrl}/login?error=Google+OAuth+not+configured`);
+    return new NextResponse(null, {
+      status: 303,
+      headers: { Location: '/login?error=Google+OAuth+not+configured' },
+    });
   }
 
   const redirectUri = `${appUrl}/api/auth/google/callback`;
@@ -57,7 +70,10 @@ export async function GET(request: NextRequest) {
 
     if (!tokenRes.ok) {
       console.error('[Google OAuth] Token exchange failed with status', tokenRes.status);
-      return NextResponse.redirect(`${appUrl}/login?error=Failed+to+exchange+Google+authorization+code`);
+      return new NextResponse(null, {
+        status: 303,
+        headers: { Location: '/login?error=Failed+to+exchange+Google+authorization+code' },
+      });
     }
 
     const tokenData = await tokenRes.json();
@@ -69,12 +85,18 @@ export async function GET(request: NextRequest) {
     });
 
     if (!userRes.ok) {
-      return NextResponse.redirect(`${appUrl}/login?error=Failed+to+retrieve+Google+user+profile`);
+      return new NextResponse(null, {
+        status: 303,
+        headers: { Location: '/login?error=Failed+to+retrieve+Google+user+profile' },
+      });
     }
 
     const profile = await userRes.json();
     if (!profile.email) {
-      return NextResponse.redirect(`${appUrl}/login?error=Google+account+did+not+provide+an+email`);
+      return new NextResponse(null, {
+        status: 303,
+        headers: { Location: '/login?error=Google+account+did+not+provide+an+email' },
+      });
     }
 
     // 3. Authenticate or create user in WAIMS
@@ -85,7 +107,10 @@ export async function GET(request: NextRequest) {
     });
 
     if (!authResult.success || !authResult.sessionToken) {
-      return NextResponse.redirect(`${appUrl}/login?error=Unable+to+create+session`);
+      return new NextResponse(null, {
+        status: 303,
+        headers: { Location: '/login?error=Unable+to+create+session' },
+      });
     }
 
     // Determine post-login redirect: direct authors & readers to /studio and admins to /admin
@@ -94,8 +119,13 @@ export async function GET(request: NextRequest) {
       destination = '/verify-2fa';
     }
 
-    const redirectTarget = new URL(destination, request.nextUrl.origin);
-    const response = NextResponse.redirect(redirectTarget);
+    // Browser resolves relative Location header against current origin (never internal 0.0.0.0 container host)
+    const response = new NextResponse(null, {
+      status: 303,
+      headers: {
+        Location: destination,
+      },
+    });
 
     // Set secure session cookie
     response.cookies.set('waims_session', authResult.sessionToken, {
@@ -112,6 +142,9 @@ export async function GET(request: NextRequest) {
     return response;
   } catch (err: unknown) {
     console.error('[Google OAuth] Internal error:', err);
-    return NextResponse.redirect(`${appUrl}/login?error=Authentication+service+error`);
+    return new NextResponse(null, {
+      status: 303,
+      headers: { Location: '/login?error=Authentication+service+error' },
+    });
   }
 }

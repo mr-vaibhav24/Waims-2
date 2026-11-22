@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
+import { getPublicBaseUrl } from '../../../../lib/public-url';
 
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || `${request.nextUrl.protocol}//${request.nextUrl.host}`).replace(/\/$/, '');
+  const appUrl = getPublicBaseUrl(request);
   const redirectUri = `${appUrl}/api/auth/google/callback`;
 
   const stateToken = crypto.randomBytes(24).toString('hex');

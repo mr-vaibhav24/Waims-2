@@ -45,8 +45,8 @@ describe('Google OAuth Routes', () => {
       const req = new NextRequest('https://waims.vbdf2047.in/api/auth/google/callback?error=access_denied');
       const res = await googleCallback(req);
 
-      expect(res.status).toBe(307);
-      expect(res.headers.get('location')).toBe('https://waims.vbdf2047.in/login?error=access_denied');
+      expect(res.status).toBe(303);
+      expect(res.headers.get('location')).toBe('/login?error=access_denied');
     });
 
     it('handles successful Google token exchange and creates user session', async () => {
@@ -93,8 +93,8 @@ describe('Google OAuth Routes', () => {
 
       const res = await googleCallback(req);
 
-      expect(res.status).toBe(307);
-      expect(res.headers.get('location')).toBe('https://waims.vbdf2047.in/studio');
+      expect(res.status).toBe(303);
+      expect(res.headers.get('location')).toBe('/studio');
 
       const sessionCookie = res.cookies.get('waims_session');
       expect(sessionCookie).toBeDefined();
