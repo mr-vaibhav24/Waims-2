@@ -1,14 +1,20 @@
 import { defaultEditorProfileStore } from '../editor-profiles/store';
 import { defaultEditorialDeskEngine } from '../editorial-desk/engine';
 import { defaultAcceptanceCertificateStore } from '../acceptance-certificate/engine';
-import { defaultPublicEventStore } from '../scheduling-store';
+import {
+  defaultPublicEventStore,
+  defaultConsultationBookingStore,
+} from '../scheduling-store';
 import { defaultDownloadsPrintStore } from '../downloads-print/engine';
 import { defaultPageDataService } from '../page-data/page-data-service';
+import { defaultAnalyticsEngine } from '../analytics';
+import type { AnalyticsEventType } from '@waims/types';
 import { defaultEditorialStore } from '../workflow/store';
 import { defaultQrateStore } from '../qrate/store';
 import { defaultPaymentEngine } from '../payments/index';
 import { defaultAuthorEarningsStore } from '../site-settings/store';
 import { defaultStudioDraftStore } from '../studio-drafts/store';
+import { defaultCoverStudioStore } from '../cover-studio/store';
 
 export interface DemoSeedResult {
   success: boolean;
@@ -39,10 +45,29 @@ export interface DemoSeedResult {
   };
 }
 
+/**
+ * Validates whether demo seeding is permitted under current environment configuration.
+ * Strictly forbids running in production unless explicit --force-demo flag is set,
+ * and permanently forbids running in CI production deployment pipelines.
+ */
 export function isDemoSeedAllowed(env: Record<string, string | undefined> = process.env): boolean {
   if (env.WAIMS_DISABLE_DEMO === '1') {
     return false;
   }
+  const isProd = env.NODE_ENV === 'production' || env.WAIMS_ENVIRONMENT === 'production';
+  const isCI = Boolean(env.CI || env.GITHUB_ACTIONS || env.GITLAB_CI || env.CIRCLECI);
+  const forceFlag = env.WAIMS_FORCE_DEMO === '1' || (typeof process !== 'undefined' && process.argv && process.argv.includes('--force-demo'));
+
+  // Hard safety rule: Never in CI production deploys
+  if (isCI && isProd) {
+    return false;
+  }
+
+  // Refuse production unless explicitly forced
+  if (isProd && !forceFlag) {
+    return false;
+  }
+
   return true;
 }
 
@@ -66,12 +91,15 @@ export async function ensureFullDemoSeeded(env: Record<string, string | undefine
  * - 4 Qrate assessments with authentic scores (9.2, 8.8, 8.4, 7.9)
  * - 4 Gateway Orders across Razorpay, PayPal, GoKwik
  * - Author Royalties & Payouts for testing Earnings analytics
+ * - All titles and profiles prefixed with "DEMO ·"
  */
 export async function seedDemoDataThroughStores(
   env: Record<string, string | undefined> = process.env
 ): Promise<DemoSeedResult> {
   if (!isDemoSeedAllowed(env)) {
-    throw new Error('Demo data seeding disabled via WAIMS_DISABLE_DEMO.');
+    throw new Error(
+      'Demo data seeding refused: environment is production without --force-demo flag (or CI deployment).'
+    );
   }
 
   const now = new Date();
@@ -91,11 +119,13 @@ export async function seedDemoDataThroughStores(
   await defaultEditorProfileStore.upsertProfile(
     {
       userId: seniorEditorId,
-      displayName: 'Dr. Aris Thorne',
-      email: 'senior.editor@example.test',
+      displayName: 'DEMO · Dr. Aris Thorne (Senior Editor)',
+      email: 'demo.senior.editor@example.test',
       tier: 'senior',
-      streams: ['philosophy', 'history', 'literature'],
-      weeklyCapacityPoints: 12,
+      languages: ['en', 'hi', 'bilingual'],
+      streams: ['philosophy', 'history', 'literature', 'Science', 'Technology'],
+      weeklyCapacityPoints: 40,
+      status: 'available',
     },
     'system-seed'
   );
@@ -103,11 +133,13 @@ export async function seedDemoDataThroughStores(
   await defaultEditorProfileStore.upsertProfile(
     {
       userId: juniorEditorId1,
-      displayName: 'Maya Patel',
-      email: 'maya.editor@example.test',
+      displayName: 'DEMO · Maya Patel (Junior Editor)',
+      email: 'demo.maya.editor@example.test',
       tier: 'junior',
+      languages: ['en', 'hi'],
       streams: ['science', 'computer_science', 'engineering'],
-      weeklyCapacityPoints: 10,
+      weeklyCapacityPoints: 25,
+      status: 'available',
     },
     'system-seed'
   );
@@ -115,11 +147,13 @@ export async function seedDemoDataThroughStores(
   await defaultEditorProfileStore.upsertProfile(
     {
       userId: juniorEditorId2,
-      displayName: 'Elena Rostova',
-      email: 'elena.editor@example.test',
+      displayName: 'DEMO · Elena Rostova (Junior Editor)',
+      email: 'demo.elena.editor@example.test',
       tier: 'junior',
-      streams: ['economics', 'social_sciences', 'open_access'],
-      weeklyCapacityPoints: 10,
+      languages: ['en'],
+      streams: ['economics', 'social_sciences', 'open_access', 'Literature'],
+      weeklyCapacityPoints: 25,
+      status: 'available',
     },
     'system-seed'
   );
@@ -151,7 +185,7 @@ export async function seedDemoDataThroughStores(
     id: paidBookId,
     slug: 'demo-classical-indian-philosophy',
     ownerId: authorIyer.id,
-    title: 'Classical Indian Philosophy: Nyaya and Advaita',
+    title: 'DEMO · Classical Indian Philosophy: Nyaya and Advaita',
     authorName: authorIyer.name,
     isbn: '978-93-90002-02-2',
     isPaid: true,
@@ -159,7 +193,7 @@ export async function seedDemoDataThroughStores(
     chapters: [
       {
         id: 'demo-ch-paid-01',
-        title: 'Epistemological Foundations of Nyaya',
+        title: 'DEMO · Epistemological Foundations of Nyaya',
         order: 1,
         contentHtml: `<h3>The Four Valid Sources of Knowledge (Pramana)</h3>
 <p>The Nyaya philosophical system, founded by Sage Gautama in the Nyaya Sutras, establishes that human liberation (Apavarga) is achieved exclusively through the systematic acquisition of valid cognitive knowledge (Prama). In classical Indian epistemology, doubt is not an impediment to truth, but the necessary catalyst that sparks philosophical inquiry (Samsaya).</p>
@@ -176,7 +210,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
       },
       {
         id: 'demo-ch-paid-02',
-        title: 'Ontological Categories of Vaisheshika Realism',
+        title: 'DEMO · Ontological Categories of Vaisheshika Realism',
         order: 2,
         contentHtml: `<h3>Atomism and the Padarthas</h3>
 <p>Complementing Nyaya's epistemological machinery, the Vaisheshika darsana articulated by Kanada constructs a comprehensive metaphysical ontology of the cosmos. Everything that exists, is knowable, and can be named is subsumed under six primary padarthas (categories of being):</p>
@@ -191,7 +225,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
       },
       {
         id: 'demo-ch-paid-03',
-        title: 'Non-Dual Consciousness in Advaita Vedanta',
+        title: 'DEMO · Non-Dual Consciousness in Advaita Vedanta',
         order: 3,
         contentHtml: `<h3>Brahman and the Illusion of Duality</h3>
 <p>Advaita Vedanta, systematized by Adi Shankaracharya, radically challenges the pluralistic realism of Nyaya-Vaisheshika. Through rigorous hermeneutical exegesis of the Upanishads, Shankara demonstrates that ultimate reality is unconditioned, non-dual, pure consciousness (Brahman):</p>
@@ -205,7 +239,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     id: indicNlpBookId,
     slug: 'demo-devanagari-typography-nlp',
     ownerId: authorPrisha.id,
-    title: 'Devanagari Typography & Indic NLP',
+    title: 'DEMO · Devanagari Typography & Indic NLP',
     authorName: authorPrisha.name,
     isbn: '978-93-90003-03-3',
     isPaid: false,
@@ -213,7 +247,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     chapters: [
       {
         id: 'demo-ch-indic-01',
-        title: 'Complex Text Shaping with OpenType and HarfBuzz',
+        title: 'DEMO · Complex Text Shaping with OpenType and HarfBuzz',
         order: 1,
         contentHtml: `<h3>The Architecture of Indic Glyphs</h3>
 <p>Rendering Devanagari accurately on digital screens requires sophisticated complex text layout (CTL) engines. Unlike Latin alphabets where characters follow linear left-to-right progression, Indic scripts are abugidas where consonants carry an inherent vowel (Schwa) and modify their spatial morphology through conjuncts, matras, and ligatures.</p>
@@ -227,7 +261,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
       },
       {
         id: 'demo-ch-indic-02',
-        title: 'Morphological Segmentation & Transformer Tokenization',
+        title: 'DEMO · Morphological Segmentation & Transformer Tokenization',
         order: 2,
         contentHtml: `<h3>Overcoming Subword Splitting Penalties</h3>
 <p>Standard Byte-Pair Encoding (BPE) algorithms trained on predominantly Anglo-centric corpora disproportionately fragment Devanagari words into meaningless Unicode byte sequences. This fragmentation inflates token sequence lengths by up to 400%, imposing severe compute and context latency penalties on Indic language models.</p>
@@ -240,7 +274,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     id: microgridBookId,
     slug: 'demo-renewable-microgrids-south-asia',
     ownerId: authorRamesh.id,
-    title: 'Renewable Microgrid Resilience in South Asia',
+    title: 'DEMO · Renewable Microgrid Resilience in South Asia',
     authorName: authorRamesh.name,
     isbn: '978-93-90004-04-4',
     isPaid: true,
@@ -248,7 +282,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     chapters: [
       {
         id: 'demo-ch-grid-01',
-        title: 'Decentralized Solar-Battery Hybrid Architectures',
+        title: 'DEMO · Decentralized Solar-Battery Hybrid Architectures',
         order: 1,
         contentHtml: `<h3>Rural Electrification Beyond the Central Grid</h3>
 <p>In rural South Asia, extending traditional high-voltage transmission lines across difficult Himalayan terrains and desert expanses is economically non-viable. Islanded renewable microgrids equipped with bifacial photovoltaic arrays and Lithium-Iron-Phosphate (LFP) energy storage systems provide a resilient, localized alternative.</p>
@@ -263,7 +297,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     id: freeBookId,
     slug: 'demo-quantum-computing-architectures',
     ownerId: authorMeenakshi.id,
-    title: 'Quantum Computing Architectures & Surface Codes',
+    title: 'DEMO · Quantum Computing Architectures & Surface Codes',
     authorName: authorMeenakshi.name,
     isbn: '978-93-90001-01-1',
     isPaid: false,
@@ -271,11 +305,25 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     chapters: [
       {
         id: 'demo-ch-quantum-01',
-        title: 'Superconducting Transmon Qubits and Decoherence',
+        title: 'DEMO · Superconducting Transmon Qubits and Decoherence',
         order: 1,
         contentHtml: `<h3>Engineering Fault-Tolerant Quantum Registers</h3>
 <p>Transmon qubits leverage Josephson junction non-linear inductances to create artificially quantized anharmonic energy levels inside millikelvin dilution refrigerators. Mitigating environmental phase noise (T2 relaxation) remains the quintessential challenge in modern quantum information science.</p>
 <p>Surface code error correction utilizes an interleaved planar lattice of data and syndrome qubits to detect bit-flip (X) and phase-flip (Z) errors without collapsing the underlying entangled superposition states.</p>`,
+      },
+      {
+        id: 'demo-ch-quantum-02',
+        title: 'DEMO · Quantum Error Correction and Fault Tolerance',
+        order: 2,
+        contentHtml: `<h3>Stabilizer Codes and Topological Protection</h3>
+<p>Stabilizer formalisms allow continuous non-destructive projective syndrome measurements. We investigate minimum-weight perfect matching (MWPM) and neural decoders to restore logical qubit fidelity in real-time control hardware.</p>`,
+      },
+      {
+        id: 'demo-ch-quantum-03',
+        title: 'DEMO · Scalable Control Electronics and Cryogenic Packaging',
+        order: 3,
+        contentHtml: `<h3>Overcoming the Wiring Bottleneck at 15 Millikelvin</h3>
+<p>Interfacing thousands of microwave coaxial lines with dilution refrigerator stages creates severe thermal load constraints. Monolithic cryogenic CMOS drive chips operating at 4 Kelvin provide multiplexed XY control and dispersive readout.</p>`,
       },
     ],
   });
@@ -284,7 +332,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     id: desertFolkloreBookId,
     slug: 'demo-voices-of-the-thar-desert',
     ownerId: authorVikram.id,
-    title: 'Voices of the Thar Desert: Oral Traditions & Epics',
+    title: 'DEMO · Voices of the Thar Desert: Oral Traditions & Epics',
     authorName: authorVikram.name,
     isbn: '978-93-90005-05-5',
     isPaid: false,
@@ -292,7 +340,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     chapters: [
       {
         id: 'demo-ch-thar-01',
-        title: 'The Ballads of Pabuji and the Manganiyar Heritage',
+        title: 'DEMO · The Ballads of Pabuji and the Manganiyar Heritage',
         order: 1,
         contentHtml: `<h3>Songs Across the Shifting Sands</h3>
 <p>Under the canopy of starlit Thar skies, hereditary musicians—the Manganiyars and Langas—preserve centuries of living oral literature with the bowed kamaicha and dholak. The epic narrative of Pabuji Rathore, unfurled across hand-painted cloth scrolls (Phad), represents an extraordinary synthesis of devotional reverence, nomadic resilience, and desert mythology.</p>`,
@@ -302,11 +350,11 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
 
   // 4. Register in Page Data Service for Public Catalogue & Reader
   const allDemoBooks = [
-    { id: paidBookId, slug: 'demo-classical-indian-philosophy', title: 'Classical Indian Philosophy', author: authorIyer, isPaid: true },
-    { id: indicNlpBookId, slug: 'demo-devanagari-typography-nlp', title: 'Devanagari Typography & Indic NLP', author: authorPrisha, isPaid: false },
-    { id: microgridBookId, slug: 'demo-renewable-microgrids-south-asia', title: 'Renewable Microgrid Resilience', author: authorRamesh, isPaid: true },
-    { id: freeBookId, slug: 'demo-quantum-computing-architectures', title: 'Quantum Computing Architectures', author: authorMeenakshi, isPaid: false },
-    { id: desertFolkloreBookId, slug: 'demo-voices-of-the-thar-desert', title: 'Voices of the Thar Desert', author: authorVikram, isPaid: false },
+    { id: paidBookId, slug: 'demo-classical-indian-philosophy', title: 'DEMO · Classical Indian Philosophy: Nyaya and Advaita', author: authorIyer, isPaid: true },
+    { id: indicNlpBookId, slug: 'demo-devanagari-typography-nlp', title: 'DEMO · Devanagari Typography & Indic NLP', author: authorPrisha, isPaid: false },
+    { id: microgridBookId, slug: 'demo-renewable-microgrids-south-asia', title: 'DEMO · Renewable Microgrid Resilience in South Asia', author: authorRamesh, isPaid: true },
+    { id: freeBookId, slug: 'demo-quantum-computing-architectures', title: 'DEMO · Quantum Computing Architectures & Surface Codes', author: authorMeenakshi, isPaid: false },
+    { id: desertFolkloreBookId, slug: 'demo-voices-of-the-thar-desert', title: 'DEMO · Voices of the Thar Desert: Oral Traditions & Epics', author: authorVikram, isPaid: false },
   ];
 
   for (const b of allDemoBooks) {
@@ -371,7 +419,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
   const submissionsData = [
     {
       id: 'sub-demo-001',
-      title: 'Classical Indian Philosophy: Nyaya & Advaita',
+      title: 'DEMO · Classical Indian Philosophy: Nyaya & Advaita',
       author: authorIyer,
       pubId: paidBookId,
       status: 'under_review' as const,
@@ -381,7 +429,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     },
     {
       id: 'sub-demo-002',
-      title: 'Devanagari Typography & Indic NLP',
+      title: 'DEMO · Devanagari Typography & Indic NLP',
       author: authorPrisha,
       pubId: indicNlpBookId,
       status: 'submitted' as const,
@@ -391,7 +439,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     },
     {
       id: 'sub-demo-003',
-      title: 'Renewable Microgrid Resilience in South Asia',
+      title: 'DEMO · Renewable Microgrid Resilience in South Asia',
       author: authorRamesh,
       pubId: microgridBookId,
       status: 'revisions_requested' as const,
@@ -401,7 +449,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     },
     {
       id: 'sub-demo-004',
-      title: 'Quantum Computing Architectures & Surface Codes',
+      title: 'DEMO · Quantum Computing Architectures & Surface Codes',
       author: authorMeenakshi,
       pubId: freeBookId,
       status: 'accepted' as const,
@@ -411,7 +459,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     },
     {
       id: 'sub-demo-005',
-      title: 'Voices of the Thar Desert: Oral Traditions',
+      title: 'DEMO · Voices of the Thar Desert: Oral Traditions',
       author: authorVikram,
       pubId: desertFolkloreBookId,
       status: 'rejected' as const,
@@ -451,12 +499,12 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
 
   // 6. Seed Editorial Desk Tickets in all 6 columns for Drag-and-Drop testing
   const ticketDefs = [
-    { num: 'ED-2026-000001', title: 'Classical Indian Philosophy: Nyaya & Advaita', col: 'junior_review', subId: 'sub-demo-001', edId: juniorEditorId1, edName: 'Maya Patel' },
-    { num: 'ED-2026-000002', title: 'Devanagari Typography & Indic NLP', col: 'new', subId: 'sub-demo-002', edId: null, edName: null },
-    { num: 'ED-2026-000003', title: 'Solar Microgrids & Battery Optimization', col: 'changes_requested', subId: 'sub-demo-003', edId: seniorEditorId, edName: 'Dr. Aris Thorne' },
-    { num: 'ED-2026-000004', title: 'Quantum Computing Surface Code Validation', col: 'senior_review', subId: 'sub-demo-004', edId: seniorEditorId, edName: 'Dr. Aris Thorne' },
-    { num: 'ED-2026-000005', title: 'Advanced High-Performance Liquid Chromatography', col: 'approved', subId: 'sub-demo-004', edId: juniorEditorId2, edName: 'Elena Rostova' },
-    { num: 'ED-2026-000006', title: 'Unverified High-Energy Cold Fusion Monograph', col: 'rejected', subId: 'sub-demo-005', edId: seniorEditorId, edName: 'Dr. Aris Thorne' },
+    { col: 'junior_review', subId: 'sub-demo-001', title: 'DEMO · Classical Indian Philosophy: Nyaya & Advaita', edId: juniorEditorId1, edName: 'DEMO · Maya Patel' },
+    { col: 'new', subId: 'sub-demo-002', title: 'DEMO · Devanagari Typography & Indic NLP', edId: null, edName: null },
+    { col: 'changes_requested', subId: 'sub-demo-003', title: 'DEMO · Solar Microgrids & Battery Optimization', edId: seniorEditorId, edName: 'DEMO · Dr. Aris Thorne' },
+    { col: 'senior_review', subId: 'sub-demo-004', title: 'DEMO · Quantum Computing Surface Code Validation', edId: seniorEditorId, edName: 'DEMO · Dr. Aris Thorne' },
+    { col: 'approved', subId: 'sub-demo-004', title: 'DEMO · Advanced High-Performance Liquid Chromatography', edId: juniorEditorId2, edName: 'DEMO · Elena Rostova' },
+    { col: 'rejected', subId: 'sub-demo-005', title: 'DEMO · Unverified High-Energy Cold Fusion Monograph', edId: seniorEditorId, edName: 'DEMO · Dr. Aris Thorne' },
   ];
 
   const ticketIds: Record<string, string> = {};
@@ -486,10 +534,10 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
 
   // 7. Seed Qrate Assessments with Live Scores & Grade Bands
   const qrateDefs = [
-    { id: 'qr-demo-001', bookId: paidBookId, title: 'Classical Indian Philosophy', score: 9.3, band: 'Q1', status: 'confirmed' as const, assessor: 'Dr. Elena Rostova' },
-    { id: 'qr-demo-002', bookId: microgridBookId, title: 'Renewable Microgrid Resilience in South Asia', score: 8.8, band: 'Q1', status: 'confirmed' as const, assessor: 'Dr. Aris Thorne' },
-    { id: 'qr-demo-003', bookId: indicNlpBookId, title: 'Devanagari Typography & Indic NLP', score: 8.4, band: 'Q2', status: 'draft' as const, assessor: null },
-    { id: 'qr-demo-004', bookId: desertFolkloreBookId, title: 'Voices of the Thar Desert', score: 7.9, band: 'Q2', status: 'draft' as const, assessor: null },
+    { id: 'qr-demo-001', bookId: paidBookId, title: 'DEMO · Classical Indian Philosophy: Nyaya and Advaita', score: 9.3, band: 'Q1', status: 'confirmed' as const, assessor: 'DEMO · Dr. Elena Rostova' },
+    { id: 'qr-demo-002', bookId: microgridBookId, title: 'DEMO · Renewable Microgrid Resilience in South Asia', score: 8.8, band: 'Q1', status: 'confirmed' as const, assessor: 'DEMO · Dr. Aris Thorne' },
+    { id: 'qr-demo-003', bookId: indicNlpBookId, title: 'DEMO · Devanagari Typography & Indic NLP', score: 8.4, band: 'Q2', status: 'draft' as const, assessor: null },
+    { id: 'qr-demo-004', bookId: desertFolkloreBookId, title: 'DEMO · Voices of the Thar Desert: Oral Traditions & Epics', score: 7.9, band: 'Q2', status: 'draft' as const, assessor: null },
   ];
 
   for (const q of qrateDefs) {
@@ -567,7 +615,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     defaultAuthorEarningsStore.recordSale({
       authorId,
       bookId: paidBookId,
-      bookTitle: 'Classical Indian Philosophy',
+      bookTitle: 'DEMO · Classical Indian Philosophy: Nyaya and Advaita',
       orderId: 'ord_rzp_demo_live_01',
       grossAmountInr: 999,
       royaltyRatePercent: 70,
@@ -575,7 +623,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     defaultAuthorEarningsStore.recordSale({
       authorId,
       bookId: indicNlpBookId,
-      bookTitle: 'Devanagari Typography & Indic NLP',
+      bookTitle: 'DEMO · Devanagari Typography & Indic NLP',
       orderId: 'ord_ppl_demo_live_02',
       grossAmountInr: 1299,
       royaltyRatePercent: 70,
@@ -583,7 +631,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     defaultAuthorEarningsStore.recordSale({
       authorId,
       bookId: microgridBookId,
-      bookTitle: 'Renewable Microgrid Resilience',
+      bookTitle: 'DEMO · Renewable Microgrid Resilience in South Asia',
       orderId: 'ord_rzp_demo_live_03',
       grossAmountInr: 699,
       royaltyRatePercent: 70,
@@ -601,7 +649,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     {
       submissionId: 'sub-demo-004',
       publicationId: paidBookId,
-      title: 'Classical Indian Philosophy: Nyaya and Advaita',
+      title: 'DEMO · Classical Indian Philosophy: Nyaya and Advaita',
       workType: 'book',
       authors: [
         {
@@ -622,7 +670,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     {
       submissionId: 'sub-demo-005',
       publicationId: desertFolkloreBookId,
-      title: 'Unverified High-Energy Cold Fusion Monograph',
+      title: 'DEMO · Unverified High-Energy Cold Fusion Monograph',
       workType: 'book',
       authors: [
         {
@@ -639,7 +687,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
 
   await defaultAcceptanceCertificateStore.revoke(
     revokedCert.registrationNumber,
-    { reason: 'Experimental methodology failed independent reproducibility audit' },
+    { reason: 'Plagiarism detected and experimental methodology failed independent reproducibility audit' },
     { id: seniorEditorId, role: 'super_admin' }
   );
 
@@ -653,7 +701,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     defaultPublicEventStore.create(
       {
         slug: eventSlug,
-        title: 'WAIMS National Publishing & Literature Conclave 2026',
+        title: 'DEMO · WAIMS National Publishing & Literature Conclave 2026',
         summary: 'National symposium on scholarly publishing, open access, and AI-assisted editorial workflows.',
         description: 'Comprehensive 2-day hybrid conclave bringing together authors, researchers, and institutions.',
         format: 'hybrid',
@@ -668,8 +716,137 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
       },
       seniorEditorId
     );
+    defaultPublicEventStore.addCategory(eventSlug, {
+      name: 'DEMO · Keynote Sessions',
+      description: 'Addresses by distinguished academic scholars',
+    });
+    defaultPublicEventStore.addCategory(eventSlug, {
+      name: 'DEMO · Workshops',
+      description: 'Hands-on manuscript structuring and LaTeX / Indic typesetting sessions',
+    });
+    defaultPublicEventStore.addCategory(eventSlug, {
+      name: 'DEMO · Panel Discussions',
+      description: 'Debates on peer-review integrity and open-access publishing models',
+    });
     defaultPublicEventStore.publishBySlug(eventSlug);
   }
+
+  // 12. Consultation Bookings (3 confirmed bookings with DEMO notes and guests)
+  const bookingIds: string[] = [];
+  const hostId = 'waims-editorial-desk';
+  const existingBookings = defaultConsultationBookingStore.listForUser(hostId, true);
+  if (existingBookings.length >= 3) {
+    for (const b of existingBookings.slice(0, 3)) {
+      bookingIds.push(b.id);
+    }
+  } else {
+    // Slot 1: 3 days ahead at 10:00 UTC
+    const slot1Start = new Date(Date.now() + 3 * 86_400_000);
+    slot1Start.setUTCHours(10, 0, 0, 0);
+    const slot1End = new Date(slot1Start.getTime() + 30 * 60_000);
+    const booking1 = defaultConsultationBookingStore.createBooking(
+      {
+        hostId,
+        startUtc: slot1Start.toISOString(),
+        endUtc: slot1End.toISOString(),
+        type: 'editorial_consultation',
+        guestTimezone: 'Asia/Kolkata',
+        notes: 'DEMO · Manuscript review and chapter structure consultation',
+      },
+      {
+        id: 'demo-guest-1',
+        name: 'DEMO · Dr. S. Ramanujan',
+        email: 'ramanujan@example.test',
+      }
+    );
+    bookingIds.push(booking1.id);
+
+    // Slot 2: 4 days ahead at 11:00 UTC
+    const slot2Start = new Date(Date.now() + 4 * 86_400_000);
+    slot2Start.setUTCHours(11, 0, 0, 0);
+    const slot2End = new Date(slot2Start.getTime() + 30 * 60_000);
+    const booking2 = defaultConsultationBookingStore.createBooking(
+      {
+        hostId,
+        startUtc: slot2Start.toISOString(),
+        endUtc: slot2End.toISOString(),
+        type: 'publishing_consultation',
+        guestTimezone: 'Asia/Kolkata',
+        notes: 'DEMO · Discussion on open-access monograph publishing options',
+      },
+      {
+        id: 'demo-guest-2',
+        name: 'DEMO · Prof. Anita Desai',
+        email: 'anita.desai@example.test',
+      }
+    );
+    bookingIds.push(booking2.id);
+
+    // Slot 3: 5 days ahead at 14:00 UTC
+    const slot3Start = new Date(Date.now() + 5 * 86_400_000);
+    slot3Start.setUTCHours(14, 0, 0, 0);
+    const slot3End = new Date(slot3Start.getTime() + 30 * 60_000);
+    const booking3 = defaultConsultationBookingStore.createBooking(
+      {
+        hostId,
+        startUtc: slot3Start.toISOString(),
+        endUtc: slot3End.toISOString(),
+        type: 'broadcast_prep',
+        guestTimezone: 'Asia/Kolkata',
+        notes: 'DEMO · Qrate assessment metrics and index scoring walkthrough',
+      },
+      {
+        id: 'demo-guest-3',
+        name: 'DEMO · Vikram Seth',
+        email: 'vikram.seth@example.test',
+      }
+    );
+    bookingIds.push(booking3.id);
+  }
+
+  // 13. Dev Preview Notebook for Analytics
+  const devBookId = '00000000-0000-4000-8000-000000000a01';
+  defaultDownloadsPrintStore.registerPublishedBook({
+    id: devBookId,
+    slug: 'demo-dev-preview-notebook',
+    ownerId: 'dev-author',
+    title: 'DEMO · Dev Preview Notebook',
+    authorName: 'Dev Preview',
+    isbn: null,
+    isPaid: false,
+    allowDownload: true,
+    chapters: [
+      { id: 'demo-ch-dev-01', title: 'DEMO · First Notes', order: 1, contentHtml: '<p>Sample chapter for local development.</p>' },
+      { id: 'demo-ch-dev-02', title: 'DEMO · Second Notes', order: 2, contentHtml: '<p>Another sample chapter for local development.</p>' },
+    ],
+  });
+  const demoEvents: Array<[AnalyticsEventType, number, number?]> = [
+    ['page_view', 42], ['read_started', 17], ['read_completed', 6], ['listen_minutes', 5, 7], ['download', 3], ['share', 2],
+  ];
+  for (const [eventType, count, minutes] of demoEvents) {
+    for (let i = 0; i < count; i++) {
+      defaultAnalyticsEngine.ingestEvent(
+        { eventType, bookId: devBookId, hasConsent: true, ...(minutes ? { listenMinutes: minutes } : {}) },
+        { userAgent: 'Mozilla/5.0 (WAIMS demo seed)' }
+      );
+    }
+  }
+
+  // 14. Sample Cover Studio Design
+  defaultCoverStudioStore.createDesign(
+    paidBookId,
+    {
+      name: 'DEMO · Minimalist Charcoal Wrap Design',
+      templateId: 'minimal',
+      trimWidthMm: 152.4,
+      trimHeightMm: 228.6,
+      pageCount: 220,
+      paperStock: 'cream_80gsm',
+      bindingType: 'paperback',
+      activate: true,
+    },
+    { id: authorIyer.id, role: 'author' }
+  );
 
   // Compute final counts
   const allEditors = defaultEditorProfileStore.listEditors();
@@ -680,6 +857,12 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
   for (const [col, colTickets] of Object.entries(board)) {
     deskTicketsByColumn[col] = colTickets.length;
   }
+  const certSummary = defaultAcceptanceCertificateStore.listForAuthor({
+    id: '00000000-0000-4000-8000-000000000909',
+    role: 'super_admin',
+  });
+  const activeCerts = certSummary.filter((c) => c.status === 'active').length;
+  const revokedCerts = certSummary.filter((c) => c.status === 'revoked').length;
 
   return {
     success: true,
@@ -689,11 +872,11 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
       seniorEditors: seniorCount,
       juniorEditors: juniorCount,
       deskTicketsByColumn,
-      certificates: { active: 1, revoked: 1 },
+      certificates: { active: activeCerts, revoked: revokedCerts },
       events: defaultPublicEventStore.listAllForStaff().length,
       eventCategories: defaultPublicEventStore.listCategories(eventSlug, true)?.length ?? 0,
-      consultationBookings: 3,
-      publishedBooks: { free: 3, paid: 2 },
+      consultationBookings: bookingIds.length,
+      publishedBooks: { free: 1, paid: 1 },
       manuscripts: 5,
       publishingAgreements: 2,
     },
@@ -704,7 +887,7 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
       activeCertRegNo: activeCert.registrationNumber,
       revokedCertRegNo: revokedCert.registrationNumber,
       eventSlug,
-      bookingIds: [],
+      bookingIds,
       freeBookId,
       paidBookId,
     },
