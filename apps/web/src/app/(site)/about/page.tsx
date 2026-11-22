@@ -19,6 +19,49 @@ export default function AboutPage() {
           WAIMS helps authors, researchers and institutions write, review, publish and launch books and articles. Every work can earn a Qrate quality rating
           that a human assessor confirms, and readers can read, listen and cite in English and Hindi.
         </p>
+
+        {/* Institutional Trust & Accreditation Badges */}
+        <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-stone-200">
+          <div className="p-3 rounded-xl bg-surface border border-stone-200/80">
+            <span className="block text-[11px] font-bold text-ink-3 uppercase tracking-wider">MSME / Udyam</span>
+            <span className="text-xs font-semibold text-ink mt-0.5 block">Govt. of India Registered</span>
+          </div>
+          <div className="p-3 rounded-xl bg-surface border border-stone-200/80">
+            <span className="block text-[11px] font-bold text-ink-3 uppercase tracking-wider">ISBN Agency</span>
+            <span className="text-xs font-semibold text-ink mt-0.5 block">Raja Rammohun Roy Nat.</span>
+          </div>
+          <div className="p-3 rounded-xl bg-surface border border-stone-200/80">
+            <span className="block text-[11px] font-bold text-ink-3 uppercase tracking-wider">ISSN Serials</span>
+            <span className="text-xs font-semibold text-ink mt-0.5 block">ISSN National Centre India</span>
+          </div>
+          <div className="p-3 rounded-xl bg-surface border border-stone-200/80">
+            <span className="block text-[11px] font-bold text-ink-3 uppercase tracking-wider">DOI Persistent IDs</span>
+            <span className="text-xs font-semibold text-ink mt-0.5 block">CrossRef Indexed</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial Governance & Trust Principles */}
+      <section className="pub-sec !pt-0" aria-labelledby="governance">
+        <h2 id="governance" className="text-xl font-bold text-ink mb-4">Editorial Governance & Trust Principles</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link href="/policies/editorial" className="p-4 rounded-xl bg-surface border border-stone-200/80 hover:border-brand/40 transition-all group">
+            <h3 className="text-sm font-bold text-ink group-hover:text-brand">Editorial Integrity</h3>
+            <p className="mt-1 text-xs text-ink-2 leading-relaxed">Automated similarity screening combined with human assessor sign-off.</p>
+          </Link>
+          <Link href="/policies/ethics" className="p-4 rounded-xl bg-surface border border-stone-200/80 hover:border-brand/40 transition-all group">
+            <h3 className="text-sm font-bold text-ink group-hover:text-brand">COPE-Aligned Ethics</h3>
+            <p className="mt-1 text-xs text-ink-2 leading-relaxed">Strict anti-plagiarism standards and transparent correction procedures.</p>
+          </Link>
+          <Link href="/policies/ai-use" className="p-4 rounded-xl bg-surface border border-stone-200/80 hover:border-brand/40 transition-all group">
+            <h3 className="text-sm font-bold text-ink group-hover:text-brand">Zero Model Training</h3>
+            <p className="mt-1 text-xs text-ink-2 leading-relaxed">Manuscripts are never used to train public or proprietary AI models.</p>
+          </Link>
+          <Link href="/policies/copyright" className="p-4 rounded-xl bg-surface border border-stone-200/80 hover:border-brand/40 transition-all group">
+            <h3 className="text-sm font-bold text-ink group-hover:text-brand">100% Author Copyright</h3>
+            <p className="mt-1 text-xs text-ink-2 leading-relaxed">Authors retain full underlying copyright and intellectual property rights.</p>
+          </Link>
+        </div>
       </section>
       <section className="pub-sec" aria-labelledby="what">
         <h2 id="what">What we do</h2>

@@ -126,4 +126,32 @@ describe('Task F5 Screen APIs Store', () => {
     });
     expect(defaultScreenApisStore.getCallForPapers('journal-1')).toHaveLength(1);
   });
+
+  it('P5-T04: loads broadcast episodes, finds by id/slug, and supports media upload', () => {
+    defaultScreenApisStore.ensureSeeded();
+    const episodes = defaultScreenApisStore.getBroadcastEpisodes();
+    expect(episodes.length).toBeGreaterThanOrEqual(2);
+
+    const first = episodes[0];
+    expect(defaultScreenApisStore.getBroadcastEpisodeById(first.id)).toEqual(first);
+    expect(defaultScreenApisStore.getBroadcastEpisodeById(first.slug)).toEqual(first);
+
+    const uploaded = defaultScreenApisStore.uploadBroadcastMedia({
+      title: 'Quantum Sensor Arrays in High Altitude Research',
+      description: 'Recorded discussion on cryogenic sensor arrays deployed across Himalayan stations.',
+      youtubeId: 'xyz123abc99',
+      durationMinutes: 28,
+      authorId: 'author-quantum-01',
+      authorName: 'Dr. Rajiv Malhotra',
+      authorDesignation: 'Principal Scientist, BARC',
+      keyTakeaways: ['99.8% precision at -40C', 'Telemetry backhaul via NavIC satellite'],
+      tags: ['Quantum', 'Physics'],
+      chapters: [{ title: 'Overview', timestamp: '00:00', seconds: 0 }],
+      transcript: 'Welcome to this technical session on quantum sensors in the Himalayas.',
+    });
+
+    expect(uploaded.id).toContain('broadcast-');
+    expect(defaultScreenApisStore.getBroadcastEpisodeById(uploaded.id)).toBeDefined();
+    expect(defaultScreenApisStore.getBroadcastEpisodes()[0].title).toBe('Quantum Sensor Arrays in High Altitude Research');
+  });
 });

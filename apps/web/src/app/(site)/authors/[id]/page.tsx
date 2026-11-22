@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { getMessages } from '../../../../i18n/server';
 import { fetchPublic, initials, SAFE_ID, type CatalogAuthor, type CatalogItem } from '../../../../lib/catalog';
 import { BookCard, NoticeCard } from '../../../../components/site/book-card';
+import { FollowButton } from '../../../../components/authors/follow-button';
 
 /*
  * P1-T10 Author profile. Data: GET /api/authors/[id] (page-data-apis contract). Public, published
@@ -57,6 +58,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ id: str
                   {a.designation && <p className="text-[13px] text-ink-2">{a.designation}</p>}
                   {a.institution && <p className="text-[13px] font-medium text-ink">{a.institution}</p>}
                   {a.phdStream && <span className="p-badge brand">{a.phdStream}</span>}
+                  <FollowButton targetId={a.id} targetType="author" className="mt-2" />
                   <p className="text-[12px] text-ink-2">{p.joined} {new Date(a.joinedAt).toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN', { year: 'numeric', month: 'long' })}</p>
                 </section>
                 <section className="p-card solid">

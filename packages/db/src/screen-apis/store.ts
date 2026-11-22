@@ -13,9 +13,12 @@ import type {
   InstitutionResearchPublication,
   InstitutionResearchSummary,
   Periodical,
+  PublishedBroadcastEpisode,
+  UploadBroadcastMediaRequest,
 } from '@waims/types';
 
 export class ScreenApisStore {
+  private cleared = false;
   private audioAddons = new Map<string, AudioAddon[]>();
   private reviews = new Map<string, BookReview[]>();
   private audioBadges = new Map<string, AudioBadge>();
@@ -26,6 +29,7 @@ export class ScreenApisStore {
   private issues = new Map<string, PeriodicalIssue[]>();
   private cfps = new Map<string, CallForPapers[]>();
   private researchPublications = new Map<string, InstitutionResearchPublication[]>();
+  private broadcasts: PublishedBroadcastEpisode[] = [];
   private chapterQueues = new Map<string, Array<{
     id: string;
     bookId: string;
@@ -43,6 +47,7 @@ export class ScreenApisStore {
   }>>();
 
   public clear(): void {
+    this.cleared = true;
     this.audioAddons.clear();
     this.reviews.clear();
     this.audioBadges.clear();
@@ -53,8 +58,16 @@ export class ScreenApisStore {
     this.issues.clear();
     this.cfps.clear();
     this.researchPublications.clear();
+    this.broadcasts = [];
     this.chapterQueues.clear();
     this.chapterReviewHistory = [];
+  }
+
+  public ensureSeeded(): void {
+    this.cleared = false;
+    this.getPressReleases();
+    this.getPeriodicals();
+    this.getBroadcastEpisodes();
   }
 
   // P3-T05 Audio Add-ons
@@ -397,7 +410,7 @@ export class ScreenApisStore {
 
   // P5-T09 Press Releases
   public getPressReleases(): PressRelease[] {
-    if (this.pressReleases.length === 0) {
+    if (this.pressReleases.length === 0 && !this.cleared) {
       this.pressReleases = [
         {
           id: 'pr-waims-monograph-2026',
@@ -473,7 +486,7 @@ export class ScreenApisStore {
 
   // P7-T09 Periodical Issues & CFP
   public getPeriodicals(): Periodical[] {
-    if (this.periodicals.length === 0) {
+    if (this.periodicals.length === 0 && !this.cleared) {
       this.periodicals = [
         {
           id: 'journal-indic-linguistics',
@@ -518,7 +531,7 @@ export class ScreenApisStore {
   }
 
   public getPeriodicalIssues(periodicalId: string): PeriodicalIssue[] {
-    if (!this.issues.has(periodicalId)) {
+    if (!this.issues.has(periodicalId) && !this.cleared) {
       if (periodicalId === 'journal-indic-linguistics') {
         this.issues.set(periodicalId, [
           {
@@ -595,7 +608,7 @@ export class ScreenApisStore {
   }
 
   public getCallForPapers(periodicalId: string): CallForPapers[] {
-    if (!this.cfps.has(periodicalId)) {
+    if (!this.cfps.has(periodicalId) && !this.cleared) {
       if (periodicalId === 'journal-indic-linguistics') {
         this.cfps.set(periodicalId, [
           {
@@ -840,6 +853,125 @@ export class ScreenApisStore {
       return `"${p.id}","${p.title.replace(/"/g, '""')}","${p.authors.join('; ')}","${p.department}",${p.year},"${p.type}","${p.isbn ?? ''}","${p.doi ?? ''}",${p.qrateGrade},${p.views},${p.reads},${p.listenMinutes},${p.citationCount}`;
     });
     return [header, ...rows].join('\r\n');
+  }
+
+  // P5-T04: Broadcast Publishing (Portal + YouTube) & Audio Summary
+  public getBroadcastEpisodes(): PublishedBroadcastEpisode[] {
+    if (this.broadcasts.length === 0 && !this.cleared) {
+      this.broadcasts = [
+        {
+          id: 'broadcast-ep-01',
+          slug: 'indic-nlp-speech-conformer-breakthrough',
+          title: 'Breakthroughs in Indic Speech Models & Phonetic Alignment',
+          description:
+            'In-depth academic interview with Prof. Ananya Sharma on the evolution of AI4Bharat IndicConformer 600M, low-resource speech recognition, and phonetic alignment for 22 scheduled Indian languages.',
+          youtubeId: 'M7lc1UVf-VE',
+          audioUrl: '/audio/samples/broadcast-indic-nlp.mp3',
+          audioSummary:
+            'Prof. Sharma breaks down the transition from standard transformer architectures to hybrid CTC/Conformer acoustic models. Key breakthroughs include sub-word Devanagari tokenization, real-time factor optimizations under 0.3 on commodity CPUs, and the crucial role of curated consensual speech datasets.',
+          keyTakeaways: [
+            'IndicConformer achieves 8.2% WER on standard Devanagari benchmark corpora.',
+            'In-RAM acoustic processing maintains zero-disk privacy guarantees under DPDP 2023.',
+            'Hybrid CTC decoder cuts latency by 45% compared to autoregressive seq2seq models.',
+            'Open-access preprint and replication weights available through WAIMS Academic Press.',
+          ],
+          durationMinutes: 42,
+          publishedAt: '2026-02-10T14:30:00.000Z',
+          authorId: 'author-ananya-sharma',
+          authorName: 'Prof. Ananya Sharma',
+          authorDesignation: 'Chair of Computational Linguistics, IIT Kanpur',
+          publicationId: 'book-indic-nlp-2025',
+          publicationTitle: 'Deep Multi-lingual Sequence Models for Indic Scripts',
+          qrateScore: 94,
+          tags: ['AI & Speech', 'Linguistics', 'Open Science', 'Qrate A+'],
+          chapters: [
+            { title: 'Introduction & Research Motivation', timestamp: '00:00', seconds: 0 },
+            { title: 'The Low-Resource Challenge in Indian Languages', timestamp: '06:15', seconds: 375 },
+            { title: 'Conformer CTC Architecture & Latency Tuning', timestamp: '15:40', seconds: 940 },
+            { title: 'Zero-Disk Audio Buffer Safety for Privacy', timestamp: '27:10', seconds: 1630 },
+            { title: 'Peer-Review & Open Access Monograph Release', timestamp: '36:45', seconds: 2205 },
+          ],
+          transcript: `[00:00] Host: Welcome to WAIMS Academic Broadcasts. Today we are joined by Prof. Ananya Sharma from IIT Kanpur, author of the award-winning monograph "Deep Multi-lingual Sequence Models for Indic Scripts".
+[06:15] Prof. Sharma: When we started evaluating open-source speech engines, the standard Whisper models struggled on mixed Hindi-English colloquial sentences. Phonetic alignment in Devanagari requires acoustic models trained specifically on Indian accents and morpho-syntactic nuances.
+[15:40] Prof. Sharma: By adopting the IndicConformer with int8 CPU quantization, we brought the Real-Time Factor down to 0.28, meaning a 10-second audio clip processes in under three seconds without GPU hardware.
+[27:10] Host: How does this align with the Digital Personal Data Protection Act?
+[28:00] Prof. Sharma: Audio waveforms are strictly buffered in volatile RAM and destroyed immediately after utterance finalization. Nothing hits persistent storage.
+[36:45] Host: The complete monograph is now indexed with DOI and available for open study on WAIMS. Thank you Prof. Sharma for this illuminating discussion.`,
+          viewsCount: 3840,
+        },
+        {
+          id: 'broadcast-ep-02',
+          slug: 'water-nanotech-clean-potable-systems',
+          title: 'Nanostructured Composites for Rural Water Purification',
+          description:
+            'Dr. Meera Swaminathan discusses sustainable nanostructured filtration membranes deployed across drought-prone regions in Central India, achieving 99.4% heavy metal filtration at near-zero energy cost.',
+          youtubeId: 'kJQP7kiw5Fk',
+          audioUrl: '/audio/samples/broadcast-water-nanotech.mp3',
+          audioSummary:
+            'Dr. Swaminathan describes the chemical synthesis of bio-derived graphene oxide nanocomposites. The research addresses arsenic and fluoride contamination in groundwater, offering a gravity-fed filtration unit that operates without electricity.',
+          keyTakeaways: [
+            'Field trials across 12 villages demonstrated 99.4% arsenic remediation.',
+            'Gravity-fed design requires zero grid power, ideal for rural off-grid communities.',
+            'Cost per 1,000 liters reduced to under ₹4 including cartridge replacement.',
+            'Published in WAIMS Environmental & Water Sciences monograph series.',
+          ],
+          durationMinutes: 35,
+          publishedAt: '2026-03-01T11:00:00.000Z',
+          authorId: 'author-meera-swaminathan',
+          authorName: 'Dr. Meera Swaminathan',
+          authorDesignation: 'Senior Scientist, Water Technology Centre, IISc Bangalore',
+          publicationId: 'book-water-nanotech-2025',
+          publicationTitle: 'Nanostructured Composites for High-Efficiency Water Filtration',
+          qrateScore: 91,
+          tags: ['Nanotechnology', 'Clean Water', 'Rural Development', 'Qrate A+'],
+          chapters: [
+            { title: 'The Groundwater Crisis in Central India', timestamp: '00:00', seconds: 0 },
+            { title: 'Synthesis of Graphene Oxide Membranes', timestamp: '08:20', seconds: 500 },
+            { title: 'Gravity-Fed Filtration Unit Deployment', timestamp: '18:50', seconds: 1130 },
+            { title: 'Institutional Collaboration & Future Patents', timestamp: '29:10', seconds: 1750 },
+          ],
+          transcript: `[00:00] Host: Welcome to WAIMS Scholar Spotlight. Today Dr. Meera Swaminathan joins us to discuss her groundbreaking work on potable water filtration.
+[08:20] Dr. Swaminathan: Ground water across multiple districts suffers from excessive fluoride and heavy metal toxicity. Conventional reverse osmosis wastes up to sixty percent of feed water.
+[18:50] Dr. Swaminathan: Our nanocomposite membrane relies solely on hydrostatic gravity head. The filtration cartridges can be manufactured locally using agricultural biomass carbonization.
+[29:10] Host: This publication has received Qrate A+ certification and full NIRF RPC attribution. We encourage scholars to review the full paper on WAIMS.`,
+          viewsCount: 2410,
+        },
+      ];
+    }
+    return [...this.broadcasts];
+  }
+
+  public getBroadcastEpisodeById(id: string): PublishedBroadcastEpisode | null {
+    return this.getBroadcastEpisodes().find((b) => b.id === id || b.slug === id) ?? null;
+  }
+
+  public uploadBroadcastMedia(input: UploadBroadcastMediaRequest): PublishedBroadcastEpisode {
+    const list = this.getBroadcastEpisodes();
+    const episode: PublishedBroadcastEpisode = {
+      id: `broadcast-${crypto.randomUUID()}`,
+      slug: input.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+      title: input.title,
+      description: input.description,
+      youtubeId: input.youtubeId,
+      audioUrl: input.audioUrl || undefined,
+      audioSummary: input.audioSummary || undefined,
+      keyTakeaways: input.keyTakeaways,
+      durationMinutes: input.durationMinutes,
+      publishedAt: new Date().toISOString(),
+      authorId: input.authorId,
+      authorName: input.authorName,
+      authorDesignation: input.authorDesignation,
+      publicationId: input.publicationId,
+      publicationTitle: input.publicationTitle,
+      qrateScore: input.qrateScore,
+      tags: input.tags,
+      chapters: input.chapters,
+      transcript: input.transcript,
+      viewsCount: 1,
+    };
+    list.unshift(episode);
+    this.broadcasts = list;
+    return episode;
   }
 }
 

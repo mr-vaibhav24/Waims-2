@@ -80,6 +80,67 @@ export const POLICIES: Policy[] = [
       { heading: 'Conflicts of interest', body: ['Reviewers, assessors and jury members declare conflicts and do not assess work they are connected to.'] },
     ],
   },
+  {
+    slug: 'ethics',
+    title: 'Publication Ethics & Integrity Policy',
+    summary: 'COPE-aligned publication ethics standards, authorship criteria, research integrity, and retraction protocols.',
+    updated: '2026-11-22',
+    draft: false,
+    sections: [
+      { heading: 'Authorship & Attribution', body: ['All authors listed on a manuscript must have made substantial contributions to the conception, design, execution, or interpretation of the reported research.', 'Ghost authorship and gift authorship are strictly prohibited. Every author must review and approve the final version submitted for publication.'] },
+      { heading: 'Plagiarism & Originality Standards', body: ['Manuscripts are screened through automated semantic similarity engines. Submissions with verbatim copying, paraphrasing without attribution, or recycling previously published text without disclosure will be rejected immediately.'] },
+      { heading: 'Human & Animal Subject Approvals', body: ['Any study involving human participants or animal models must state compliance with ethical review committee guidelines and cite the Institutional Ethics Committee (IEC/IRB) approval protocol number.'] },
+      { heading: 'Corrections, Expressions of Concern & Retractions', body: ['Where minor unintended errors are identified post-publication, a formal Corrigendum or Erratum is linked to the online version.', 'In cases of fabricated data, irreproducible claims, or compromised authorship, WAIMS initiates a formal investigation and issues a Retraction notice clearly detailing the grounds.'] },
+    ],
+  },
+  {
+    slug: 'ai-use',
+    title: 'AI Use, Transparency & Non-Training Guarantee',
+    summary: 'Rules on generative AI disclosure, author responsibility, and WAIMS explicit guarantee never to train models on author manuscripts.',
+    updated: '2026-11-22',
+    draft: false,
+    sections: [
+      { heading: 'Author AI Disclosure', body: ['Authors who employ large language models or generative AI tools for writing assistance, translation, or literature synthesis must disclose the tool, model version, and specific prompts used in an "AI-Assisted Declaration" section.', 'AI software cannot be listed as an author or co-author under any circumstances, as AI tools cannot take legal responsibility for the integrity of the findings.'] },
+      { heading: 'Zero-Training Guarantee', body: ['WAIMS guarantees that author manuscripts, drafts, and data uploaded to the portal are never used to train, fine-tune, or calibrate public or proprietary artificial intelligence models.', 'Inference calls made through WAIMS AI features (such as dictation beautification or Qrate drafting) are ephemeral, processed in volatile RAM, and never stored for model training.'] },
+      { heading: 'Human Assessor Finality', body: ['All AI-generated assessments or editorial recommendations must be audited and verified by a human academic editor before being applied to the publication or awarded a public score.'] },
+    ],
+  },
+  {
+    slug: 'copyright',
+    title: 'Author Copyright & Open Access Licensing',
+    summary: 'How copyright ownership remains 100% with the author, and how Open Access licenses protect your work.',
+    updated: '2026-11-22',
+    draft: false,
+    sections: [
+      { heading: 'Authors Retain 100% Copyright', body: ['Unlike traditional academic publishers who demand complete copyright assignment, WAIMS authors retain full, unencumbered copyright in their monographs, books, and chapters.', 'Authors grant WAIMS a non-exclusive worldwide licence to typeset, print, distribute, index, and host the publication across digital and print formats.'] },
+      { heading: 'Creative Commons Licensing Options', body: ['Authors can choose between standard all-rights-reserved publication or Open Access under Creative Commons licenses (CC-BY 4.0 or CC-BY-NC 4.0), maximizing scholarly citation while preserving moral rights.'] },
+      { heading: 'Government of India Copyright Filing', body: ['For authors desiring statutory legal copyright registration, WAIMS assists in filing official applications with the Registrar of Copyrights (ROC), Government of India, tracking diary numbers until certification.'] },
+    ],
+  },
+  {
+    slug: 'pricing-transparency',
+    title: 'Transparent Pricing & Fees Policy',
+    summary: 'Fixed-fee publishing schedules, zero upfront charges before acceptance, and full GST billing transparency.',
+    updated: '2026-11-22',
+    draft: false,
+    sections: [
+      { heading: 'No Submission Fees', body: ['WAIMS never charges authors a submission fee to review or assess a manuscript. You can submit your draft, receive an automated similarity report, and get an initial editorial review at zero cost.'] },
+      { heading: 'Fees Only Upon Formal Acceptance', body: ['Publication, formatting, and ISBN registration fees are invoiced only after the author accepts the editorial report and decides to proceed with publication.', 'All fees are published on our transparent pricing page. There are no hidden charges, expedited review surcharges, or page-count penalties.'] },
+      { heading: 'GST Invoicing & Royalty Payouts', body: ['Every transaction receives a formal tax invoice compliant with Indian GST regulations. Royalties are calculated on net receipts and paid directly into author bank accounts via NEFT/RTGS with complete statement breakdowns.'] },
+    ],
+  },
+  {
+    slug: 'qrate-rubric',
+    title: 'Qrate Assessment Methodology & Public Rubric',
+    summary: 'The objective 7-band assessment rubric measuring research depth, innovation, social impact, and UN SDG alignment.',
+    updated: '2026-11-22',
+    draft: false,
+    sections: [
+      { heading: 'Assessment Dimensions', body: ['Qrate scores publications on a 0-100 scale across five fundamental scholarly dimensions: Research Rigor & Methodology (25%), Conceptual Innovation (20%), Practical / Social Utility (20%), Scholarly Sourcing & Literature (20%), and UN Sustainable Development Goals (SDG) Alignment (15%).'] },
+      { heading: 'Score Bands', body: ['Scores map directly to 7 standardized bands: B (50-59), B+ (60-69), B++ (70-79), A (80-84), A+ (85-89), A++ (90-94), and A+++ (95-100). Scores below 50 receive an action-oriented revision plan without public band assignment.'] },
+      { heading: 'No Pay-for-Grade Guarantee', body: ['Qrate cannot be bought or influenced by commercial sponsorships. Assessors are blinded to author commercial tiers. Furthermore, authors have the right to request an independent second assessment if they dispute an assessor adjustment.'] },
+    ],
+  },
 ];
 
 export const policyBySlug = (slug: string) => POLICIES.find((p) => p.slug === slug);

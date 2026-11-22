@@ -19,8 +19,12 @@ export function SiteFooter({ t }: { t: Messages }) {
       { label: t.menu.researchQrate, href: '/qrate' }, { label: t.menu.aboutContact, href: '/contact' },
     ] },
     { title: t.footer.policies, links: [
-      { label: t.footer.privacy, href: '/policies/privacy' }, { label: t.footer.terms, href: '/policies/terms' },
-      { label: t.footer.refunds, href: '/policies/refunds' }, { label: t.footer.editorial, href: '/policies/editorial' },
+      { label: t.footer.privacy, href: '/policies/privacy' },
+      { label: t.footer.terms, href: '/policies/terms' },
+      { label: 'Data Rights & Erasure', href: '/policies/privacy#rights' },
+      { label: 'Publication Ethics', href: '/policies/ethics' },
+      { label: t.footer.refunds, href: '/policies/refunds' },
+      { label: t.footer.editorial, href: '/policies/editorial' },
     ] },
   ];
   const trust = [

@@ -90,3 +90,59 @@ export const EditBroadcastQuestionsRequestSchema = z.object({
   notes: z.string().trim().max(500).optional()
 });
 export type EditBroadcastQuestionsRequest = z.input<typeof EditBroadcastQuestionsRequestSchema>;
+
+// P5-T04: Broadcast Publishing (Portal + YouTube) & Audio Summary
+export interface BroadcastChapter {
+  title: string;
+  timestamp: string;
+  seconds: number;
+}
+
+export interface PublishedBroadcastEpisode {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  youtubeId: string;
+  audioUrl?: string;
+  audioSummary?: string;
+  keyTakeaways: string[];
+  durationMinutes: number;
+  publishedAt: string;
+  authorId: string;
+  authorName: string;
+  authorDesignation: string;
+  authorAvatarUrl?: string;
+  publicationId?: string;
+  publicationTitle?: string;
+  qrateScore?: number;
+  tags: string[];
+  chapters: BroadcastChapter[];
+  transcript: string;
+  viewsCount: number;
+}
+
+export const UploadBroadcastMediaRequestSchema = z.object({
+  title: z.string().trim().min(3).max(240),
+  description: z.string().trim().min(10).max(4000),
+  youtubeId: z.string().trim().min(5).max(30),
+  audioUrl: z.string().url().optional().or(z.literal('')),
+  audioSummary: z.string().trim().optional(),
+  keyTakeaways: z.array(z.string().trim().min(3)).min(1).max(10),
+  durationMinutes: z.number().int().min(1).max(300),
+  authorId: z.string().trim().min(1),
+  authorName: z.string().trim().min(2),
+  authorDesignation: z.string().trim().min(2),
+  publicationId: z.string().trim().optional(),
+  publicationTitle: z.string().trim().optional(),
+  qrateScore: z.number().min(0).max(100).optional(),
+  tags: z.array(z.string().trim()).min(1),
+  chapters: z.array(z.object({
+    title: z.string().trim().min(2),
+    timestamp: z.string().trim(),
+    seconds: z.number().int().nonnegative()
+  })).min(1),
+  transcript: z.string().trim().min(20)
+});
+export type UploadBroadcastMediaRequest = z.input<typeof UploadBroadcastMediaRequestSchema>;
+

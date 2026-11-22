@@ -1,0 +1,278 @@
+{
+  "version": "1.0.0",
+  "name": "waims-dictation-bakeoff-corpus",
+  "description": "Evaluation test corpus for Hindi, English, and Hinglish speech recognition engines",
+  "license": "CC-BY-4.0",
+  "samples": [
+    {
+      "id": "hi_01",
+      "lang": "hi",
+      "audio_file": "hi_sample_01.wav",
+      "duration_sec": 4.2,
+      "reference_transcript": "यह पुस्तक भारतीय साहित्य की एक उत्कृष्ट रचना है।",
+      "domain": "literature",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_02",
+      "lang": "hi",
+      "audio_file": "hi_sample_02.wav",
+      "duration_sec": 3.8,
+      "reference_transcript": "शोधकर्ताओं ने नए अध्याय में विस्तृत आंकड़े प्रस्तुत किए हैं।",
+      "domain": "academic",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_03",
+      "lang": "hi",
+      "audio_file": "hi_sample_03.wav",
+      "duration_sec": 5.1,
+      "reference_transcript": "विश्वविद्यालय के पुस्तकालय में प्राचीन पांडुलिपियों का दुर्लभ संग्रह है।",
+      "domain": "history",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_04",
+      "lang": "hi",
+      "audio_file": "hi_sample_04.wav",
+      "duration_sec": 4.5,
+      "reference_transcript": "लेखक ने अपनी आत्मकथा में प्रारंभिक जीवन के संघर्षों को रेखांकित किया।",
+      "domain": "biography",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_05",
+      "lang": "hi",
+      "audio_file": "hi_sample_05.wav",
+      "duration_sec": 3.6,
+      "reference_transcript": "प्रकाशन गृह ने इस वर्ष पचास नए शोध पत्र प्रकाशित करने का निर्णय लिया।",
+      "domain": "publishing",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_06",
+      "lang": "hi",
+      "audio_file": "hi_sample_06.wav",
+      "duration_sec": 4.0,
+      "reference_transcript": "संपादक महोदय ने पांडुलिपि के तीसरे खंड में संशोधन के सुझाव दिए।",
+      "domain": "editorial",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_07",
+      "lang": "hi",
+      "audio_file": "hi_sample_07.wav",
+      "duration_sec": 5.4,
+      "reference_transcript": "काव्य संग्रह में समकालीन समाज की जटिलताओं का सजीव चित्रण मिलता है।",
+      "domain": "poetry",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_08",
+      "lang": "hi",
+      "audio_file": "hi_sample_08.wav",
+      "duration_sec": 3.9,
+      "reference_transcript": "अनुसंधान के निष्कर्षों ने पारंपरिक धारणाओं को चुनौती दी है।",
+      "domain": "science",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_09",
+      "lang": "hi",
+      "audio_file": "hi_sample_09.wav",
+      "duration_sec": 4.8,
+      "reference_transcript": "डिजिटल प्रकाशन के इस युग में मुद्रित पुस्तकों का महत्व अभी भी अक्षुण्ण है।",
+      "domain": "publishing",
+      "consent_verified": true
+    },
+    {
+      "id": "hi_10",
+      "lang": "hi",
+      "audio_file": "hi_sample_10.wav",
+      "duration_sec": 4.1,
+      "reference_transcript": "पाठकों ने इस ऐतिहासिक उपन्यास की कथावस्तु की भूरि-भूरि प्रशंसा की।",
+      "domain": "reviews",
+      "consent_verified": true
+    },
+    {
+      "id": "en_01",
+      "lang": "en",
+      "audio_file": "en_sample_01.wav",
+      "duration_sec": 3.5,
+      "reference_transcript": "The author presents a rigorous methodology for quantitative analysis.",
+      "domain": "academic",
+      "consent_verified": true
+    },
+    {
+      "id": "en_02",
+      "lang": "en",
+      "audio_file": "en_sample_02.wav",
+      "duration_sec": 4.2,
+      "reference_transcript": "Editorial peer review ensures scholarly integrity across all publications.",
+      "domain": "publishing",
+      "consent_verified": true
+    },
+    {
+      "id": "en_03",
+      "lang": "en",
+      "audio_file": "en_sample_03.wav",
+      "duration_sec": 3.9,
+      "reference_transcript": "Please insert a new paragraph after discussing the survey results.",
+      "domain": "dictation_commands",
+      "consent_verified": true
+    },
+    {
+      "id": "en_04",
+      "lang": "en",
+      "audio_file": "en_sample_04.wav",
+      "duration_sec": 5.0,
+      "reference_transcript": "The digital repository indexes over ten thousand peer-reviewed monographs.",
+      "domain": "repository",
+      "consent_verified": true
+    },
+    {
+      "id": "en_05",
+      "lang": "en",
+      "audio_file": "en_sample_05.wav",
+      "duration_sec": 4.6,
+      "reference_transcript": "Each manuscript receives a persistent Digital Object Identifier upon publication.",
+      "domain": "indexing",
+      "consent_verified": true
+    },
+    {
+      "id": "en_06",
+      "lang": "en",
+      "audio_file": "en_sample_06.wav",
+      "duration_sec": 3.7,
+      "reference_transcript": "Chapter five explores the intersection of artificial intelligence and creative writing.",
+      "domain": "technology",
+      "consent_verified": true
+    },
+    {
+      "id": "en_07",
+      "lang": "en",
+      "audio_file": "en_sample_07.wav",
+      "duration_sec": 4.4,
+      "reference_transcript": "Open access publishing democratizes knowledge dissemination globally.",
+      "domain": "open_science",
+      "consent_verified": true
+    },
+    {
+      "id": "en_08",
+      "lang": "en",
+      "audio_file": "en_sample_08.wav",
+      "duration_sec": 3.8,
+      "reference_transcript": "Bibliographic references must conform strictly to the APA seventh edition style.",
+      "domain": "style_guide",
+      "consent_verified": true
+    },
+    {
+      "id": "en_09",
+      "lang": "en",
+      "audio_file": "en_sample_09.wav",
+      "duration_sec": 4.1,
+      "reference_transcript": "The author royalties dashboard updates automatically every twenty-four hours.",
+      "domain": "dashboard",
+      "consent_verified": true
+    },
+    {
+      "id": "en_10",
+      "lang": "en",
+      "audio_file": "en_sample_10.wav",
+      "duration_sec": 4.9,
+      "reference_transcript": "Audio narration requires high fidelity voice synthesis with accurate pronunciation.",
+      "domain": "audiobook",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_01",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_01.wav",
+      "duration_sec": 4.5,
+      "reference_transcript": "Is chapter me author ne machine learning ke core concepts explain kiye hain.",
+      "domain": "technology",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_02",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_02.wav",
+      "duration_sec": 3.9,
+      "reference_transcript": "Manuscript ka draft review ke liye editor ko send kar diya gaya hai.",
+      "domain": "publishing",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_03",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_03.wav",
+      "duration_sec": 4.7,
+      "reference_transcript": "Research paper ka format guidelines ke hisaab se properly align hona chahiye.",
+      "domain": "academic",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_04",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_04.wav",
+      "duration_sec": 4.1,
+      "reference_transcript": "Next paragraph me audio book ki popularity aur audience reach discuss karenge.",
+      "domain": "dictation_commands",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_05",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_05.wav",
+      "duration_sec": 5.2,
+      "reference_transcript": "Hamara publishing portal authors ko seamless royalty tracking provide karta hai.",
+      "domain": "portal",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_06",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_06.wav",
+      "duration_sec": 3.8,
+      "reference_transcript": "Full stop lagao aur citation list ko alphabetical order me sort karo.",
+      "domain": "dictation_commands",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_07",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_07.wav",
+      "duration_sec": 4.3,
+      "reference_transcript": "Institution ke scholars ne journal me five high impact papers publish kiye.",
+      "domain": "institution",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_08",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_08.wav",
+      "duration_sec": 4.6,
+      "reference_transcript": "Audio quality check karo taaki voice me koi background noise na ho.",
+      "domain": "audio_qa",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_09",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_09.wav",
+      "duration_sec": 4.0,
+      "reference_transcript": "Cover design ka 3D preview realistic book finish ke saath ready hai.",
+      "domain": "cover_studio",
+      "consent_verified": true
+    },
+    {
+      "id": "hinglish_10",
+      "lang": "hinglish",
+      "audio_file": "hinglish_sample_10.wav",
+      "duration_sec": 4.4,
+      "reference_transcript": "Readers feedback ke through book rating and reviews continuously improve ho rahe hain.",
+      "domain": "reviews",
+      "consent_verified": true
+    }
+  ]
+}
