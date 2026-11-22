@@ -193,6 +193,60 @@ export function BookEditor({ draftId }: { draftId: string }) {
       const next = { ...d, chapters }; persist(next); return next;
     }),
   });
+
+  const insertDictatedText = React.useCallback((text: string) => {
+    if (!editor) return;
+    const { from } = editor.state.selection;
+    const before = from > 1 ? editor.state.doc.textBetween(from - 1, from, ' ', ' ') : '';
+    const spacing = before && !/\s$/.test(before) ? ' ' : '';
+    editor.chain().focus().insertContent(spacing + text).run();
+  }, [editor]);
+
+  const executeVoiceCommand = React.useCallback((cmd: string) => {
+    if (!editor) return;
+    const c = editor.chain().focus();
+    switch (cmd) {
+      case 'new_paragraph':
+        c.enter().run();
+        break;
+      case 'full_stop':
+        c.insertContent('. ').run();
+        break;
+      case 'comma':
+        c.insertContent(', ').run();
+        break;
+      case 'question_mark':
+        c.insertContent('? ').run();
+        break;
+      case 'heading':
+        c.toggleHeading({ level: 2 }).run();
+        break;
+      case 'delete_that': {
+        const { from } = editor.state.selection;
+        const textBefore = editor.state.doc.textBetween(Math.max(0, from - 40), from, ' ');
+        const match = textBefore.match(/\b\S+\b\s*$/);
+        if (match) {
+          c.deleteRange({ from: from - match[0].length, to: from }).run();
+        } else {
+          c.undo().run();
+        }
+        break;
+      }
+      case 'undo':
+        c.undo().run();
+        break;
+      default:
+        break;
+    }
+  }, [editor]);
+
+  const beautify = useBeautify();
+  const handleTriggerBeautify = React.useCallback(() => {
+    if (!editor) return;
+    const text = editor.getText();
+    beautify.requestBeautify(text, 'auto');
+  }, [editor, beautify]);
+
   // Load the selected chapter into the editor
   React.useEffect(() => {
     activeRef.current = active;
@@ -248,59 +302,6 @@ export function BookEditor({ draftId }: { draftId: string }) {
     if (draft.chapters.length === 1 || !confirm(`Delete “${draft.chapters[i]!.title}”? This cannot be undone.`)) return;
     setChapters(draft.chapters.filter((_, j) => j !== i)); setActive(Math.max(0, i - 1));
   };
-
-  const insertDictatedText = React.useCallback((text: string) => {
-    if (!editor) return;
-    const { from } = editor.state.selection;
-    const before = from > 1 ? editor.state.doc.textBetween(from - 1, from, ' ', ' ') : '';
-    const spacing = before && !/\s$/.test(before) ? ' ' : '';
-    editor.chain().focus().insertContent(spacing + text).run();
-  }, [editor]);
-
-  const executeVoiceCommand = React.useCallback((cmd: string) => {
-    if (!editor) return;
-    const c = editor.chain().focus();
-    switch (cmd) {
-      case 'new_paragraph':
-        c.enter().run();
-        break;
-      case 'full_stop':
-        c.insertContent('. ').run();
-        break;
-      case 'comma':
-        c.insertContent(', ').run();
-        break;
-      case 'question_mark':
-        c.insertContent('? ').run();
-        break;
-      case 'heading':
-        c.toggleHeading({ level: 2 }).run();
-        break;
-      case 'delete_that': {
-        const { from } = editor.state.selection;
-        const textBefore = editor.state.doc.textBetween(Math.max(0, from - 40), from, ' ');
-        const match = textBefore.match(/\b\S+\b\s*$/);
-        if (match) {
-          c.deleteRange({ from: from - match[0].length, to: from }).run();
-        } else {
-          c.undo().run();
-        }
-        break;
-      }
-      case 'undo':
-        c.undo().run();
-        break;
-      default:
-        break;
-    }
-  }, [editor]);
-
-  const beautify = useBeautify();
-  const handleTriggerBeautify = React.useCallback(() => {
-    if (!editor) return;
-    const text = editor.getText();
-    beautify.requestBeautify(text, 'auto');
-  }, [editor, beautify]);
 
   return (
     <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">

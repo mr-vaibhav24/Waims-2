@@ -48,11 +48,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <p className="text-[13px] text-ink-2">People appear here after they sign up.</p>
         </div>
       ) : (
-        <div className="p-card solid !p-0 overflow-x-auto">
-          <table className="p-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Security</th><th>Joined</th><th>Role</th></tr></thead>
+        <div className="p-card solid !p-0 overflow-x-auto min-h-[520px] pb-60">
+          <table className="p-table w-full">
+            <thead><tr><th>Name</th><th>Email</th><th>Security</th><th>Joined</th><th className="min-w-[200px]">Role</th></tr></thead>
             <tbody>{res.items.map((u) => (
-              <tr key={u.id}>
+              <tr key={u.id} className="h-16">
                 <td className="font-semibold text-ink">{u.name}{u.id === access.user.id && <span className="p-badge ml-2">You</span>}</td>
                 <td className="text-ink-2">{u.email}</td>
                 <td>
@@ -62,7 +62,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   </span>
                 </td>
                 <td className="whitespace-nowrap text-ink-2">{new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                <td>{canEdit && u.id !== access.user.id
+                <td className="min-w-[190px]">{canEdit && u.id !== access.user.id
                   ? <RoleSelect userId={u.id} name={u.name} role={u.role} roles={roles} />
                   : <span className={`p-badge ${ROLE_TONE[u.role] ?? ''}`}>{roleLabel(u.role)}</span>}</td>
               </tr>

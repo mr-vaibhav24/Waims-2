@@ -20,19 +20,21 @@ export default async function EarningsPage() {
 
   return (
     <>
-      <div className="p-head"><div><h1>Earnings</h1><p className="sub">Royalties from your books and the payouts sent to you.</p></div></div>
-      <div className="p-bento">
+      <div className="p-head mb-6"><div><h1>Earnings</h1><p className="sub">Royalties from your books and the payouts sent to you.</p></div></div>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-8">
         {kpis.map(([k, v, tone]) => (
-          <div key={k} className="p-card solid p-lift"><p className="text-[12.5px] text-ink-2">{k}</p><p className="mt-1 flex items-center gap-2 text-[24px] font-bold tabular-nums text-ink">{v}{tone && <span className={`p-badge ${tone}`}>Due</span>}</p></div>
+          <div key={k} className="p-card solid p-lift p-4 flex flex-col justify-between"><p className="text-[12.5px] font-medium text-ink-2">{k}</p><p className="mt-2 flex items-center gap-2 text-[24px] font-bold tabular-nums text-ink">{v}{tone && <span className={`p-badge ${tone}`}>Due</span>}</p></div>
         ))}
       </div>
 
       {e.sales.length === 0 ? (
-        <div className="p-card glass flex flex-col items-center gap-2 py-12 text-center">
-          <Wallet size={26} strokeWidth={1.5} className="text-accent" aria-hidden="true" />
-          <p className="text-[14px] font-semibold text-ink">No sales yet</p>
+        <div className="p-card glass flex flex-col items-center gap-3 py-16 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--p-surface-2)] flex items-center justify-center text-accent">
+            <Wallet size={26} strokeWidth={1.5} aria-hidden="true" />
+          </div>
+          <p className="text-[15px] font-semibold text-ink">No sales yet</p>
           <p className="max-w-sm text-[13px] text-ink-2">When readers buy your published books, each sale and your royalty appear here.</p>
-          <Link href="/studio/books" className="p-btn primary mt-1">Go to my books</Link>
+          <Link href="/studio/books" className="p-btn primary mt-2">Go to my books</Link>
         </div>
       ) : (
         <section className="p-card solid !p-0 overflow-x-auto">

@@ -12,17 +12,19 @@ export default function OrdersPage() {
   const count = (s: string[]) => orders.filter((o) => s.includes(String(o.status))).length;
   return (
     <>
-      <div className="p-head"><div><h1>Orders & refunds</h1><p className="sub">Payments from every gateway, newest first.</p></div></div>
-      <div className="p-bento">
-        <div className="p-card solid"><p className="text-[12.5px] text-ink-2">Orders</p><p className="text-[24px] font-bold tabular-nums text-ink">{orders.length}</p></div>
-        <div className="p-card solid"><p className="text-[12.5px] text-ink-2">Paid</p><p className="text-[24px] font-bold tabular-nums text-ink">{count(['completed', 'paid', 'success'])}</p></div>
-        <div className="p-card solid"><p className="text-[12.5px] text-ink-2">Pending</p><p className="text-[24px] font-bold tabular-nums text-ink">{count(['pending'])}</p></div>
+      <div className="p-head mb-6"><div><h1>Orders & refunds</h1><p className="sub">Payments from every gateway, newest first.</p></div></div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-8">
+        <div className="p-card solid p-4 flex flex-col justify-between"><p className="text-[12.5px] font-medium text-ink-2">Orders</p><p className="mt-2 text-[26px] font-bold tabular-nums text-ink">{orders.length}</p></div>
+        <div className="p-card solid p-4 flex flex-col justify-between"><p className="text-[12.5px] font-medium text-ink-2">Paid</p><p className="mt-2 text-[26px] font-bold tabular-nums text-ink">{count(['completed', 'paid', 'success'])}</p></div>
+        <div className="p-card solid p-4 flex flex-col justify-between"><p className="text-[12.5px] font-medium text-ink-2">Pending</p><p className="mt-2 text-[26px] font-bold tabular-nums text-ink">{count(['pending'])}</p></div>
       </div>
       {orders.length === 0 ? (
-        <div className="p-card solid flex flex-col items-center gap-2 py-12 text-center">
-          <Wallet size={26} strokeWidth={1.5} className="text-ink-2" aria-hidden="true" />
-          <p className="text-[14px] font-semibold text-ink">No orders yet</p>
-          <p className="text-[13px] text-ink-2">Orders appear here as readers and authors check out.</p>
+        <div className="p-card solid flex flex-col items-center gap-3 py-16 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--p-surface-2)] flex items-center justify-center text-ink-2">
+            <Wallet size={26} strokeWidth={1.5} aria-hidden="true" />
+          </div>
+          <p className="text-[15px] font-semibold text-ink">No orders yet</p>
+          <p className="max-w-sm text-[13px] text-ink-2">Orders appear here as readers and authors check out.</p>
         </div>
       ) : (
         <div className="p-card solid !p-0 overflow-x-auto">
