@@ -4176,3 +4176,16 @@ Authority: Fully authorized to verify and MERGE DIRECTLY TO MAIN and PUSH TO GIT
 Target: apps/worker/src/ai/providers/ (freellmapi.py, omniroute.py)
 Instructions: See detailed step-by-step brief in Section 4 above.
 ```
+
+```
+[2026-11-22 22:58 IST] VAIBHAV · P2-T07b COMPLETED & MERGED TO MAIN
+Ticket: P2-T07b Zero-Cost AI Gateway (FreeLLMAPI & OmniRoute Adapters)
+Status: 100% COMPLETE · Commit c797cc8 live on origin/main
+Features:
+- OpenAICompatProvider, FreeLLMAPIProvider (:3001/v1), OmniRouteProvider (:8000/v1) in apps/worker/src/ai/providers/.
+- AIProviderType enum updated with FREELLMAPI and OMNIROUTE.
+- Registered in AIGateway and allowed_providers() with zero-cost accounting ($0.00).
+- 16 automated tests in test_free_llm_gateway.py passed; entire worker suite (159/159 tests) GREEN.
+- Monorepo typecheck clean (exit 0).
+Claude QC Backlog: .status/claude-qc-backlog.md updated.
+```

@@ -224,4 +224,21 @@
 
 ---
 
+### 13. P2-T07b: Zero-Cost LLM Gateway (FreeLLMAPI & OmniRoute Adapters)
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route / Endpoint**: `GET /ai/providers`, `POST /ai/generate` (FastAPI Worker `:8000`)
+- **Key Features Implemented**:
+  - Generic OpenAI-compatible HTTP inference provider adapter (`apps/worker/src/ai/providers/openai_compat.py`).
+  - `FreeLLMAPIProvider`: preconfigured for FreeLLMAPI proxy (`http://localhost:3001/v1`) with zero-cost models (`gemini-2.0-flash`, `gemini-1.5-flash`, `groq/llama-3.3-70b`).
+  - `OmniRouteProvider`: preconfigured for OmniRoute proxy (`http://localhost:8000/v1`) with multi-endpoint routing and rate-limit recovery.
+  - Zero-cost telemetry tracking: `COST_TABLE` entries mapped to `$0.00` per token.
+  - Full fail-closed protection: when offline and `AI_MOCK=0`, returns 503 instead of fabricating text.
+  - 16 new automated unit tests in `apps/worker/tests/test_free_llm_gateway.py` (all 159 worker tests passing).
+- **Claude Art-Direction Checklist**:
+  - [ ] Inspect provider selection dropdown and latency reporting in Studio Editor AI assist drawers.
+  - [ ] Verify zero-cost indicator badge in Admin AI Telemetry dashboard.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
 *(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*
