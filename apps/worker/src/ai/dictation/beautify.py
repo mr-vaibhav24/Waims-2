@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Dict, List, Optional, Set, Tuple
 import uuid
 
-from src.ai.gateway import AIGateway
+from src.ai.gateway import AIGateway, allowed_providers
 from src.ai.models import AICompletionRequest, AIProviderType
 from src.ai.providers.base import ProviderUnavailable
 
@@ -188,6 +188,7 @@ class DictationBeautifyService:
         language: str = "auto",
         user_id: str = "system",
         force_rule_based: bool = False,
+        preferred_provider: Optional[str] = None,
     ) -> BeautifyResult:
         """
         Cleans dictated text.
@@ -206,6 +207,22 @@ class DictationBeautifyService:
         cleaned_text = ""
 
         if not force_rule_based:
+            provider_override = None
+            if preferred_provider:
+                try:
+                    provider_override = AIProviderType(preferred_provider.lower())
+                except ValueError:
+                    provider_override = None
+
+            if not provider_override:
+                allowed = allowed_providers()
+                if AIProviderType.FREELLMAPI in self.gateway.providers and "freellmapi" in allowed:
+                    provider_override = AIProviderType.FREELLMAPI
+                elif AIProviderType.OMNIROUTE in self.gateway.providers and "omniroute" in allowed:
+                    provider_override = AIProviderType.OMNIROUTE
+                else:
+                    provider_override = AIProviderType.OLLAMA
+
             try:
                 req = AICompletionRequest(
                     prompt_id="dictation_beautify_v1",
@@ -214,7 +231,7 @@ class DictationBeautifyService:
                         "text": raw_text.strip(),
                     },
                     user_id=user_id,
-                    provider_override=AIProviderType.OLLAMA,
+                    provider_override=provider_override,
                     temperature=0.1,  # Low temperature to prevent hallucinations
                 )
                 resp = await self.gateway.execute(req)

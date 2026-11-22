@@ -16,6 +16,7 @@ Protocol:
 from __future__ import annotations
 
 import json
+from typing import Optional
 from dataclasses import asdict
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
@@ -161,6 +162,7 @@ class BeautifyRequest(BaseModel):
     lang: str = Field(default="auto")
     user_id: str = Field(default="system")
     force_rule_based: bool = Field(default=False)
+    provider: Optional[str] = Field(default=None)
 
 
 @router.post("/dictation/beautify")
@@ -175,5 +177,6 @@ async def beautify_dictation_endpoint(payload: BeautifyRequest) -> dict:
         language=payload.lang,
         user_id=payload.user_id,
         force_rule_based=payload.force_rule_based,
+        preferred_provider=payload.provider,
     )
     return asdict(result)
