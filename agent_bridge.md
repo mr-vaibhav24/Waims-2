@@ -63,3 +63,6 @@
 | **Worker Tests** | **165 passed, 0 failures** (`apps/worker`) |
 | **Web Typecheck** | **Zero errors** (`tsc --noEmit`) |
 | **Git Synchronization** | Clean tree on `main` (`9951838`) and `status` |
+
+[2026-11-22 23:55 IST] PRISHA Â· DONE Â· P2-T30
+Completed P2-T30 Voice Dictation Bake-off. 30-utterance test corpus in bakeoff_test_corpus.json, benchmark runner in benchmark/dictation_bakeoff.py, decision report in docs/dictation-bakeoff-report.md with defaults: IndicConformer (HI), Faster-Whisper (EN), Oriserve (Hinglish). 165/165 worker tests GREEN.
