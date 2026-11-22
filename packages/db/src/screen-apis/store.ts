@@ -394,7 +394,51 @@ export class ScreenApisStore {
 
   // P5-T09 Press Releases
   public getPressReleases(): PressRelease[] {
+    if (this.pressReleases.length === 0) {
+      this.pressReleases = [
+        {
+          id: 'pr-waims-monograph-2026',
+          bookId: 'book-indic-linguistics-01',
+          headline: 'WAIMS Academic Press Announces 2026 National Monograph Awards in Indic Linguistics',
+          body: 'New Delhi, India — WAIMS Academic Press today announced the recipients of the 2026 National Monograph Awards, recognising breakthrough scholarship in computational morphology and Devanagari lexicography. The awarded titles will be released across digital open-access and archival print editions with persistent DOI registrations.',
+          targetOutlets: ['Press Trust of India', 'ANI Education', 'The Hindu Higher Education', 'Dainik Jagran'],
+          status: 'distributed',
+          createdAt: new Date('2026-11-15T10:00:00Z').toISOString(),
+        },
+        {
+          id: 'pr-open-access-charter',
+          bookId: 'book-environment-clean-water',
+          headline: 'Interdisciplinary Scholarly Consortium Adopts WAIMS Open-Access Digital Repository Standards',
+          body: 'Bengaluru, India — Over twenty leading university research cells have officially adopted WAIMS digital distribution protocols, implementing cross-platform DOI indexing, NAAC Criterion 3.4 automated reporting, and DPDP-compliant research distribution across Indian higher education institutions.',
+          targetOutlets: ['National Science Wire', 'EdexLive', 'Education Times'],
+          status: 'distributed',
+          createdAt: new Date('2026-11-18T14:30:00Z').toISOString(),
+        },
+        {
+          id: 'pr-neural-audiobooks-launch',
+          bookId: 'book-vedic-math-foundations',
+          headline: 'Neural Audio Sync Engine Expands Bilingual Scholarly Publishing in Hindi and English',
+          body: 'New Delhi, India — In a pioneering leap for accessible scholarly publishing, WAIMS has released its acoustic energy DTW forced-alignment audio engine, enabling synchronized verbatim audiobooks for academic research monographs with strict mathematical notation vocalization.',
+          targetOutlets: ['TechWire India', 'Prasar Bharati News Service', 'Deccan Herald'],
+          status: 'distributed',
+          createdAt: new Date('2026-11-20T09:15:00Z').toISOString(),
+        },
+      ];
+    }
     return [...this.pressReleases];
+  }
+
+  public getPressReleaseById(id: string): PressRelease | null {
+    const list = this.getPressReleases();
+    return list.find((p) => p.id === id) ?? null;
+  }
+
+  public updatePressReleaseStatus(id: string, status: 'draft' | 'ordered' | 'distributed'): PressRelease | null {
+    const list = this.getPressReleases();
+    const item = list.find((p) => p.id === id);
+    if (!item) return null;
+    item.status = status;
+    return item;
   }
 
   public createPressRelease(input: Omit<PressRelease, 'id' | 'createdAt'>): PressRelease {
