@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { AuthShell } from '../../../components/auth/auth-shell';
 import { AuthAlert, PasswordInput } from '../../../components/auth/auth-fields';
+import { GoogleSignInButton } from '../../../components/auth/google-button';
 
 /** Only same-site relative paths are allowed as a return address. */
 function safeNext(): string {
@@ -43,6 +44,8 @@ export default function LoginPage() {
     <AuthShell topRight={<>New to WAIMS? <Link className="auth-link" href="/register">Create an account</Link></>}>
       <h1>Welcome back</h1>
       <p className="sub">Sign in to continue to your studio and library.</p>
+      <GoogleSignInButton text="Sign in with Google" />
+      <div className="auth-divider"><span>or with email</span></div>
       <form onSubmit={handleSubmit} className="auth-form">
         {error && <AuthAlert>{error}</AuthAlert>}
         <div className="auth-field">

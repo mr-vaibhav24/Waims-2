@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { AuthShell } from '../../../components/auth/auth-shell';
 import { AuthAlert, PasswordInput, passwordOk } from '../../../components/auth/auth-fields';
+import { GoogleSignInButton } from '../../../components/auth/google-button';
 
 /* Self sign-up creates reader or author accounts only (the server enforces this too). */
 const ROLES = [
@@ -60,6 +61,8 @@ export default function RegisterPage() {
     <AuthShell topRight={<>Have an account? <Link className="auth-link" href="/login">Sign in</Link></>}>
       <h1>Create your account</h1>
       <p className="sub">Free to join. Publish when you’re ready.</p>
+      <GoogleSignInButton text="Sign up with Google" />
+      <div className="auth-divider"><span>or register with email</span></div>
       <form onSubmit={handleSubmit} className="auth-form">
         {error && <AuthAlert>{error}</AuthAlert>}
         <fieldset className="auth-field" style={{ border: 0, padding: 0, margin: 0 }}>
