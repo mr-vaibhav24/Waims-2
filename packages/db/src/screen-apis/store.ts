@@ -12,6 +12,7 @@ import type {
   ChapterReviewAction,
   InstitutionResearchPublication,
   InstitutionResearchSummary,
+  Periodical,
 } from '@waims/types';
 
 export class ScreenApisStore {
@@ -21,6 +22,7 @@ export class ScreenApisStore {
   private profileBuilders = new Map<string, ProfileBuilderData>();
   private pressReleases: PressRelease[] = [];
   private copyrights = new Map<string, CopyrightRegistration>();
+  private periodicals: Periodical[] = [];
   private issues = new Map<string, PeriodicalIssue[]>();
   private cfps = new Map<string, CallForPapers[]>();
   private researchPublications = new Map<string, InstitutionResearchPublication[]>();
@@ -47,6 +49,7 @@ export class ScreenApisStore {
     this.profileBuilders.clear();
     this.pressReleases = [];
     this.copyrights.clear();
+    this.periodicals = [];
     this.issues.clear();
     this.cfps.clear();
     this.researchPublications.clear();
@@ -469,7 +472,118 @@ export class ScreenApisStore {
   }
 
   // P7-T09 Periodical Issues & CFP
+  public getPeriodicals(): Periodical[] {
+    if (this.periodicals.length === 0) {
+      this.periodicals = [
+        {
+          id: 'journal-indic-linguistics',
+          title: 'WAIMS Journal of Indic Computational Linguistics',
+          type: 'journal',
+          issn: '2582-7413',
+          frequency: 'Quarterly (March, June, September, December)',
+          description: 'Premier peer-reviewed international scholarly journal dedicated to formal syntax, Devanagari speech processing, acoustic alignment, and morphological parsing for Indian languages.',
+          editorialBoard: ['Prof. Ananya Sharma (IIT Kanpur)', 'Prof. R. K. Verma (JNU)', 'Dr. Sudhir Patel (IIIT Hyderabad)'],
+          currentVolume: 4,
+          latestIssue: 1,
+        },
+        {
+          id: 'journal-environmental-sciences',
+          title: 'WAIMS Journal of Environmental & Water Sciences',
+          type: 'journal',
+          issn: '2583-9128',
+          frequency: 'Biannual (May & November)',
+          description: 'Archival research periodical publishing breakthrough empirical studies in watershed hydrology, nano-filtration, clean potable water systems, and carbon accounting.',
+          editorialBoard: ['Prof. S. N. Mukherjee (TERI)', 'Dr. Meera Nambiar (IISc)', 'Dr. Arvind Swaminathan (IIT Madras)'],
+          currentVolume: 2,
+          latestIssue: 1,
+        },
+        {
+          id: 'magazine-academic-letters',
+          title: 'WAIMS Academic Letters & Scholarly Review',
+          type: 'magazine',
+          issn: '2584-0192',
+          frequency: 'Bimonthly Magazine',
+          description: 'Critiques, commentary, open-access policy analysis, and longform interviews with researchers across Indian higher education institutions.',
+          editorialBoard: ['Dr. Vikram Sengupta (Editor-in-Chief)', 'Kavita Menon (Managing Editor)'],
+          currentVolume: 1,
+          latestIssue: 3,
+        },
+      ];
+    }
+    return [...this.periodicals];
+  }
+
+  public getPeriodicalById(id: string): Periodical | null {
+    return this.getPeriodicals().find((p) => p.id === id) ?? null;
+  }
+
   public getPeriodicalIssues(periodicalId: string): PeriodicalIssue[] {
+    if (!this.issues.has(periodicalId)) {
+      if (periodicalId === 'journal-indic-linguistics') {
+        this.issues.set(periodicalId, [
+          {
+            id: 'issue-jicl-v4-i1',
+            periodicalId,
+            volume: 4,
+            issueNumber: 1,
+            title: 'Devanagari Speech Processing & Phonetic Alignment Algorithms',
+            publicationDate: '2026-01-15',
+            articlesCount: 8,
+          },
+          {
+            id: 'issue-jicl-v3-i4',
+            periodicalId,
+            volume: 3,
+            issueNumber: 4,
+            title: 'Bilingual Syntactic Parsing and Low-Resource Dialectal Modeling',
+            publicationDate: '2025-10-20',
+            articlesCount: 10,
+          },
+          {
+            id: 'issue-jicl-v3-i3',
+            periodicalId,
+            volume: 3,
+            issueNumber: 3,
+            title: 'Paninian Grammar Formalisms in Modern Natural Language Understanding',
+            publicationDate: '2025-07-10',
+            articlesCount: 7,
+          },
+        ]);
+      } else if (periodicalId === 'journal-environmental-sciences') {
+        this.issues.set(periodicalId, [
+          {
+            id: 'issue-jews-v2-i1',
+            periodicalId,
+            volume: 2,
+            issueNumber: 1,
+            title: 'Nanostructured Composites for High-Efficiency Groundwater Remediation',
+            publicationDate: '2025-11-25',
+            articlesCount: 12,
+          },
+          {
+            id: 'issue-jews-v1-i1',
+            periodicalId,
+            volume: 1,
+            issueNumber: 1,
+            title: 'Inaugural Volume: Himalayan Watershed Dynamics and Glacial Melting',
+            publicationDate: '2024-11-15',
+            articlesCount: 9,
+          },
+        ]);
+      } else {
+        this.issues.set(periodicalId, [
+          {
+            id: `issue-${periodicalId}-v1-i1`,
+            periodicalId,
+            volume: 1,
+            issueNumber: 1,
+            title: 'Foundational Issue & Scholarly Essays',
+            publicationDate: '2025-12-01',
+            articlesCount: 6,
+          },
+        ]);
+      }
+    }
     return this.issues.get(periodicalId) ?? [];
   }
 
@@ -481,7 +595,62 @@ export class ScreenApisStore {
   }
 
   public getCallForPapers(periodicalId: string): CallForPapers[] {
+    if (!this.cfps.has(periodicalId)) {
+      if (periodicalId === 'journal-indic-linguistics') {
+        this.cfps.set(periodicalId, [
+          {
+            id: 'cfp-indic-2027-special',
+            periodicalId,
+            title: 'Special Issue on Neural Machine Translation & Low-Resource Indic Dialects',
+            description: 'We invite original research papers addressing zero-shot translation, subword tokenization optimizations, and syntactic transfer across Indian languages.',
+            topics: ['Machine Translation', 'Indic Tokenization', 'Speech Synthesis', 'Corpus Linguistics'],
+            deadline: '2027-01-30',
+            status: 'open',
+          },
+        ]);
+      } else if (periodicalId === 'journal-environmental-sciences') {
+        this.cfps.set(periodicalId, [
+          {
+            id: 'cfp-water-2027',
+            periodicalId,
+            title: 'Advances in Solar-Assisted Desalination and Industrial Effluent Treatment',
+            description: 'Submissions wanted on novel membrane designs, sustainable water recycling, and life-cycle ecological assessments for arid zone applications.',
+            topics: ['Solar Desalination', 'Effluent Recycling', 'Polymer Membranes', 'Environmental Policy'],
+            deadline: '2027-03-31',
+            status: 'open',
+          },
+        ]);
+      } else {
+        this.cfps.set(periodicalId, [
+          {
+            id: `cfp-${periodicalId}-general`,
+            periodicalId,
+            title: 'General Call for Scholarly Essays and Review Articles',
+            description: 'Open submissions accepted for upcoming volume on academic integrity and open-access publishing models in higher education.',
+            topics: ['Academic Integrity', 'Open Science', 'Peer Review Reform'],
+            deadline: '2026-12-31',
+            status: 'open',
+          },
+        ]);
+      }
+    }
     return this.cfps.get(periodicalId) ?? [];
+  }
+
+  public getAllCallForPapers(): Array<CallForPapers & { periodicalTitle: string; issn: string }> {
+    const periodicals = this.getPeriodicals();
+    const result: Array<CallForPapers & { periodicalTitle: string; issn: string }> = [];
+    for (const p of periodicals) {
+      const calls = this.getCallForPapers(p.id);
+      for (const c of calls) {
+        result.push({
+          ...c,
+          periodicalTitle: p.title,
+          issn: p.issn,
+        });
+      }
+    }
+    return result;
   }
 
   public addCallForPapers(cfp: CallForPapers): CallForPapers {

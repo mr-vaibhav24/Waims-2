@@ -122,6 +122,19 @@ export const CopyrightRegistrationSchema = z.object({
 export type CopyrightRegistration = z.infer<typeof CopyrightRegistrationSchema>;
 
 // P7-T09: Journal & Magazine Periodicals
+export const PeriodicalSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  type: z.enum(['journal', 'magazine']),
+  issn: z.string().min(8),
+  frequency: z.string(),
+  description: z.string(),
+  editorialBoard: z.array(z.string()).default([]),
+  currentVolume: z.number().int().positive(),
+  latestIssue: z.number().int().positive(),
+});
+export type Periodical = z.infer<typeof PeriodicalSchema>;
+
 export const PeriodicalIssueSchema = z.object({
   id: z.string().min(1),
   periodicalId: z.string().min(1),
