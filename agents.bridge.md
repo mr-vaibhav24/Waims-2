@@ -4133,4 +4133,24 @@ Status:
 Next Target in Sprint 2:
 - P7-T09: Journals, Periodicals & Calls for Papers archive (/periodicals, CFP desk).
 
+[2026-11-22 22:47 IST] VAIBHAV · SPRINT 2 PROGRESS UPDATE (P7-T09 COMPLETED)
+Status:
+- P7-T09 (Journals, Periodicals & Calls for Papers): 100% COMPLETE (3/3 sub-tasks ticked).
+  * Public Periodicals Archive (`/periodicals`) with tab switching (Journals, Magazines, CFPs), search, and issue shelves.
+  * Individual journal/periodical detail page (`/periodicals/[id]`) with ISSN verification, editorial board, and volume archive.
+  * Interactive Call for Papers (CFP) desk with topic tags, deadline countdowns, and manuscript proposal submission modal.
+  * Schema.org `Periodical` structured data with ISSN metadata.
+  * Endpoints: `GET /api/periodicals`, `GET /api/periodicals/cfp`, `GET /api/periodicals/[id]/issues`, `GET /api/periodicals/[id]/cfp`.
+  * Verified with unit tests (`periodicals.test.ts`), typecheck clean.
+- Claude QC Backlog: .status/claude-qc-backlog.md updated with inspection routes for P7-T09.
+
+Sprint 2 Status Summary:
+- P3-T09: Author Analytics Dashboard Bento & CSV Export (3/3 done)
+- P4-T07: Institution Research Dashboard & NAAC/NIRF Exports (3/3 done)
+- P4-T06: SDUI Profile Page Builder - Puck + Liquid (4/4 done)
+- P5-T09: Press Release Add-on & Public Newsroom (2/2 done)
+- P7-T09: Journals, Periodicals & Calls for Papers (3/3 done)
+All 5 Phase Dashboards & Publishing Screens in Sprint 2 are 100% complete, verified with tests, and live on GitHub!
+
+
 

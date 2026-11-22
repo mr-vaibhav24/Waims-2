@@ -204,4 +204,24 @@
 
 ---
 
+### 12. P7-T09: Journals, Periodicals & Calls for Papers (CFP) Archive
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/periodicals` and `/periodicals/journal-indic-linguistics`
+- **Key Features Implemented**:
+  - Public Periodicals index with tabs: 'All Periodicals', 'Peer-Reviewed Journals', 'Academic Magazines', 'Calls for Papers (CFP)'.
+  - Search bar filtering by title, ISSN, and subject topics.
+  - ISSN registration badges and publication frequency tags.
+  - Editorial board directory and published issue archive per periodical with volume, issue number, article counts, and publication date.
+  - Dedicated Call for Papers (CFP) desk with deadline tracking, topic tags, and interactive paper proposal submission modal with double-blind review disclaimer.
+  - Single periodical page (`/periodicals/[id]`) with aims & scope, editorial board, active CFPs, and volume-issue archive.
+  - `schema.org` Periodical structured data with publisher and ISSN tags.
+  - Store & API routes: `GET /api/periodicals`, `GET /api/periodicals/cfp`, `GET /api/periodicals/[id]/issues`, `GET /api/periodicals/[id]/cfp`.
+- **Claude Art-Direction Checklist**:
+  - [ ] Inspect Periodicals card grid spacing and border tokens (`p-card-bg`, `p-border`).
+  - [ ] Review issue archive pills and volume/issue typography contrast.
+  - [ ] Check submission modal validation and feedback state.
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
 *(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*
