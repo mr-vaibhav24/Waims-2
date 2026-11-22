@@ -33,7 +33,10 @@ export default async function InstitutionDetail({ params }: { params: Promise<{ 
         <Link href="/admin/institutions" className="p-back" aria-label="Back to institutions"><ArrowLeft size={18} strokeWidth={1.75} /></Link>
         <h1 className="truncate">{i.name}</h1>
         <span className={`p-badge ${tone}`}>{label}</span>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <Link href={`/admin/institutions/${id}/research`} className="p-btn secondary slim">
+            Research & NAAC/NIRF
+          </Link>
           <Link href={`/admin/institutions/${id}/reviews`} className="p-btn primary slim">
             Manuscript Review Desk
           </Link>

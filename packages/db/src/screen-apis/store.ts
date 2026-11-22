@@ -10,6 +10,8 @@ import type {
   CallForPapers,
   SubmitReviewInput,
   ChapterReviewAction,
+  InstitutionResearchPublication,
+  InstitutionResearchSummary,
 } from '@waims/types';
 
 export class ScreenApisStore {
@@ -21,6 +23,7 @@ export class ScreenApisStore {
   private copyrights = new Map<string, CopyrightRegistration>();
   private issues = new Map<string, PeriodicalIssue[]>();
   private cfps = new Map<string, CallForPapers[]>();
+  private researchPublications = new Map<string, InstitutionResearchPublication[]>();
   private chapterQueues = new Map<string, Array<{
     id: string;
     bookId: string;
@@ -46,6 +49,7 @@ export class ScreenApisStore {
     this.copyrights.clear();
     this.issues.clear();
     this.cfps.clear();
+    this.researchPublications.clear();
     this.chapterQueues.clear();
     this.chapterReviewHistory = [];
   }
@@ -441,6 +445,188 @@ export class ScreenApisStore {
     current.push(cfp);
     this.cfps.set(cfp.periodicalId, current);
     return cfp;
+  }
+
+  // P4-T07 Institution Research & NAAC/NIRF Output
+  public getInstitutionResearch(
+    institutionId: string,
+    filters: { department?: string; year?: number; type?: string } = {}
+  ): { summary: InstitutionResearchSummary; publications: InstitutionResearchPublication[] } {
+    let list = this.researchPublications.get(institutionId);
+    if (!list) {
+      list = [
+        {
+          id: 'res-pub-001',
+          institutionId,
+          title: 'Deep Multi-lingual Sequence Models for Indic Scripts',
+          authors: ['Dr. Ramesh Kulkarni', 'Prof. Arvind Sharma'],
+          department: 'Computer Science & Engineering',
+          year: 2025,
+          type: 'monograph',
+          isbn: '978-93-5493-102-1',
+          doi: '10.5555/waims.2025.indic.001',
+          qrateGrade: 'A+',
+          publisher: 'WAIMS Academic Press',
+          views: 1420,
+          reads: 890,
+          listenMinutes: 320,
+          citationCount: 14,
+          publishedAt: '2025-03-15T00:00:00.000Z',
+        },
+        {
+          id: 'res-pub-002',
+          institutionId,
+          title: 'Nanostructured Composites for High-Efficiency Water Filtration',
+          authors: ['Dr. Meera Swaminathan', 'Dr. Anand Verma'],
+          department: 'Chemical Engineering',
+          year: 2025,
+          type: 'book',
+          isbn: '978-93-5493-103-8',
+          doi: '10.5555/waims.2025.nano.002',
+          qrateGrade: 'A+',
+          publisher: 'WAIMS Academic Press',
+          views: 980,
+          reads: 610,
+          listenMinutes: 140,
+          citationCount: 8,
+          publishedAt: '2025-06-20T00:00:00.000Z',
+        },
+        {
+          id: 'res-pub-003',
+          institutionId,
+          title: 'Contemporary Agrarian Economics and Climate Adaptation in Central India',
+          authors: ['Prof. Sunita Deshmukh'],
+          department: 'Economics & Rural Development',
+          year: 2024,
+          type: 'edited_volume',
+          isbn: '978-93-5493-104-5',
+          doi: '10.5555/waims.2024.agri.003',
+          qrateGrade: 'A',
+          publisher: 'WAIMS Academic Press',
+          views: 2100,
+          reads: 1350,
+          listenMinutes: 480,
+          citationCount: 22,
+          publishedAt: '2024-11-10T00:00:00.000Z',
+        },
+        {
+          id: 'res-pub-004',
+          institutionId,
+          title: 'Quantum Algorithms for Discrete Optimization in Grid Computing',
+          authors: ['Dr. Rajeshwari Patel', 'Dr. Alok Sen'],
+          department: 'Computer Science & Engineering',
+          year: 2024,
+          type: 'conference_proceeding',
+          isbn: '978-93-5493-105-2',
+          doi: '10.5555/waims.2024.quantum.004',
+          qrateGrade: 'A',
+          publisher: 'WAIMS Academic Press',
+          views: 740,
+          reads: 420,
+          listenMinutes: 90,
+          citationCount: 6,
+          publishedAt: '2024-08-05T00:00:00.000Z',
+        },
+        {
+          id: 'res-pub-005',
+          institutionId,
+          title: 'Post-Colonial Historiography in Regional Indian Literature',
+          authors: ['Dr. Kavita Bansal'],
+          department: 'Humanities & Social Sciences',
+          year: 2023,
+          type: 'book',
+          isbn: '978-93-5493-106-9',
+          doi: '10.5555/waims.2023.history.005',
+          qrateGrade: 'B',
+          publisher: 'WAIMS Academic Press',
+          views: 1150,
+          reads: 710,
+          listenMinutes: 210,
+          citationCount: 11,
+          publishedAt: '2023-04-12T00:00:00.000Z',
+        },
+      ];
+      this.researchPublications.set(institutionId, list);
+    }
+
+    const allDepts = Array.from(new Set(list.map((p) => p.department))).sort();
+    const allYears = Array.from(new Set(list.map((p) => p.year))).sort((a, b) => b - a);
+
+    const filtered = list.filter((p) => {
+      if (filters.department && p.department !== filters.department) return false;
+      if (filters.year && p.year !== filters.year) return false;
+      if (filters.type && p.type !== filters.type) return false;
+      return true;
+    });
+
+    const activeScholars = new Set(filtered.flatMap((p) => p.authors)).size;
+    const qrateDistribution: { 'A+': number; 'A': number; 'B': number; 'Pending': number } = {
+      'A+': 0,
+      'A': 0,
+      'B': 0,
+      'Pending': 0,
+    };
+    let totalViews = 0;
+    let totalReads = 0;
+    let totalListenMinutes = 0;
+    let isbnCount = 0;
+    let doiCount = 0;
+
+    for (const p of filtered) {
+      qrateDistribution[p.qrateGrade] = (qrateDistribution[p.qrateGrade] || 0) + 1;
+      totalViews += p.views;
+      totalReads += p.reads;
+      totalListenMinutes += p.listenMinutes;
+      if (p.isbn) isbnCount++;
+      if (p.doi) doiCount++;
+    }
+
+    const summary: InstitutionResearchSummary = {
+      institutionId,
+      totalPublications: filtered.length,
+      isbnCount,
+      doiCount,
+      activeScholars,
+      qrateDistribution,
+      totalViews,
+      totalReads,
+      totalListenMinutes,
+      departments: allDepts,
+      years: allYears,
+    };
+
+    return { summary, publications: filtered };
+  }
+
+  public getInstitutionResearchCsv(
+    institutionId: string,
+    format: 'naac' | 'nirf' | 'general' = 'general'
+  ): string {
+    const { publications } = this.getInstitutionResearch(institutionId);
+    if (format === 'naac') {
+      const header = 'Sl No,Title of Paper / Book,Authors,Department,Year of Publication,ISBN / ISSN,Publisher,DOI / Web Link,Qrate Grade';
+      const rows = publications.map((p, idx) => {
+        const authors = `"${p.authors.join('; ')}"`;
+        const title = `"${p.title.replace(/"/g, '""')}"`;
+        return `${idx + 1},${title},${authors},"${p.department}",${p.year},"${p.isbn ?? ''}","${p.publisher}","https://doi.org/${p.doi ?? ''}",${p.qrateGrade}`;
+      });
+      return [header, ...rows].join('\r\n');
+    }
+
+    if (format === 'nirf') {
+      const header = 'Sl No,Title,Faculty Authors,Department,Year,Publication Type,Identifier (ISBN/DOI),Citations,Total Read Count';
+      const rows = publications.map((p, idx) => {
+        const idStr = p.doi ? `DOI: ${p.doi}` : p.isbn ? `ISBN: ${p.isbn}` : 'N/A';
+        return `${idx + 1},"${p.title.replace(/"/g, '""')}","${p.authors.join(', ')}","${p.department}",${p.year},"${p.type}","${idStr}",${p.citationCount},${p.reads}`;
+      });
+      return [header, ...rows].join('\r\n');
+    }
+
+    const header = 'ID,Title,Authors,Department,Year,Type,ISBN,DOI,Qrate Grade,Views,Reads,Listen Minutes,Citations';
+    const rows = publications.map((p) => {
+      return `"${p.id}","${p.title.replace(/"/g, '""')}","${p.authors.join('; ')}","${p.department}",${p.year},"${p.type}","${p.isbn ?? ''}","${p.doi ?? ''}",${p.qrateGrade},${p.views},${p.reads},${p.listenMinutes},${p.citationCount}`;
+    });
+    return [header, ...rows].join('\r\n');
   }
 }
 

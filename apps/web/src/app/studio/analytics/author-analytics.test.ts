@@ -8,9 +8,6 @@ describe('P3-T09 Author Analytics Dashboard & Export', () => {
     { id: 'book-001', title: 'The Silent Valley' },
     { id: 'book-002', title: 'Whispering Winds' }
   ];
-  const otherBooks = [
-    { id: 'book-999', title: 'Secret Stranger Book' }
-  ];
 
   beforeEach(() => {
     engine = new AnalyticsEngine();

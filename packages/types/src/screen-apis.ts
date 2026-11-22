@@ -144,3 +144,43 @@ export const CallForPapersSchema = z.object({
 });
 export type CallForPapers = z.infer<typeof CallForPapersSchema>;
 
+// P4-T07: Institution Research Output & Accreditation
+export const InstitutionResearchPublicationSchema = z.object({
+  id: z.string().min(1),
+  institutionId: z.string().min(1),
+  title: z.string().min(1),
+  authors: z.array(z.string()).min(1),
+  department: z.string().min(1),
+  year: z.number().int(),
+  type: z.enum(['book', 'monograph', 'edited_volume', 'conference_proceeding']),
+  isbn: z.string().optional(),
+  doi: z.string().optional(),
+  qrateGrade: z.enum(['A+', 'A', 'B', 'Pending']).default('A'),
+  publisher: z.string().default('WAIMS Academic Press'),
+  views: z.number().int().nonnegative().default(0),
+  reads: z.number().int().nonnegative().default(0),
+  listenMinutes: z.number().nonnegative().default(0),
+  citationCount: z.number().int().nonnegative().default(0),
+  publishedAt: z.string(),
+});
+export type InstitutionResearchPublication = z.infer<typeof InstitutionResearchPublicationSchema>;
+
+export interface InstitutionResearchSummary {
+  institutionId: string;
+  totalPublications: number;
+  isbnCount: number;
+  doiCount: number;
+  activeScholars: number;
+  qrateDistribution: {
+    'A+': number;
+    'A': number;
+    'B': number;
+    'Pending': number;
+  };
+  totalViews: number;
+  totalReads: number;
+  totalListenMinutes: number;
+  departments: string[];
+  years: number[];
+}
+
