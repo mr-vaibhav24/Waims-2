@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { defaultInstitutionEngine } from '@waims/db';
+import { defaultInstitutionEngine, ensureFullDemoSeeded } from '@waims/db';
 import { Building2, Search } from 'lucide-react';
 import { Dropdown } from '@waims/ui';
 
@@ -13,6 +13,7 @@ const VERIFY_TONE: Record<string, [string, string]> = { verified: ['ok', 'Verifi
 const quota = (used: number, limit: number) => (limit < 0 ? `${used} / unlimited` : `${used} / ${limit}`);
 
 export default async function InstitutionsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
+  await ensureFullDemoSeeded();
   const sp = await searchParams;
   const q = (sp.q ?? '').trim().slice(0, 100);
   const status = ['verified', 'pending', 'rejected'].includes(sp.status ?? '') ? sp.status : undefined;

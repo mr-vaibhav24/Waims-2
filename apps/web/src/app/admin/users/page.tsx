@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { defaultAuthEngine } from '@waims/db';
+import { defaultAuthEngine, ensureFullDemoSeeded } from '@waims/db';
 import { can, UserRoleSchema, type UserRole } from '@waims/types';
 import { Search, ShieldCheck, Users } from 'lucide-react';
 import { Dropdown } from '@waims/ui';
@@ -14,6 +14,7 @@ import { RoleSelect } from './role-select';
 export const dynamic = 'force-dynamic';
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; role?: string; page?: string }> }) {
+  await ensureFullDemoSeeded();
   const sp = await searchParams;
   const access = await getPanelAccess();
   const canEdit = can({ id: access.user.id, role: access.user.role as UserRole }, 'admin.roles.manage');

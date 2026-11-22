@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   RegisterRequest,
   LoginRequest,
@@ -243,6 +245,111 @@ export function verifySignedSessionToken(token: string): { userId: string; role:
   }
 }
 
+const STORAGE_DIR = path.resolve(process.cwd(), '.waims_store');
+const USERS_FILE = path.join(STORAGE_DIR, 'users.json');
+
+const DEFAULT_SYSTEM_USERS: Array<Omit<StoredUser, 'createdAt'> & { createdAt: string }> = [
+  {
+    id: 'user-super-admin-01',
+    name: 'Vaibhav Chordia',
+    email: 'vaibhav.chordia24@gmail.com',
+    role: 'super_admin',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: 'user-nexusmundi-01',
+    name: 'Nexusmundi International',
+    email: 'inexusmundi@gmail.com',
+    role: 'author',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: 'user-vaibhav-col-01',
+    name: 'Vaibhav collection',
+    email: 'vaibhavcollection29@gmail.com',
+    role: 'author',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000002',
+    name: 'Prisha Jain',
+    email: 'prisha.jain@waims.org',
+    role: 'author',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000004',
+    name: 'Prof. Meenakshi Sundaram',
+    email: 'dr.meenakshi@iisc.ac.in',
+    role: 'senior_editor',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000001',
+    name: 'Dr. K. S. Iyer',
+    email: 'dr.ks.iyer@waims.org',
+    role: 'junior_editor',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000003',
+    name: 'Prof. Rameshwar Sen',
+    email: 'prof.rameshwar@waims.org',
+    role: 'qrate_assessor',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000005',
+    name: 'Vikram Seth',
+    email: 'vikram.seth@waims.org',
+    role: 'proofreader',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000006',
+    name: 'Dr. Ananya Sengupta',
+    email: 'ananya.sengupta@waims.org',
+    role: 'author',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000007',
+    name: 'Prof. T. N. Ramanathan',
+    email: 'prof.ramanathan@waims.org',
+    role: 'institution_member',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000008',
+    name: 'Siddharth Oberoi',
+    email: 'siddharth.oberoi@waims.org',
+    role: 'author',
+    emailVerified: true,
+    twoFactorEnabled: false,
+    createdAt: '2026-11-22T00:00:00.000Z',
+  },
+];
+
 export class InMemoryAuthEngine {
   private users: Map<string, StoredUser> = new Map();
   private usersByEmail: Map<string, string> = new Map();
@@ -253,6 +360,60 @@ export class InMemoryAuthEngine {
 
   constructor() {
     this.lockoutManager = new AccountLockoutManager();
+    this.loadPersistedUsers();
+  }
+
+  private loadPersistedUsers(): void {
+    try {
+      if (fs.existsSync(USERS_FILE)) {
+        const raw = fs.readFileSync(USERS_FILE, 'utf-8');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          for (const u of parsed) {
+            const user: StoredUser = {
+              ...u,
+              createdAt: new Date(u.createdAt || Date.now()),
+            };
+            this.users.set(user.id, user);
+            this.usersByEmail.set(user.email.toLowerCase(), user.id);
+          }
+          // Ensure all default system users also exist if missing
+          for (const def of DEFAULT_SYSTEM_USERS) {
+            const emailKey = def.email.toLowerCase();
+            if (!this.usersByEmail.has(emailKey)) {
+              const u: StoredUser = { ...def, createdAt: new Date(def.createdAt) };
+              this.users.set(u.id, u);
+              this.usersByEmail.set(emailKey, u.id);
+            }
+          }
+          return;
+        }
+      }
+    } catch {
+      // fallback to in-memory initialization
+    }
+
+    for (const def of DEFAULT_SYSTEM_USERS) {
+      const u: StoredUser = { ...def, createdAt: new Date(def.createdAt) };
+      this.users.set(u.id, u);
+      this.usersByEmail.set(def.email.toLowerCase(), u.id);
+    }
+    this.persistUsers();
+  }
+
+  private persistUsers(): void {
+    try {
+      if (!fs.existsSync(STORAGE_DIR)) {
+        fs.mkdirSync(STORAGE_DIR, { recursive: true });
+      }
+      const data = Array.from(this.users.values()).map((u) => ({
+        ...u,
+        createdAt: u.createdAt.toISOString(),
+      }));
+      fs.writeFileSync(USERS_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    } catch {
+      // ignore write errors in restricted sandboxes
+    }
   }
 
   public register(req: RegisterRequest): { user: StoredUser } {
@@ -276,6 +437,7 @@ export class InMemoryAuthEngine {
 
     this.users.set(id, user);
     this.usersByEmail.set(emailKey, id);
+    this.persistUsers();
     return { user };
   }
 
@@ -526,7 +688,7 @@ export class InMemoryAuthEngine {
     const configuredAdmin = process.env.ADMIN_EMAIL?.toLowerCase() || process.env.ADMIN_CONTACT_EMAIL?.toLowerCase();
     const isSuperAdminEmail =
       (configuredAdmin && emailKey === configuredAdmin) ||
-      emailKey.includes('vaibhav') ||
+      emailKey === 'vaibhav.chordia24@gmail.com' ||
       emailKey.startsWith('admin@');
 
     const assignedRole: UserRole = isSuperAdminEmail ? 'super_admin' : 'author';
@@ -552,6 +714,7 @@ export class InMemoryAuthEngine {
       this.users.set(id, user);
       this.usersByEmail.set(emailKey, id);
     }
+    this.persistUsers();
 
     // Google OAuth satisfies external multi-factor authentication
     const must2FA = user.twoFactorEnabled;
@@ -697,6 +860,7 @@ export class InMemoryAuthEngine {
 
     const previousRole = target.role;
     target.role = newRole;
+    this.persistUsers();
     return {
       ok: true,
       previousRole,

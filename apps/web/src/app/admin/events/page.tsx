@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { defaultPublicEventStore } from '@waims/db';
+import { defaultPublicEventStore, ensureFullDemoSeeded } from '@waims/db';
 import { CalendarPlus, CalendarRange, MapPin, Video } from 'lucide-react';
 import { getPanelAccess } from '../../../components/panel/guard';
 
@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const TONE: Record<string, [string, string]> = { draft: ['', 'Draft'], published: ['ok', 'Live'], closed: ['warn', 'Closed'] };
 
 export default async function AdminEvents() {
+  await ensureFullDemoSeeded();
   await getPanelAccess();
   const events = defaultPublicEventStore.listAllForStaff().sort((a, b) => b.startsAt.localeCompare(a.startsAt));
   const fmt = (iso: string, tz: string) => new Date(iso).toLocaleString('en-IN', { timeZone: tz, day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });

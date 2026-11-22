@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { defaultBlankBookStore } from '@waims/db';
+import { defaultBlankBookStore, ensureFullDemoSeeded } from '@waims/db';
 import { Book } from 'lucide-react';
 
 /* Panel: all blank books with fill level, acceptance and status (P1-T12 data). */
@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 
 const TONE: Record<string, string> = { open: 'ok', filling: 'info', full: 'warn', closed: '', launched: 'brand', draft: '' };
 
-export default function BooksPage() {
+export default async function BooksPage() {
+  await ensureFullDemoSeeded();
   const books = defaultBlankBookStore.listBooks();
   return (
     <>

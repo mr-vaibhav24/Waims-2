@@ -15,6 +15,8 @@ import { defaultPaymentEngine } from '../payments/index';
 import { defaultAuthorEarningsStore } from '../site-settings/store';
 import { defaultStudioDraftStore } from '../studio-drafts/store';
 import { defaultCoverStudioStore } from '../cover-studio/store';
+import { defaultInstitutionEngine } from '../institutions/index';
+import { defaultBlankBookStore } from '../blank-books/store';
 
 export interface DemoSeedResult {
   success: boolean;
@@ -75,8 +77,10 @@ let g_fullDemoSeeded = false;
 
 export async function ensureFullDemoSeeded(env: Record<string, string | undefined> = process.env): Promise<void> {
   if (g_fullDemoSeeded) return;
+  if (env.WAIMS_DISABLE_DEMO === '1') return;
   try {
-    await seedDemoDataThroughStores(env);
+    const seedEnv = { ...env, WAIMS_FORCE_DEMO: '1' };
+    await seedDemoDataThroughStores(seedEnv);
     g_fullDemoSeeded = true;
   } catch (err) {
     console.error('ensureFullDemoSeeded failed:', err);
@@ -110,6 +114,9 @@ export async function seedDemoDataThroughStores(
   const indicNlpBookId = '00000000-0000-4000-8000-000000000703';
   const microgridBookId = '00000000-0000-4000-8000-000000000704';
   const desertFolkloreBookId = '00000000-0000-4000-8000-000000000705';
+  const genomicBioethicsBookId = '00000000-0000-4000-8000-000000000706';
+  const vedicMathVlsiBookId = '00000000-0000-4000-8000-000000000707';
+  const deeptechEcosystemBookId = '00000000-0000-4000-8000-000000000708';
 
   // 1. Editors: 1 Senior + 2 Junior
   const seniorEditorId = '00000000-0000-4000-8000-000000000801';
@@ -178,6 +185,18 @@ export async function seedDemoDataThroughStores(
   const authorVikram = {
     id: '00000000-0000-4000-8000-000000000005',
     name: 'Vikram Seth',
+  };
+  const authorAnanya = {
+    id: '00000000-0000-4000-8000-000000000006',
+    name: 'Dr. Ananya Sengupta',
+  };
+  const authorRamanathan = {
+    id: '00000000-0000-4000-8000-000000000007',
+    name: 'Prof. T. N. Ramanathan',
+  };
+  const authorSiddharth = {
+    id: '00000000-0000-4000-8000-000000000008',
+    name: 'Siddharth Oberoi',
   };
 
   // 3. Register 5 Full Publications in Downloads & Print Store with rich text for Flipbook Reader
@@ -348,6 +367,73 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     ],
   });
 
+  defaultDownloadsPrintStore.registerPublishedBook({
+    id: genomicBioethicsBookId,
+    slug: 'demo-genomic-data-sovereignty',
+    ownerId: authorAnanya.id,
+    title: 'DEMO · Genomic Data Sovereignty & DPDP Bioethics',
+    authorName: authorAnanya.name,
+    isbn: '978-93-90006-06-6',
+    isPaid: true,
+    allowDownload: true,
+    chapters: [
+      {
+        id: 'demo-ch-genomic-01',
+        title: 'DEMO · Genomic Privacy Architectures under DPDP 2023',
+        order: 1,
+        contentHtml: `<h3>Biometric Inviolability and Genomic Rights</h3>
+<p>As genomic sequencing costs plummet, the preservation of personal genetic data rights under India's Digital Personal Data Protection (DPDP) Act of 2023 becomes imperative. Genomic data is permanently identificatory and familial.</p>`,
+      },
+      {
+        id: 'demo-ch-genomic-02',
+        title: 'DEMO · Informed Consent Models for Population Biobanks',
+        order: 2,
+        contentHtml: `<h3>Dynamic Consent and Data Governance</h3>
+<p>Traditional static consent forms are insufficient for longitudinal biobanking studies. We propose an auditable, cryptographic dynamic consent protocol ensuring donor autonomy.</p>`,
+      },
+    ],
+  });
+
+  defaultDownloadsPrintStore.registerPublishedBook({
+    id: vedicMathVlsiBookId,
+    slug: 'demo-vedic-mathematics-vlsi',
+    ownerId: authorRamanathan.id,
+    title: 'DEMO · Vedic Mathematics & High-Speed VLSI Cryptography',
+    authorName: authorRamanathan.name,
+    isbn: '978-93-90007-07-7',
+    isPaid: true,
+    allowDownload: true,
+    chapters: [
+      {
+        id: 'demo-ch-vedic-01',
+        title: 'DEMO · Urdhva-Tiryagbhyam Sutra for Asymmetric Multipliers',
+        order: 1,
+        contentHtml: `<h3>Vertically and Crosswise High-Speed Microarchitecture</h3>
+<p>The Urdhva-Tiryagbhyam algorithm provides parallel cross-multiplication pipelines that minimize propagation delay in digital signal processing and elliptic curve cryptographic co-processors.</p>`,
+      },
+    ],
+  });
+
+  defaultDownloadsPrintStore.registerPublishedBook({
+    id: deeptechEcosystemBookId,
+    slug: 'demo-indian-deeptech-ecosystems',
+    ownerId: authorSiddharth.id,
+    title: 'DEMO · Indian Deep-Tech Ecosystems: Capital & Commercialization',
+    authorName: authorSiddharth.name,
+    isbn: '978-93-90008-08-8',
+    isPaid: false,
+    allowDownload: true,
+    chapters: [
+      {
+        id: 'demo-ch-deeptech-01',
+        title: 'DEMO · Navigating the Valley of Death for Lab-to-Market Spinouts',
+        order: 1,
+        contentHtml: `<h3>Translational Research and Patient Venture Capital</h3>
+<p>Deep-tech commercialization requires specialized patient capital, academic incubator infrastructure, and streamlined regulatory clearance matrices to scale from patent to production.</p>`,
+      },
+    ],
+  });
+
   // 4. Register in Page Data Service for Public Catalogue & Reader
   const allDemoBooks = [
     { id: paidBookId, slug: 'demo-classical-indian-philosophy', title: 'DEMO · Classical Indian Philosophy: Nyaya and Advaita', author: authorIyer, isPaid: true },
@@ -355,6 +441,9 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     { id: microgridBookId, slug: 'demo-renewable-microgrids-south-asia', title: 'DEMO · Renewable Microgrid Resilience in South Asia', author: authorRamesh, isPaid: true },
     { id: freeBookId, slug: 'demo-quantum-computing-architectures', title: 'DEMO · Quantum Computing Architectures & Surface Codes', author: authorMeenakshi, isPaid: false },
     { id: desertFolkloreBookId, slug: 'demo-voices-of-the-thar-desert', title: 'DEMO · Voices of the Thar Desert: Oral Traditions & Epics', author: authorVikram, isPaid: false },
+    { id: genomicBioethicsBookId, slug: 'demo-genomic-data-sovereignty', title: 'DEMO · Genomic Data Sovereignty & DPDP Bioethics', author: authorAnanya, isPaid: true },
+    { id: vedicMathVlsiBookId, slug: 'demo-vedic-mathematics-vlsi', title: 'DEMO · Vedic Mathematics & High-Speed VLSI Cryptography', author: authorRamanathan, isPaid: true },
+    { id: deeptechEcosystemBookId, slug: 'demo-indian-deeptech-ecosystems', title: 'DEMO · Indian Deep-Tech Ecosystems: Capital & Commercialization', author: authorSiddharth, isPaid: false },
   ];
 
   for (const b of allDemoBooks) {
@@ -538,6 +627,10 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     { id: 'qr-demo-002', bookId: microgridBookId, title: 'DEMO · Renewable Microgrid Resilience in South Asia', score: 8.8, band: 'Q1', status: 'confirmed' as const, assessor: 'DEMO · Dr. Aris Thorne' },
     { id: 'qr-demo-003', bookId: indicNlpBookId, title: 'DEMO · Devanagari Typography & Indic NLP', score: 8.4, band: 'Q2', status: 'draft' as const, assessor: null },
     { id: 'qr-demo-004', bookId: desertFolkloreBookId, title: 'DEMO · Voices of the Thar Desert: Oral Traditions & Epics', score: 7.9, band: 'Q2', status: 'draft' as const, assessor: null },
+    { id: 'qr-demo-005', bookId: freeBookId, title: 'DEMO · Quantum Computing Architectures & Surface Codes', score: 9.5, band: 'Q1', status: 'confirmed' as const, assessor: 'DEMO · Dr. Aris Thorne' },
+    { id: 'qr-demo-006', bookId: genomicBioethicsBookId, title: 'DEMO · Genomic Data Sovereignty & DPDP Bioethics', score: 8.7, band: 'Q1', status: 'confirmed' as const, assessor: 'DEMO · Dr. Elena Rostova' },
+    { id: 'qr-demo-007', bookId: vedicMathVlsiBookId, title: 'DEMO · Vedic Mathematics & High-Speed VLSI Cryptography', score: 9.1, band: 'Q1', status: 'confirmed' as const, assessor: 'DEMO · Maya Patel' },
+    { id: 'qr-demo-008', bookId: deeptechEcosystemBookId, title: 'DEMO · Indian Deep-Tech Ecosystems: Capital & Commercialization', score: 8.6, band: 'Q2', status: 'draft' as const, assessor: null },
   ];
 
   for (const q of qrateDefs) {
@@ -847,6 +940,98 @@ Through this rigorous inferential scaffold, knowledge transcends mere psychologi
     },
     { id: authorIyer.id, role: 'author' }
   );
+
+  // 15. Thematic Blank Books for Admin Books Panel
+  defaultBlankBookStore.seed();
+
+  // 16. Research Institutions for Admin Institutions Panel
+  const existingInstitutions = defaultInstitutionEngine.listInstitutions({ pageSize: 10 }).items;
+  if (existingInstitutions.length === 0) {
+    const inst1 = defaultInstitutionEngine.createInstitution({
+      name: 'Indian Institute of Science (IISc Bangalore)',
+      domain: 'iisc.ac.in',
+      contactEmail: 'admin.research@iisc.ac.in',
+      billingOwnerId: seniorEditorId,
+      planId: 'academic_institution',
+      address: 'CV Raman Rd, Bengaluru, Karnataka 560012',
+    });
+    defaultInstitutionEngine.verifyDomain(inst1.id);
+
+    const inst2 = defaultInstitutionEngine.createInstitution({
+      name: 'Indian Institute of Technology Delhi (IITD)',
+      domain: 'iitd.ac.in',
+      contactEmail: 'dean.acad@iitd.ac.in',
+      billingOwnerId: authorIyer.id,
+      planId: 'academic_institution',
+      address: 'Hauz Khas, New Delhi 110016',
+    });
+    defaultInstitutionEngine.verifyDomain(inst2.id);
+
+    const inst3 = defaultInstitutionEngine.createInstitution({
+      name: 'Jawaharlal Nehru University (JNU New Delhi)',
+      domain: 'jnu.ac.in',
+      contactEmail: 'rector@jnu.ac.in',
+      billingOwnerId: juniorEditorId1,
+      planId: 'academic_institution',
+      address: 'New Mehrauli Rd, JNU Ring Rd, New Delhi 110067',
+    });
+    defaultInstitutionEngine.verifyDomain(inst3.id);
+
+    defaultInstitutionEngine.createInstitution({
+      name: 'Banaras Hindu University (BHU Varanasi)',
+      domain: 'bhu.ac.in',
+      contactEmail: 'registrar@bhu.ac.in',
+      billingOwnerId: juniorEditorId2,
+      planId: 'academic_institution',
+      address: 'Ajagara, Varanasi, Uttar Pradesh 221005',
+    });
+  }
+
+  // 17. Additional Public Events
+  const eventSlug2 = 'demo-indic-typesetting-symposium-2026';
+  if (!defaultPublicEventStore.getBySlug(eventSlug2, true)) {
+    defaultPublicEventStore.create(
+      {
+        slug: eventSlug2,
+        title: 'DEMO · Indic Typesetting, HarfBuzz & Digital Humanities Symposium',
+        summary: 'Deep dive into complex Devanagari script rendering, OpenType ligatures, and font engineering.',
+        description: 'Scholarly seminar featuring typographers and computational linguists.',
+        format: 'in_person',
+        status: 'published',
+        startsAt: new Date(Date.now() + 45 * 86_400_000).toISOString(),
+        endsAt: new Date(Date.now() + 46 * 86_400_000).toISOString(),
+        timezone: 'Asia/Kolkata',
+        locationName: 'India International Centre, New Delhi',
+        locationUrl: 'https://maps.google.com/?q=IIC+Delhi',
+        registrationUrl: 'https://waims.org/events/demo-indic-typesetting-symposium-2026/register',
+        organizerName: 'Indic Linguistics Society',
+      },
+      seniorEditorId
+    );
+    defaultPublicEventStore.publishBySlug(eventSlug2);
+  }
+
+  const eventSlug3 = 'demo-academic-excellence-awards-2026';
+  if (!defaultPublicEventStore.getBySlug(eventSlug3, true)) {
+    defaultPublicEventStore.create(
+      {
+        slug: eventSlug3,
+        title: 'DEMO · WAIMS Global Academic Excellence & Qrate Awards Gala',
+        summary: 'Celebrating high-impact monographs and peer-reviewed research reaching Q1 standards.',
+        description: 'Annual awards presentation honoring exceptional interdisciplinary research.',
+        format: 'online',
+        status: 'published',
+        startsAt: new Date(Date.now() + 60 * 86_400_000).toISOString(),
+        endsAt: new Date(Date.now() + 60 * 86_400_000 + 4 * 3600_000).toISOString(),
+        timezone: 'Asia/Kolkata',
+        locationName: 'Virtual Stage',
+        registrationUrl: 'https://waims.org/events/demo-academic-excellence-awards-2026/register',
+        organizerName: 'WAIMS Academic Council',
+      },
+      seniorEditorId
+    );
+    defaultPublicEventStore.publishBySlug(eventSlug3);
+  }
 
   // Compute final counts
   const allEditors = defaultEditorProfileStore.listEditors();
