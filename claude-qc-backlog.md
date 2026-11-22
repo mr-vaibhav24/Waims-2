@@ -166,4 +166,21 @@
 
 ---
 
+### 10. P4-T06: SDUI Profile Page Builder (Puck + Liquid)
+- **Merged By**: Vaibhav (`vaibhav`)
+- **Inspection Route**: `/admin/institutions/inst-tech-university-001/builder`
+- **Key Features Implemented**:
+  - Interactive block canvas with reordering (move up/down), selection, and deletion.
+  - Allowed block library palette: Hero banner, About/Mission, Key metrics, Featured books, Scholars grid, Seminars & events, Contact desk.
+  - Live side inspector with block title, subtitle, content, and CTA customization.
+  - Draft mode vs. Published state management with automatic version bumping (`/api/institutions/:id/profile-builder`).
+  - Strict guardrails preventing raw user script/HTML injection, conforming to design system tokens.
+- **Claude Art-Direction Checklist**:
+  - [ ] Inspect block hover states and active ring outlines in builder canvas.
+  - [ ] Verify responsive sidebar layout on smaller screens (`lg:grid-cols-[260px_1fr_320px]`).
+  - [ ] Check feedback toast animation on "Save Draft" and "Publish Live".
+- **Status**: `[ ] Awaiting Claude Review`
+
+---
+
 *(More screens will be appended as Vaibhav and Prisha complete and merge each remaining ticket).*
