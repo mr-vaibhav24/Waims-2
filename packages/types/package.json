@@ -10,12 +10,12 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@waims/config": "workspace:*",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
   }
 }
 
