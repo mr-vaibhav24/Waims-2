@@ -10,15 +10,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hocuspocus/server": "^2.15.2",
+    "@hocuspocus/server": "^4.9.0",
     "@waims/db": "workspace:*",
     "@waims/types": "workspace:*",
     "yjs": "^13.6.24"
   },
   "devDependencies": {
-    "@types/node": "^22.13.1",
+    "@types/node": "^26.6.11",
     "@waims/config": "workspace:*",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
